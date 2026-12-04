@@ -38,7 +38,7 @@
     "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^10.14.0",
     "eslint-plugin-import": "^2.32.0",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "http-server": "^14.1.1",
     "husky": "^9.1.7",
     "jsdom": "^31.0.0",
@@ -47,7 +47,7 @@
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.0.0"
   },
   "dependencies": {
