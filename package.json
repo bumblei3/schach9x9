@@ -22,6 +22,7 @@
     "test:coverage": "vitest run --coverage",
     "changelog": "node scripts/changelog.mjs",
     "match:stockfish": "npx tsx tools/stockfish-match.ts",
+    "playtest:games": "node scripts/playtest-games.mjs",
     "postinstall": "npm rebuild rolldown vite || true",
     "prepare": "husky"
   },

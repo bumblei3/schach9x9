@@ -44,7 +44,9 @@ Kurzfassung für Discord/Forum (3 Zeilen):
    diesen Stand ist.
 2. **Baseline einmal laufen lassen.** E2E-Suite mit `--workers=8` (aktuell
    159 Tests) plus Live-Sweep — ein Konsolenfehler ist im Playtest ein neuer
-   Befund, kein Rauschen.
+   Befund, kein Rauschen. Für den Spielablauf zusätzlich
+   `npm run playtest:games` (5 vollständige Bot-Partien, schreibt
+   `docs/PLAYTEST_MASCHINE.md`).
 3. **Blatt vorbereiten:** `PLAYTEST_BOBLATT.md` ausdrucken oder als Text
    kopieren. Pro Spieler eine Kopie.
 4. **Timer bereit:** zwei Blöcke à 30 Min, plus 10 Min Ausfüllen.
