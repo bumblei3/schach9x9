@@ -31,6 +31,7 @@ const arg = (name, fallback) => {
 };
 const GAME_COUNT = Number(arg('games', 5));
 const MODE = arg('mode', 'classic');
+const VS_AI = args.includes('--vs-ai');
 const MAX_PLIES = 240;
 const PORT = 5051;
 
@@ -109,7 +110,7 @@ async function tryMove(page, prevMoves, move) {
   return false;
 }
 
-async function playGame(browser, mode) {
+async function playGame(browser, mode, vsAI) {
   const page = await browser.newPage();
   const errors = [];
   page.on('console', m => {
@@ -130,14 +131,23 @@ async function playGame(browser, mode) {
   await page.locator('#modal-actions').getByRole('button', { name: 'Sofort spielen', exact: true }).click();
   await page.waitForFunction(() => window.game?.phase === 'PLAY', null, { timeout: 20000 });
 
-  // Hotseat: beide Seiten am Bot, keine KI-Zeit im Messwert.
-  await page.evaluate(() => {
-    window.game.isAI = false;
-  });
+  const difficulty = await page.evaluate(() => window.game.difficulty);
+  if (vsAI) {
+    // KI bleibt an: der Bot spielt Weiß, die KI Schwarz.
+    await page.evaluate(() => {
+      window.game.isAI = true;
+    });
+  } else {
+    // Hotseat: beide Seiten am Bot, keine KI-Zeit im Messwert.
+    await page.evaluate(() => {
+      window.game.isAI = false;
+    });
+  }
 
   const started = Date.now();
   let plies = 0;
   let result = 'kein Game-Over';
+  const aiTimes = [];
 
   while (plies < MAX_PLIES) {
     const state = await page.evaluate(() => ({
@@ -154,6 +164,25 @@ async function playGame(browser, mode) {
         return text.split('\n').filter(Boolean)[0] || `winner=${winner}`;
       });
       break;
+    }
+
+    if (vsAI && state.turn !== 'white') {
+      // KI am Zug: abwarten, bis sie gezogen hat (oder das Spiel endet).
+      try {
+        await page.waitForFunction(
+          () => window.game.turn === 'white' || window.game.phase === 'GAME_OVER',
+          null,
+          { timeout: 20000 }
+        );
+      } catch {
+        result = 'KI-Zug nicht erkannt';
+        break;
+      }
+      if (await page.locator('#draw-offer-overlay').isVisible().catch(() => false)) {
+        await page.locator('#decline-draw-btn').click().catch(() => {});
+        await page.waitForTimeout(300);
+      }
+      continue;
     }
 
     const move = await page.evaluate(({ color }) => {
@@ -188,18 +217,45 @@ async function playGame(browser, mode) {
       break;
     }
     plies++;
+
+    if (vsAI) {
+      const aiStart = Date.now();
+      try {
+        await page.waitForFunction(
+          prev => window.game.moveHistory.length >= prev + 2 || window.game.phase === 'GAME_OVER',
+          state.moves,
+          { timeout: 20000 }
+        );
+      } catch {
+        result = 'KI-Antwort nicht erkannt';
+        break;
+      }
+      aiTimes.push(Date.now() - aiStart);
+      if (await page.locator('#draw-offer-overlay').isVisible().catch(() => false)) {
+        await page.locator('#decline-draw-btn').click().catch(() => {});
+      }
+    }
   }
 
+  const finalPly = await page.evaluate(() => window.game.moveHistory.length);
   const durationMs = Date.now() - started;
   await page.close();
-  return { mode, plies, result, durationMs, errors: [...new Set(errors)] };
+  return {
+    mode,
+    plies: finalPly,
+    result,
+    durationMs,
+    difficulty,
+    aiTimes,
+    errors: [...new Set(errors)],
+  };
 }
 
 const results = [];
 for (let i = 0; i < GAME_COUNT; i++) {
   process.stdout.write(`Spiel ${i + 1}/${GAME_COUNT} (${MODE}) … `);
   try {
-    const r = await playGame(browser, MODE);
+    const r = await playGame(browser, MODE, VS_AI);
     results.push(r);
     console.log(`${r.plies} Züge, ${Math.round(r.durationMs / 1000)} s, ${r.result.slice(0, 60)}`);
   } catch (e) {
@@ -219,27 +275,35 @@ if (server) {
 const totalPly = results.reduce((s, r) => s + r.plies, 0);
 const finished = results.filter(r => !r.result.startsWith('kein Game-Over') && !r.result.startsWith('Zug') && !r.result.startsWith('FEHLER')).length;
 const errors = results.flatMap(r => r.errors);
+const modeLabel = MODE === 'classic' ? 'Classic 9×9' : 'Standard 8×8';
+const sideLabel = VS_AI ? 'Weiß=Bot, Schwarz=KI' : 'Hotseat, beide Seiten Bot';
+const allAi = results.flatMap(r => r.aiTimes ?? []);
+const aiStats = allAi.length
+  ? `**KI-Zeit:** Ø ${Math.round(allAi.reduce((a, b) => a + b, 0) / allAi.length)} ms, max ${Math.max(...allAi)} ms · Difficulty: ${results[0]?.difficulty ?? '-'}`
+  : '';
+const intro = VS_AI
+  ? 'Das ist **kein menschlicher Playtest**. Der Bot spielt Weiß, die KI Schwarz; die Zahlen zeigen, ob Partien im Browser zu Ende gespielt werden, wie lange die KI rechnet und ob Konsolenfehler auftreten. Sie ersetzen keine Spielerdaten.'
+  : 'Das ist **kein menschlicher Playtest**. Ein Bot spielt beide Seiten; die Zahlen zeigen nur, ob Partien im Browser zu Ende gespielt werden, wie lang sie laufen und ob Konsolenfehler auftreten. Sie ersetzen keine Spielerdaten.';
 const rawMd = [
   '# Maschinen-Baseline — vollständige Spiele',
   '',
-  `Stand: ${new Date().toISOString().slice(0, 10)} · ${GAME_COUNT} Partien ${MODE === 'classic' ? 'Classic 9×9' : 'Standard 8×8'} · Hotseat, beide Seiten Bot`,
+  `Stand: ${new Date().toISOString().slice(0, 10)} · ${GAME_COUNT} ${GAME_COUNT === 1 ? 'Partie' : 'Partien'} ${modeLabel} · ${sideLabel}`,
   '',
-  'Das ist **kein menschlicher Playtest**. Ein Bot spielt beide Seiten; die Zahlen zeigen',
-  'nur, ob Partien im Browser zu Ende gespielt werden, wie lang sie laufen und ob',
-  'Konsolenfehler auftreten. Sie ersetzen keine Spielerdaten.',
+  intro,
   '',
   '| # | Züge | Dauer | Ergebnis |',
   '| --- | ---: | ---: | --- |',
   ...results.map((r, i) => `| ${i + 1} | ${r.plies} | ${(r.durationMs / 1000).toFixed(1)} s | ${r.result.replace(/\|/g, '/')} |`),
   '',
   `**Züge gesamt:** ${totalPly} · **zu Ende gespielt:** ${finished}/${results.length} · **Konsolenfehler:** ${errors.length}`,
+  ...(aiStats ? ['', aiStats] : []),
   '',
   errors.length ? '```' + '\n' + errors.slice(0, 20).join('\n') + '\n```' : 'Keine Konsolenfehler.',
   '',
   '## Grenzen des Bot',
   '',
-  'Der Bot hat kein Gedächtnis und wiederholt Züge; Partien enden hier häufig',
-  'durch Stellungswiederholung. Das ist eine Eigenschaft des Bot, nicht des Spiels.',
+  'Der Bot hat kein Gedächtnis; Partien können durch Stellungswiederholung enden.',
+  'Das ist eine Eigenschaft des Bot, nicht des Spiels.',
   'Die Zahlen messen Ablauf, Game-End-Flow und Stabilität — nicht Ausgang oder',
   'Spielqualität. Für „Züge bis Matt“ braucht es Spieler, wie im Protokoll verdient.',
   '',
@@ -250,7 +314,9 @@ const md = await formatMd(rawMd, {
   plugins: [prettierMarkdown.default ?? prettierMarkdown],
 });
 
+const outFile = VS_AI ? 'PLAYTEST_MASCHINE_KI.md' : 'PLAYTEST_MASCHINE.md';
+
 mkdirSync(join(rootDir, 'docs'), { recursive: true });
-writeFileSync(join(rootDir, 'docs/PLAYTEST_MASCHINE.md'), md);
-console.log(`\n→ docs/PLAYTEST_MASCHINE.md (${results.length} Partien, ${errors.length} Fehler)`);
+writeFileSync(join(rootDir, 'docs', outFile), md);
+console.log(`\n→ docs/${outFile} (${results.length} Partien, ${errors.length} Fehler)`);
 process.exit(errors.length || results.some(r => /FEHLER|kein Game-Over|Zug wurde/.test(r.result)) ? 1 : 0);

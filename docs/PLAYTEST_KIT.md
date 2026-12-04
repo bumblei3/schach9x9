@@ -46,7 +46,9 @@ Kurzfassung für Discord/Forum (3 Zeilen):
    159 Tests) plus Live-Sweep — ein Konsolenfehler ist im Playtest ein neuer
    Befund, kein Rauschen. Für den Spielablauf zusätzlich
    `npm run playtest:games` (5 vollständige Bot-Partien, schreibt
-   `docs/PLAYTEST_MASCHINE.md`).
+   `docs/PLAYTEST_MASCHINE.md`). Gegen die KI zusätzlich
+   `npm run playtest:games -- --vs-ai --games 3` (schreibt
+   `docs/PLAYTEST_MASCHINE_KI.md` und misst die KI-Zeit).
 3. **Blatt vorbereiten:** `PLAYTEST_BOBLATT.md` ausdrucken oder als Text
    kopieren. Pro Spieler eine Kopie.
 4. **Timer bereit:** zwei Blöcke à 30 Min, plus 10 Min Ausfüllen.
