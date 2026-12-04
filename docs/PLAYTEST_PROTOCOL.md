@@ -13,33 +13,33 @@ den Spielerwert erhöhen. Ohne Daten ist jede weitere Verbesserung Spekulation
 Solo gegen die KI auf einem Gerät (Hotseat nur, wenn zwei dasselbe Gerät teilen
 wollen — es gibt bewusst keinen Multiplayer/Login).
 
-| # | Aufgabe | Ziel | Erfassung |
-|---|---------|------|-----------|
-| 1 | Classic 9×9 (3 Runden) | Regelmäßigkeit spüren | Kommentar-Journal |
-| 2 | Standard 8×8 (3 Runden) | Baseline; 9×9 vergleichen | Kommentar-Journal |
-| 3 | Kampagne Akt IV, Kapitel 19–25 | Content-Tiefe testen | Anzahl gespielte Kapitel, Hunger |
-| 4 | Daily Puzzle oder Setup-Modus | Feeleinzelung testen | Lösungszahl, Zeit |
-| 5 | Replay-GIF-Export nutzen | UI-Flow testen | Kommentar zu Export |
-| 6 | (optional) 3D-Modus anschauen | 3D-Bootszeit + Stabilität | Kommentar |
+| #   | Aufgabe                        | Ziel                      | Erfassung                        |
+| --- | ------------------------------ | ------------------------- | -------------------------------- |
+| 1   | Classic 9×9 (3 Runden)         | Regelmäßigkeit spüren     | Kommentar-Journal                |
+| 2   | Standard 8×8 (3 Runden)        | Baseline; 9×9 vergleichen | Kommentar-Journal                |
+| 3   | Kampagne Akt IV, Kapitel 19–25 | Content-Tiefe testen      | Anzahl gespielte Kapitel, Hunger |
+| 4   | Daily Puzzle oder Setup-Modus  | Feeleinzelung testen      | Lösungszahl, Zeit                |
+| 5   | Replay-GIF-Export nutzen       | UI-Flow testen            | Kommentar zu Export              |
+| 6   | (optional) 3D-Modus anschauen  | 3D-Bootszeit + Stabilität | Kommentar                        |
 
 ## Nordstern-Metriken (je Spieler)
 
-| Metrik | Wie erfassen | Erwartung |
-|--------|--------------|-----------|
-| Spieldauer (Gesamt) | Aufzeichnung | < 3 Min pro Runde |
-| Züge bis erster Mal | Kommentar | < 25 |
-| Mal-Warnungen (Visual) | Kommentar zu „Grober Fehler?" | ≤ 2 |
-| Kapitel-Abschluss-Rate (Akt IV) | Vorher/Nachher | ≥ 50% in 2× 30 Min |
-| Hunger nach 15 Min | Selbst-Bewertung 1–5 | ≥ 3 |
-| „Würde ich wieder spielen?" | 1–5 | ≥ 4 |
+| Metrik                          | Wie erfassen                  | Erwartung          |
+| ------------------------------- | ----------------------------- | ------------------ |
+| Spieldauer (Gesamt)             | Aufzeichnung                  | < 3 Min pro Runde  |
+| Züge bis erster Mal             | Kommentar                     | < 25               |
+| Mal-Warnungen (Visual)          | Kommentar zu „Grober Fehler?" | ≤ 2                |
+| Kapitel-Abschluss-Rate (Akt IV) | Vorher/Nachher                | ≥ 50% in 2× 30 Min |
+| Hunger nach 15 Min              | Selbst-Bewertung 1–5          | ≥ 3                |
+| „Würde ich wieder spielen?"     | 1–5                           | ≥ 4                |
 
 ## Vergleichs-Metrik (Akt IV vs Akt II)
 
-| Metrik | Akt II | Akt IV | Signal |
-|--------|--------|--------|--------|
-| Kapitel-Anteil ab Kap. 20 | Baseline | Test | Mehr haltbar? |
-| Mal-Warnungen/Spiel | Baseline | Test | Mehr fühlt sich schwieriger an? |
-| Dauer | Baseline | Test | Noch im Rahmen? |
+| Metrik                    | Akt II   | Akt IV | Signal                          |
+| ------------------------- | -------- | ------ | ------------------------------- |
+| Kapitel-Anteil ab Kap. 20 | Baseline | Test   | Mehr haltbar?                   |
+| Mal-Warnungen/Spiel       | Baseline | Test   | Mehr fühlt sich schwieriger an? |
+| Dauer                     | Baseline | Test   | Noch im Rahmen?                 |
 
 ## Protokoll-Ablauf (Remote)
 
@@ -77,12 +77,15 @@ beobachtbare Kriterien, falls ein Spieler auf die Idee kommt:
 
 ## Checkliste
 
-[ ] 3 Spieler eingeladen
-[ ] 2× 30 Min gespielt
-[ ] Kommentare gesammelt
-[ ] Metriken protokolliert
-[ ] Ergebnisse in diesem Dokument erfasst
-[ ] Nächster konkreter Schritt gewählt (Content / SF-Kalibrierung / Merge)
+- [ ] 3 Spieler eingeladen
+- [ ] 2× 30 Min gespielt
+- [ ] Kommentare gesammelt
+- [ ] Metriken protokolliert
+- [ ] Ergebnisse in diesem Dokument erfasst
+- [ ] Nächster konkreter Schritt gewählt (Content / SF-Kalibrierung / Merge)
+
+Operativer Ablauf, Einladungstext und Auswertungsregel:
+[`PLAYTEST_KIT.md`](PLAYTEST_KIT.md).
 
 ## Nächster konkreter Schritt
 
