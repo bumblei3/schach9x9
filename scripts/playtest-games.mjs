@@ -14,6 +14,8 @@
  * Spielablauf, Game-End-Flow und Stabilität.
  *
  * Aufruf: node scripts/playtest-games.mjs [--games 5] [--mode classic|standard]
+ *   [--vs-ai] [--difficulty beginner|easy|medium|hard|expert]
+ *   [--out DATEI.md]
  */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -32,6 +34,8 @@ const arg = (name, fallback) => {
 const GAME_COUNT = Number(arg('games', 5));
 const MODE = arg('mode', 'classic');
 const VS_AI = args.includes('--vs-ai');
+const DIFFICULTY = arg('difficulty', '');
+const OUT = arg('out', VS_AI ? 'PLAYTEST_MASCHINE_KI.md' : 'PLAYTEST_MASCHINE.md');
 const MAX_PLIES = 240;
 const PORT = 5051;
 
@@ -118,11 +122,12 @@ async function playGame(browser, mode, vsAI) {
   });
   page.on('pageerror', e => errors.push(String(e)));
 
-  await page.addInitScript(() => {
+  await page.addInitScript((difficulty) => {
     localStorage.setItem('schach9x9_tutorial_seen', '1');
     localStorage.setItem('disable_animations', 'true');
     localStorage.setItem('ki_mentor_level', 'OFF');
-  });
+    if (difficulty) localStorage.setItem('chess_ai_difficulty', difficulty);
+  }, DIFFICULTY);
 
   await page.goto(`http://localhost:${PORT}/?disable-sw`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 30000 });
@@ -289,6 +294,8 @@ const rawMd = [
   '',
   `Stand: ${new Date().toISOString().slice(0, 10)} · ${GAME_COUNT} ${GAME_COUNT === 1 ? 'Partie' : 'Partien'} ${modeLabel} · ${sideLabel}`,
   '',
+  'Aufruf: `node scripts/playtest-games.mjs ' + process.argv.slice(2).join(' ') + '`',
+  '',
   intro,
   '',
   '| # | Züge | Dauer | Ergebnis |',
@@ -314,7 +321,7 @@ const md = await formatMd(rawMd, {
   plugins: [prettierMarkdown.default ?? prettierMarkdown],
 });
 
-const outFile = VS_AI ? 'PLAYTEST_MASCHINE_KI.md' : 'PLAYTEST_MASCHINE.md';
+const outFile = OUT;
 
 mkdirSync(join(rootDir, 'docs'), { recursive: true });
 writeFileSync(join(rootDir, 'docs', outFile), md);
