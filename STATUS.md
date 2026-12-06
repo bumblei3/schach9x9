@@ -1,8 +1,10 @@
-# schach9x9 — Status (Stand: 2026-11-22)
+# schach9x9 — Status (Stand: 2026-12-07)
 
 Laufender Zustand des Repos `bumblei3/schach9x9`.
-Release-Tag ist `v2.1.0`. `main` ist `3fef48c`. Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
+Release-Tag ist `v2.1.0`. `main` ist `b65047b`. Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
 `ROADMAP.md` ist die Planung, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel.
+
+**Zwei verwaiste `</div>` am Ende von `index.html` entfernt (PR #305, 2026-12-07):** Der Prettier-HTML-Parser meldete weiterhin `SyntaxError: Unexpected closing tag "div"` (Zeile 1662) — anders als die README-Formulierung („Parser-Differenz") ein echter Strukturfehler in der Quelle. Stack-Rechnung über die Quelldatei: Zeile 1662 (nach den Compat-Divs) und 1669 (nach dem Modul-Skript) schlossen nichts mehr; `#game-layer`/`#app-container`/`#main-menu` waren bei 1653–1656 bereits korrekt geschlossen. Der Browser ignorierte beide Tags still — das gerenderte DOM ist per jsdom-Vergleich vor/nach bytegleich. Beide Zeilen entfernt; neu `tests/platform/htmlTagBalance.test.ts` sperrt die Balance an der Quelle (Stray-Close/Mismatch/leerer End-Stack, Kommentare und script/style ausgeblendet) — Gegenprobe: auf dem alten Stand rot mit genau diesen zwei Zeilen. Prettier danach: **0 `[error]`**, 145 `[warn]` (nur Formatierung, kein Gate). DOM-Snapshot nur um die zwei Whitespace-Zeilen gewandert. Gates: `vitest` 289 Dateien / 3323 Tests grün, `tsc --noEmit --incremental false`, `eslint --max-warnings=0`, `vite build` grün; E2E-Smoke (Smoke + Visual + A11y, 20 passed) lokal über den Playwright-Cache-Chromium 1255, weil `/usr/bin/chromium-browser` auf die entfernte Revision 1248 zeigt. README/CONTRIBUTING sagten den Fehler als Parser-Differenz ab — korrigiert, Zahlen neu gemessen. Ein vorbestehender toter Link in der README (`docs/STATUS.md` statt `STATUS.md`) ist mitbehoben; der Doc-Link-Check meldet jetzt 0 kaputte Links.
 
 **PR #294 ist gemerged (2026-11-22):** die i18n-Restgruppen und der zentrale
 DOM-Timer-Guard liegen jetzt auf `main` (Merge-Commit `6d238d0`, 53 Dateien). Alle Required Checks waren vor dem Merge grün (CI Gate, Lint/Type, Unit 24,
@@ -87,7 +89,7 @@ Promise ohne DOM nie aufloesen). Gegenprobe: vor dem Fix 1 von 6 Laeufen mit
 
 | Gate | Befehl | Ergebnis |
 |------|--------|----------|
-| Tests | `npx vitest run`, Node 26, `15fb97a` | 279 Dateien, **3281/3281**, 0 Errors |
+| Tests | `npx vitest run`, Node 26.8.1, `b65047b` + Tag-Balance-Fix | 289 Dateien, **3323/3323**, 0 Errors |
 | Tests (CI) | PR-Runs #271/#272, `c6e72e5`/`12f6895` | grün, inklusive E2E |
 | A11y | axe-core über sieben Zustände der Live-Seite, `e644567` | **0 Befunde** (vorher sechs Regeln, davon zwei critical; 2026-11-18 erneut sauber) |
 | Typecheck + Lint | `15fb97a` | grün (`tsc --noEmit --incremental false`, `eslint . --ext .ts --max-warnings=0`) |
