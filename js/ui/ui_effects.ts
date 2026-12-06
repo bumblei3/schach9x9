@@ -40,6 +40,9 @@ export class UIEffects {
   spawnPiece(): void {
     const piece = document.createElement('div');
     piece.className = 'floating-bg-piece';
+    // Rein dekorativ: ohne aria-hidden landen die Figuren als Body-Kinder
+    // ausserhalb jeder Landmarke (Axe `region`) und im Accessibility-Tree.
+    piece.setAttribute('aria-hidden', 'true');
     piece.textContent = this.pieces[Math.floor(Math.random() * this.pieces.length)];
 
     const size = 20 + Math.random() * 60;

@@ -25,7 +25,10 @@ describe('UIEffects.startFloatingPieces', () => {
 
     new UIEffects().startFloatingPieces();
 
-    expect(document.querySelectorAll('.floating-bg-piece')).toHaveLength(15);
+    const pieces = document.querySelectorAll('.floating-bg-piece');
+    expect(pieces).toHaveLength(15);
+    // Dekorativ: aria-hidden, sonst Axe-`region`-Verstoss (Body-Kinder ohne Landmarke).
+    expect(pieces[0].getAttribute('aria-hidden')).toBe('true');
   });
 
   it('stackt bei erneutem Aufruf nicht (bestehende Figuren werden ersetzt)', () => {
