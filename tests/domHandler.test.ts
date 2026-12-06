@@ -129,8 +129,6 @@ describe('DOMHandler', () => {
                 <option value="blitz5">Blitz 5+3</option>
                 <option value="rapid10">Rapid 10+0</option>
             </select>
-            <div id="points-selection-overlay"></div>
-            <button class="points-btn" data-points="15"></button>
             <button id="standard-8x8-btn"></button>
             <button id="classic-mode-btn"></button>
             <button id="puzzle-start-btn"></button>
@@ -225,16 +223,6 @@ describe('DOMHandler', () => {
     }
   });
 
-  test('should initialize and wire up points selection', () => {
-    const pointsBtn = document.querySelector('.points-btn') as HTMLButtonElement;
-    pointsBtn.click();
-
-    expect(app.init).toHaveBeenCalledWith(15, 'setup');
-    expect(document.getElementById('points-selection-overlay')!.classList.contains('hidden')).toBe(
-      true
-    );
-  });
-
   test('should wire up finish setup button', () => {
     document.getElementById('finish-setup-btn')!.click();
     expect(app.gameController.finishSetupPhase).toHaveBeenCalled();
@@ -280,10 +268,8 @@ describe('DOMHandler', () => {
 
   test('should handle campaign start', () => {
     const campaignBtn = document.getElementById('campaign-start-btn')!;
-    campaignBtn.click();
-    expect(document.getElementById('points-selection-overlay')!.classList.contains('hidden')).toBe(
-      true
-    );
+    expect(() => campaignBtn.click()).not.toThrow();
+    expect(document.getElementById('main-menu')!.classList.contains('active')).toBe(false);
   });
 
   test('should handle menu actions', () => {

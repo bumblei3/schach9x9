@@ -139,7 +139,6 @@ describe('DOMHandler wiring invariants', () => {
       <button id="shop-panel" class="hidden"></button>
       <div id="more-modes-grid" class="is-collapsed" hidden></div>
       <button id="toggle-more-modes" aria-expanded="false"></button>
-      <button class="points-btn" data-points="15"></button>
       <div data-init-mode="classic" data-init-points="0"></div>
       <div data-init-mode="standard8x8" data-init-points="0"></div>
       <div data-init-mode="campaign" data-init-points="10"></div>
