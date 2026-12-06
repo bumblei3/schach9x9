@@ -8,7 +8,6 @@ describe('App Feature Tests', () => {
       <div id="volume-value">30%</div>
       <div id="sound-toggle" checked></div>
       <div id="fullscreen-btn"><svg></svg></div>
-      <div id="puzzle-mode-btn"></div>
       <div id="game-over-overlay" class="hidden"></div>
       <div id="restart-btn-overlay"></div>
       <div id="close-game-over-btn"></div>
@@ -48,13 +47,6 @@ describe('App Feature Tests', () => {
       const btn = document.getElementById('fullscreen-btn')!;
       const svg = btn.querySelector('svg');
       expect(svg).toBeTruthy();
-    });
-  });
-
-  describe('Puzzle Mode Button', () => {
-    it('should exist in DOM', () => {
-      const btn = document.getElementById('puzzle-mode-btn');
-      expect(btn).toBeTruthy();
     });
   });
 

@@ -188,7 +188,7 @@ function staticExchangePenalty(game: GameLike, moverColor: Player): number {
  * Drop duplicate reason lines (detectors can report the same motif once per
  * piece) while keeping the original order. Used for every user-facing list.
  */
-export function uniqueReasons(list: string[] | undefined): string[] {
+function uniqueReasons(list: string[] | undefined): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of list || []) {

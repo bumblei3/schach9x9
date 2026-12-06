@@ -82,12 +82,6 @@ describe('TutorUI Coverage', () => {
   });
 
   describe('showTutorSuggestions - Setup Overlay', () => {
-    beforeEach(() => {
-      // Remove panel to force overlay path
-      const panel = document.getElementById('tutor-panel');
-      if (panel) panel.remove();
-    });
-
     it('should show overlay with setups if in setup phase', async () => {
       mockGame.phase = 'SETUP_WHITE_PIECES';
 

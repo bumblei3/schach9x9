@@ -13,12 +13,7 @@
 
 export type Locale = 'de' | 'en';
 
-export const LOCALES: readonly Locale[] = ['de', 'en'];
-
-export const LOCALE_LABELS: Record<Locale, string> = {
-  de: 'Deutsch',
-  en: 'English',
-};
+const LOCALES: readonly Locale[] = ['de', 'en'];
 
 const STORAGE_KEY = 'chess_locale';
 
@@ -2141,7 +2136,7 @@ const TRANSLATED_ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'alt'] as c
  * Inhalt (`<button><span>⚙️</span> Einstellungen</button>`) wird gezielt der
  * Textknoten ersetzt, sonst gingen die Icons verloren.
  */
-export function applyI18n(root: ParentNode = document): void {
+function applyI18n(root: ParentNode = document): void {
   const applyTo = (el: Element): void => {
     const key = el.getAttribute('data-i18n');
     if (key) {

@@ -5,7 +5,6 @@ import type { MoveInfo } from './MoveAnalyzer.js';
 import { getTutorDepth, isBlockedCell } from '../config.js';
 import type { SearchResult, MoveResult } from '../aiEngine.js';
 import {
-  setTutorLoading,
   showTutorSuggestions as showTutorSuggestionsUI,
   renderBoard,
   updateShopUI,
@@ -60,116 +59,109 @@ export async function getTutorHints(game: Game, _tutorController: unknown): Prom
       (window as Window & { __PLAYWRIGHT__?: boolean }).__PLAYWRIGHT__ === true ||
       new URLSearchParams(window.location.search).has('e2e'));
 
-  // Signal that the tutor is thinking
-  setTutorLoading(true);
-
-  try {
-    if (game.phase !== PHASES.PLAY) {
-      return [];
-    }
-
-    // Only show hints when it's the human player's turn
-    if (game.isAI && game.turn === 'black') {
-      return []; // Don't give hints for AI
-    }
-    // Tutor depth is centrally guaranteed to exceed the opponent AI depth
-    // (see getTutorDepth in config.ts). In tests use a shallow depth for speed.
-    const tutorDepth = isTestEnv ? 2 : getTutorDepth(game.difficulty as string);
-    // Give the tutor at least as much time as the toughest opponent (expert
-    // uses 8000ms) so its deeper search can actually complete; short in tests.
-    const maxTimeMs = isTestEnv ? 1000 : 8000;
-    const moveNumber = Math.floor(game.moveHistory.length / 2);
-
-    // Prefer Web Worker path so the UI stays responsive (Phase A).
-    // Main-thread getTopMoves can block for several seconds at tutor depth.
-    let topMoves: SearchResult[] = [];
-    const aiCtrl = game.aiController;
-    if (aiCtrl && typeof aiCtrl.requestTopMoves === 'function') {
-      topMoves = await aiCtrl.requestTopMoves(3, tutorDepth, maxTimeMs, moveNumber);
-    } else {
-      // Unit tests / environments without a Worker pool — shallow main-thread ok.
-      topMoves = await aiEngine.getTopMoves(
-        game.board,
-        turnColor,
-        3,
-        isTestEnv ? 2 : Math.min(tutorDepth, 3),
-        isTestEnv ? 1000 : Math.min(maxTimeMs, 1500),
-        moveNumber,
-        rulesFromPosition(game.board, game.lastMove)
-      );
-    }
-
-    if (!topMoves || topMoves.length === 0) {
-      // In test environment, return mock hints so the UI can display the overlay
-      if (isTestEnv) {
-        return createMockHints(game, turnColor);
-      }
-      // Debug logging for production
-      console.warn('[HintGenerator] getTopMoves returned empty array', {
-        turnColor,
-        tutorDepth,
-        maxTimeMs,
-        moveNumber,
-        phase: game.phase,
-        isAI: game.isAI,
-        boardSize: game.board.length,
-      });
-      return [];
-    }
-
-    // Filter out invalid moves
-    const validMoves = topMoves.filter((result: SearchResult) => {
-      if (!result || !result.move) return false;
-
-      const from = result.move.from;
-      const to = result.move.to;
-      const piece = game.board[from.r] ? game.board[from.r][from.c] : undefined;
-      const targetPiece = game.board[to.r] ? game.board[to.r][to.c] : undefined;
-
-      // Verify the move belongs to the current player and is not a self-capture
-      if (!piece || piece.color !== turnColor) return false;
-      if (targetPiece && targetPiece.color === turnColor) return false;
-
-      return true;
-    });
-    logger
-      .context('HintGenerator')
-      .debug('[HintGenerator] Valid moves after filtering:', validMoves.length);
-
-    // Convert engine moves to hints with explanations
-    return Promise.all(
-      validMoves.map(async (hint: SearchResult, index: number) => {
-        const analysis = await analyzeMoveWithExplanation(
-          game,
-          hint.move as unknown as MoveInfo,
-          hint.score,
-          validMoves[0].score
-        );
-
-        // Extract PV from engine result
-        const pv = (hint.pv || []) as string | MoveResult[];
-
-        // Extract high-severity tactical patterns for prominent display
-        const tacticsHighlight = (analysis.tacticalPatterns || [])
-          .filter((p: TacticalPattern) => p.severity === 'high')
-          .map((p: TacticalPattern) => p.explanation)
-          .slice(0, 2); // Max 2 highlights
-
-        return {
-          move: hint.move,
-          score: hint.score,
-          notation: hint.move
-            ? getMoveNotation(game, hint.move as unknown as { from: Square; to: Square })
-            : '',
-          analysis,
-          tacticsHighlight,
-          pv: index === 0 ? pv : null, // Show PV only for the leading suggestion
-        };
-      })
-    );
-  } finally {
-    setTutorLoading(false);
+  if (game.phase !== PHASES.PLAY) {
+    return [];
   }
+
+  // Only show hints when it's the human player's turn
+  if (game.isAI && game.turn === 'black') {
+    return []; // Don't give hints for AI
+  }
+  // Tutor depth is centrally guaranteed to exceed the opponent AI depth
+  // (see getTutorDepth in config.ts). In tests use a shallow depth for speed.
+  const tutorDepth = isTestEnv ? 2 : getTutorDepth(game.difficulty as string);
+  // Give the tutor at least as much time as the toughest opponent (expert
+  // uses 8000ms) so its deeper search can actually complete; short in tests.
+  const maxTimeMs = isTestEnv ? 1000 : 8000;
+  const moveNumber = Math.floor(game.moveHistory.length / 2);
+
+  // Prefer Web Worker path so the UI stays responsive (Phase A).
+  // Main-thread getTopMoves can block for several seconds at tutor depth.
+  let topMoves: SearchResult[] = [];
+  const aiCtrl = game.aiController;
+  if (aiCtrl && typeof aiCtrl.requestTopMoves === 'function') {
+    topMoves = await aiCtrl.requestTopMoves(3, tutorDepth, maxTimeMs, moveNumber);
+  } else {
+    // Unit tests / environments without a Worker pool — shallow main-thread ok.
+    topMoves = await aiEngine.getTopMoves(
+      game.board,
+      turnColor,
+      3,
+      isTestEnv ? 2 : Math.min(tutorDepth, 3),
+      isTestEnv ? 1000 : Math.min(maxTimeMs, 1500),
+      moveNumber,
+      rulesFromPosition(game.board, game.lastMove)
+    );
+  }
+
+  if (!topMoves || topMoves.length === 0) {
+    // In test environment, return mock hints so the UI can display the overlay
+    if (isTestEnv) {
+      return createMockHints(game, turnColor);
+    }
+    // Debug logging for production
+    console.warn('[HintGenerator] getTopMoves returned empty array', {
+      turnColor,
+      tutorDepth,
+      maxTimeMs,
+      moveNumber,
+      phase: game.phase,
+      isAI: game.isAI,
+      boardSize: game.board.length,
+    });
+    return [];
+  }
+
+  // Filter out invalid moves
+  const validMoves = topMoves.filter((result: SearchResult) => {
+    if (!result || !result.move) return false;
+
+    const from = result.move.from;
+    const to = result.move.to;
+    const piece = game.board[from.r] ? game.board[from.r][from.c] : undefined;
+    const targetPiece = game.board[to.r] ? game.board[to.r][to.c] : undefined;
+
+    // Verify the move belongs to the current player and is not a self-capture
+    if (!piece || piece.color !== turnColor) return false;
+    if (targetPiece && targetPiece.color === turnColor) return false;
+
+    return true;
+  });
+  logger
+    .context('HintGenerator')
+    .debug('[HintGenerator] Valid moves after filtering:', validMoves.length);
+
+  // Convert engine moves to hints with explanations
+  return Promise.all(
+    validMoves.map(async (hint: SearchResult, index: number) => {
+      const analysis = await analyzeMoveWithExplanation(
+        game,
+        hint.move as unknown as MoveInfo,
+        hint.score,
+        validMoves[0].score
+      );
+
+      // Extract PV from engine result
+      const pv = (hint.pv || []) as string | MoveResult[];
+
+      // Extract high-severity tactical patterns for prominent display
+      const tacticsHighlight = (analysis.tacticalPatterns || [])
+        .filter((p: TacticalPattern) => p.severity === 'high')
+        .map((p: TacticalPattern) => p.explanation)
+        .slice(0, 2); // Max 2 highlights
+
+      return {
+        move: hint.move,
+        score: hint.score,
+        notation: hint.move
+          ? getMoveNotation(game, hint.move as unknown as { from: Square; to: Square })
+          : '',
+        analysis,
+        tacticsHighlight,
+        pv: index === 0 ? pv : null, // Show PV only for the leading suggestion
+      };
+    })
+  );
 }
 
 /**
@@ -202,7 +194,6 @@ export function updateBestMoves(_game: Game, _tutorController: unknown): void {
   if (game.phase !== PHASES.PLAY) return;
 
   // Immediately show "Thinking" UI when a new position needs analysis
-  setTutorLoading(true);
 
   // Debounced part
   tutorController.debouncedGetTutorHints();

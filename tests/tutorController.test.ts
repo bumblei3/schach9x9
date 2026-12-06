@@ -31,7 +31,6 @@ vi.mock('../js/ui.js', async importOriginal => {
       return symbols[piece.type] || '?';
     }),
     renderEvalGraph: vi.fn(),
-    setTutorLoading: vi.fn(),
   };
 });
 
@@ -648,18 +647,10 @@ describe('TutorController', () => {
       expect(tutorController.showTutorSuggestions).toHaveBeenCalled();
     });
 
-    test('should clear loading state even if phase is invalid', async () => {
+    test('should return no hints when phase is invalid', async () => {
       game.phase = PHASES.GAME_OVER;
 
-      // Spy on setTutorLoading from the mocked UI module
-      const uiModule = await import('../js/ui.js');
-      const loadingSpy = uiModule.setTutorLoading as any;
-      loadingSpy.mockClear();
-
-      await tutorController.getTutorHints();
-
-      expect(loadingSpy).toHaveBeenCalledWith(true); // Should set true initially
-      expect(loadingSpy).toHaveBeenCalledWith(false); // Should clear it finally
+      await expect(tutorController.getTutorHints()).resolves.toEqual([]);
     });
   });
 });

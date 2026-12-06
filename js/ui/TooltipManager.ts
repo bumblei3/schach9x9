@@ -99,5 +99,3 @@ export class TooltipManager {
     this.tooltipEl.style.transform = 'translateY(4px)';
   }
 }
-
-export const tooltipManager = new TooltipManager();
