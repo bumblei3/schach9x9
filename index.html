@@ -1659,13 +1659,11 @@
         <div id="controls-wrapper" class="hidden"></div>
         <div id="quick-actions" class="hidden"></div>
         <div id="info-tabs-container" class="hidden"></div>
-      </div>
 
       <!-- Kein `scripts/debug.ts` mehr: das 680-Zeilen-Skript war ein Relikt
            ohne HTML-Anker, ohne Import und ohne `data-dbg`-Element, wurde aber
            als Modul geladen — der Browser bekam dafür einen 404 aus `dist/`,
            weil Vite es nicht bündelt. Ausgeliefert wird nur `js/main.ts`. -->
       <script type="module" src="js/main.ts"></script>
-    </div>
   </body>
 </html>

@@ -60,7 +60,7 @@ Die Solo-KI wird kontinuierlich über isolierte, messbare Hebel gestärkt
 
 Aktueller Stand: `MAX_SEARCH_TIME` 8 s (10 s gemessen: −44 cp), die Engine ist
 seit v1.8.0 eingefroren; Messstaende und verworfene Hebel stehen in
-[`docs/STATUS.md`](docs/STATUS.md) und [`bench/NEGATIVE_RESULTS.md`](bench/NEGATIVE_RESULTS.md).
+[`STATUS.md`](STATUS.md) und [`bench/NEGATIVE_RESULTS.md`](bench/NEGATIVE_RESULTS.md).
 
 **Regression-Gates** (müssen grün sein, bevor ein Hebel gemergt wird). Kanonische
 Doku mit den exakten Aufrufen: [`bench/ABSOLUTE_STRENGTH_BASELINE.md`](bench/ABSOLUTE_STRENGTH_BASELINE.md).
@@ -72,7 +72,7 @@ Doku mit den exakten Aufrufen: [`bench/ABSOLUTE_STRENGTH_BASELINE.md`](bench/ABS
   bei Zeitablauf zählt das Material-Delta zur Ausgangsstellung.
 - **Track B (absolut, 8×8):** `npm run match:stockfish -- --games=8 --depth=4
   --sf-depth=8 --sf-elo=1400` (Stockfish 18 als Child-Prozess).
-- **Statik:** `npx vitest run` (3320 Tests in 287 Dateien), `npx tsc --noEmit`,
+- **Statik:** `npx vitest run` (3323 Tests in 289 Dateien), `npx tsc --noEmit`,
   eslint sauber.
 
 Die Farbbalance-Probe `js/asymmetryProbe.ts` ist ein eigenes Skript ohne
@@ -116,7 +116,7 @@ Import im Produktionspfad (knip: ungenutzte Datei) — kein Teil der CI.
 
 ## 🧪 Qualitätssicherung & Testing
 
-Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3320 Vitest-Tests in 287 Dateien** plus 49 Playwright-E2E-Specs (zuletzt 159 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
+Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3323 Vitest-Tests in 289 Dateien** plus 49 Playwright-E2E-Specs (zuletzt 159 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
 
 Das Projekt ist **TypeScript Strict Mode compliant** (0 Errors, ein dokumentiertes `any`).
 
@@ -133,7 +133,7 @@ veraltet bei jeder Änderung und sagt nichts aus, was nachprüfbar ist.
 Test-Suite Highlights:
 
 - 17 MoveOrdering-Tests (inkl. 5 Threat-Detection-Tests)
-- 3320 Vitest-Tests in 287 Dateien plus 49 Playwright-Specs, zuletzt 159 Faelle gruen
+- 3323 Vitest-Tests in 289 Dateien plus 49 Playwright-Specs, zuletzt 159 Faelle gruen
 - Unit-, Integrations- und E2E-Tests (Playwright, Chromium)
 
 ## 📁 Projektstruktur
@@ -193,7 +193,7 @@ Das Projekt nutzt einen modernen Entwicklungs-Workflow:
 - **Tests ausführen:** `npm test`
 - **Linting (ESLint):** `npm run lint`
 - **Formatting (Prettier):** `npm run format`
-- **CI-Check:** `npm run lint && npm test` — `npm run format:check` ist auf `main` nicht grün: 135 Dateien (53 unter `tests/`, 34 unter `js/`, 13 unter `tools/`, 12 unter `e2e/`, 7 unter `docs/`, 16 weitere), dazu `index.html`, dessen `</div>` (Zeile 1662) der Prettier-HTML-Parser als „Unexpected closing tag“ abbucht. Der Browser parst dieselbe Stelle fehlerfrei und alle E2E-Baselines sind unverändert — es ist eine Parser-Differenz, kein Kaputtbaum. Formatiere daher gezielt die Dateien, die du anfasst, und lasse `npm run format` nicht über den ganzen Baum laufen (Details in [`CONTRIBUTING.md`](CONTRIBUTING.md))
+- **CI-Check:** `npm run lint && npm test` — `npm run format:check` ist auf `main` nicht grün: 145 Dateien (55 unter `tests/`, 40 unter `js/`, 13 unter `tools/`, 13 unter `e2e/`, 6 unter `docs/`, 18 weitere) sind nicht prettier-sauber, ausschließlich Formatierung (`[warn]`). Parser-Fehler (`[error]`) gibt es keine mehr: Zwei verwaiste `</div>` am Ende von `index.html` (a.F. Zeile 1662/1669) sind entfernt — der Browser ignorierte sie still, das gerenderte DOM ist unverändert — und `tests/platform/htmlTagBalance.test.ts` sperrt die Tag-Balance an der Quelle. Formatiere daher gezielt die Dateien, die du anfasst, und lasse `npm run format` nicht über den ganzen Baum laufen (Details in [`CONTRIBUTING.md`](CONTRIBUTING.md))
 
 Details zu Branches, Commit-Regeln, dem Verifikationsgate und den
 Projektkonventionen: [`CONTRIBUTING.md`](CONTRIBUTING.md).
