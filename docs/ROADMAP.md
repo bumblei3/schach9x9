@@ -1,6 +1,6 @@
 # schach9x9 — Roadmap
 
-Stand: 2026-12-07 · `main` `b65047b` · Live: https://bumblei3.github.io/schach9x9/
+Stand: 2026-12-07 · `main` `c6aee44` · Live: https://bumblei3.github.io/schach9x9/
 
 Dieses Dokument ist die kanonische Planung. `STATUS.md` hält den Mess-Ist-Stand, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel. Ältere Vorschläge in `docs/verbesserungsvorschlaege.md` sind historisch (TS-Migration, Multiplayer, Opening Book, PGN … sind erledigt oder bewusst abgelehnt).
 
@@ -33,7 +33,7 @@ Das Produkt ist **feature-reich**. Billige Eval-Terme sind aufgebraucht (`bench/
 - **Modi:** Classic 9×9, Standard 8×8, Setup/Shop, Upgrade, Cross, Kampagne Akt II und Akt IV (Kapitel 19–25), Fairy-Tactics, Daily Puzzle, Opening-Trainer, Analyse, 3D, Tutor mit Figurennamen.
 - **KI-Infrastruktur:** Alpha-Beta + LMR/NMP/ProbCut/QSearch/TT, inkrementeller Zobrist, 64-bit-Hash auf `main`, 5 Persönlichkeiten, Worker, Track-A (`matchRefs`) und Track-B (`match:stockfish`).
 - **Solo-UX:** Tutorial (inkl. Nachtreiter und Upgrade-Pfad), Replay, Position-teilen, Variant-Tree, Heatmap, Post-Game-Analyse, PWA/Offline, Sound-Settings persistent, Three.js self-hosted.
-- **Qualität:** 289 Testdateien / 3323 Tests (lokal, Node 26.8.1, Stand `b65047b` plus Tag-Balance-Test in `tests/platform/htmlTagBalance.test.ts`; CI-Run steht in [`STATUS.md`](../STATUS.md)). A11y-Regeln `color-contrast`, `label`, `select-name`, `nested-interactive` sind an und werden nicht mehr per `disableRules` weggelegt. TypeScript 7 läuft über den Side-by-Side-Alias (#214).
+- **Qualität:** 290 Testdateien / 3322 Tests (lokal, Node 26.8.1, Stand `c6aee44` plus Phantom-ID-Fix; CI-Run steht in [`STATUS.md`](../STATUS.md)). A11y-Regeln `color-contrast`, `label`, `select-name`, `nested-interactive` sind an und werden nicht mehr per `disableRules` weggelegt. TypeScript 7 läuft über den Side-by-Side-Alias (#214).
 
 ### Wo es wirklich hakt
 
@@ -229,7 +229,7 @@ M0 Freeze v1.8 ──┬── M1 Suche (Zobrist) ── M5-Gates
                               └── M3 Coach (braucht 2.2)
 ```
 
-**Nächster konkreter Schritt:** `main` ist `b65047b` (2026-11-22). PR #294
+**Nächster konkreter Schritt:** `main` ist `c6aee44` (2026-11-22). PR #294
 (i18n-Restgruppen, DOM-Timer zentral) ist gemerged und damit auf der Live-Seite
 wirksam; der Playtest aus [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md) samt
 [`PLAYTEST_BOBLATT.md`](PLAYTEST_BOBLATT.md) bleibt der nächste Datenpunkt.
@@ -253,6 +253,6 @@ Diese drei Punkte sind keine Technik, sondern Richtung. Default, falls niemand e
 
 ## Release-Linie
 
-Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.1.0`, `main` ist `b65047b`.
+Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.1.0`, `main` ist `c6aee44`.
 
 v2.0 ist die erste Version, die man jemandem zeigen kann mit „das ist Feenschach, nicht Schach mit einem Extra-Feld“.

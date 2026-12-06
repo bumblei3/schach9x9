@@ -91,39 +91,11 @@ export class DOMHandler {
     // Deep-link: ?fen=… or #fen=… → classic + analysis with shared position
     void this.tryLoadSharedPositionFromUrl();
 
-    const pointsButtons = document.querySelectorAll<HTMLElement>('.points-btn');
-    pointsButtons.forEach(btn => {
-      btn.addEventListener('click', e => {
-        const target = e.currentTarget as HTMLElement;
-        const pointsStr = target.dataset.points || target.getAttribute('data-points');
-        console.log('[DOMHandler] Clicked points button:', target, 'Points:', pointsStr);
-
-        if (pointsStr) {
-          const points = parseInt(pointsStr);
-          const overlay = document.getElementById('points-selection-overlay');
-          if (overlay) {
-            overlay.classList.add('hidden');
-            console.log('[DOMHandler] Overlay hidden');
-          } else {
-            console.error('[DOMHandler] Overlay not found!');
-          }
-          this.app
-            .init(points, 'setup')
-            .catch((err: unknown) => console.error('[DOMHandler] App init failed:', err));
-        } else {
-          console.error('[DOMHandler] Missing points data on button');
-        }
-      });
-    });
-
     // Campaign Mode
     const campaignStartBtn = document.getElementById('campaign-start-btn');
     if (campaignStartBtn) {
       this.campaignUI = new CampaignUI(this.app);
       campaignStartBtn.addEventListener('click', () => {
-        const overlay = document.getElementById('points-selection-overlay');
-        if (overlay) overlay.classList.add('hidden');
-
         const mainMenu = document.getElementById('main-menu');
         if (mainMenu) mainMenu.classList.remove('active');
 
@@ -547,10 +519,6 @@ export class DOMHandler {
         }
       });
     }
-
-    // Handle initial overlay visibility
-    const overlay = document.getElementById('points-selection-overlay');
-    if (overlay) overlay.classList.remove('hidden');
 
     this.initMenuHandlers();
     bindIssueReporter(() => this.app.game);

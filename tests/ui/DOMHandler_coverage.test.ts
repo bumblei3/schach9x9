@@ -139,9 +139,6 @@ describe('DOMHandler Comprehensive Coverage', () => {
       <button id="continuous-analysis-btn"></button>
       <button id="puzzle-exit-btn"></button>
       <button id="puzzle-next-btn"></button>
-      <div id="points-selection-overlay"></div>
-      <button class="points-btn" data-points="15"></button>
-      <button class="points-btn"></button>
       <button id="standard-8x8-btn"></button>
       <button id="upgrade-8x8-btn"></button>
       <button id="classic-mode-btn"></button>
@@ -328,23 +325,6 @@ describe('DOMHandler Comprehensive Coverage', () => {
   });
 
   describe('Mode selection buttons', () => {
-    it('points button inits app with parsed points in setup mode', () => {
-      domHandler.init();
-      const overlay = document.getElementById('points-selection-overlay')!;
-      document.querySelector<HTMLElement>('.points-btn[data-points="15"]')!.click();
-      expect(app.init).toHaveBeenCalledWith(15, 'setup');
-      expect(overlay.classList.contains('hidden')).toBe(true);
-    });
-
-    it('points button without data-points does not init', () => {
-      domHandler.init();
-      app.init.mockClear();
-      // second .points-btn has no data-points
-      const btns = document.querySelectorAll<HTMLElement>('.points-btn');
-      btns[1].click();
-      expect(app.init).not.toHaveBeenCalled();
-    });
-
     it('campaign button hides main menu and shows campaign UI', () => {
       domHandler.init();
       const mainMenu = document.getElementById('main-menu')!;

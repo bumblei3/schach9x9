@@ -16,14 +16,15 @@ export class UIEffects {
    * Start the floating pieces effect in the background
    */
   startFloatingPieces(): void {
-    const overlay = document.getElementById('points-selection-overlay');
-    if (overlay && !overlay.classList.contains('hidden')) {
-      // Clear existing pieces to prevent stacking on re-init
-      const existingPieces = document.querySelectorAll('.floating-bg-piece');
-      existingPieces.forEach(p => p.remove());
+    // Kein Gate auf ein Overlay-Element: Das fruehere
+    // `#points-selection-overlay` existiert weder im Markup noch wird es
+    // erzeugt (die Punkte-Auswahl laeuft ueber die Modus-Karten), das Gate
+    // liess den Effekt in Produktion nie laufen.
+    // Clear existing pieces to prevent stacking on re-init
+    const existingPieces = document.querySelectorAll('.floating-bg-piece');
+    existingPieces.forEach(p => p.remove());
 
-      this.createFloatingPieces(15);
-    }
+    this.createFloatingPieces(15);
   }
 
   /**
@@ -39,6 +40,9 @@ export class UIEffects {
   spawnPiece(): void {
     const piece = document.createElement('div');
     piece.className = 'floating-bg-piece';
+    // Rein dekorativ: ohne aria-hidden landen die Figuren als Body-Kinder
+    // ausserhalb jeder Landmarke (Axe `region`) und im Accessibility-Tree.
+    piece.setAttribute('aria-hidden', 'true');
     piece.textContent = this.pieces[Math.floor(Math.random() * this.pieces.length)];
 
     const size = 20 + Math.random() * 60;
