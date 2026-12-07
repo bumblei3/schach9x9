@@ -247,6 +247,100 @@ describe('PieceManager3D', () => {
     expect(shakeScreen).toHaveBeenCalledWith(3, 200);
   });
 
+  test('updateFromGameState should remove previously placed pieces', () => {
+    pieceManager.addPiece('p', 'white', 6, 4);
+    const oldPiece = pieceManager.pieces['6,4'];
+    const spy = vi.spyOn(mockSceneManager.scene, 'remove');
+
+    const mockGame = {
+      board: Array(9)
+        .fill(null)
+        .map(() => Array(9).fill(null)),
+    };
+    mockGame.board[0][0] = { type: 'r', color: 'black' };
+
+    pieceManager.updateFromGameState(mockGame as any);
+
+    expect(spy).toHaveBeenCalledWith(oldPiece);
+    expect(Object.keys(pieceManager.pieces)).toEqual(['0,0']);
+  });
+
+  test('highlightLastMove should mark from and to squares and replace old markers', () => {
+    const addSpy = vi.spyOn(mockSceneManager.scene, 'add');
+    const removeSpy = vi.spyOn(mockSceneManager.scene, 'remove');
+    const game = {
+      moveHistory: [{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }],
+    };
+
+    pieceManager.highlightLastMove(game as any);
+
+    expect(pieceManager.lastMoveHighlights).toHaveLength(2);
+    expect(pieceManager.lastMoveHighlights[0].userData).toMatchObject({
+      type: 'last-move',
+      row: 6,
+      col: 4,
+    });
+    expect(pieceManager.lastMoveHighlights[1].userData).toMatchObject({
+      type: 'last-move',
+      row: 4,
+      col: 4,
+    });
+    const firstMarkers = [...pieceManager.lastMoveHighlights];
+
+    // Zweiter Aufruf ersetzt die Marker statt sie zu stapeln.
+    pieceManager.highlightLastMove(game as any);
+    expect(removeSpy).toHaveBeenCalledWith(firstMarkers[0]);
+    expect(removeSpy).toHaveBeenCalledWith(firstMarkers[1]);
+    expect(pieceManager.lastMoveHighlights).toHaveLength(2);
+    expect(addSpy).toHaveBeenCalledTimes(4);
+
+    // Ohne Zugverlauf: alte Marker abräumen und nichts Neues setzen.
+    pieceManager.highlightLastMove({ moveHistory: [] } as any);
+    expect(pieceManager.lastMoveHighlights).toHaveLength(0);
+  });
+
+  test('updateSetupHighlights should add the white king corridor zone', () => {
+    const spy = vi.spyOn(mockSceneManager.scene, 'add');
+    const mockGame = {
+      phase: 'SETUP_WHITE_KING',
+    };
+
+    pieceManager.updateSetupHighlights(mockGame as any);
+
+    expect(spy).toHaveBeenCalled();
+    // 3 Reihen × 9 Spalten an der weißen Grundseite.
+    expect(pieceManager.highlights.length).toBe(27);
+  });
+
+  test('animateMove with capture should spawn and clean up burst particles', async () => {
+    const raSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: any) => {
+      setTimeout(cb, 0);
+      return 0;
+    });
+    pieceManager.addPiece('p', 'white', 6, 4);
+    pieceManager.addPiece('p', 'black', 4, 4);
+    const addSpy = vi.spyOn(mockSceneManager.scene, 'add');
+    const removeSpy = vi.spyOn(mockSceneManager.scene, 'remove');
+
+    const promise = pieceManager.animateMove(6, 4, 4, 4, true);
+    for (let i = 0; i < 14; i++) {
+      vi.advanceTimersByTime(100);
+    }
+    await promise;
+
+    const particles = addSpy.mock.calls
+      .map(c => c[0])
+      .filter(
+        (o: any) => o instanceof THREE.Mesh && o.geometry instanceof THREE.SphereGeometry
+      );
+    expect(particles).toHaveLength(12);
+    // Nach Ablauf der 600-ms-Animation sind die Partikel wieder aus der Szene.
+    for (const p of particles) {
+      expect(removeSpy).toHaveBeenCalledWith(p);
+    }
+    raSpy.mockRestore();
+  });
+
   test('playBattleSequence should log error on failure', async () => {
     const { logger } = await import('../../../js/logger.js');
     pieceManager.init();
