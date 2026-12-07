@@ -14,7 +14,14 @@ class SoundManager {
       const AudioContextClass =
         window.AudioContext ||
         (window as unknown as Record<string, typeof AudioContext>).webkitAudioContext;
-      this.audioContext = new AudioContextClass();
+      // Ohne WebAudio (jsdom, aeltere Embeds) bleibt der Manager stumm,
+      // statt beim ersten Soundaufruf zu werfen.
+      if (typeof AudioContextClass !== 'function') return;
+      try {
+        this.audioContext = new AudioContextClass();
+      } catch {
+        return;
+      }
     }
   }
 
@@ -553,28 +560,6 @@ class SoundManager {
 
   // --- UI Sounds ---
 
-  /** Short click for buttons and menu interactions. */
-  public playUIClick(): void {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.audioContext) return;
-
-    const osc = this.audioContext.createOscillator();
-    const gain = this.audioContext.createGain();
-    osc.connect(gain);
-    gain.connect(this.audioContext.destination);
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(600, this.audioContext.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(400, this.audioContext.currentTime + 0.06);
-
-    gain.gain.setValueAtTime(this.volume * 0.25, this.audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.06);
-
-    osc.start(this.audioContext.currentTime);
-    osc.stop(this.audioContext.currentTime + 0.07);
-  }
-
   /** Soft blip when a hint is shown. */
   public playHint(): void {
     if (!this.enabled) return;
@@ -647,7 +632,7 @@ const soundManager = new SoundManager();
 export { SoundManager, soundManager };
 
 // Sound-Preloading: Initialisiere AudioContext beim Seitenstart, um Latenz zu minimieren
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof document.addEventListener === 'function') {
   document.addEventListener('DOMContentLoaded', () => {
     // Erstes User-Interaktion-Event aktiviert AudioContext (wegen Browser-Policies)
     const unlock = () => {

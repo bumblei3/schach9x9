@@ -4,6 +4,7 @@ import { PHASES, type Game, type PieceWithMoved } from '../gameEngine.js';
 import { campaignManager } from '../campaign/CampaignManager.js';
 import { shopPieceCost } from '../campaign/pfeilschnell.js';
 import { logger } from '../logger.js';
+import { soundManager } from '../sounds.js';
 import { t } from '../i18n.js';
 import * as UI from '../ui.js';
 
@@ -143,6 +144,7 @@ export class ShopManager {
       document.querySelectorAll('.shop-item').forEach(btn => btn.classList.remove('selected'));
 
       UI.updateShopUI(this.game);
+      soundManager.playSetup();
 
       // Update 3D board if active
       if (window.battleChess3D && window.battleChess3D.enabled) {

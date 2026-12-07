@@ -156,6 +156,9 @@ describe('SoundManager', () => {
     expect(() => manager.playGameOver(true)).not.toThrow();
     expect(() => manager.playSuccess()).not.toThrow();
     expect(() => manager.playError()).not.toThrow();
+    expect(() => manager.playSetup()).not.toThrow();
+    expect(() => manager.playUndo()).not.toThrow();
+    expect(() => manager.playHint()).not.toThrow();
   });
 
   test('playback functions do nothing when disabled', () => {
@@ -165,6 +168,9 @@ describe('SoundManager', () => {
     // Should return early without creating AudioContext
     manager.playMove();
     manager.playCapture();
+    manager.playSetup();
+    manager.playUndo();
+    manager.playHint();
     expect(manager.audioContext).toBeNull();
   });
 
