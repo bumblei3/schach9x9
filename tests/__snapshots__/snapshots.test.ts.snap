@@ -599,10 +599,10 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
 
 
           <!-- Info Overlay (Log, History) -->
-          <div id="info-overlay" class="fullscreen-overlay hidden">
+          <div id="info-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
             <div class="info-content">
               <div class="menu-header">
-                <h2 data-i18n="info.title">Spielinfo</h2>
+                <h2 id="info-title" data-i18n="info.title">Spielinfo</h2>
                 <button id="info-close-btn" class="close-icon-btn">×</button>
               </div>
               <div class="info-tabs">
@@ -645,25 +645,25 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
           </div>
 
           <!-- Puzzle Menu Overlay -->
-          <div id="puzzle-menu-overlay" class="fullscreen-overlay hidden">
+          <div id="puzzle-menu-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-menu-title">
             <div class="menu-content puzzle-menu-container">
               <div class="menu-header">
-                <h2>Puzzles</h2>
+                <h2 id="puzzle-menu-title">Puzzles</h2>
                 <button id="puzzle-menu-close-btn" class="close-icon-btn">×</button>
               </div>
               <div id="puzzle-menu-filters" class="puzzle-filter-bar"></div>
               <div id="puzzle-progress" style="margin: 0.5rem 0; font-weight: bold; opacity: 0.8;"></div>
-              <div id="puzzle-menu-list" class="puzzle-grid">
+              <div id="puzzle-menu-list" class="puzzle-grid" tabindex="0" aria-label="Puzzles">
                 <!-- Puzzles injected by JS -->
               </div>
             </div>
           </div>
 
           <!-- Statistics Overlay -->
-          <div id="stats-overlay" class="fullscreen-overlay hidden">
+          <div id="stats-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
             <div class="stats-content">
               <div class="stats-header">
-                <h2 data-i18n="game.statistics">Statistiken</h2>
+                <h2 id="stats-title" data-i18n="game.statistics">Statistiken</h2>
                 <button id="stats-close-btn" class="close-icon-btn">×</button>
               </div>
               <div class="stats-grid">
@@ -696,7 +696,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
           </div>
 
           <!-- Puzzle Panel -->
-          <div id="puzzle-overlay" class="puzzle-panel hidden">
+          <div id="puzzle-overlay" class="puzzle-panel hidden" role="dialog" aria-modal="true" aria-labelledby="puzzle-title">
             <div class="puzzle-content">
               <h2 id="puzzle-title" data-i18n="modes.puzzleTitle">Puzzle Titel</h2>
               <p id="puzzle-description">Beschreibung...</p>
@@ -713,18 +713,18 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
         </div>
 
         <!-- Leaderboard Overlay -->
-        <div id="leaderboard-overlay" class="fullscreen-overlay hidden">
+        <div id="leaderboard-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
           <div class="menu-content">
             <button id="leaderboard-close-btn" class="close-icon-btn">×</button>
-            <h2 data-i18n="leaderboardEmoji">🏆 Bestenliste</h2>
+            <h2 id="leaderboard-title" data-i18n="leaderboardEmoji">🏆 Bestenliste</h2>
             <div id="leaderboard-list" style="margin-top: 1rem;"></div>
             <button id="leaderboard-clear-btn" class="btn-secondary" style="margin-top: 1rem;" data-i18n="board.reset">Zurücksetzen</button>
           </div>
         </div>
-        <div id="help-overlay" class="fullscreen-overlay hidden">
+        <div id="help-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
           <div class="info-content">
             <div class="menu-header">
-              <h2 data-i18n="menu.helpAndRules">Hilfe &amp; Regeln</h2>
+              <h2 id="help-title" data-i18n="menu.helpAndRules">Hilfe &amp; Regeln</h2>
               <button id="close-help-btn" class="close-icon-btn">×</button>
             </div>
             <div class="help-body" style="padding: 20px; overflow-y: auto; max-height: 70vh">
@@ -762,10 +762,10 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
         </div>
 
         <!-- Tutorial Overlay -->
-        <div id="tutorial-overlay" class="fullscreen-overlay hidden">
+        <div id="tutorial-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
           <div class="tutorial-content">
             <div class="menu-header">
-              <h2>Tutorial</h2>
+              <h2 id="tutorial-title">Tutorial</h2>
               <button id="tutorial-close" class="close-icon-btn">×</button>
             </div>
             <div id="tutorial-steps" class="tutorial-body">
