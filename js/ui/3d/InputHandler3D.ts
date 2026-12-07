@@ -17,6 +17,7 @@ export class InputHandler3D {
   public mouse: THREE.Vector2;
   public clickHandler: (_event: MouseEvent) => void;
   public pointerDownHandler: (_event: PointerEvent) => void;
+  public dblClickHandler: () => void;
   public enabled: boolean;
   private downX = 0;
   private downY = 0;
@@ -33,6 +34,7 @@ export class InputHandler3D {
       this.downY = e.clientY;
       this.hasDownPos = true;
     };
+    this.dblClickHandler = () => this.sceneManager.resetCamera?.();
     this.enabled = false;
   }
 
@@ -44,6 +46,7 @@ export class InputHandler3D {
         'pointerdown',
         this.pointerDownHandler
       );
+      this.sceneManager.renderer.domElement.addEventListener('dblclick', this.dblClickHandler);
     }
     this.enabled = true;
   }
@@ -56,6 +59,7 @@ export class InputHandler3D {
         'pointerdown',
         this.pointerDownHandler
       );
+      this.sceneManager.renderer.domElement.removeEventListener('dblclick', this.dblClickHandler);
     }
     this.enabled = false;
   }

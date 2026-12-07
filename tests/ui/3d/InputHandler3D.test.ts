@@ -122,6 +122,13 @@ describe('InputHandler3D', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'board3dclick' }));
   });
 
+  test('dblclick resets the camera', () => {
+    (sceneManager as any).resetCamera = vi.fn();
+    handler.enable();
+    sceneManager.renderer.domElement.dispatchEvent(new MouseEvent('dblclick'));
+    expect((sceneManager as any).resetCamera).toHaveBeenCalledTimes(1);
+  });
+
   test('dispose disables the handler', () => {
     handler.enable();
     handler.dispose();

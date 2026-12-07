@@ -155,6 +155,11 @@ describe('BattleChess3D Class', () => {
     expect(engine.renderer).toBeDefined();
   });
 
+  test('init disables camera panning so the board center stays fixed', async () => {
+    await engine.init();
+    expect(engine.controls.enablePan).toBe(false);
+  });
+
   test('should handle init failure with zero dimensions', async () => {
     Object.defineProperty(container, 'clientWidth', { value: 0 });
     const result = await engine.init();

@@ -146,6 +146,9 @@ export class SceneManager3D {
       this.controls.minDistance = 8;
       this.controls.maxDistance = 30;
       this.controls.target.set(0, 0, 0);
+      // Panning would move the target off the board center; the battle
+      // camera restore also assumes an origin target. Double-click resets.
+      this.controls.enablePan = false;
 
       // Lighting
       this.setupLighting();
@@ -320,6 +323,17 @@ export class SceneManager3D {
     const x = (col - offset) * this.squareSize;
     const z = (row - offset) * this.squareSize;
     return { x, z };
+  }
+
+  /** Restore the default white-side camera view (target origin). */
+  resetCamera(): void {
+    if (!this.camera) return;
+    this.camera.position.set(0, 12, 12);
+    this.camera.lookAt(0, 0, 0);
+    if (this.controls) {
+      this.controls.target.set(0, 0, 0);
+      this.controls.update();
+    }
   }
 
   onWindowResize(): void {
