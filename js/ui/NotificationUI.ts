@@ -48,22 +48,22 @@ export class NotificationUI {
 
     // Icons + default title based on type
     let icon = 'ℹ️';
-    let defaultTitle = 'Info';
+    let defaultTitle = t('toast.titleInfo');
     let effectiveDuration = duration;
 
     switch (type) {
       case 'success':
         icon = '✅';
-        defaultTitle = 'Erfolg';
+        defaultTitle = t('toast.titleSuccess');
         break;
       case 'error':
         icon = '❌';
-        defaultTitle = 'Fehler';
+        defaultTitle = t('toast.titleError');
         effectiveDuration = 5000;
         break;
       case 'warning':
         icon = '⚠️';
-        defaultTitle = 'Warnung';
+        defaultTitle = t('toast.titleWarning');
         break;
     }
 

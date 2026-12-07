@@ -40,6 +40,18 @@ describe('NotificationUI', () => {
     expect(toast?.querySelector('.toast-icon')?.textContent).toContain('ℹ️');
   });
 
+  it('default titles follow the active locale', async () => {
+    const { setLocale } = await import('../../js/i18n.js');
+    try {
+      setLocale('en');
+      notificationUI.show('Done', 'success');
+      const toast = document.querySelector('.toast-notification');
+      expect(toast?.querySelector('.toast-title')?.textContent).toBe('Success');
+    } finally {
+      setLocale('de');
+    }
+  });
+
   it('should escape user-supplied text (no HTML injection)', () => {
     // A message containing markup must be rendered as literal text, not parsed.
     const malicious = '<img src=x onerror=alert(1)>';

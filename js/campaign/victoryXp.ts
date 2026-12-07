@@ -1,18 +1,7 @@
 /** First clear of a chapter. Three clears reach level 3 (300 XP). */
-export const VICTORY_XP = 100;
+import { t } from '../i18n.js';
 
-const PIECE_NAMES: Record<string, string> = {
-  p: 'Bauer',
-  n: 'Springer',
-  b: 'Läufer',
-  r: 'Turm',
-  q: 'Dame',
-  k: 'König',
-  a: 'Erzbischof',
-  c: 'Kanzler',
-  e: 'Engel',
-  j: 'Nachtreiter',
-};
+export const VICTORY_XP = 100;
 
 type MovePiece = { type?: string; color?: string } | string | undefined;
 
@@ -37,6 +26,6 @@ export function victoryUnitTypes(
 }
 
 export function victoryXpLine(types: string[]): string {
-  const names = types.map(type => PIECE_NAMES[type] || type);
-  return `Mission erfüllt! +${VICTORY_XP} XP für ${names.join(', ')}.`;
+  const names = types.map(type => t(`piece.${type}` as Parameters<typeof t>[0]));
+  return t('campaign.victoryXp', { amount: VICTORY_XP, names: names.join(', ') });
 }

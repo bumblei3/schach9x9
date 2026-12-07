@@ -171,7 +171,7 @@ export async function executeMove(
     moveRecord.isEnPassant = true;
 
     game.board[capturedPawnRow][to.c] = null;
-    game.log('En Passant geschlagen!');
+    game.log(t('log.enPassantCaptured'));
   }
 
   // Update 50-move rule clock
@@ -245,12 +245,12 @@ export async function executeMove(
     campaignManager.addUnitXp(piece.type, xpAmount);
     const newLevel = campaignManager.getUnitXp(piece.type).level;
 
-    notificationUI.show(xpNotice(piece.type, xpAmount, talents), 'success', 'Erfahrung');
+    notificationUI.show(xpNotice(piece.type, xpAmount, talents), 'success', t('xp.title'));
     if (newLevel > oldLevel) {
       notificationUI.show(
-        `LEVEL UP! ${pieceNominative(piece.type)} ist jetzt Stufe ${newLevel}!`,
+        t('xp.levelUp', { piece: pieceNominative(piece.type), level: newLevel }),
         'success',
-        'Aufstieg',
+        t('xp.levelUpTitle'),
         5000
       );
     }
@@ -558,7 +558,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
     UI.renderBoard(game);
     UI.updateStatus(game);
     const winner = t(opponentColor === 'white' ? 'game.sideBlack' : 'game.sideWhite');
-    game.log(`SCHACHMATT! ${winner} gewinnt!`);
+    game.log(t('log.checkmateWin', { side: winner }));
 
     UI.animateCheckmate(game, opponentColor);
 

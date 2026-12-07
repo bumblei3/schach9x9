@@ -1154,7 +1154,7 @@ export class GameController {
             );
           }
 
-          notificationUI.show(`Tipp: ${explanation}`, 'success', 'Tutor', 5000);
+          notificationUI.show(t('toast.tip', { explanation }), 'success', 'Tutor', 5000);
         } else {
           notificationUI.show(t('toast.tutorNoClearAdvice'), 'info');
         }
@@ -1375,21 +1375,21 @@ export class GameController {
           for (const type of types) {
             campaignManager.addUnitXp(type, VICTORY_XP);
           }
-          notificationUI.show(victoryXpLine(types), 'success', 'Erfahrung');
+          notificationUI.show(victoryXpLine(types), 'success', t('xp.title'));
         }
 
         const rewardsAfter = campaignManager.getUnlockedRewards();
         const newRewards = rewardsAfter.filter((r: string) => !rewardsBefore.includes(r));
 
         // Feedback: Level Complete Toast
-        notificationUI.show(`Level "${levelBefore.title}" abgeschlossen!`, 'success');
+        notificationUI.show(t('campaign.levelCompleted', { title: levelBefore.title }), 'success');
 
         // Feedback: Reward Unlocked Toasts
         newRewards.forEach((rewardId: string) => {
           notificationUI.show(
-            `Belohnung freigeschaltet: ${rewardId.toUpperCase()}!`,
+            t('campaign.rewardUnlocked', { reward: rewardId.toUpperCase() }),
             'success',
-            'Neue Belohnung'
+            t('campaign.newRewardTitle')
           );
         });
 
