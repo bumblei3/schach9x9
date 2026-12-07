@@ -14,7 +14,7 @@ import { describe, test, expect, beforeEach, vi } from 'vitest';
 vi.mock('../../js/tutor/PostGameAnalyzer.js', () => ({
   analyzeGame: vi.fn(),
   classifyMove: vi.fn(),
-  QUALITY_METADATA: {},
+  QUALITY_METADATA: { book: { symbol: 'B' } },
   qualityLabel: (q: string) => q,
 }));
 
@@ -224,5 +224,54 @@ describe('AnalysisUI: top-move click', () => {
     } finally {
       logSpy.mockRestore();
     }
+  });
+});
+
+describe('AnalysisUI-Replay: close button, cache hit and existing board', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    REPLAY_IDS.forEach(el);
+  });
+
+  test('close button exits the replay', () => {
+    const game = makeGame();
+    const ui = new AnalysisUI({ game } as never);
+    ui.enterReplayMode();
+
+    document.getElementById('replay-close-btn')!.click();
+
+    expect(document.getElementById('replay-overlay')!.classList.contains('hidden')).toBe(true);
+    expect(game.replayMode).toBe(false);
+  });
+
+  test('shows the cached better-move notation when a classification exists', () => {
+    const game = makeGame();
+    (game.moveHistory as any)[0] = { ...game.moveHistory[0], classification: 'book' };
+    const ui = new AnalysisUI({ game } as never);
+
+    ui.enterReplayMode();
+
+    const better = document.getElementById('replay-better-content')!;
+    expect(better.textContent).toContain('B');
+    expect(better.classList.contains('empty')).toBe(false);
+  });
+
+  test('renderReplayBoard moves a pre-existing #board instead of cloning', () => {
+    document
+      .getElementById('replay-board')!
+      .insertAdjacentHTML('beforeend', '<div id="board"><div class="cell"></div></div>');
+    const game = makeGame();
+    const ui = new AnalysisUI({ game } as never);
+
+    ui.enterReplayMode();
+
+    const replayBoard = document.getElementById('replay-board')!;
+    expect(replayBoard.querySelector('#board')).not.toBeNull();
+    expect(replayBoard.querySelectorAll('.cell').length).toBe(1);
+
+    // Position jenseits der Historie: lastMove wird gelöscht statt gesetzt.
+    (ui as any).replayPosition = 99;
+    (ui as any).renderReplayBoard(game.moveHistory[0]);
+    expect((game as any).lastMove).toBeNull();
   });
 });
