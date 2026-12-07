@@ -12,16 +12,10 @@
 /* Layout: Header, Game Area, Player Info */
 @import './css/layout.css';
 
-/* Board: Chess board, cells, pieces */
-@import './css/board.css';
-
 /* Components: Buttons, Modals, Overlays */
 @import './css/components.css';
 
-/* Animations: Keyframes & Transitions */
-@import './css/animations.css';
-
-/* Shop, Analyse, Debug und Premium liegen in css/views.css — die wird aus
+/* Shop, Analyse, Debug, Premium, Board und Animations liegen in css/views.css — die wird aus
    js/main.ts nachgeladen und blockiert den ersten Paint deshalb nicht. */
 
 /* ===========================================
