@@ -39,12 +39,14 @@ const { OpeningBookUI } = await import('../../js/ui/OpeningBookUI.js');
 
 const PANEL_HTML = `
   <div id="opening-book-panel" class="hidden">
-    <div id="current-opening-name"></div>
-    <div id="current-opening-eco"></div>
-    <div id="current-opening-category"></div>
-    <div id="current-opening-stats"></div>
-    <div id="current-opening-moves"></div>
-    <div id="current-opening-description"></div>
+    <div id="current-opening-display" class="current-opening-section hidden">
+      <div id="current-opening-name"></div>
+      <div id="current-opening-eco"></div>
+      <div id="current-opening-category"></div>
+      <div id="current-opening-stats"></div>
+      <div id="current-opening-moves"></div>
+      <div id="current-opening-description"></div>
+    </div>
     <div id="book-moves-list"></div>
     <div id="top-openings-list"></div>
     <div id="opening-search-results"></div>
@@ -107,20 +109,29 @@ describe('OpeningBookUI', () => {
     expect(ui.visible).toBe(false);
   });
 
-  test('updateCurrentOpening hides when phase is not PLAY', () => {
+  test('updateCurrentOpening hides the section (not the panel) when phase is not PLAY', () => {
+    ui.show();
     const game = makeGame({ phase: 'SETUP' });
     ui.setGame(game as any);
     ui.updateCurrentOpening();
-    expect(ui.visible).toBe(false);
+    expect(ui.visible).toBe(true);
     const panel = document.getElementById('opening-book-panel')!;
-    expect(panel.classList.contains('hidden')).toBe(true);
+    expect(panel.classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('current-opening-display')!.classList.contains('hidden')).toBe(
+      true
+    );
   });
 
-  test('updateCurrentOpening renders the matched opening', () => {
+  test('updateCurrentOpening renders the matched opening into the visible section', () => {
     const game = makeGame({ turn: 'white' });
     ui.setGame(game as any);
     ui.updateCurrentOpening();
-    expect(ui.visible).toBe(true);
+    const section = document.getElementById('current-opening-display')!;
+    expect(section.classList.contains('hidden')).toBe(false);
+    // Panel visibility is owned by show()/hide()/toggle(): a matched opening
+    // must not pop the whole panel open on its own.
+    expect(ui.visible).toBe(false);
+    expect(document.getElementById('opening-book-panel')!.classList.contains('hidden')).toBe(true);
     expect(document.getElementById('current-opening-name')!.textContent).toBe('Test Eröffnung');
     expect(document.getElementById('current-opening-eco')!.textContent).toContain('T00');
     expect(document.getElementById('current-opening-category')!.textContent).toBe('Test Category');
@@ -160,14 +171,19 @@ describe('OpeningBookUI', () => {
     expect(document.getElementById('current-opening-description')!.querySelector('script')).toBeNull();
   });
 
-  test('updateCurrentOpening hides when no opening matches', async () => {
+  test('updateCurrentOpening hides the section (not the panel) when no opening matches', async () => {
     // Force a non-matching hash by overriding the mocked getBoardHash.
     const { getBoardHash } = await import('../../js/move/MoveValidator.js');
     (getBoardHash as any).mockReturnValue('UNKNOWN_HASH');
+    ui.show();
     const game = makeGame({ turn: 'white' });
     ui.setGame(game as any);
     ui.updateCurrentOpening();
-    expect(ui.visible).toBe(false);
+    expect(ui.visible).toBe(true);
+    expect(document.getElementById('opening-book-panel')!.classList.contains('hidden')).toBe(false);
+    expect(document.getElementById('current-opening-display')!.classList.contains('hidden')).toBe(
+      true
+    );
   });
 
   test('handleSearch filters openings by query', () => {

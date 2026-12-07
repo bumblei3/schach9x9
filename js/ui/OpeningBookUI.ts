@@ -20,6 +20,7 @@ import { t } from '../i18n.js';
 
 interface OpeningBookUIElements {
   container: HTMLElement | null;
+  currentSection: HTMLElement | null;
   currentOpening: HTMLElement | null;
   currentEco: HTMLElement | null;
   currentCategory: HTMLElement | null;
@@ -67,6 +68,7 @@ export class OpeningBookUI {
   private game: Game | null = null;
   private elements: OpeningBookUIElements = {
     container: null,
+    currentSection: null,
     currentOpening: null,
     currentEco: null,
     currentCategory: null,
@@ -93,6 +95,7 @@ export class OpeningBookUI {
   private cacheElements(): void {
     this.elements = {
       container: document.getElementById('opening-book-panel'),
+      currentSection: document.getElementById('current-opening-display'),
       currentOpening: document.getElementById('current-opening-name'),
       currentEco: document.getElementById('current-opening-eco'),
       currentCategory: document.getElementById('current-opening-category'),
@@ -187,19 +190,17 @@ export class OpeningBookUI {
       this.elements.currentDescription.textContent = entry.description;
     }
 
-    // Show the container
-    this.elements.container?.classList.remove('hidden');
-    this.isVisible = true;
+    // Show the current-opening section. Panel visibility is owned by
+    // show()/hide()/toggle() — a matched opening must not pop the whole
+    // panel open, and its absence must not close a panel the user opened.
+    this.elements.currentSection?.classList.remove('hidden');
 
     // Update book moves from OpeningBook
     this.updateBookMoves();
   }
 
   private hideCurrentOpening(): void {
-    if (this.elements.container) {
-      this.elements.container.classList.add('hidden');
-    }
-    this.isVisible = false;
+    this.elements.currentSection?.classList.add('hidden');
   }
 
   private updateBookMoves(): void {
