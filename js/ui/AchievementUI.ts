@@ -130,13 +130,16 @@ function initializeAchievementsUI(): void {
     modal = document.createElement('div');
     modal.id = 'achievements-modal';
     modal.className = 'modal hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'achievements-title');
     modal.innerHTML = `
       <div class="modal-content">
         <div class="modal-header">
-          <h2>🏆 ${t('achievements.title')}</h2>
+          <h2 id="achievements-title">🏆 ${t('achievements.title')}</h2>
           <button class="modal-close" id="achievements-close-btn" aria-label="${t('board.close')}">&times;</button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" tabindex="0">
           <div id="achievements-stats" class="achievements-stats"></div>
           <div id="achievements-container" class="achievements-grid"></div>
         </div>

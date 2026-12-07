@@ -258,11 +258,9 @@ test.describe('A11y @a11y', () => {
     await startClassic(page);
     await page.locator('.cell[data-r="7"][data-c="4"]').click();
     await page.locator('.cell[data-r="5"][data-c="4"]').click();
-    await page.waitForFunction(
-      () =>
-        ((window as any).game?.moveHistory?.length ?? 0) >= 2,
-      { timeout: 30000 }
-    );
+    await page.waitForFunction(() => ((window as any).game?.moveHistory?.length ?? 0) >= 2, {
+      timeout: 30000,
+    });
     await page.evaluate(() => {
       const app = (window as any).app;
       app.gameController.resign('white');
@@ -288,6 +286,47 @@ test.describe('A11y @a11y', () => {
     await expect(page.locator('#modal-title')).toHaveText(/Remis anbieten/);
     await page.locator('#modal-actions .btn-primary').click();
     await expect(page.locator('#draw-offer-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('3D-Ansicht', async ({ page }) => {
+    test.setTimeout(90_000);
+    await startClassic(page);
+    await domClick(page, '#action-more-btn');
+    await domClick(page, '#toggle-3d-btn');
+    const container = page.locator('#battle-chess-3d-container');
+    await expect(container).toHaveClass(/active/);
+    await expect(container.locator('canvas')).toBeVisible({ timeout: 20000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Kampagnen-Shop', async ({ page }) => {
+    await page.locator('#campaign-start-btn').click();
+    await expect(page.locator('#campaign-overlay')).toBeVisible({ timeout: 10000 });
+    await page.locator('#campaign-shop-toggle').click();
+    await expect(page.locator('#campaign-shop-view')).not.toHaveClass(/hidden/);
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Kampagnen-Armee', async ({ page }) => {
+    await page.locator('#campaign-start-btn').click();
+    await expect(page.locator('#campaign-overlay')).toBeVisible({ timeout: 10000 });
+    await page.locator('#campaign-army-toggle').click();
+    await expect(page.locator('#campaign-army-view')).not.toHaveClass(/hidden/);
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Erfolge-Modal', async ({ page }) => {
+    await page.locator('#achievements-menu-btn').click();
+    await expect(page.locator('#achievements-modal')).toBeVisible({ timeout: 10000 });
 
     const v = await scan(page);
     expect(v, format(v)).toEqual([]);
