@@ -6,6 +6,7 @@ import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { ShopManager } from '../../js/shop/ShopManager.js';
 import { PHASES } from '../../js/gameEngine.js';
 import { campaignManager } from '../../js/campaign/CampaignManager.js';
+import { setLocale } from '../../js/i18n.js';
 
 // Mock UI module
 vi.mock('../../js/ui.js', () => ({
@@ -63,6 +64,18 @@ describe('ShopManager', () => {
       const btn = document.querySelector('.shop-item[data-piece="n"]');
       expect(btn?.classList.contains('selected')).toBe(true);
       expect(document.getElementById('selected-piece-display')?.innerHTML).toContain('Springer');
+    });
+
+    test('selected display follows the locale (en)', () => {
+      setLocale('en');
+      try {
+        shopManager.selectShopPiece('n'); // Knight cost 3
+        const html = document.getElementById('selected-piece-display')?.innerHTML ?? '';
+        expect(html).toContain('Knight');
+        expect(html).not.toContain('Springer');
+      } finally {
+        setLocale('de');
+      }
     });
 
     test('should not select piece if not affordable', () => {
@@ -180,6 +193,29 @@ describe('ShopManager', () => {
         expect.stringContaining('upgrade-options'),
         expect.any(Array)
       );
+    });
+
+    test('upgrade modal follows the locale (en)', async () => {
+      const { showModal } = await import('../../js/ui.js');
+      mockGame.board[6][4] = { type: 'p', color: 'white' };
+      mockGame.points = 1; // Knight upgrade costs 2 -> too expensive
+      setLocale('en');
+      try {
+        shopManager.showUpgradeOptions(6, 4);
+        const call = vi.mocked(showModal).mock.calls.at(-1);
+        expect(call).toBeDefined();
+        const [title, content] = call as unknown as [string, string];
+        expect(title).toContain('Upgrade for Pawn');
+        expect(content).toContain('Knight');
+        expect(content).toContain('Upgrade cost: 2 pts');
+        expect(content).toContain('Too expensive');
+        expect(content).not.toContain('Bauer');
+        expect(content).not.toContain('Springer');
+        expect(content).not.toContain('Upgrade-Kosten');
+        expect(content).not.toContain('Zu teuer');
+      } finally {
+        setLocale('de');
+      }
     });
 
     test('should log if no upgrades available', () => {
