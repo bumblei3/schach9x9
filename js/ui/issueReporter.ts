@@ -329,10 +329,11 @@ function errorLines(errors: string[]): string[] {
 }
 
 function clean(value: string): string {
-  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
+  return (value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
 }
 
 function clip(value: string, max: number): string {
+  if (!value) return '';
   if (value.length <= max) return value;
   return value.slice(0, max - 1) + '…';
 }
