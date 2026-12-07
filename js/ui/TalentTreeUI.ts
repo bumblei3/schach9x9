@@ -63,7 +63,7 @@ export class TalentTreeUI {
            <!-- Tree nodes go here -->
         </div>
         <div class="talent-info-panel" id="talent-info">
-            <div style="text-align: center; color: var(--text-muted); padding-top: 30px;">Wähle ein Talent aus, um Details zu sehen.</div>
+            <div style="text-align: center; color: var(--text-muted); padding-top: 30px;">${t('campaign.selectTalentHint')}</div>
         </div>
       </div>
     `;

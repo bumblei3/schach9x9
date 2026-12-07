@@ -11,6 +11,8 @@
  * For 9x9: Extended with custom opening patterns
  */
 
+import { t, type I18nKey } from '../i18n.js';
+
 export interface OpeningEntry {
   name: string;
   eco: string;
@@ -477,6 +479,122 @@ export const OPENING_DATABASE: Record<string, OpeningEntry> = {
 };
 
 /**
+ * Zuordnung Eröffnungsname → i18n-Schlüssel. Übersetzt wird erst beim Rendern;
+ * die Datenbank selbst bleibt unangetastet (deutsche Quelltexte als Fallback).
+ */
+const OPENING_I18N_KEYS: Record<string, { name: I18nKey; description: I18nKey }> = {
+  Grundstellung: { name: 'opening.start.name', description: 'opening.start.description' },
+  'Italienische Partie': {
+    name: 'opening.italian.name',
+    description: 'opening.italian.description',
+  },
+  'Giuoco Piano': {
+    name: 'opening.giuoco-piano.name',
+    description: 'opening.giuoco-piano.description',
+  },
+  'Evans-Gambit': {
+    name: 'opening.evans-gambit.name',
+    description: 'opening.evans-gambit.description',
+  },
+  Zweispringerspiel: {
+    name: 'opening.two-knights.name',
+    description: 'opening.two-knights.description',
+  },
+  'Spanische Partie (Ruy Lopez)': {
+    name: 'opening.spanish.name',
+    description: 'opening.spanish.description',
+  },
+  'Berliner Verteidigung': {
+    name: 'opening.berlin.name',
+    description: 'opening.berlin.description',
+  },
+  'Schottische Partie': {
+    name: 'opening.scottish.name',
+    description: 'opening.scottish.description',
+  },
+  Vierspringerspiel: {
+    name: 'opening.four-knights.name',
+    description: 'opening.four-knights.description',
+  },
+  Königsgambit: {
+    name: 'opening.kings-gambit.name',
+    description: 'opening.kings-gambit.description',
+  },
+  'Wiener Partie': { name: 'opening.vienna.name', description: 'opening.vienna.description' },
+  'Sizilianische Verteidigung': {
+    name: 'opening.sicilian.name',
+    description: 'opening.sicilian.description',
+  },
+  'Najdorf-Variante': { name: 'opening.najdorf.name', description: 'opening.najdorf.description' },
+  Drachenvariante: { name: 'opening.dragon.name', description: 'opening.dragon.description' },
+  'Französische Verteidigung': {
+    name: 'opening.french.name',
+    description: 'opening.french.description',
+  },
+  'Winawer-Variante': { name: 'opening.winawer.name', description: 'opening.winawer.description' },
+  'Caro-Kann-Verteidigung': {
+    name: 'opening.caro-kann.name',
+    description: 'opening.caro-kann.description',
+  },
+  'Pirc-Verteidigung': { name: 'opening.pirc.name', description: 'opening.pirc.description' },
+  'Abgelehntes Damengambit': {
+    name: 'opening.queens-gambit-declined.name',
+    description: 'opening.queens-gambit-declined.description',
+  },
+  'Angenommenes Damengambit': {
+    name: 'opening.queens-gambit-accepted.name',
+    description: 'opening.queens-gambit-accepted.description',
+  },
+  'Slawische Verteidigung': { name: 'opening.slav.name', description: 'opening.slav.description' },
+  Halbslawisch: { name: 'opening.semi-slav.name', description: 'opening.semi-slav.description' },
+  'Nimzo-Indisch': {
+    name: 'opening.nimzo-indian.name',
+    description: 'opening.nimzo-indian.description',
+  },
+  Königsindisch: {
+    name: 'opening.kings-indian.name',
+    description: 'opening.kings-indian.description',
+  },
+  'Grünfeld-Verteidigung': {
+    name: 'opening.grunfeld.name',
+    description: 'opening.grunfeld.description',
+  },
+  'Englische Eröffnung': {
+    name: 'opening.english.name',
+    description: 'opening.english.description',
+  },
+  Retieröffnung: { name: 'opening.reti.name', description: 'opening.reti.description' },
+  'Symmetrische Aufstellung (9x9)': {
+    name: 'opening.symmetrical-9x9.name',
+    description: 'opening.symmetrical-9x9.description',
+  },
+  'Offensive Formation (9x9)': {
+    name: 'opening.offensive-9x9.name',
+    description: 'opening.offensive-9x9.description',
+  },
+  'Defensive Formation (9x9)': {
+    name: 'opening.defensive-9x9.name',
+    description: 'opening.defensive-9x9.description',
+  },
+  'Flügel-Angriff (9x9)': {
+    name: 'opening.wing-attack-9x9.name',
+    description: 'opening.wing-attack-9x9.description',
+  },
+};
+
+/** Übersetzter Eröffnungsname (Fallback: deutscher Quelltext). */
+export function openingEntryName(entry: OpeningEntry): string {
+  const e = OPENING_I18N_KEYS[entry.name];
+  return e ? t(e.name) : entry.name;
+}
+
+/** Übersetzte Eröffnungsbeschreibung (Fallback: deutscher Quelltext). */
+export function openingEntryDescription(entry: OpeningEntry): string {
+  const e = OPENING_I18N_KEYS[entry.name];
+  return e ? t(e.description) : entry.description;
+}
+
+/**
  * Gets the opening entry for the current board hash.
  * @param {string} hash - The board hash
  * @returns {OpeningEntry|null} The opening entry or null if unknown
@@ -502,7 +620,7 @@ export function getOpeningEntry(hash: string): OpeningEntry | null {
  */
 export function getOpeningName(hash: string): string | null {
   const entry = getOpeningEntry(hash);
-  return entry?.name || null;
+  return entry ? openingEntryName(entry) : null;
 }
 
 /**
@@ -515,6 +633,7 @@ export function searchOpenings(query: string): OpeningEntry[] {
   return Object.values(OPENING_DATABASE).filter(
     entry =>
       entry.name.toLowerCase().includes(lowerQuery) ||
+      openingEntryName(entry).toLowerCase().includes(lowerQuery) ||
       entry.eco.toLowerCase().includes(lowerQuery) ||
       entry.category.toLowerCase().includes(lowerQuery)
   );

@@ -8,6 +8,8 @@
 import {
   getOpeningEntry,
   getOpeningsByCategory,
+  openingEntryDescription,
+  openingEntryName,
   getTopOpenings,
   searchOpenings,
   OPENING_DATABASE,
@@ -20,6 +22,7 @@ import { t } from '../i18n.js';
 
 interface OpeningBookUIElements {
   container: HTMLElement | null;
+  currentSection: HTMLElement | null;
   currentOpening: HTMLElement | null;
   currentEco: HTMLElement | null;
   currentCategory: HTMLElement | null;
@@ -67,6 +70,7 @@ export class OpeningBookUI {
   private game: Game | null = null;
   private elements: OpeningBookUIElements = {
     container: null,
+    currentSection: null,
     currentOpening: null,
     currentEco: null,
     currentCategory: null,
@@ -93,6 +97,7 @@ export class OpeningBookUI {
   private cacheElements(): void {
     this.elements = {
       container: document.getElementById('opening-book-panel'),
+      currentSection: document.getElementById('current-opening-display'),
       currentOpening: document.getElementById('current-opening-name'),
       currentEco: document.getElementById('current-opening-eco'),
       currentCategory: document.getElementById('current-opening-category'),
@@ -150,8 +155,8 @@ export class OpeningBookUI {
   private showCurrentOpening(entry: OpeningEntry): void {
     if (!this.elements.currentOpening) return;
 
-    this.elements.currentOpening.textContent = entry.name;
-    this.elements.currentOpening.title = entry.description;
+    this.elements.currentOpening.textContent = openingEntryName(entry);
+    this.elements.currentOpening.title = openingEntryDescription(entry);
 
     if (this.elements.currentEco) {
       this.elements.currentEco.textContent = `ECO: ${entry.eco}`;
@@ -184,22 +189,20 @@ export class OpeningBookUI {
       });
     }
     if (this.elements.currentDescription) {
-      this.elements.currentDescription.textContent = entry.description;
+      this.elements.currentDescription.textContent = openingEntryDescription(entry);
     }
 
-    // Show the container
-    this.elements.container?.classList.remove('hidden');
-    this.isVisible = true;
+    // Show the current-opening section. Panel visibility is owned by
+    // show()/hide()/toggle() — a matched opening must not pop the whole
+    // panel open, and its absence must not close a panel the user opened.
+    this.elements.currentSection?.classList.remove('hidden');
 
     // Update book moves from OpeningBook
     this.updateBookMoves();
   }
 
   private hideCurrentOpening(): void {
-    if (this.elements.container) {
-      this.elements.container.classList.add('hidden');
-    }
-    this.isVisible = false;
+    this.elements.currentSection?.classList.add('hidden');
   }
 
   private updateBookMoves(): void {
@@ -297,7 +300,7 @@ export class OpeningBookUI {
       el('div', {
         className: 'opening-entry-header',
         children: [
-          el('span', { className: 'opening-name', text: entry.name }),
+          el('span', { className: 'opening-name', text: openingEntryName(entry) }),
           el('span', { className: 'opening-eco', text: entry.eco }),
         ],
       })
@@ -339,7 +342,7 @@ export class OpeningBookUI {
       root.appendChild(
         el('div', {
           className: 'opening-description',
-          text: entry.description,
+          text: openingEntryDescription(entry),
         })
       );
     }

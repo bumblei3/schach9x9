@@ -6,7 +6,11 @@ import { PHASES } from '../../config.js';
 import * as UI from '../../ui.js';
 import { logger } from '../../logger.js';
 import { campaignManager } from '../../campaign/CampaignManager.js';
-import { campaignLevelDescription, campaignLevelTitle } from '../../campaign/campaignData.js';
+import {
+  campaignLevelDescription,
+  campaignOpponentName,
+  campaignLevelTitle,
+} from '../../campaign/campaignData.js';
 import { t } from '../../i18n.js';
 import { BoardFactory } from '../../campaign/BoardFactory.js';
 import { SetupModeStrategy } from './SetupMode.js'; // Re-use setup logic if possible or composition
@@ -122,7 +126,7 @@ export class CampaignModeStrategy implements GameModeStrategy {
     // Update Opponent Name in UI
     const opponentNameEl = document.getElementById('opponent-name');
     if (opponentNameEl && level.opponentName) {
-      opponentNameEl.textContent = level.opponentName;
+      opponentNameEl.textContent = campaignOpponentName(level);
     }
   }
 

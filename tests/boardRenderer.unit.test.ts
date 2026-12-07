@@ -1,6 +1,7 @@
 import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest';
 import * as BoardRenderer from '../js/ui/BoardRenderer.js';
 import { campaignManager } from '../js/campaign/CampaignManager.js';
+import { setLocale } from '../js/i18n.js';
 import { particleSystem } from '../js/effects.js';
 
 // Mock dependencies
@@ -255,6 +256,23 @@ describe('BoardRenderer Full Coverage', () => {
     expect(blackQueen.getAttribute('aria-label')).toBe('e9: schwarze Dame');
 
     unlocked.mockRestore();
+  });
+
+  test('cell aria-labels follow the active locale', () => {
+    try {
+      setLocale('en');
+      game.board[7][4] = { type: 'p', color: 'white' };
+      game.board[0][4] = { type: 'q', color: 'black' };
+
+      BoardRenderer.renderBoard(game);
+
+      const whitePawn = document.querySelector('.cell[data-r="7"][data-c="4"]') as HTMLElement;
+      const blackQueen = document.querySelector('.cell[data-r="0"][data-c="4"]') as HTMLElement;
+      expect(whitePawn.getAttribute('aria-label')).toBe('e2: white Pawn');
+      expect(blackQueen.getAttribute('aria-label')).toBe('e9: black Queen');
+    } finally {
+      setLocale('de');
+    }
   });
 
   test('renderBoard highlights', () => {

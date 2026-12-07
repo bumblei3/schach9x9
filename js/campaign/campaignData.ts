@@ -175,6 +175,49 @@ export function campaignLevelDescription(level: Level): string {
   return entry ? t(entry.description) : level.description;
 }
 
+/**
+ * Zuordnung Level-ID → Gegnernamen-Schlüssel. Übersetzt wird erst beim
+ * Rendern; die Datenfelder bleiben unangetastet.
+ */
+const OPPONENT_I18N_KEYS: Record<string, I18nKey> = {
+  peasant_revolt: 'campaign.opponent.peasant_revolt',
+  bandit_ambush: 'campaign.opponent.bandit_ambush',
+  skirmish_bridge: 'campaign.opponent.skirmish_bridge',
+  boss_1: 'campaign.opponent.boss_1',
+  knight_mission: 'campaign.opponent.knight_mission',
+  final_battle: 'campaign.opponent.final_battle',
+  endgame_rook: 'campaign.opponent.endgame_rook',
+  endgame_queen: 'campaign.opponent.endgame_queen',
+  endgame_pawn: 'campaign.opponent.endgame_pawn',
+  endgame_bishops: 'campaign.opponent.endgame_bishops',
+  endgame_exchange: 'campaign.opponent.endgame_exchange',
+  archbishop_gabel: 'campaign.opponent.archbishop_gabel',
+  chancellor_xray: 'campaign.opponent.chancellor_xray',
+  angel_vs_queen: 'campaign.opponent.angel_vs_queen',
+  nightrider_lines: 'campaign.opponent.nightrider_lines',
+  fairy_battle: 'campaign.opponent.fairy_battle',
+  boss_emperor_return: 'campaign.opponent.boss_emperor_return',
+  archbishop_solo: 'campaign.opponent.archbishop_solo',
+  chancellor_lines: 'campaign.opponent.chancellor_lines',
+  angel_storm: 'campaign.opponent.angel_storm',
+  nightrider_speed: 'campaign.opponent.nightrider_speed',
+  fairy_synergy: 'campaign.opponent.fairy_synergy',
+  fairy_master: 'campaign.opponent.fairy_master',
+  archbishop_fork: 'campaign.opponent.archbishop_fork',
+  chancellor_xray_2: 'campaign.opponent.chancellor_xray_2',
+  angel_battery: 'campaign.opponent.angel_battery',
+  nightrider_fork: 'campaign.opponent.nightrider_fork',
+  archbishop_chancellor_duo: 'campaign.opponent.archbishop_chancellor_duo',
+  angel_endgame: 'campaign.opponent.angel_endgame',
+  fairy_sacrifice: 'campaign.opponent.fairy_sacrifice',
+};
+
+/** Übersetzter Gegnername (Fallback: deutscher Quelltext). */
+export function campaignOpponentName(level: Level): string {
+  const key = OPPONENT_I18N_KEYS[level.id];
+  return key ? t(key) : (level.opponentName ?? '');
+}
+
 const CAMPAIGN_LEVELS_BASE: Level[] = [
   {
     id: 'peasant_revolt',

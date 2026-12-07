@@ -208,6 +208,11 @@ export class BattleChess3D {
     this.pieceManager.highlightMoves(moves);
   }
 
+  /** Mirror the current selection + legal-move hints into the 3D scene. */
+  public syncSelection(game: Game): void {
+    this.pieceManager.syncSelectionFromGame(game);
+  }
+
   /**
    * Clear move highlights
    */

@@ -49,7 +49,7 @@ export async function renderReplayGifBytes(game: GameLike): Promise<Uint8Array> 
   canvas.height = canvasSize;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Canvas nicht verfügbar');
+    throw new Error(t('error.canvasUnavailable'));
   }
 
   const gif = GIFEncoder();
@@ -117,5 +117,5 @@ export async function exportReplayGIF(game: GameLike): Promise<void> {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  notificationUI.show('GIF exportiert!', 'success');
+  notificationUI.show(t('toast.gifExported'), 'success');
 }

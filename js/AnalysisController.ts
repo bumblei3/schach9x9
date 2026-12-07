@@ -143,9 +143,7 @@ export class AnalysisController {
     UI.renderBoard(this.game);
     UI.renderEvalGraph(this.game);
 
-    const message = restore
-      ? '🔍 Analyse-Modus beendet. Position wiederhergestellt.'
-      : '🔍 Analyse-Modus beendet. Aktuelle Position behalten.';
+    const message = t(restore ? 'log.analysisModeEndedRestored' : 'log.analysisModeEndedKept');
     this.game.log(message);
 
     return true;
@@ -165,9 +163,9 @@ export class AnalysisController {
 
     if (this.game.continuousAnalysis && this.game.analysisMode) {
       this.requestPositionAnalysis();
-      this.game.log('🔄 Kontinuierliche Analyse aktiviert.');
+      this.game.log(t('log.continuousAnalysisOn'));
     } else {
-      this.game.log('⏸️ Kontinuierliche Analyse deaktiviert.');
+      this.game.log(t('log.continuousAnalysisOff'));
     }
   }
 

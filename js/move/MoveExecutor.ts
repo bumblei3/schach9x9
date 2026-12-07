@@ -171,7 +171,7 @@ export async function executeMove(
     moveRecord.isEnPassant = true;
 
     game.board[capturedPawnRow][to.c] = null;
-    game.log('En Passant geschlagen!');
+    game.log(t('log.enPassantCaptured'));
   }
 
   // Update 50-move rule clock
@@ -245,12 +245,12 @@ export async function executeMove(
     campaignManager.addUnitXp(piece.type, xpAmount);
     const newLevel = campaignManager.getUnitXp(piece.type).level;
 
-    notificationUI.show(xpNotice(piece.type, xpAmount, talents), 'success', 'Erfahrung');
+    notificationUI.show(xpNotice(piece.type, xpAmount, talents), 'success', t('xp.title'));
     if (newLevel > oldLevel) {
       notificationUI.show(
-        `LEVEL UP! ${pieceNominative(piece.type)} ist jetzt Stufe ${newLevel}!`,
+        t('xp.levelUp', { piece: pieceNominative(piece.type), level: newLevel }),
         'success',
-        'Aufstieg',
+        t('xp.levelUpTitle'),
         5000
       );
     }
@@ -431,7 +431,7 @@ async function completeMoveExecution(
     UI.renderBoard(game);
     UI.updateStatus(game);
 
-    game.log('Unentschieden durch unzureichendes Material.');
+    game.log(t('log.drawInsufficientMaterial'));
     const overlay = document.getElementById('game-over-overlay');
     const winnerText = document.getElementById('winner-text');
     if (winnerText) winnerText.textContent = t('game.endDrawInsufficient');
@@ -544,6 +544,13 @@ export function finishMove(game: Game, lastTo?: Square): void {
       const defenderData = (targetPiece || lastMove.specialMove?.capturedPawn || null) as Piece;
       window.battleChess3D.playBattleSequence(attackerData, defenderData, from, to).then(() => {
         window.battleChess3D!.removePiece(to.r, to.c);
+        // En passant: the captured pawn stands beside the landing square.
+        if (lastMove.specialMove?.type === 'enPassant') {
+          const epSquare = lastMove.specialMove.capturedPawnPos;
+          if (epSquare) {
+            window.battleChess3D!.removePiece(epSquare.r, epSquare.c);
+          }
+        }
         window.battleChess3D!.animateMove(from.r, from.c, to.r, to.c);
       });
     } else {
@@ -558,7 +565,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
     UI.renderBoard(game);
     UI.updateStatus(game);
     const winner = t(opponentColor === 'white' ? 'game.sideBlack' : 'game.sideWhite');
-    game.log(`SCHACHMATT! ${winner} gewinnt!`);
+    game.log(t('log.checkmateWin', { side: winner }));
 
     UI.animateCheckmate(game, opponentColor);
 

@@ -944,7 +944,10 @@ export async function checkBlunder(
     const betterText = analysis.betterMove
       ? t('tutor.betterWouldBe', { move: getMoveNotation(game, analysis.betterMove) })
       : t('tutor.lookAgain');
-    showToast(`💡 Auto-Hinweis: ${analysis.qualityLabel} — ${betterText}`, 'warning');
+    showToast(
+      t('tutor.autoHintToast', { quality: analysis.qualityLabel, better: betterText }),
+      'warning'
+    );
   }
 
   game.lastEval = currentEval;

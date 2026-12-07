@@ -72,6 +72,24 @@ describe('SceneManager3D', () => {
     expect(sm.boardToWorld(8, 8)).toEqual({ x: 8, z: 8 });
   });
 
+  test('resetCamera restores the default view and is a no-op without camera', () => {
+    const sm = new SceneManager3D(container);
+    expect(() => sm.resetCamera()).not.toThrow();
+
+    sm.camera = new THREE.PerspectiveCamera();
+    sm.camera.position.set(5, 3, -6);
+    const update = vi.fn();
+    sm.controls = { target: { set: vi.fn() }, update } as any;
+
+    sm.resetCamera();
+
+    expect(sm.camera.position.x).toBe(0);
+    expect(sm.camera.position.y).toBe(12);
+    expect(sm.camera.position.z).toBe(12);
+    expect(sm.controls!.target.set).toHaveBeenCalledWith(0, 0, 0);
+    expect(update).toHaveBeenCalled();
+  });
+
   test('getThemeColors returns known themes', () => {
     const sm = new SceneManager3D(container);
     expect(sm.getThemeColors('classic')).toEqual({ light: 0xe8dcc0, dark: 0x6b5d4f });

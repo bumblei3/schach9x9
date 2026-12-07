@@ -19,11 +19,12 @@
  */
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format as formatMd } from 'prettier/standalone';
 import * as prettierMarkdown from 'prettier/plugins/markdown';
+import { resolveChromePath } from '../tools/chrome-path.mjs';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -45,17 +46,7 @@ if (!statSync(distIndex, { throwIfNoEntry: false })) {
   process.exit(1);
 }
 
-const cacheDir = process.env.PLAYWRIGHT_CACHE_DIR ?? join(process.env.HOME ?? '', '.cache', 'ms-playwright');
-function findChrome() {
-  const explicit = process.env.CHROME_PATH;
-  if (explicit && statSync(explicit, { throwIfNoEntry: false })) return explicit;
-  for (const entry of readdirSync(cacheDir, { throwIfNoEntry: false }) ?? []) {
-    const cand = join(cacheDir, entry, 'chrome-linux64', 'chrome');
-    if (statSync(cand, { throwIfNoEntry: false })) return cand;
-  }
-  return null;
-}
-const chromePath = findChrome();
+const chromePath = resolveChromePath();
 if (!chromePath) {
   console.error('✗ Kein Playwright-Chromium gefunden (npx playwright install chromium).');
   process.exit(1);

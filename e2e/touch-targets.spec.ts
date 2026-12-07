@@ -13,7 +13,8 @@ import { E2EHelper } from './helpers/E2EHelper.js';
  * Minimum.
  */
 // Top-Level, ohne `defaultBrowserType`: der Deskriptor wäre WebKit, die Suite
-// laeuft hier auf Chromium (`/usr/bin/chromium-browser`). Ohne `isMobile`/UA
+// laeuft hier auf Chromium (`playwright.config.ts`: CHROME_PATH, sonst
+// System-Chromium, sonst Playwright-Cache). Ohne `isMobile`/UA
 // meldet Chrome `pointer: fine`, dann ginge die Media-Regel gar nicht erst in
 // Kraft — deshalb die einzelnen Felder statt der gesamten Kopie.
 const iPhone = devices['iPhone 13'];

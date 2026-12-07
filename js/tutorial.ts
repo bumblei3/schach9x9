@@ -84,7 +84,7 @@ export class Tutorial {
             <li><strong>${t('piece.j')}</strong> — ${t('tutorial.quick1.pieceJ')}</li>
             <li><strong>${t('piece.e')}</strong> — ${t('tutorial.quick1.pieceE')}</li>
           </ul>
-          <p style="margin-top:0.75rem;color:#4ecca3;">${t('tutorial.quick1.tip')} <em>Learn → Interactive Tutorial</em>.</p>
+          <p style="margin-top:0.75rem;color:#4ecca3;">${t('tutorial.quick1.tip')} <em>${t('tutorial.quick1.learnLink')}</em>.</p>
         `,
       },
       {
@@ -94,10 +94,10 @@ export class Tutorial {
       {
         title: t('tutorial.quick3.title'),
         content: `
-          <p>${t('tutorial.quick3.intro')} <strong>Punkte</strong> ${t('tutorial.quick3.intro2')}</p>
+          <p>${t('tutorial.quick3.intro')} <strong>${t('tutorial.quick3.points')}</strong> ${t('tutorial.quick3.intro2')}</p>
           <ul style="text-align:left; line-height:1.6;">
             <li>${t('tutorial.quick3.buyPieces')}</li>
-            <li>Im <strong>Upgrade-Modus</strong> verbesserst du Figuren (z. B. Springer → Nachtreiter)</li>
+            <li>${t('tutorial.quick3.upgradeMode')} <strong>${t('tutorial.quick3.modeName')}</strong> ${t('tutorial.quick3.upgradeMode2')}</li>
             <li>${t('tutorial.quick3.costRule')}</li>
           </ul>
         `,
@@ -107,10 +107,10 @@ export class Tutorial {
         content: `
           <p>${t('tutorial.quick4.intro')}</p>
           <ul style="text-align:left; line-height:1.6;">
-            <li><strong>Move:</strong> ${t('tutorial.quick4.move')}</li>
-            <li><strong>Keyboard:</strong> <code>B</code> ${t('tutorial.quick4.keyboard')} <code>H</code> ${t('tutorial.quick4.keyboardH')} <code>U</code> ${t('tutorial.quick4.keyboardU')} <code>A</code> ${t('tutorial.quick4.keyboardA')}</li>
-            <li><strong>3D-Ansicht:</strong> ${t('tutorial.quick4.view3d')}</li>
-            <li><strong>Timers:</strong> ${t('tutorial.quick4.timers')}</li>
+            <li><strong>${t('tutorial.quick4.moveLabel')}</strong> ${t('tutorial.quick4.move')}</li>
+            <li><strong>${t('tutorial.quick4.keyboardLabel')}</strong> <code>B</code> ${t('tutorial.quick4.keyboard')} <code>H</code> ${t('tutorial.quick4.keyboardH')} <code>U</code> ${t('tutorial.quick4.keyboardU')} <code>A</code> ${t('tutorial.quick4.keyboardA')}</li>
+            <li><strong>${t('tutorial.quick4.view3dLabel')}</strong> ${t('tutorial.quick4.view3d')}</li>
+            <li><strong>${t('tutorial.quick4.timersLabel')}</strong> ${t('tutorial.quick4.timers')}</li>
           </ul>
           <p style="margin-top:1rem;text-align:center;font-size:1.1em;color:#4ecca3;"><strong>${t('tutorial.quick4.goodLuck')}</strong></p>
         `,
@@ -173,7 +173,7 @@ export class Tutorial {
     return `
       <p>${t('tutorial.setupDemo.intro')} <strong>${t('tutorial.setupDemo.whereKing')}</strong>${t('tutorial.setupDemo.intro2')}</p>
       <ul style="text-align:left; line-height:1.55; margin: 0.75rem 0;">
-        <li>${t('tutorial.setupDemo.click')} <strong>Korridor</strong></li>
+        <li>${t('tutorial.setupDemo.click')} <strong>${t('tutorial.setupDemo.corridor')}</strong></li>
         <li>${t('tutorial.setupDemo.then')}</li>
         <li>${t('tutorial.setupDemo.ai')}</li>
       </ul>
@@ -242,35 +242,35 @@ export class Tutorial {
 
   public createUpgradeDemo(): string {
     return `
-      <p>${t('tutorial.upgradeDemo.intro')} <strong>Upgrade-Modus</strong> ${t('tutorial.upgradeDemo.intro2')}</p>
+      <p>${t('tutorial.upgradeDemo.intro')} <strong>${t('tutorial.upgradeDemo.modeLabel')}</strong> ${t('tutorial.upgradeDemo.intro2')}</p>
       <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin: 15px 0;">
         <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 10px;">
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.r}</div>
-            <p style="font-size: 0.8em;">Turm (5)</p>
+            <p style="font-size: 0.8em;">${t('piece.r')} (5)</p>
           </div>
           <div style="font-size: 16px; color: #4ecca3;">➔</div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.c}</div>
-            <p style="font-size: 0.8em; color: #4ecca3;">Kanzler (8)</p>
+            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.c')} (8)</p>
           </div>
           <div style="width: 20px;"></div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.n}</div>
-            <p style="font-size: 0.8em;">Springer (3)</p>
+            <p style="font-size: 0.8em;">${t('piece.n')} (3)</p>
           </div>
           <div style="font-size: 16px; color: #4ecca3;">➔</div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.j}</div>
-            <p style="font-size: 0.8em; color: #4ecca3;">Nachtr. (6)</p>
+            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.j')} (6)</p>
           </div>
         </div>
-        <p style="text-align: center; font-size: 0.9em;"><strong>Kosten = Differenz der Figurowerte</strong></p>
+        <p style="text-align: center; font-size: 0.9em;"><strong>${t('tutorial.upgradeDemo.costRule')}</strong></p>
       </div>
-      <p><strong>So funktioniert's:</strong></p>
+      <p><strong>${t('tutorial.upgradeDemo.howItWorks')}</strong></p>
       <ol style="text-align: left; margin-top: 5px; font-size: 0.95em;">
-        <li>Starte ein Spiel im <strong>Upgrade-Modus</strong></li>
-        <li>Klicke eine leuchtende Figur in der Setup-Phase an</li>
+        <li>${t('tutorial.upgradeDemo.step1')}</li>
+        <li>${t('tutorial.upgradeDemo.step2')}</li>
         <li>${t('tutorial.upgradeDemo.chooseUpgrade')}</li>
       </ol>
       <p style="font-size: 0.9em; margin-top: 5px;"><em>${t('tutorial.upgradeDemo.tip')}</em></p>
@@ -426,7 +426,7 @@ export class Tutorial {
             <span style="color: #888;">${t('tutorial.corridorDemo.blackTop')}</span>
           </div>
           ┌───────┬───────┬───────┐<br>
-          │ Kor 1 │ Kor 2 │ Kor 3 │<br>
+          │ ${t('tutorial.corridorDemo.corridorShort')} 1 │ ${t('tutorial.corridorDemo.corridorShort')} 2 │ ${t('tutorial.corridorDemo.corridorShort')} 3 │<br>
           │ 3x3   │ 3x3   │ 3x3   │<br>
           └───────┴───────┴───────┘<br>
           <br>
@@ -435,7 +435,7 @@ export class Tutorial {
           ·  ·  ·  ·  ·  ·  ·  ·  ·<br>
           <br>
           ┌───────┬───────┬───────┐<br>
-          │ Kor 1 │ Kor 2 │ Kor 3 │<br>
+          │ ${t('tutorial.corridorDemo.corridorShort')} 1 │ ${t('tutorial.corridorDemo.corridorShort')} 2 │ ${t('tutorial.corridorDemo.corridorShort')} 3 │<br>
           │ 3x3   │ 3x3   │ 3x3   │<br>
           └───────┴───────┴───────┘<br>
           <div style="text-align: center; margin-top: 10px;">
@@ -449,7 +449,7 @@ export class Tutorial {
 
   public createShopDemo(): string {
     return `
-      <p>Du hast <strong>15 Punkte</strong> zum Kaufen von Figuren:</p>
+      <p>${t('tutorial.shopDemo.intro')}</p>
       <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin: 15px 0;">
         <table style="width: 100%; color: #e0e0e0; border-collapse: collapse; font-size: 0.9em;">
           <tr style="border-bottom: 1px solid #333;">
@@ -583,7 +583,8 @@ export class Tutorial {
 
     // Update navigation
     this.prevBtn.disabled = this.currentStep === 0;
-    this.nextBtn.textContent = this.currentStep === this.steps.length - 1 ? 'Fertig ✓' : 'Weiter ▶';
+    this.nextBtn.textContent =
+      this.currentStep === this.steps.length - 1 ? t('tutorial.done') : t('setup.nextArrow');
     this.currentStepEl.textContent = (this.currentStep + 1).toString();
   }
 }

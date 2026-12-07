@@ -301,6 +301,7 @@ export class GameController {
       const handled = await this.currentModeStrategy.handleInteraction(this.game, this, r, c);
       if (handled) {
         UI.renderBoard(this.game);
+        this.sync3DSelection();
         return;
       }
     }
@@ -313,6 +314,14 @@ export class GameController {
     }
 
     UI.renderBoard(this.game);
+    this.sync3DSelection();
+  }
+
+  /** Mirror selection + legal-move hints into the 3D scene (if enabled). */
+  private sync3DSelection(): void {
+    if (window.battleChess3D?.enabled) {
+      window.battleChess3D.syncSelection(this.game);
+    }
   }
 
   // Helper methods made public for Strategies
@@ -356,7 +365,7 @@ export class GameController {
       }
     }
     if (corridorBlocked) {
-      this.game.log('In dieser Brettform gibt es nur den Mittelkorridor.');
+      this.game.log(t('log.onlyCenterCorridor'));
       return;
     }
 
@@ -1154,7 +1163,7 @@ export class GameController {
             );
           }
 
-          notificationUI.show(`Tipp: ${explanation}`, 'success', 'Tutor', 5000);
+          notificationUI.show(t('toast.tip', { explanation }), 'success', 'Tutor', 5000);
         } else {
           notificationUI.show(t('toast.tutorNoClearAdvice'), 'info');
         }
@@ -1375,21 +1384,21 @@ export class GameController {
           for (const type of types) {
             campaignManager.addUnitXp(type, VICTORY_XP);
           }
-          notificationUI.show(victoryXpLine(types), 'success', 'Erfahrung');
+          notificationUI.show(victoryXpLine(types), 'success', t('xp.title'));
         }
 
         const rewardsAfter = campaignManager.getUnlockedRewards();
         const newRewards = rewardsAfter.filter((r: string) => !rewardsBefore.includes(r));
 
         // Feedback: Level Complete Toast
-        notificationUI.show(`Level "${levelBefore.title}" abgeschlossen!`, 'success');
+        notificationUI.show(t('campaign.levelCompleted', { title: levelBefore.title }), 'success');
 
         // Feedback: Reward Unlocked Toasts
         newRewards.forEach((rewardId: string) => {
           notificationUI.show(
-            `Belohnung freigeschaltet: ${rewardId.toUpperCase()}!`,
+            t('campaign.rewardUnlocked', { reward: rewardId.toUpperCase() }),
             'success',
-            'Neue Belohnung'
+            t('campaign.newRewardTitle')
           );
         });
 

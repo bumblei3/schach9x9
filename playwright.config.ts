@@ -1,4 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolveChromePath } from './tools/chrome-path.mjs';
+
+// Chromium resolution lives in tools/chrome-path.mjs (shared with the local
+// measurement tools): CHROME_PATH, else the system browser if it exists
+// (the CI runner path, unchanged), else the newest Playwright-cache build,
+// else Playwright's own managed browser.
+const chromiumExecutable = resolveChromePath() ?? undefined;
 
 /**
  * Read environment variables from file.
@@ -58,7 +65,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: {
-          executablePath: '/usr/bin/chromium-browser',
+          ...(chromiumExecutable ? { executablePath: chromiumExecutable } : {}),
           args: ['--no-sandbox', '--disable-setuid-sandbox'],
         },
       },

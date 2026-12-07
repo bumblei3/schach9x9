@@ -19,12 +19,17 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { resolveChromePath } from './chrome-path.mjs';
 
 const url = process.argv[2] ?? 'http://localhost:5050/';
 const runs = Math.max(1, Number(process.argv[3] ?? 5) || 5);
-const chrome =
-  process.env.CHROME_PATH ??
-  '/home/tobber/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome';
+const chrome = resolveChromePath();
+if (!chrome) {
+  console.error(
+    '✗ Kein Chromium gefunden (CHROME_PATH setzen oder `npx playwright install chromium`).'
+  );
+  process.exit(1);
+}
 
 const METRICS = [
   ['perf', d => d.categories.performance.score],

@@ -95,6 +95,19 @@ describe('Tutorial', () => {
       expect(upgradeDemo).toContain('Upgrade-Modus');
       expect(upgradeDemo).toContain('Kanzler');
     });
+    test('upgrade demo follows the locale (en)', async () => {
+      const { setLocale } = await import('../js/i18n.js');
+      try {
+        setLocale('en');
+        const upgradeDemoEn = tutorial.createUpgradeDemo();
+        expect(upgradeDemoEn).toContain('Upgrade mode');
+        expect(upgradeDemoEn).toContain('Chancellor (8)');
+        expect(upgradeDemoEn).toContain('How it works:');
+        expect(upgradeDemoEn).not.toContain('Kanzler');
+      } finally {
+        setLocale('de');
+      }
+    });
   });
 
   describe('Move Grid Creation', () => {

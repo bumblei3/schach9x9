@@ -847,7 +847,7 @@ export function applySetupTemplate(
 
   renderBoard(game);
   updateShopUI(game);
-  game.log(`Tutor: Aufstellung "${template.name}" angewendet.`);
+  game.log(t('log.setupTemplateApplied', { name: template.name }));
 }
 
 /**

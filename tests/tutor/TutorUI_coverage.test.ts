@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as TutorUI from '../../js/ui/TutorUI.js';
+import { setLocale } from '../../js/i18n.js';
 
 vi.mock('../../js/ui/ShopUI.js', () => ({
   updateShopUI: vi.fn(),
@@ -122,6 +123,37 @@ describe('TutorUI Coverage', () => {
 
       document.getElementById('close-tutor-btn')!.click();
       expect(overlay.classList.contains('hidden')).toBe(true);
+    });
+
+    it('setup overlay and apply modal follow the locale (en)', async () => {
+      setLocale('en');
+      try {
+        mockGame.phase = 'SETUP_WHITE_PIECES';
+        await TutorUI.showTutorSuggestions(mockGame);
+
+        const overlay = document.getElementById('tutor-overlay')!;
+        expect(overlay.getAttribute('aria-label')).toBe('Setup templates');
+        expect(overlay.innerHTML).toContain('🏗️ Setup templates');
+        expect(overlay.innerHTML).not.toContain('Aufstellungs-Vorlagen');
+
+        const card = document.querySelector(
+          '#tutor-hints-body .setup-template-card'
+        ) as HTMLElement;
+        card.click();
+
+        expect(document.getElementById('modal-title')!.textContent).toBe(
+          'Apply setup "Defensive Festung"?'
+        );
+        const buttons = [...document.querySelectorAll('#modal-actions button')].map(
+          b => b.textContent
+        );
+        expect(buttons).toContain('Apply');
+        expect(buttons).toContain('Cancel');
+        expect(buttons).not.toContain('Anwenden');
+        expect(buttons).not.toContain('Abbrechen');
+      } finally {
+        setLocale('de');
+      }
     });
 
     it('renders raw piece letters when no SVG exists for a piece', async () => {

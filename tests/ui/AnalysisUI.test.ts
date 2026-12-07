@@ -1,5 +1,6 @@
 import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { setupJSDOM, createMockGame } from '../test-utils.js';
+import { setLocale } from '../../js/i18n.js';
 
 // Mock UI module
 vi.mock('../../js/ui.js', () => ({
@@ -254,5 +255,28 @@ describe('AnalysisUI', () => {
       expect.any(String),
       expect.arrayContaining([expect.objectContaining({ text: 'Partie durchsehen' })])
     );
+  });
+
+  test('showSummaryModal follows the locale (en)', async () => {
+    setLocale('en');
+    try {
+      const white = { accuracy: 95, counts: {} };
+      const black = { accuracy: 50, counts: {} };
+
+      (analysisUI as any).showSummaryModal(white, black);
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      expect(UI.showModal).toHaveBeenCalledWith(
+        'Analysis complete',
+        expect.stringContaining('<h3>White</h3>'),
+        expect.any(Array)
+      );
+      const content = vi.mocked(UI.showModal).mock.calls.at(-1)?.[1] as string;
+      expect(content).toContain('<h3>Black</h3>');
+      expect(content).not.toContain('Weiß');
+      expect(content).not.toContain('Schwarz');
+    } finally {
+      setLocale('de');
+    }
   });
 });

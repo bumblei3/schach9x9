@@ -13,6 +13,7 @@
  * Partiestart gefuellt, darum ist die Menue-Karte der Messpunkt.
  */
 import { chromium } from 'playwright';
+import { resolveChromePath } from './chrome-path.mjs';
 
 const args = process.argv.slice(2);
 const netzwerk = args.includes('--netzwerk');
@@ -28,10 +29,9 @@ const NET = {
   uploadThroughput: 100 * 1024,
 };
 
-// Der Playwright-Default sucht den headless-shell-Build des jeweils
-// installierten Playwright; auf dieser Maschine liegt nur chromium-1248.
-const executablePath =
-  process.env.CHROME_PATH ?? '/home/tobber/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome';
+// CHROME_PATH, sonst System-Chromium, sonst neuestes Cache-Chromium
+// (tools/chrome-path.mjs) — undefined heißt Playwright-Default.
+const executablePath = resolveChromePath() ?? undefined;
 const browser = await chromium.launch({ executablePath });
 const rows = [];
 

@@ -118,6 +118,46 @@ describe('ErrorManager.showCriticalError — DOM overlay branches', () => {
     expect(document.getElementById('error-overlay')!.classList.contains('hidden')).toBe(false);
   });
 
+  test('fills #error-message when the static markup branch is used', () => {
+    // Shape of index.html: container already carries .critical-error-content,
+    // so showCriticalError skips its injection branch — the message must land
+    // in the markup's own #error-message slot instead of being dropped.
+    document.body.innerHTML = `
+      <div id="error-overlay" class="hidden">
+        <div class="critical-error-content">
+          <div id="error-message"></div>
+          <button id="critical-restart-btn">Neustarten</button>
+        </div>
+      </div>`;
+    errorManager.showCriticalError(new Error('kaboom'));
+    expect(document.getElementById('error-message')!.textContent).toContain('kaboom');
+    expect(document.getElementById('error-overlay')!.classList.contains('hidden')).toBe(false);
+  });
+
+  test('injected fallback is localized and copy uses a toast instead of alert', async () => {
+    const { setLocale } = await import('../../js/i18n.js');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    (navigator as any).clipboard = { writeText };
+    try {
+      setLocale('en');
+      document.body.innerHTML = '<div id="error-overlay" class="hidden"><div></div></div>';
+      errorManager.showCriticalError(new Error('kaboom'));
+      const content = document.querySelector('.critical-error-content')!;
+      expect(content.querySelector('h2')!.textContent).toBe('Critical error');
+      expect(content.querySelector('[data-action="reload"]')!.textContent).toBe('Restart');
+      expect(content.querySelector('[data-action="copy"]')!.textContent).toBe('Copy');
+
+      (content.querySelector('[data-action="copy"]') as HTMLButtonElement).click();
+      await vi.waitFor(() => expect(writeText).toHaveBeenCalled());
+      await vi.waitFor(() =>
+        expect((notificationUI as any).show).toHaveBeenCalledWith('Copied!', 'success')
+      );
+    } finally {
+      setLocale('de');
+      delete (navigator as any).clipboard;
+    }
+  });
+
   test('re-injects content into the container (innerHTML replaces existing markup)', () => {
     document.body.innerHTML = `
       <div id="error-overlay" class="hidden">

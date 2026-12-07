@@ -69,10 +69,16 @@ describe('dynamische Texte (Game-over-Durchlauf)', () => {
   test('toast-Schlüssel sind tatsächlich übersetzt', () => {
     const toastKeys = Object.keys(de).filter(k => k.startsWith('toast.'));
     expect(toastKeys.length).toBeGreaterThan(20);
-    // `undo`/`redo` sind in beiden Sprachen gleich, der Emergency-Text ist
-    // bewusst englisch — der Rest muss sich unterscheiden, sonst hätte das
-    // Kopieren des Deutschen nach Englisch kein Effekt.
-    const identical = new Set(['toast.undo', 'toast.redo', 'toast.emergencyRecovery']);
+    // `undo`/`redo`/`titleInfo` sind in beiden Sprachen gleich (»Info« ist
+    // das gleiche Wort), der Emergency-Text ist bewusst englisch — der Rest
+    // muss sich unterscheiden, sonst hätte das Kopieren des Deutschen nach
+    // Englisch kein Effekt.
+    const identical = new Set([
+      'toast.undo',
+      'toast.redo',
+      'toast.emergencyRecovery',
+      'toast.titleInfo',
+    ]);
     for (const k of toastKeys) {
       if (identical.has(k)) continue;
       expect(en[k as keyof typeof en], k).not.toBe(de[k as keyof typeof de]);

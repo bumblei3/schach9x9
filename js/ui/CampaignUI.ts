@@ -264,7 +264,7 @@ export class CampaignUI {
         </div>
         ${starRating}
         ${this.budgetLabel(level)}
-        ${isCompleted ? '<div style="margin-top: 0.5rem; color: var(--accent-success); font-weight: bold; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;"><span>🏆</span> Abgeschlossen</div>' : ''}
+        ${isCompleted ? `<div style="margin-top: 0.5rem; color: var(--accent-success); font-weight: bold; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;"><span>🏆</span> ${t('campaign.completed')}</div>` : ''}
       `;
 
       grid.appendChild(btn);

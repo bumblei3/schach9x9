@@ -334,7 +334,7 @@ export function renderEvalGraph(game: Game): void {
   points.forEach((p, i) => {
     const skip = Math.ceil(points.length / 50);
     if (i % skip === 0 || i === points.length - 1)
-      svgContent += `<circle cx="${p.x}" cy="${p.y}" r="3" class="eval-point" data-index="${p.index}"><title>Zug ${i}: ${(p.score / 100).toFixed(2)}</title></circle>`;
+      svgContent += `<circle cx="${p.x}" cy="${p.y}" r="3" class="eval-point" data-index="${p.index}"><title>${t('chart.moveTooltip', { index: i, value: (p.score / 100).toFixed(2) })}</title></circle>`;
   });
   svg.innerHTML = svgContent;
   if (!svg.dataset.hasListener) {
@@ -433,12 +433,12 @@ export function renderMoveTimeGraph(game: Game): void {
   const maxTime = Math.max(1, ...times); // avoid divide-by-zero
   const barW = width / times.length;
   let svgContent = `<line x1="0" y1="${height - 1}" x2="${width}" y2="${height - 1}" class="eval-zero-line" />`;
-  times.forEach((t, i) => {
-    const h = (t / maxTime) * (height - 4);
+  times.forEach((timeVal, i) => {
+    const h = (timeVal / maxTime) * (height - 4);
     const x = i * barW;
     const y = height - h;
-    const color = t > maxTime * 0.66 ? '#f87171' : t > maxTime * 0.33 ? '#fbbf24' : '#4ade80';
-    svgContent += `<rect x="${x + 1}" y="${y}" width="${Math.max(0.5, barW - 2)}" height="${Math.max(0.5, h)}" fill="${color}" class="time-bar" data-index="${i}"><title>Zug ${i + 1}: ${t.toFixed(2)}s</title></rect>`;
+    const color = timeVal > maxTime * 0.66 ? '#f87171' : timeVal > maxTime * 0.33 ? '#fbbf24' : '#4ade80';
+    svgContent += `<rect x="${x + 1}" y="${y}" width="${Math.max(0.5, barW - 2)}" height="${Math.max(0.5, h)}" fill="${color}" class="time-bar" data-index="${i}"><title>${t('chart.moveTooltip', { index: i + 1, value: `${timeVal.toFixed(2)}s` })}</title></rect>`;
   });
   svg.innerHTML = svgContent;
 }

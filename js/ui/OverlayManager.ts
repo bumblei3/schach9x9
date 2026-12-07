@@ -252,7 +252,7 @@ export async function showCampaignVictoryModal(
     analysisHtml = `
             <div class="analysis-summary" style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid gold;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
-                    <span style="color: var(--text-muted);">Genauigkeit:</span>
+                    <span style="color: var(--text-muted);">${t('campaign.accuracy')}</span>
                     <span style="color: gold; font-weight: bold;">${analysis.accuracy}%</span>
                 </div>
                 <p style="margin: 0; font-style: italic; color: var(--text-muted); font-size: 0.9rem;">"${analysis.advice}"</p>
@@ -262,7 +262,7 @@ export async function showCampaignVictoryModal(
 
   const content = `
         <div class="campaign-victory-content" style="text-align: center;">
-            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 0.5rem;">Mission erfüllt!</p>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 0.5rem;">${t('campaign.missionComplete')}</p>
             <h2 style="color: gold; margin-bottom: 1rem; text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);">${title}</h2>
             
             <div class="victory-stars-container">
@@ -273,14 +273,14 @@ export async function showCampaignVictoryModal(
             </div>
  
             <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
-                <p style="margin: 0; color: var(--accent-success);">Hervorragende Leistung, Kommandant!</p>
+                <p style="margin: 0; color: var(--accent-success);">${t('campaign.excellentPerformance')}</p>
             </div>
 
             ${analysisHtml}
         </div>
     `;
 
-  showModal('Sieg!', content, actions);
+  showModal(t('campaign.victoryTitle'), content, actions);
 
   // Trigger star animation after a short delay to let modal open
   afterDom(async () => {

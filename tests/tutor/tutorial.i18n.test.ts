@@ -35,6 +35,12 @@ describe('Tutorial-Prosa i18n', () => {
     expect(steps[0].title).toContain('Willkommen');
     expect(steps[0].content).toContain('Erzbischof');
     expect(steps[2].content).toContain('Startaufstellung');
+    expect(steps[3].content).toContain('Zug:');
+    expect(steps[3].content).toContain('Tastatur:');
+    expect(steps[3].content).toContain('Uhren:');
+    expect(steps[3].content).not.toContain('Move:');
+    expect(steps[3].content).not.toContain('Keyboard:');
+    expect(steps[3].content).not.toContain('Timers:');
   });
 
   test('Quick-Start: englische Titel und Inhalte', () => {
@@ -46,6 +52,11 @@ describe('Tutorial-Prosa i18n', () => {
     expect(steps[0].content).toContain('Archbishop');
     expect(steps[2].content).toContain('starting setup');
     expect(steps[2].content).not.toContain('Startaufstellung');
+    expect(steps[3].content).toContain('Move:');
+    expect(steps[3].content).toContain('Keyboard:');
+    expect(steps[3].content).toContain('Timers:');
+    expect(steps[3].content).not.toContain('Tastatur:');
+    expect(steps[3].content).not.toContain('Uhren:');
   });
 
   test('Tour: deutsche und englische Titel', () => {

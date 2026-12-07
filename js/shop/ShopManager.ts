@@ -47,7 +47,7 @@ export class ShopManager {
       // Get SVG for display
       const svg = PIECE_SVGS['white'][pieceType];
 
-      displayEl.innerHTML = `${t('shop.selected')} <div style="display:inline-block;width:30px;height:30px;vertical-align:middle;">${svg}</div> ${pieceInfo ? pieceInfo.name : pieceType} (${cost})`;
+      displayEl.innerHTML = `${t('shop.selected')} <div style="display:inline-block;width:30px;height:30px;vertical-align:middle;">${svg}</div> ${pieceInfo ? t(`piece.${pieceType}` as Parameters<typeof t>[0]) : pieceType} (${cost})`;
     }
   }
 
@@ -110,19 +110,19 @@ export class ShopManager {
 
     // Validate placement area (must be in own corridor)
     if (r < rowStart || r >= rowStart + 3 || c < colStart || c >= colStart + 3) {
-      if (this.game.log) this.game.log('Muss im eigenen Korridor platziert werden!');
+      if (this.game.log) this.game.log(t('shop.mustPlaceInOwnCorridor'));
       return;
     }
 
     // Kreuz-Form: blockierte Felder existieren nicht.
     if (isBlockedCell(r, c, this.game.boardShape)) {
-      if (this.game.log) this.game.log('Dieses Feld gibt es in dieser Brettform nicht!');
+      if (this.game.log) this.game.log(t('shop.cellNotInBoardForm'));
       return;
     }
 
     // Check if square is occupied
     if (this.game.board[r][c]) {
-      if (this.game.log) this.game.log('Feld besetzt!');
+      if (this.game.log) this.game.log(t('shop.cellOccupied'));
       return;
     }
 
@@ -166,9 +166,9 @@ export class ShopManager {
       return;
     }
 
+    const pieceInfo = Object.values(SHOP_PIECES).find(p => p.symbol === piece.type);
     const modalTitle = t('shop.upgradeFor', {
-      piece:
-        Object.values(SHOP_PIECES).find(p => p.symbol === piece.type)?.name || piece.type,
+      piece: pieceInfo ? t(`piece.${piece.type}` as Parameters<typeof t>[0]) : piece.type,
     });
 
     let content =
@@ -188,11 +188,11 @@ export class ShopManager {
           <div style="display: flex; align-items: center; gap: 10px;">
             <div style="width: 32px; height: 32px;">${PIECE_SVGS[piece.color as 'white' | 'black'][up.symbol]}</div>
             <div>
-              <div style="font-weight: bold;">${up.name}</div>
-              <div style="font-size: 0.8rem; opacity: 0.8;">Upgrade-Kosten: ${cost} Pkt</div>
+              <div style="font-weight: bold;">${t(`piece.${up.symbol}` as Parameters<typeof t>[0])}</div>
+              <div style="font-size: 0.8rem; opacity: 0.8;">${t('shop.upgradeCost', { cost })}</div>
             </div>
           </div>
-          ${canAfford ? '<span>Upgrade ➔</span>' : '<span style="color: var(--accent-danger);">Zu teuer</span>'}
+          ${canAfford ? '<span>Upgrade ➔</span>' : `<span style="color: var(--accent-danger);">${t('shop.tooExpensive')}</span>`}
         </button>
       `;
     });

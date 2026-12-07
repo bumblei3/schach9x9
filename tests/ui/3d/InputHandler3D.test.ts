@@ -103,6 +103,32 @@ describe('InputHandler3D', () => {
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
+  test('onClick after an orbit drag does not dispatch, small jitter still clicks', () => {
+    const obj = new THREE.Object3D();
+    obj.userData = { row: 3, col: 4, type: 'p', color: 'white' };
+    handler.raycaster.intersectObjects = vi.fn().mockReturnValue([{ object: obj }]);
+    const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
+    handler.enable();
+    const canvas = sceneManager.renderer.domElement;
+
+    // Drag (orbit) ending far from pointerdown: no board click.
+    canvas.dispatchEvent(new MouseEvent('pointerdown', { clientX: 10, clientY: 10 }));
+    handler.onClick(new MouseEvent('click', { clientX: 80, clientY: 10 }));
+    expect(dispatchSpy).not.toHaveBeenCalled();
+
+    // Small jitter stays a click.
+    canvas.dispatchEvent(new MouseEvent('pointerdown', { clientX: 10, clientY: 10 }));
+    handler.onClick(new MouseEvent('click', { clientX: 12, clientY: 11 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'board3dclick' }));
+  });
+
+  test('dblclick resets the camera', () => {
+    (sceneManager as any).resetCamera = vi.fn();
+    handler.enable();
+    sceneManager.renderer.domElement.dispatchEvent(new MouseEvent('dblclick'));
+    expect((sceneManager as any).resetCamera).toHaveBeenCalledTimes(1);
+  });
+
   test('dispose disables the handler', () => {
     handler.enable();
     handler.dispose();
