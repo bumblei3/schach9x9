@@ -1,8 +1,10 @@
 # schach9x9 — Status (Stand: 2026-12-07)
 
 Laufender Zustand des Repos `bumblei3/schach9x9`.
-Release-Tag ist `v2.2.1`. `main` ist `0055fb9` (Merge von PR #338). Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
+Release-Tag ist `v2.2.1`. `main` ist `8248388` (Merge von PR #340). Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
 `ROADMAP.md` ist die Planung, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel.
+
+**Playwright-Import in den Standalone-Scripts deklariert (2026-12-07, Branch `test/knip-playwright-import`):** Knip-Sweep (ohne Config, daher mit False Positives): Die 27 „ungenutzten“ Dateien sind Standalone-Einstiegspunkte mit Importern (`engineNode` als Prozess-Entry von `matchRefs`, `engineMatch` über die Tools, `asymmetryProbe`/`BookGenerator` als dokumentierte CLIs, `preloadNnueWeights` über `selfmatch`) oder der ausgelieferte Service Worker — alle Keeper, jeder per Importer-Suche verifiziert. Echt war nur die undeklarierte Dependency: `scripts/playtest-games.mjs` und `tools/boot-timing.mjs` importierten `playwright`, deklariert ist nur `@playwright/test` (ersteres kam nur transitiv mit). Beide Scripts importieren jetzt `chromium` aus dem deklarierten `@playwright/test`; knip meldet keine undeklarierte Dependency mehr. Verifiziert: `boot-timing` 3 Läufe gegen `dist` (Menü-Median 279 ms), Syntax-Check beider Scripts. Keine Produktionscode-Änderung.
 
 **Maschinen-Baseline auf gemergtem main neu gefahren (2026-12-07, Branch `test/playtest-baseline`):** Alle vier Konfigurationen auf dem ausgelieferten Build von `0055fb9` neu gefahren (vorheriger Stand 2026-12-04/05, vor den 31 Commits aus PR #338): Hotseat 5/5 (468 Züge), gegen KI beginner 3/3 (KI-Zeit Ø 996 ms, max 1060 ms), expert 9×9 5/5 (Ø 1456 ms, max 2613 ms), expert 8×8 3/3 (Ø 1191 ms, max 1647 ms) — 16/16 Partien bis Game Over durchgespielt, 0 Konsolenfehler in allen Läufen, alle KI-Zeiten deutlich unter dem 8-s-Such-Cap. Ergebnisdateien `docs/PLAYTEST_MASCHINE*.md` auf Stand 2026-12-07 aktualisiert (Bot/Proxy, keine Menschen-Daten); `docs/PLAYTEST_ERGEBNISSE.md` bleibt unverändert ohne Daten — der menschliche Playtest ist der offene Datenpunkt. Keine Produktionscode-Änderung.
 

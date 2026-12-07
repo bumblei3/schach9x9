@@ -17,7 +17,7 @@
  *   [--vs-ai] [--difficulty beginner|easy|medium|hard|expert]
  *   [--out DATEI.md]
  */
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
