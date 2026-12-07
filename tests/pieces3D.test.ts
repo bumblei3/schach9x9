@@ -2,19 +2,25 @@ import { describe, test, expect, beforeEach, vi } from 'vitest';
 // Comprehensive Three.js Mock
 const mockThree = {
   Group: vi.fn().mockImplementation(function () {
-    return {
-      add: vi.fn(),
-      remove: vi.fn(),
+    const group: any = {
+      children: [] as unknown[],
       position: { set: vi.fn() },
       rotation: { set: vi.fn() },
       userData: {},
-      traverse: vi.fn(() => {
-        // No-op for now, or could simulate children
+      add: vi.fn((child: unknown) => {
+        group.children.push(child);
+      }),
+      remove: vi.fn(),
+      traverse: vi.fn((cb: (o: any) => void) => {
+        cb(group);
+        group.children.forEach(cb);
       }),
     };
+    return group;
   }),
   Mesh: vi.fn().mockImplementation(function () {
     return {
+      isMesh: true,
       castShadow: false,
       receiveShadow: false,
       position: { set: vi.fn() },
@@ -91,6 +97,13 @@ describe('pieces3D Module', () => {
     test('should create Angel', () => {
       const piece = createPiece3D('e', 'white');
       expect(piece).toBeDefined();
+    });
+
+    test('should create Nightrider with all parts casting shadows', () => {
+      const piece = createPiece3D('j', 'white') as any;
+      // base, body, neck, head, mane, ear1, ear2
+      expect(piece.children.length).toBe(7);
+      expect(piece.children.every((c: any) => c.castShadow === true)).toBe(true);
     });
   });
 });
