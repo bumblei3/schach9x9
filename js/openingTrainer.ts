@@ -85,7 +85,7 @@ export class OpeningTrainerManager {
   }
 
   listPositions(): TrainerPosition[] {
-    const positions = this.book.data.positions;
+    const positions = this.book.data?.positions ?? {};
     const result: TrainerPosition[] = [];
 
     for (const [hash, entry] of Object.entries(positions)) {

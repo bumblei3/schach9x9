@@ -37,7 +37,9 @@ export class OpeningBook {
    * Load book data
    */
   load(data: BookData | null): void {
-    this.data = data || { positions: {} };
+    // A parsed-but-empty book ({}) must not wipe the positions map —
+    // consumers iterate data.positions unguarded.
+    this.data = data && data.positions ? data : { positions: {} };
   }
 
   /**

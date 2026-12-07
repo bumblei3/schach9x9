@@ -11,7 +11,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
-import { updateStatus } from '../js/ui.js';
+import { updateStatus, renderBoard, showPuzzleOverlay } from '../js/ui.js';
 
 // --- Mock all heavy / IO dependencies of the controller -------------------
 vi.mock('../js/statisticsManager.js', () => ({
@@ -44,6 +44,17 @@ vi.mock('../js/ui/AnalysisUI.js', () => ({
 }));
 vi.mock('../js/ui/PuzzleMenu.js', () => ({
   PuzzleMenu: class {
+    hide = vi.fn();
+    show = vi.fn();
+  },
+}));
+vi.mock('../js/ui/NotificationUI.js', () => ({
+  notificationUI: { show: vi.fn() },
+}));
+vi.mock('../js/ui/OpeningTrainerMenu.js', () => ({
+  OpeningTrainerMenu: class {
+    destroy = vi.fn();
+    updateProgress = vi.fn();
     constructor() {}
   },
 }));
@@ -57,6 +68,9 @@ vi.mock('../js/ui.js', () => ({
   updateCapturedUI: vi.fn(),
   updateMoveHistoryUI: vi.fn(),
   showShop: vi.fn(),
+  showPuzzleOverlay: vi.fn(),
+  updatePuzzleStatus: vi.fn(),
+  hidePuzzleOverlay: vi.fn(),
   showModal: vi.fn(),
 }));
 vi.mock('../js/sounds.js', () => ({
@@ -449,5 +463,87 @@ describe('saveGame / loadGame', () => {
       fakeState
     );
     expect(game.log).toHaveBeenCalledWith('📂 Spielstand geladen.');
+  });
+});
+
+describe('mode starters & trainer moves', () => {
+  test('randomPuzzle shows the picked puzzle overlay flow', async () => {
+    const { puzzleManager } = await import('../js/puzzleManager.js');
+    const puzzle = { id: 'p-random' } as any;
+    vi.spyOn(puzzleManager, 'randomPuzzle').mockReturnValue(puzzle);
+
+    controller.randomPuzzle();
+
+    expect(showPuzzleOverlay).toHaveBeenCalledWith(puzzle);
+    expect(renderBoard).toHaveBeenCalledWith(game);
+    expect(updateStatus).toHaveBeenCalledWith(game);
+  });
+
+  test('randomPuzzle does nothing when no puzzle is left', async () => {
+    const { puzzleManager } = await import('../js/puzzleManager.js');
+    vi.spyOn(puzzleManager, 'randomPuzzle').mockReturnValue(true as any);
+
+    controller.randomPuzzle();
+
+    expect(showPuzzleOverlay).not.toHaveBeenCalled();
+  });
+
+  test('startDailyPuzzleMode restores daily-puzzle mode after loadPuzzle', async () => {
+    const { dailyPuzzle } = await import('../js/dailyPuzzle.js');
+    vi.spyOn(dailyPuzzle, 'getDailyPuzzleIndex').mockReturnValue(3);
+    const loadSpy = vi
+      .spyOn(controller, 'loadPuzzle')
+      .mockImplementation(() => {
+        game.mode = 'puzzle';
+      });
+
+    controller.startDailyPuzzleMode();
+
+    expect(loadSpy).toHaveBeenCalledWith(3);
+    expect(game.mode).toBe('daily-puzzle');
+    expect((controller as any).puzzleMenu.hide).toHaveBeenCalled();
+  });
+
+  test('submitTrainerMove correct: feedback, progress update and advance', async () => {
+    const { notificationUI } = await import('../js/ui/NotificationUI.js');
+    const manager = {
+      submitMove: vi.fn(() => ({ feedback: 'Genau!', correct: true })),
+      progress: { done: 1 },
+      getNextPosition: vi.fn(() => null),
+    };
+    (controller as any).openingTrainerManager = manager;
+    (controller as any).currentTrainerPosition = { hash: 'h1' };
+    (controller as any).openingTrainerMenu = { updateProgress: vi.fn() };
+
+    controller.submitTrainerMove({ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } });
+
+    expect(manager.submitMove).toHaveBeenCalledWith(
+      { hash: 'h1' },
+      { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }
+    );
+    expect(notificationUI.show).toHaveBeenCalledWith('Genau!', 'success');
+    expect((controller as any).openingTrainerMenu.updateProgress).toHaveBeenCalledWith('Genau!');
+    // loadTrainerPosition lief weiter: ohne nächste Position endet die Kette sauber.
+    expect(manager.getNextPosition).toHaveBeenCalled();
+    expect((controller as any).currentTrainerPosition).toBeNull();
+  });
+
+  test('submitTrainerMove without manager is a silent no-op', async () => {
+    const { notificationUI } = await import('../js/ui/NotificationUI.js');
+    (controller as any).openingTrainerManager = null;
+
+    controller.submitTrainerMove({ from: { r: 0, c: 0 }, to: { r: 1, c: 1 } });
+
+    expect(notificationUI.show).not.toHaveBeenCalled();
+  });
+
+  test('startOpeningTrainerMode wires manager, menu and strategy', async () => {
+    await controller.startOpeningTrainerMode();
+
+    expect(game.mode).toBe('opening-trainer');
+    expect(game.phase).toBe(PHASES.PLAY);
+    expect((controller as any).openingTrainerManager).toBeDefined();
+    expect((controller as any).openingTrainerMenu).toBeDefined();
+    expect((controller as any).currentModeStrategy).toBeDefined();
   });
 });
