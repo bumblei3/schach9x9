@@ -5,6 +5,14 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Spielername aus base3 übernehmen**: Kommt der Spieler über einen base3-Link
+  (`?spieler=…`), wird der Name lokal gespeichert, in der Kopfzeile statt „Du“
+  angezeigt und aus der URL entfernt. Ohne Parameter bleibt der gespeicherte
+  Name stehen; ein Konto gibt es weiterhin nicht (Cross-Origin bleibt
+  Cross-Origin — base3 und das Spiel haben getrennte Browser-Speicher).
+
 ## [2.2.1] – 2026-12-07
 
 Tag „Zugänglicher & schneller". Changes since `v2.2.0` — ein Politur- und
@@ -54,7 +62,6 @@ Startgeschwindigkeit und Testabdeckung.
 ### Abhängigkeiten
 
 - Playwright 1.65.2 (#323), Prettier 3.10.2 und Vite-Bump (#324).
-
 
 ## [2.2.0] – 2026-12-07
 
