@@ -14,24 +14,18 @@ import { DRAG_IMAGE_HIDDEN_OFFSET } from '../constants.js';
 import { t } from '../i18n.js';
 import { afterDom, everyDom } from '../domTimer.js';
 
-const SPOKEN_PIECE: Record<string, string> = {
-  p: 'Bauer',
-  n: 'Springer',
-  b: 'Läufer',
-  r: 'Turm',
-  q: 'Dame',
-  k: 'König',
-  a: 'Erzbischof',
-  c: 'Kanzler',
-  e: 'Engel',
-  j: 'Nachtreiter',
-};
-
 function spokenPiece(type: string, color: string): string {
-  const name = SPOKEN_PIECE[type] ?? type;
+  const piece = t(`piece.${type}` as Parameters<typeof t>[0]);
   const feminine = type === 'q';
-  if (color === 'white') return feminine ? `weiße ${name}` : `weißer ${name}`;
-  return feminine ? `schwarze ${name}` : `schwarzer ${name}`;
+  const key =
+    color === 'white'
+      ? feminine
+        ? 'board.spokenWhiteFem'
+        : 'board.spokenWhiteMasc'
+      : feminine
+        ? 'board.spokenBlackFem'
+        : 'board.spokenBlackMasc';
+  return t(key, { piece });
 }
 
 function pieceAriaLabel(
