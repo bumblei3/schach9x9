@@ -172,6 +172,22 @@ describe('DOMHandler wiring invariants', () => {
         <button id="leaderboard-close-btn" type="button"></button>
         <button id="leaderboard-clear-btn" type="button"></button>
       </div>
+      <select id="language-select">
+        <option value="de">Deutsch</option>
+        <option value="en">English</option>
+      </select>
+      <button id="report-issue-btn" type="button"></button>
+      <div id="issue-report-overlay" class="hidden">
+        <select id="issue-report-kind">
+          <option value="Fehler">Fehler</option>
+        </select>
+        <input id="issue-report-summary" />
+        <textarea id="issue-report-detail"></textarea>
+        <p id="issue-report-error" hidden></p>
+        <button id="issue-report-cancel" type="button"></button>
+        <button id="issue-report-copy" type="button"></button>
+        <button id="issue-report-open" type="button"></button>
+      </div>
       <button id="help-btn" type="button"></button>
       <div id="help-overlay" class="hidden">
         <button id="close-help-btn" type="button"></button>
@@ -691,6 +707,61 @@ describe('DOMHandler wiring invariants', () => {
 
       expect(menu.classList.contains('hidden')).toBe(true);
       expect(app.gameController.showShop).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('language select, reporter getGame and startMode failure', () => {
+    it('language select applies a valid locale and refreshes status, ignores invalid values', async () => {
+      const { setLocale } = await import('../../js/i18n.js');
+      const ui = await import('../../js/ui.js');
+      handler.init();
+      const select = document.getElementById('language-select') as HTMLSelectElement;
+      try {
+        select.value = 'en';
+        select.dispatchEvent(new Event('change'));
+        expect(document.documentElement.lang).toBe('en');
+        expect(ui.updateStatus).toHaveBeenCalledWith(app.game);
+
+        vi.mocked(ui.updateStatus).mockClear();
+        select.value = 'xx';
+        select.dispatchEvent(new Event('change'));
+        expect(ui.updateStatus).not.toHaveBeenCalled();
+      } finally {
+        setLocale('de');
+      }
+    });
+
+    it('reporter copy flow reaches the bound getGame', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      handler.init();
+
+      document.getElementById('report-issue-btn')!.click();
+      const overlay = document.getElementById('issue-report-overlay')!;
+      expect(overlay.classList.contains('hidden')).toBe(false);
+
+      (document.getElementById('issue-report-detail') as HTMLTextAreaElement).value =
+        'Die Sonne blendet auf der Startseite.';
+      document.getElementById('issue-report-copy')!.click();
+      await vi.waitFor(() => expect(showToast).toHaveBeenCalled());
+    });
+
+    it('logs when app init rejects from a mode card', async () => {
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div id="generic-modal" class="hidden"><h2 id="modal-title"></h2><div id="modal-message"></div><div id="modal-actions"></div></div>'
+      );
+      (app.init as any).mockRejectedValueOnce(new Error('boom'));
+      handler.init();
+
+      document.querySelector<HTMLElement>('[data-init-mode="classic"]')!.click();
+      const buttons = [...document.querySelectorAll('#modal-actions button')];
+      (buttons.find(b => b.textContent === 'Sofort spielen') as HTMLButtonElement).click();
+
+      await vi.waitFor(() =>
+        expect(errSpy).toHaveBeenCalledWith('[DOMHandler] App init failed:', expect.any(Error))
+      );
+      errSpy.mockRestore();
     });
   });
 });
