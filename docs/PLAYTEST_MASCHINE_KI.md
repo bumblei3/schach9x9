@@ -1,18 +1,20 @@
 # Maschinen-Baseline — vollständige Spiele
 
-Stand: 2026-12-04 · 3 Partien Classic 9×9 · Weiß=Bot, Schwarz=KI
+Stand: 2026-12-07 · 3 Partien Classic 9×9 · Weiß=Bot, Schwarz=KI
+
+Aufruf: `node scripts/playtest-games.mjs --games 3 --vs-ai`
 
 Das ist **kein menschlicher Playtest**. Der Bot spielt Weiß, die KI Schwarz; die Zahlen zeigen, ob Partien im Browser zu Ende gespielt werden, wie lange die KI rechnet und ob Konsolenfehler auftreten. Sie ersetzen keine Spielerdaten.
 
 | #   | Züge |  Dauer | Ergebnis                              |
 | --- | ---: | -----: | ------------------------------------- |
-| 1   |  103 | 55.8 s | Unentschieden (Stellungswiederholung) |
-| 2   |  117 | 63.3 s | Unentschieden (Stellungswiederholung) |
-| 3   |   12 |  6.8 s | Schwarz gewinnt!                      |
+| 1   |  128 | 69.7 s | Unentschieden (Stellungswiederholung) |
+| 2   |   83 | 44.8 s | Unentschieden (Stellungswiederholung) |
+| 3   |  133 | 72.3 s | Unentschieden (Stellungswiederholung) |
 
-**Züge gesamt:** 232 · **zu Ende gespielt:** 3/3 · **Konsolenfehler:** 0
+**Züge gesamt:** 344 · **zu Ende gespielt:** 3/3 · **Konsolenfehler:** 0
 
-**KI-Zeit:** Ø 991 ms, max 1066 ms · Difficulty: beginner
+**KI-Zeit:** Ø 996 ms, max 1060 ms · Difficulty: beginner
 
 Keine Konsolenfehler.
 
