@@ -22,6 +22,8 @@ vi.mock('../js/ui.js', () => ({
   updateClockDisplay: vi.fn(),
   updateClockUI: vi.fn(),
   flashSquare: vi.fn(),
+  animateCheck: vi.fn(),
+  renderEvalGraph: vi.fn(),
   showPromotionUI: vi.fn(),
   animateMove: vi.fn().mockResolvedValue(undefined),
 }));
@@ -138,6 +140,36 @@ describe('MoveExecutor.executeMove core invariants', () => {
     expect(game.capturedPieces.white).toEqual([{ type: 'p', color: 'black' }]);
     expect(game.moveHistory[0].isEnPassant).toBe(true);
     expect(game.moveHistory[0].specialMove).toMatchObject({ type: 'enPassant' });
+  });
+
+  test('en passant also removes the captured pawn from the 3D scene', async () => {
+    const removePiece = vi.fn();
+    (window as any).battleChess3D = {
+      enabled: true,
+      playBattleSequence: vi.fn().mockResolvedValue(undefined),
+      removePiece,
+      animateMove: vi.fn(),
+    };
+    try {
+      game.board[8][4] = { type: 'k', color: 'white', hasMoved: true };
+      game.board[0][4] = { type: 'k', color: 'black', hasMoved: true };
+      game.board[4][4] = { type: 'p', color: 'white', hasMoved: true };
+      game.board[4][5] = { type: 'p', color: 'black', hasMoved: true };
+      game.lastMove = {
+        from: { r: 6, c: 5 },
+        to: { r: 4, c: 5 },
+        piece: { type: 'p', color: 'black' },
+        isDoublePawnPush: true,
+      } as any;
+
+      await MoveExecutor.executeMove(game, moveController, { r: 4, c: 4 }, { r: 5, c: 5 });
+
+      await vi.waitFor(() => expect(removePiece).toHaveBeenCalledWith(4, 5));
+      expect(removePiece).toHaveBeenCalledWith(5, 5);
+      expect((window as any).battleChess3D.animateMove).toHaveBeenCalledWith(4, 4, 5, 5);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
   });
 
   test('kingside castling moves king and rook and marks both moved', async () => {

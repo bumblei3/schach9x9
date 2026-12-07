@@ -164,7 +164,10 @@ export class BattleAnimator {
     const particles = this.createDustParticles(attackerPos);
     return new Promise(resolve => {
       afterDom(() => {
-        particles.forEach(p => this.scene.remove(p));
+        particles.forEach(p => {
+          this.scene.remove(p);
+          this.disposeMesh(p);
+        });
         resolve();
       }, 500);
     });
@@ -181,6 +184,7 @@ export class BattleAnimator {
     return new Promise(resolve => {
       afterDom(() => {
         this.scene.remove(flash);
+        this.disposeMesh(flash);
         resolve();
       }, 300);
     });
@@ -200,7 +204,10 @@ export class BattleAnimator {
     );
     return new Promise(resolve => {
       afterDom(() => {
-        sparks.forEach(s => this.scene.remove(s));
+        sparks.forEach(s => {
+          this.scene.remove(s);
+          this.disposeMesh(s);
+        });
         resolve();
       }, 600);
     });
@@ -228,6 +235,7 @@ export class BattleAnimator {
           frameDom(animate);
         } else {
           this.scene.remove(shockwave);
+          this.disposeMesh(shockwave);
           resolve();
         }
       };
@@ -242,10 +250,19 @@ export class BattleAnimator {
     const smoke = this.createSmokeEffect(defenderPos);
     return new Promise(resolve => {
       afterDom(() => {
-        smoke.forEach(s => this.scene.remove(s));
+        smoke.forEach(s => {
+          this.scene.remove(s);
+          this.disposeMesh(s);
+        });
         resolve();
       }, 800);
     });
+  }
+
+  /** Dispose geometry/material of a transient effect mesh. */
+  private disposeMesh(mesh: THREE.Mesh): void {
+    mesh.geometry?.dispose?.();
+    (mesh.material as THREE.Material)?.dispose?.();
   }
 
   /**

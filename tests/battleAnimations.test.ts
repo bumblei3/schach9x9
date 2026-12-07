@@ -197,6 +197,23 @@ describe('BattleAnimator Class', () => {
     vi.useRealTimers();
   });
 
+  test('disposes effect geometries and materials when effects are removed', async () => {
+    vi.useFakeTimers();
+    const pos = { x: 0, y: 0, z: 0 };
+
+    const chargePromise = animator.animateCharge(pos, pos);
+    const added = (scene.add as any).mock.calls.map((c: any[]) => c[0]);
+    expect(added.length).toBeGreaterThan(0);
+    vi.advanceTimersByTime(600);
+    await chargePromise;
+
+    for (const mesh of added) {
+      expect(mesh.geometry.dispose).toHaveBeenCalled();
+      expect(mesh.material.dispose).toHaveBeenCalled();
+    }
+    vi.useRealTimers();
+  });
+
   test('should run animateOverpower with RAF mock', async () => {
     const pos = { x: 0, y: 0, z: 0 };
 

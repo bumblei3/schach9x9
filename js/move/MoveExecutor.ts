@@ -544,6 +544,13 @@ export function finishMove(game: Game, lastTo?: Square): void {
       const defenderData = (targetPiece || lastMove.specialMove?.capturedPawn || null) as Piece;
       window.battleChess3D.playBattleSequence(attackerData, defenderData, from, to).then(() => {
         window.battleChess3D!.removePiece(to.r, to.c);
+        // En passant: the captured pawn stands beside the landing square.
+        if (lastMove.specialMove?.type === 'enPassant') {
+          const epSquare = lastMove.specialMove.capturedPawnPos;
+          if (epSquare) {
+            window.battleChess3D!.removePiece(epSquare.r, epSquare.c);
+          }
+        }
         window.battleChess3D!.animateMove(from.r, from.c, to.r, to.c);
       });
     } else {
