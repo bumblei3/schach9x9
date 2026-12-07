@@ -36,7 +36,7 @@ vi.mock('../js/ui.js', async importOriginal => {
 
 // Mock sounds module
 vi.mock('../js/sounds.js', () => ({
-  soundManager: { init: vi.fn() },
+  soundManager: { init: vi.fn(), playHint: vi.fn() },
 }));
 
 // Mock AI Engine to prevent slow JS fallback execution

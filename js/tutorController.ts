@@ -1,4 +1,5 @@
 import { debounce } from './utils.js';
+import { soundManager } from './sounds.js';
 import {
   detectTacticalPatterns,
   detectPins,
@@ -107,6 +108,9 @@ export class TutorController implements TutorControllerLike {
       this.game.bestMoves = (await this.getTutorHints()) as Game['bestMoves'];
     }
     await this.showTutorSuggestions(this.game.bestMoves as TutorHint[]);
+    if (this.game.bestMoves && this.game.bestMoves.length > 0) {
+      soundManager.playHint();
+    }
   }
 
   public getPieceName(type: string): string {

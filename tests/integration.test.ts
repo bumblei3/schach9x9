@@ -47,6 +47,7 @@ vi.mock('../js/sounds.js', () => ({
     playCheckmate: vi.fn(),
     playGameStart: vi.fn(),
     playGameOver: vi.fn(),
+    playSetup: vi.fn(),
   },
 }));
 

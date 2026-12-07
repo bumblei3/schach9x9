@@ -26,7 +26,7 @@ vi.mock('../js/ui.js', () => UI_MOCK);
 
 vi.mock('../js/sounds.js', () => ({
   soundManager: {
-    init: vi.fn(), playGameOver: vi.fn(), playMove: vi.fn(),
+    init: vi.fn(), playGameOver: vi.fn(), playMove: vi.fn(), playSetup: vi.fn(),
     playGameStart: vi.fn(), playCapture: vi.fn(),
   },
 }));

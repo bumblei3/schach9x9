@@ -21,6 +21,7 @@ vi.mock('../js/sounds.js', () => ({
     init: vi.fn(),
     playGameStart: vi.fn(),
     playMove: vi.fn(),
+    playSetup: vi.fn(),
   },
 }));
 

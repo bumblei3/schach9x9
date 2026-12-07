@@ -482,6 +482,7 @@ export class GameController {
   undoMove(): void {
     if (this.game.moveController?.undoMove) {
       this.game.moveController.undoMove();
+      soundManager.playUndo();
     }
   }
 
