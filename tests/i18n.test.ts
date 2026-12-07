@@ -15,7 +15,7 @@
  * `Eröffnung: …` oder `⚙️ Einstellungen` fälschlich melden.
  */
 import { describe, test, expect, beforeEach } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { de, en } from '../js/i18n.js';
 
@@ -30,9 +30,9 @@ const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
 function keysUsedInJs(): Set<string> {
   const found = new Set<string>();
   const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir)) {
-      const p = join(dir, entry);
-      if (statSync(p).isDirectory()) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, entry.name);
+      if (entry.isDirectory()) {
         walk(p);
       } else if (p.endsWith('.ts')) {
         const src = readFileSync(p, 'utf8');

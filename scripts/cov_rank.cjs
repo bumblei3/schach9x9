@@ -18,7 +18,6 @@ for (const [path, file] of Object.entries(cov)) {
   if (!path.includes('/js/') || path.includes('node_modules')) continue;
   const s = pct(file.statementMap, file.s);
   const b = pct(file.branchMap, file.b);
-  const f = pct(file.fnMap, file.f);
   if (!s || !b) continue;
   const sPct = 100 * s[0] / s[1], bPct = 100 * b[0] / b[1];
   // skip trivial files and known UI/3D renderers

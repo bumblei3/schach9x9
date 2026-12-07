@@ -124,9 +124,6 @@ test.describe('Sound settings persistence', () => {
         v.value = '75';
         v.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      // Diagnostic removed: see the real assertion below (after the debounce).
-      const vv = document.getElementById('volume-value');
-      const saved = localStorage.getItem('chess9x9-sound-settings');
     });
     await page.waitForTimeout(500); // let the debounced save run
     const afterVolume = await read();
