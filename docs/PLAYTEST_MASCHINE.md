@@ -1,18 +1,20 @@
 # Maschinen-Baseline — vollständige Spiele
 
-Stand: 2026-12-04 · 5 Partien Classic 9×9 · Hotseat, beide Seiten Bot
+Stand: 2026-12-07 · 5 Partien Classic 9×9 · Hotseat, beide Seiten Bot
+
+Aufruf: `node scripts/playtest-games.mjs --games 5`
 
 Das ist **kein menschlicher Playtest**. Ein Bot spielt beide Seiten; die Zahlen zeigen nur, ob Partien im Browser zu Ende gespielt werden, wie lang sie laufen und ob Konsolenfehler auftreten. Sie ersetzen keine Spielerdaten.
 
 | #   | Züge |  Dauer | Ergebnis                              |
 | --- | ---: | -----: | ------------------------------------- |
-| 1   |   80 | 10.7 s | Unentschieden (Stellungswiederholung) |
-| 2   |   94 | 11.9 s | Unentschieden (Stellungswiederholung) |
-| 3   |   90 | 11.6 s | Unentschieden (Stellungswiederholung) |
-| 4   |  127 | 14.6 s | Unentschieden (Stellungswiederholung) |
-| 5   |  114 | 10.4 s | Unentschieden (Stellungswiederholung) |
+| 1   |   89 |  7.7 s | Unentschieden (Stellungswiederholung) |
+| 2   |  105 | 12.1 s | Unentschieden (Stellungswiederholung) |
+| 3   |   94 |  8.6 s | Unentschieden (Stellungswiederholung) |
+| 4   |   75 |  6.7 s | Unentschieden (Stellungswiederholung) |
+| 5   |  105 |  9.6 s | Unentschieden (Stellungswiederholung) |
 
-**Züge gesamt:** 505 · **zu Ende gespielt:** 5/5 · **Konsolenfehler:** 0
+**Züge gesamt:** 468 · **zu Ende gespielt:** 5/5 · **Konsolenfehler:** 0
 
 Keine Konsolenfehler.
 
