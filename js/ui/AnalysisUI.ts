@@ -618,8 +618,7 @@ export class AnalysisUI {
       this.replayClassBadgeEl.style.backgroundColor = this.classifyBadgeColor(classification);
       this.replayClassBadgeEl.textContent = meta?.symbol ?? '—';
       this.replayClassLabelEl.textContent =
-        (classification !== undefined ? PostGameAnalyzer.qualityLabel(classification) : null) ??
-        '—';
+        PostGameAnalyzer.qualityLabel(classification) ?? '—';
     } else {
       if (this.replayClassBadgeEl) {
         this.replayClassBadgeEl.style.backgroundColor = '#374151';
