@@ -247,4 +247,155 @@ describe('BoardRenderer Component', () => {
       vi.useRealTimers();
     }
   });
+
+  // --- Drag & Drop + Touch (BoardRenderer-Zell-Handler) ---------------------
+
+  function cellAt(r: number, c: number): HTMLElement {
+    return document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) as HTMLElement;
+  }
+
+  function dragEvent(type: string, data = ''): any {
+    const ev = new Event(type, { bubbles: true, cancelable: true }) as any;
+    ev.dataTransfer = {
+      setData: vi.fn(),
+      getData: vi.fn(() => data),
+      setDragImage: vi.fn(),
+      dropEffect: '',
+      effectAllowed: '',
+    };
+    return ev;
+  }
+
+  function setupDragGame() {
+    game.board[6][4] = { type: 'p', color: 'white' };
+    game.getValidMoves = vi.fn(() => [{ r: 4, c: 4 }]);
+    BoardRenderer.initBoardUI(game);
+    BoardRenderer.renderBoard(game);
+  }
+
+  test('dragstart marks valid targets, shows the drag image and cleans it up', () => {
+    vi.useFakeTimers();
+    try {
+      setupDragGame();
+      const source = cellAt(6, 4);
+      const ev = dragEvent('dragstart');
+      source.dispatchEvent(ev);
+
+      expect(source.classList.contains('dragging')).toBe(true);
+      expect(cellAt(4, 4).classList.contains('drag-target')).toBe(true);
+      expect(ev.dataTransfer.setData).toHaveBeenCalledWith('text/plain', '6,4');
+      expect(ev.dataTransfer.setDragImage).toHaveBeenCalled();
+
+      const dragImage = [...document.body.children].find(
+        el => (el as HTMLElement).style?.opacity === '0.8'
+      ) as HTMLElement;
+      expect(dragImage).toBeDefined();
+
+      vi.advanceTimersByTime(0);
+      expect(document.body.contains(dragImage)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('dragstart on an empty cell is prevented', () => {
+    setupDragGame();
+    const ev = dragEvent('dragstart');
+    cellAt(0, 0).dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    expect(cellAt(0, 0).classList.contains('dragging')).toBe(false);
+  });
+
+  test('dragover/drop/dragend drive the drop on a legal target and clear state', () => {
+    setupDragGame();
+    const source = cellAt(6, 4);
+    const target = cellAt(4, 4);
+    const illegal = cellAt(0, 0);
+
+    source.dispatchEvent(dragEvent('dragstart'));
+
+    const overEv = dragEvent('dragover', '6,4');
+    target.dispatchEvent(overEv);
+    expect(target.classList.contains('drag-over')).toBe(true);
+
+    illegal.dispatchEvent(dragEvent('dragover', '6,4'));
+    expect(illegal.classList.contains('drag-over')).toBe(false);
+
+    target.dispatchEvent(dragEvent('dragleave'));
+    expect(target.classList.contains('drag-over')).toBe(false);
+
+    target.dispatchEvent(dragEvent('dragover', '6,4'));
+    expect(target.classList.contains('drag-over')).toBe(true);
+    target.dispatchEvent(dragEvent('drop', '6,4'));
+    expect(game.selectedSquare).toEqual({ r: 6, c: 4 });
+    expect(game.handleCellClick).toHaveBeenCalledWith(4, 4);
+    expect(target.classList.contains('drag-over')).toBe(false);
+
+    source.dispatchEvent(dragEvent('dragend'));
+    expect(source.classList.contains('dragging')).toBe(false);
+    expect(document.querySelectorAll('.cell.drag-target').length).toBe(0);
+  });
+
+  test('drop on an illegal target does not call handleCellClick', () => {
+    setupDragGame();
+    const illegal = cellAt(0, 0);
+    illegal.dispatchEvent(dragEvent('drop', '6,4'));
+    expect(game.handleCellClick).not.toHaveBeenCalled();
+  });
+
+  test('touch drag: start marks targets, move highlights, end drops and cleans up', () => {
+    setupDragGame();
+    const source = cellAt(6, 4);
+    const target = cellAt(4, 4);
+    const touchEvent = (type: string, x: number, y: number) => {
+      const ev = new Event(type, { bubbles: true, cancelable: true }) as any;
+      ev.touches = [{ clientX: x, clientY: y }];
+      ev.changedTouches = [{ clientX: x, clientY: y }];
+      return ev;
+    };
+
+    source.dispatchEvent(touchEvent('touchstart', 10, 20));
+    expect(source.classList.contains('dragging')).toBe(true);
+    expect(target.classList.contains('drag-target')).toBe(true);
+    const dragEl = [...document.body.children].find(
+      el => (el as HTMLElement).style?.position === 'fixed'
+    ) as HTMLElement;
+    expect(dragEl).toBeDefined();
+
+    (document.elementFromPoint as any).mockImplementation(() => target);
+    source.dispatchEvent(touchEvent('touchmove', 5, 6));
+    expect(target.classList.contains('drag-over')).toBe(true);
+    // cellSize 0 in jsdom → Fallback 64: left = 5 - 32.
+    expect(dragEl.style.left).toBe('-27px');
+
+    source.dispatchEvent(touchEvent('touchend', 5, 6));
+    expect(game.selectedSquare).toEqual({ r: 6, c: 4 });
+    expect(game.handleCellClick).toHaveBeenCalledWith(4, 4);
+    expect(document.body.contains(dragEl)).toBe(false);
+    expect(document.querySelectorAll('.cell.drag-target').length).toBe(0);
+    expect(source.classList.contains('dragging')).toBe(false);
+  });
+
+  test('touchmove/touchend without a preceding touchstart are no-ops', () => {
+    setupDragGame();
+    const cell = cellAt(6, 4);
+    const move = new Event('touchmove', { bubbles: true, cancelable: true }) as any;
+    move.touches = [{ clientX: 1, clientY: 2 }];
+    expect(() => cell.dispatchEvent(move)).not.toThrow();
+
+    const end = new Event('touchend', { bubbles: true, cancelable: true }) as any;
+    end.changedTouches = [{ clientX: 1, clientY: 2 }];
+    expect(() => cell.dispatchEvent(end)).not.toThrow();
+    expect(game.handleCellClick).not.toHaveBeenCalled();
+  });
+
+  test('re-init removes stale coordinate labels instead of duplicating them', () => {
+    BoardRenderer.initBoardUI(game);
+    const wrapper = document.getElementById('board-wrapper')!;
+    expect(wrapper.querySelectorAll('.col-labels').length).toBe(1);
+
+    BoardRenderer.initBoardUI(game);
+    expect(wrapper.querySelectorAll('.col-labels').length).toBe(1);
+    expect(wrapper.querySelectorAll('.row-labels').length).toBe(1);
+  });
 });
