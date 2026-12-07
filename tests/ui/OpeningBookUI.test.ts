@@ -28,6 +28,8 @@ vi.mock('../../js/ai/OpeningDatabase.js', () => ({
   getOpeningEntry: vi.fn((hash: string) => (hash === 'KNOWN_HASH' ? mockEntry : null)),
   getOpeningsByCategory: vi.fn(() => [mockEntry]),
   getTopOpenings: vi.fn(() => Array(15).fill(mockEntry)),
+  openingEntryName: (e: any) => e.name,
+  openingEntryDescription: (e: any) => e.description,
   searchOpenings: vi.fn(() => [mockEntry]),
   OPENING_DATABASE: { KNOWN_HASH: mockEntry },
 }));

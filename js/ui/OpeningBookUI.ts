@@ -8,6 +8,8 @@
 import {
   getOpeningEntry,
   getOpeningsByCategory,
+  openingEntryDescription,
+  openingEntryName,
   getTopOpenings,
   searchOpenings,
   OPENING_DATABASE,
@@ -153,8 +155,8 @@ export class OpeningBookUI {
   private showCurrentOpening(entry: OpeningEntry): void {
     if (!this.elements.currentOpening) return;
 
-    this.elements.currentOpening.textContent = entry.name;
-    this.elements.currentOpening.title = entry.description;
+    this.elements.currentOpening.textContent = openingEntryName(entry);
+    this.elements.currentOpening.title = openingEntryDescription(entry);
 
     if (this.elements.currentEco) {
       this.elements.currentEco.textContent = `ECO: ${entry.eco}`;
@@ -187,7 +189,7 @@ export class OpeningBookUI {
       });
     }
     if (this.elements.currentDescription) {
-      this.elements.currentDescription.textContent = entry.description;
+      this.elements.currentDescription.textContent = openingEntryDescription(entry);
     }
 
     // Show the current-opening section. Panel visibility is owned by
@@ -298,7 +300,7 @@ export class OpeningBookUI {
       el('div', {
         className: 'opening-entry-header',
         children: [
-          el('span', { className: 'opening-name', text: entry.name }),
+          el('span', { className: 'opening-name', text: openingEntryName(entry) }),
           el('span', { className: 'opening-eco', text: entry.eco }),
         ],
       })
@@ -340,7 +342,7 @@ export class OpeningBookUI {
       root.appendChild(
         el('div', {
           className: 'opening-description',
-          text: entry.description,
+          text: openingEntryDescription(entry),
         })
       );
     }
