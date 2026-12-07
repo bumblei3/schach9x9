@@ -37,6 +37,11 @@ vi.mock('../../js/ui.js', () => ({
   },
 }));
 
+vi.mock('../../js/ui/OverlayManager.js', async importOriginal => {
+  const orig = await importOriginal<any>();
+  return { ...orig, showToast: vi.fn() };
+});
+
 vi.mock('../../js/sounds.js', () => ({
   soundManager: {
     enabled: true,
@@ -108,6 +113,7 @@ describe('DOMHandler wiring invariants', () => {
         turn: 'white',
         moveHistory: [],
         analysisManager: { toggleBestMove: vi.fn() },
+        getValidMoves: vi.fn(() => []),
         tutorController: { showHint: vi.fn() },
         aiController: {
           toggleAnalysisMode: vi.fn(),
@@ -127,6 +133,10 @@ describe('DOMHandler wiring invariants', () => {
         showShop: vi.fn(),
         exitPuzzleMode: vi.fn(),
         nextPuzzle: vi.fn(),
+        randomPuzzle: vi.fn(),
+        acceptDraw: vi.fn(),
+        declineDraw: vi.fn(),
+        shareCurrentPosition: vi.fn().mockResolvedValue(true),
         updateClockVisibility: vi.fn(),
       },
       battleChess3D: { enabled: false },
@@ -162,6 +172,26 @@ describe('DOMHandler wiring invariants', () => {
         <button id="leaderboard-close-btn" type="button"></button>
         <button id="leaderboard-clear-btn" type="button"></button>
       </div>
+      <button id="help-btn" type="button"></button>
+      <div id="help-overlay" class="hidden">
+        <button id="close-help-btn" type="button"></button>
+      </div>
+      <button id="accept-draw-btn" type="button"></button>
+      <button id="decline-draw-btn" type="button"></button>
+      <button id="export-gif-btn" type="button"></button>
+      <button id="share-position-btn" type="button"></button>
+      <select id="skin-selector">
+        <option value="classic">classic</option>
+        <option value="neon">neon</option>
+      </select>
+      <select id="skin-selector-menu">
+        <option value="classic">classic</option>
+        <option value="neon">neon</option>
+      </select>
+      <input type="checkbox" id="auto-hint-blunder" />
+      <input type="checkbox" id="auto-hint-blunder" />
+      <button id="puzzle-random-btn" type="button"></button>
+      <button id="puzzle-hint-btn" type="button"></button>
       <div id="more-modes-grid" class="is-collapsed" hidden></div>
       <button id="toggle-more-modes" aria-expanded="false"></button>
       <div data-init-mode="classic" data-init-points="0"></div>
@@ -543,6 +573,124 @@ describe('DOMHandler wiring invariants', () => {
 
       document.getElementById('leaderboard-close-btn')!.click();
       expect(overlay.classList.contains('hidden')).toBe(true);
+    });
+  });
+
+  describe('help, draw, export, skin, auto-hint & puzzle handlers', () => {
+    it('isInitialized flips after init', () => {
+      expect(handler.isInitialized).toBe(false);
+      handler.init();
+      expect(handler.isInitialized).toBe(true);
+    });
+
+    it('help button shows the overlay and deactivates the menu, close hides it', () => {
+      handler.init();
+      const overlay = document.getElementById('help-overlay')!;
+      const mainMenu = document.getElementById('main-menu')!;
+
+      document.getElementById('help-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(false);
+      expect(mainMenu.classList.contains('active')).toBe(false);
+
+      document.getElementById('close-help-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+    });
+
+    it('draw buttons delegate accept and decline', () => {
+      handler.init();
+      document.getElementById('accept-draw-btn')!.click();
+      expect(app.gameController.acceptDraw).toHaveBeenCalledTimes(1);
+      document.getElementById('decline-draw-btn')!.click();
+      expect(app.gameController.declineDraw).toHaveBeenCalledTimes(1);
+    });
+
+    it('gif export without moves only warns', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      handler.init();
+      document.getElementById('export-gif-btn')!.click();
+      expect(showToast).toHaveBeenCalledWith(expect.any(String), 'warning');
+    });
+
+    it('share button delegates to the game controller', async () => {
+      handler.init();
+      document.getElementById('share-position-btn')!.click();
+      await vi.waitFor(() => expect(app.gameController.shareCurrentPosition).toHaveBeenCalled());
+    });
+
+    it('skin menu select syncs the display select and applies the skin', async () => {
+      const { setPieceSkin } = await import('../../js/chess-pieces.js');
+      handler.init();
+      const menu = document.getElementById('skin-selector-menu') as HTMLSelectElement;
+      const display = document.getElementById('skin-selector') as HTMLSelectElement;
+
+      menu.value = 'neon';
+      menu.dispatchEvent(new Event('change'));
+
+      expect(display.value).toBe('neon');
+      expect(setPieceSkin).toHaveBeenCalledWith('neon');
+      expect(app.game._forceFullRender).toBe(true);
+    });
+
+    it('auto-hint boxes restore, sync and persist', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      localStorage.setItem('auto_hint_blunder', 'true');
+      handler.init();
+      const boxes = document.querySelectorAll<HTMLInputElement>('#auto-hint-blunder');
+      expect([...boxes].every(b => b.checked)).toBe(true);
+
+      boxes[0].click();
+      expect(localStorage.getItem('auto_hint_blunder')).toBe('false');
+      expect([...boxes].every(b => !b.checked)).toBe(true);
+      expect(showToast).toHaveBeenCalled();
+    });
+
+    it('puzzle random button delegates, hint selects the solution move', async () => {
+      const ui = await import('../../js/ui.js');
+      handler.init();
+
+      document.getElementById('puzzle-random-btn')!.click();
+      expect(app.gameController.randomPuzzle).toHaveBeenCalledTimes(1);
+
+      app.game.puzzleState = {
+        active: true,
+        solution: [{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }],
+        currentMoveIndex: 0,
+      };
+      app.game.board = Array(9)
+        .fill(null)
+        .map(() => Array(9).fill(null));
+      app.game.board[6][4] = { type: 'p', color: 'white' };
+      app.game.getValidMoves = vi.fn(() => [{ r: 4, c: 4 }]);
+      vi.mocked(ui.renderBoard).mockClear();
+
+      document.getElementById('puzzle-hint-btn')!.click();
+      expect(app.game.selectedSquare).toEqual({ r: 6, c: 4 });
+      expect(app.game.validMoves).toEqual([{ r: 4, c: 4 }]);
+      expect(ui.renderBoard).toHaveBeenCalledWith(app.game);
+    });
+
+    it('puzzle hint does nothing outside an active puzzle', async () => {
+      const ui = await import('../../js/ui.js');
+      handler.init();
+      vi.mocked(ui.renderBoard).mockClear();
+
+      document.getElementById('puzzle-hint-btn')!.click();
+      expect(ui.renderBoard).not.toHaveBeenCalled();
+    });
+
+    it('overflow backdrop closes the menu and the mobile shop', () => {
+      handler.init();
+      const more = document.getElementById('action-more-btn')!;
+      const menu = document.getElementById('action-overflow-menu')!;
+      more.click();
+      expect(menu.classList.contains('hidden')).toBe(false);
+
+      const shop = document.getElementById('shop-panel')!;
+      shop.classList.remove('hidden');
+      document.getElementById('sheet-backdrop')!.click();
+
+      expect(menu.classList.contains('hidden')).toBe(true);
+      expect(app.gameController.showShop).toHaveBeenCalledWith(false);
     });
   });
 });
