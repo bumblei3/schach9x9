@@ -186,4 +186,65 @@ describe('BoardRenderer Component', () => {
     const symbol = BoardRenderer.getPieceSymbol({ type: 'p', color: 'white' } as any);
     expect(symbol).toContain('piece-svg');
   });
+
+  test('drawEngineArrow draws from-to, fades out and removes itself', () => {
+    vi.useFakeTimers();
+    try {
+      BoardRenderer.initBoardUI(game);
+      const fromCell = document.querySelector('.cell[data-r="6"][data-c="4"]') as HTMLElement;
+      const toCell = document.querySelector('.cell[data-r="4"][data-c="4"]') as HTMLElement;
+      fromCell.getBoundingClientRect = () =>
+        ({ left: 0, top: 100, width: 50, height: 50 }) as DOMRect;
+      toCell.getBoundingClientRect = () =>
+        ({ left: 0, top: 0, width: 50, height: 50 }) as DOMRect;
+
+      BoardRenderer.drawEngineArrow({ r: 6, c: 4 }, { r: 4, c: 4 });
+
+      const arrow = document.querySelector<HTMLElement>('.ai-arrow');
+      expect(arrow).not.toBeNull();
+      // Horizontal nach oben: Start am From-Center, Länge = Distanz der Center.
+      expect(arrow!.style.left).toBe('25px');
+      expect(arrow!.style.top).toBe('125px');
+      expect(arrow!.style.width).toBe('100px');
+      expect(arrow!.style.transform).toBe('rotate(-90deg)');
+      expect(document.body.contains(arrow)).toBe(true);
+
+      vi.advanceTimersByTime(2000);
+      expect(arrow!.style.opacity).toBe('0');
+      vi.advanceTimersByTime(500);
+      expect(document.body.contains(arrow)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('drawEngineArrow ignores squares without cells', () => {
+    BoardRenderer.initBoardUI(game);
+
+    BoardRenderer.drawEngineArrow({ r: 99, c: 99 }, { r: 4, c: 4 });
+
+    expect(document.querySelector('.ai-arrow')).toBeNull();
+  });
+
+  test('flashSquare marks check briefly and mate permanently, ignores missing cells', () => {
+    vi.useFakeTimers();
+    try {
+      BoardRenderer.initBoardUI(game);
+      const cell = document.querySelector('.cell[data-r="6"][data-c="4"]') as HTMLElement;
+
+      BoardRenderer.flashSquare(6, 4, 'check');
+      expect(cell.classList.contains('king-check-flash')).toBe(true);
+      vi.advanceTimersByTime(1000);
+      expect(cell.classList.contains('king-check-flash')).toBe(false);
+
+      BoardRenderer.flashSquare(6, 4, 'mate');
+      expect(cell.classList.contains('king-mate-flash')).toBe(true);
+      vi.advanceTimersByTime(2000);
+      expect(cell.classList.contains('king-mate-flash')).toBe(true);
+
+      expect(() => BoardRenderer.flashSquare(99, 99, 'capture')).not.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
