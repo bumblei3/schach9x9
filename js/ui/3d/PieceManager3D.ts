@@ -49,6 +49,7 @@ export class PieceManager3D {
     // Clear existing pieces
     Object.values(this.pieces).forEach(piece => {
       if (this.sceneManager.scene) this.sceneManager.scene.remove(piece);
+      this.disposeObject(piece);
     });
     this.pieces = {};
     logger.debug('[PieceManager3D] Existing pieces cleared');
@@ -84,6 +85,7 @@ export class PieceManager3D {
     // Remove previous last-move markers
     this.lastMoveHighlights.forEach(h => {
       if (this.sceneManager.scene) this.sceneManager.scene.remove(h);
+      this.disposeObject(h);
     });
     this.lastMoveHighlights = [];
 
@@ -201,6 +203,7 @@ export class PieceManager3D {
     const piece = this.pieces[key];
     if (piece) {
       if (this.sceneManager.scene) this.sceneManager.scene.remove(piece);
+      this.disposeObject(piece);
       delete this.pieces[key];
     }
   }
@@ -231,8 +234,36 @@ export class PieceManager3D {
   clearHighlights(): void {
     this.highlights.forEach(h => {
       if (this.sceneManager.scene) this.sceneManager.scene.remove(h);
+      this.disposeObject(h);
     });
     this.highlights = [];
+  }
+
+  /** Dispose geometries/materials of a detached subtree (per-piece instances). */
+  private disposeObject(object: THREE.Object3D): void {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const visit = (child: THREE.Object3D) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.geometry) geometries.add(mesh.geometry);
+      if (Array.isArray(mesh.material)) mesh.material.forEach(m => materials.add(m));
+      else if (mesh.material) materials.add(mesh.material);
+    };
+    if (typeof object.traverse === 'function') {
+      object.traverse(visit);
+    } else {
+      // Fallback for partial Object3D doubles (tests): walk children manually.
+      const walk = (node: THREE.Object3D) => {
+        visit(node);
+        node.children?.forEach(walk);
+      };
+      walk(object);
+    }
+    geometries.forEach(g => g.dispose?.());
+    materials.forEach(m => {
+      (m as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
+      m.dispose?.();
+    });
   }
 
   /** Persistent marker for the selected piece (one mesh, repositioned). */

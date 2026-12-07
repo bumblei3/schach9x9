@@ -331,6 +331,55 @@ describe('PieceManager3D', () => {
     expect(pieceManager.highlights).toHaveLength(1);
   });
 
+  test('removePiece disposes the detached piece geometries and materials', () => {
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshStandardMaterial();
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(geometry, material));
+    const geoSpy = vi.spyOn(geometry, 'dispose');
+    const matSpy = vi.spyOn(material, 'dispose');
+    pieceManager.pieces['0,0'] = group;
+    mockSceneManager.scene.add(group);
+
+    pieceManager.removePiece(0, 0);
+
+    expect(geoSpy).toHaveBeenCalledTimes(1);
+    expect(matSpy).toHaveBeenCalledTimes(1);
+    expect(pieceManager.pieces['0,0']).toBeUndefined();
+    expect(mockSceneManager.scene.children).not.toContain(group);
+  });
+
+  test('updateFromGameState disposes cleared pieces; clearHighlights disposes ring resources', () => {
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const material = new THREE.MeshStandardMaterial();
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(geometry, material));
+    const geoSpy = vi.spyOn(geometry, 'dispose');
+    pieceManager.pieces['0,0'] = group;
+    mockSceneManager.scene.add(group);
+
+    pieceManager.updateFromGameState({
+      board: Array(9)
+        .fill(null)
+        .map(() => Array(9).fill(null)),
+      boardSize: 9,
+      phase: 'PLAY',
+      moveHistory: [],
+      selectedSquare: null,
+      validMoves: null,
+    } as any);
+    expect(geoSpy).toHaveBeenCalledTimes(1);
+
+    pieceManager.highlightMoves([{ r: 1, c: 1 }]);
+    const marker = pieceManager.highlights[0];
+    const ringGeoSpy = vi.spyOn(marker.geometry, 'dispose');
+    const ringMatSpy = vi.spyOn(marker.material as THREE.Material, 'dispose');
+    pieceManager.clearHighlights();
+    expect(ringGeoSpy).toHaveBeenCalledTimes(1);
+    expect(ringMatSpy).toHaveBeenCalledTimes(1);
+    expect(pieceManager.highlights).toHaveLength(0);
+  });
+
   test('updateSetupHighlights should add the white king corridor zone', () => {
     const spy = vi.spyOn(mockSceneManager.scene, 'add');
     const mockGame = {
