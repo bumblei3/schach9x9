@@ -5,59 +5,53 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
-Changes since `v2.1.0` — liegt auf `feat/i18n-shell`, noch nicht gemergt.
+## [2.2.0] – 2026-12-07
 
-### Features
+Tag „Zweisprachig & regelkorrekt". Changes since `v2.1.0`.
 
-- **campaign:** Majestät verbilligt die Dame im Anwerbe-Shop (93311eb)
-- **campaign:** Festung verbilligt den Turm im Anwerbe-Shop (90e2d3a)
-- **i18n:** englische UI-Schale — Sprachschalter, 122 Schlüssel, 139 Marker (1527c79)
-- **ui:** Wiederholen-Button in der Aktionsleiste — Redo war nur per Tastatur erreichbar (fb14419)
-- **ui:** Feedback mit einem Klick — Button im Aktionsmenü (9ace284)
+### Neue Funktionen & UI
 
-### Bug Fixes
+- **Englische UI komplett**: Nach der Schale (Pilot in #255) sind jetzt auch
+  alle dynamischen Texte zweisprachig — Tutor, Shop, Analyse, Replay,
+  Kampagne, Toasts, Status/Game-over, Logs und Rest-UI (#294, #271, #297).
+  Deutsch bleibt bytegleich; die Sprachwahl ist persistent.
+- **Tutor-Modus „Rate den Zug!" wieder wählbar** (`6a7106c`) — das Select
+  existierte nur noch im Test-Snapshot, der Modus war ohne UI unerreichbar.
+- **Feedback mit einem Klick** im Aktionsmenü (`9ace284`) — derselbe
+  vorbefüllte Issue-Reporter wie in den Einstellungen, jetzt aus der Partie.
+- **Schwebende Menü-Figuren laufen wieder** (#306): Das Gate hing an einer
+  Phantom-ID, die es nie gab — der Effekt lief in Produktion nie.
 
-- **a11y:** Brett als echtes Grid, Zellen überall quadratisch (#254) (a4cb270)
-- **assets:** Icons waren 1024er-JPEG mit PNG-Endung (#248) (54f2a97)
-- **ci:** Tauri-Build auf dem Tag grün (7c40fbe)
-- **mentor:** 8x8-Zuege waren durch eine erfundene Warnung blockiert (768f934)
-- **pwa:** Precache war leer, Favicon-Pfade absolute (#246) (88e23b7)
-- **tests:** Tutor-Fade-Timer ohne DOM — kein "Errors 1 error" mehr bei 3307 grünen Tests (fc1bf52)
-- **tests:** verwaiste Uhr stoppt sich selbst ohne DOM (#250) (5178d77)
-- **ui:** Obere Reihe nicht mehr vom Header verdeckt (8c1664a)
+### Engine-Korrektheit
 
-### Performance
+- **Die KI sucht mit den Regeln der Stellung** (`9e134dd`, `f851466`):
+  Rochadenrechte und En passant kommen jetzt in Suche, Worker, Tutor und
+  Analyse an — vorher suchte 9×9 ganz ohne EP und 8×8 mit vollen Rechten,
+  auch nachdem der König gelaufen war.
+- **TT-Root-Hash um Rechte + EP erweitert** (`38455b8`): Stellungen, die sich
+  nur in Rechten/EP unterschieden, kollidierten im Root-Slot — Quelle der
+  illegalen Züge und 0-ms-Antworten in den Track-B-Läufen.
+- **Transpositionstabelle pro Partie geleert** (`601afa1`): Messpartien sind
+  jetzt unabhängig; die Track-B-Intervalle waren vorher zu schmal.
 
-- Outfit selbst hosten statt von Google Fonts (#253) (a0ceff8)
-- View-CSS aus dem render-blockenden Bundle nehmen (#252) (cb893ac)
+### Korrekturen & Hygiene
 
-### Documentation
+- `index.html` ist jetzt valides Markup (#305): Zwei verwaiste `</div>` am
+  Dateiende sind entfernt, ein Tag-Balance-Test sperrt die Struktur an der
+  Quelle. Gerendertes DOM unverändert.
+- Phantom-IDs und toter Code entfernt (#306, #307): u. a. `#points-selection-overlay`,
+  `#puzzle-mode-btn`, `setTutorLoading`, `scripts/debug.ts`, `tests/jest.setup.cjs`.
+- Safe-Area-Insets wirken (`viewport-fit=cover`, #284); Offline-Runde, Touch-Drag
+  und Touch-Zielgrößen erstmals als E2E gefahren (#282, #283, `e2e/offline-pwa.spec.ts`).
+- Abhängigkeiten: `js-yaml`-Override 5.4.1 (#295), `minimatch` 11.0.10 —
+  `npm audit` und `--omit=dev` je 0 Findings.
 
-- STATUS/ROADMAP — Redo-Button, Phantom-ID-Sweep, Timer-Guard (3edcbfe)
-- STATUS.md und ROADMAP auf main 26e7099 (#251) (f40139f)
-- PLAYTEST_ERGEBNISSE.md als Ziel für das erste Blatt (#244) (3d85186)
-- STATUS.md und ROADMAP auf main 898a750 (#243) (3f50881)
-- STATUS.md und ROADMAP auf main a4eaad4 (#241) (0d9d231)
-- Feedback-Einstieg mit einem Klick eintragen (88b202a)
-- ROADMAP auf v2.1.0 (271572a)
-- v2.1.0 in STATUS/ROADMAP eintragen (80578af)
+### Qualität
 
-### Tests
-
-- CSS-Erwartungen jsdom-31-tauglich (#240) (1d8349a)
-- **e2e:** 3D-Visual-Test lebt wieder + neun verwaiste Baselines weg (#247) (d5effa3)
-- **e2e:** Promotions-Baseline wird wirklich geprueft (#242) (898a750)
-- **i18n:** Marker-Audit als Gate — 5 Tests gegen die Wörterbücher (4867ab9)
-
-### CI / Automation
-
-- Lighthouse-Abfrage läuft jetzt wirklich (#245) (f57ca2b)
-
-### Chores
-
-- chore(deps-dev)(deps-dev): bump jsdom from 30.1.3 to 31.0.0 (#238) (a4eaad4)
-- chore(deps-dev)(deps-dev): bump the runtime-dependencies group with 2 updates (#239) (3d2b352)
-- **tools:** lokales Lighthouse mit Median statt Einzellauf (#249) (26e7099)
+- 290 Testdateien / 3321 Vitest-Tests; 159 E2E-Fälle in 49 Specs; CI Gate
+  schließt Lint, Typecheck, Unit, Build und E2E ein.
+- Playtest-Kit mit Maschinen-Baseline (5 Vollpartien gegen die KI) liegt bei;
+  der Playtest mit Menschen steht als Nächstes aus.
 
 ## [2.1.0] – 2026-11-16
 
