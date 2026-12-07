@@ -851,6 +851,7 @@ export const de = {
   'log.gameLoaded': 'Spiel geladen!',
   'log.loadFailed': 'Fehler beim Laden des Spielstands.',
   'analysis.modalTitle': 'Analyse abgeschlossen',
+  'analysis.noClassification': 'ohne Analyse',
   'analysis.close': 'Schließen',
   'analysis.reviewGame': 'Partie durchsehen',
   'analysis.noBetterAlternative': 'Keine bessere Alternative bekannt',
@@ -1214,6 +1215,9 @@ export const de = {
   'draw.accept': 'Annehmen',
   'draw.decline': 'Ablehnen',
   'tutor.hintsTitle': '💡 KI-Tipps',
+  'tutor.setupTemplatesTitle': 'Aufstellungs-Vorlagen',
+  'tutor.applySetupTitle': 'Aufstellung "{name}" anwenden?',
+  'tutor.applySetup': 'Anwenden',
   // --- Restgruppen-Sweep ---
   'achievement.unlockedCount': '{unlocked} / {total} freigeschaltet',
 } as const;
@@ -2044,6 +2048,7 @@ export const en: Record<keyof typeof de, string> = {
   'log.gameLoaded': 'Game loaded!',
   'log.loadFailed': 'Could not load the saved game.',
   'analysis.modalTitle': 'Analysis complete',
+  'analysis.noClassification': 'no analysis',
   'analysis.close': 'Close',
   'analysis.reviewGame': 'Review the game',
   'analysis.noBetterAlternative': 'No better alternative known',
@@ -2407,6 +2412,9 @@ export const en: Record<keyof typeof de, string> = {
   'draw.accept': 'Accept',
   'draw.decline': 'Decline',
   'tutor.hintsTitle': '💡 AI tips',
+  'tutor.setupTemplatesTitle': 'Setup templates',
+  'tutor.applySetupTitle': 'Apply setup "{name}"?',
+  'tutor.applySetup': 'Apply',
   // --- Restgruppen-Sweep ---
   'achievement.unlockedCount': '{unlocked} / {total} unlocked',
 };

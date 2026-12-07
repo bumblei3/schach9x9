@@ -13,6 +13,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { setLocale } from '../../js/i18n.js';
 
 vi.mock('../../js/ui.js', () => ({
   showModal: vi.fn(),
@@ -326,6 +327,19 @@ describe('AnalysisUI replay mode', () => {
     expect(
       document.getElementById('replay-better-content')!.classList.contains('empty')
     ).toBe(true);
+  });
+
+  test('side panel fallback follows the locale (en)', () => {
+    setLocale('en');
+    try {
+      makeReplayDom();
+      const history: MoveHistoryEntry[] = [{ from: { r: 6, c: 4 }, to: { r: 5, c: 4 } }];
+      const ui = new AnalysisUI(makeApp(history));
+      ui.enterReplayMode();
+      expect(document.getElementById('replay-class-label')!.textContent).toBe('no analysis');
+    } finally {
+      setLocale('de');
+    }
   });
 
   test('populateBestMoveCache maps classifications to symbol+label notation', () => {

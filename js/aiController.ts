@@ -273,7 +273,7 @@ export class AIController {
         status.id = 'ai-status';
         spinner.appendChild(status);
       }
-      status.textContent = 'KI rechnet...';
+      status.textContent = t('game.aiThinking');
     }
 
     // Initialize persistent worker pool if not exists

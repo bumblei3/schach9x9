@@ -382,12 +382,12 @@ export class AnalysisUI {
     const content = `
         <div class="analysis-summary">
           <div class="player-stats">
-            <h3>Weiß</h3>
+            <h3>${t('piece.colorWhite')}</h3>
             <div class="accuracy ${getAccuracyClass(white.accuracy)}">${white.accuracy}%</div>
             ${this.renderStatCounts(white.counts)}
           </div>
           <div class="player-stats">
-            <h3>Schwarz</h3>
+            <h3>${t('piece.colorBlack')}</h3>
             <div class="accuracy ${getAccuracyClass(black.accuracy)}">${black.accuracy}%</div>
             ${this.renderStatCounts(black.counts)}
           </div>
@@ -625,7 +625,7 @@ export class AnalysisUI {
         this.replayClassBadgeEl.textContent = '?';
       }
       if (this.replayClassLabelEl) {
-        this.replayClassLabelEl.textContent = 'ohne Analyse';
+        this.replayClassLabelEl.textContent = t('analysis.noClassification');
       }
     }
 

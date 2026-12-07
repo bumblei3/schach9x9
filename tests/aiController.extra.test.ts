@@ -178,6 +178,38 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
       setLocale('de');
     }
   });
+  test('aiMove - thinking status follows the locale (en)', async () => {
+    setLocale('en');
+    try {
+      (aiEngine.evaluatePosition as any).mockResolvedValue(0);
+      (game.calculateMaterialAdvantage as any).mockReturnValue(0);
+
+      const movePromise = controller.aiMove();
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect(document.querySelector('#ai-status')?.textContent).toBe('AI is thinking…');
+
+      if (controller.aiWorkers.length > 0) {
+        const worker = controller.aiWorkers[0];
+        const messageEvent = {
+          data: {
+            type: 'bestMove',
+            data: { move: { from: { r: 1, c: 4 }, to: { r: 2, c: 4 } } },
+          },
+        } as MessageEvent;
+        if (worker.listeners && worker.listeners['message']) {
+          worker.listeners['message'](messageEvent);
+        }
+        if (worker.onmessage) {
+          worker.onmessage(messageEvent);
+        }
+      }
+      await movePromise;
+    } finally {
+      setLocale('de');
+    }
+  });
+
   test('aiSetupPieces - affordable piece logic', () => {
     game.points = 1;
     controller.aiSetupPieces();

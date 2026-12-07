@@ -172,11 +172,11 @@ export async function showTutorSuggestions(
       overlay.className = 'modal-overlay';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', 'Aufstellungs-Vorlagen');
+      overlay.setAttribute('aria-label', t('tutor.setupTemplatesTitle'));
       overlay.innerHTML = `
           <div class="modal-content" style="max-width: 600px; text-align: left;">
             <div class="menu-header">
-              <h2>🏗️ Aufstellungs-Vorlagen</h2>
+              <h2>🏗️ ${t('tutor.setupTemplatesTitle')}</h2>
               <button id="close-tutor-btn" class="close-icon-btn">×</button>
             </div>
             <div id="tutor-hints-body" class="templates-overlay-grid" style="max-height: 60vh; overflow-y: auto; padding: 1rem;"></div>
@@ -221,9 +221,9 @@ export async function showTutorSuggestions(
         div.addEventListener('click', () => {
           // Kein natives `confirm()`: die App hat ein eigenes Modal, und
           // `#generic-modal` ist E2E-klickbar, ein OS-Dialog nicht.
-          showModal(`Aufstellung "${template.name}" anwenden?`, '', [
+          showModal(t('tutor.applySetupTitle', { name: template.name }), '', [
             {
-              text: 'Anwenden',
+              text: t('tutor.applySetup'),
               class: 'btn-primary',
               callback: () => {
                 g.tutorController!.applySetupTemplate(template.id);
@@ -231,7 +231,7 @@ export async function showTutorSuggestions(
                 updateShopUI(game);
               },
             },
-            { text: 'Abbrechen', class: 'btn-secondary' },
+            { text: t('tutor.cancel'), class: 'btn-secondary' },
           ]);
         });
         body.appendChild(div);
@@ -292,12 +292,24 @@ export async function showTutorSuggestions(
         };
 
         const badgeColor = getQualityColor(hint.analysis.category);
+        const knownCategories = [
+          'brilliant',
+          'best',
+          'excellent',
+          'good',
+          'inaccuracy',
+          'mistake',
+          'blunder',
+        ];
+        const categoryLabel = knownCategories.includes(hint.analysis.category)
+          ? t(`tutor.shortLabel.${hint.analysis.category}` as Parameters<typeof t>[0])
+          : t('tutor.shortLabel.normal');
 
         div.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
           <strong style="font-size: 1.1em;">${index + 1}. ${hint.notation}</strong>
           <span style="font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: ${badgeColor}22; color: ${badgeColor}; border: 1px solid ${badgeColor}44; font-weight: 600;">
-            ${hint.analysis.category.toUpperCase()}
+            ${categoryLabel}
           </span>
         </div>
         ${
