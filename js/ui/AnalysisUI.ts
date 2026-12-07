@@ -691,6 +691,17 @@ export class AnalysisUI {
         if (boardContainer) {
           this.replayBoardEl.innerHTML = '';
           const clone = boardContainer.cloneNode(true) as HTMLElement;
+          // Der Klon ist eine zweite Brett-Instanz im Overlay: gleiche
+          // Landmarke ("Schachbrett") und gleiche #board-ID wie das Original
+          // verstoßen gegen landmark-unique / duplicate-id — Semantik und
+          // IDs im Klon abstreifen (das Original bleibt das echte Brett).
+          const wrapper = clone.querySelector('#board-wrapper');
+          wrapper?.removeAttribute('role');
+          wrapper?.removeAttribute('aria-label');
+          wrapper?.removeAttribute('data-i18n-aria-label');
+          const clonedBoard = clone.querySelector('#board');
+          clonedBoard?.removeAttribute('id');
+          clonedBoard?.removeAttribute('data-testid');
           this.replayBoardEl.appendChild(clone);
         }
       }

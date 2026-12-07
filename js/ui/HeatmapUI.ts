@@ -48,15 +48,30 @@ export class HeatmapUI {
     for (let r = 0; r < BOARD_SIZE; r++) {
       // When mirrored for white, row 8 (black back rank) is drawn at the top.
       const displayR = mirrorForWhite ? BOARD_SIZE - 1 - r : r;
+      // Reihen-Wrapper wie auf dem Hauptbrett: role="row" + display:contents,
+      // damit die gridcells der Grid-Struktur zugeordnet sind (axe aria-required-*).
+      const rowEl = document.createElement('div');
+      rowEl.setAttribute('role', 'row');
+      rowEl.style.display = 'contents';
+      this.grid.appendChild(rowEl);
       for (let c = 0; c < BOARD_SIZE; c++) {
         const cell = grid[displayR][c];
         const intensity = cellIntensity(cell, maxCount);
         const el = document.createElement('div');
         el.className = 'heatmap-cell';
         el.style.setProperty('--intensity', intensity.toFixed(3));
+        // Fokussierbare gridcell (tabindex=-1 wie die Brett-Zellen) — nur so
+        // darf sie ein aria-label tragen; der Text kommt aus der i18n-Map.
+        el.setAttribute('role', 'gridcell');
+        el.setAttribute('tabindex', '-1');
         el.setAttribute(
           'aria-label',
-          `${FILES[c]}${displayR + 1}: ${cell.from} von, ${cell.to} nach`
+          t('heatmap.cellTitle', {
+            file: FILES[c],
+            rank: displayR + 1,
+            from: cell.from,
+            to: cell.to,
+          })
         );
         el.title = t('heatmap.cellTitle', {
           file: FILES[c],
@@ -64,7 +79,7 @@ export class HeatmapUI {
           from: cell.from,
           to: cell.to,
         });
-        this.grid.appendChild(el);
+        rowEl.appendChild(el);
       }
     }
 

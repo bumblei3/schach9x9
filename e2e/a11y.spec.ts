@@ -253,4 +253,43 @@ test.describe('A11y @a11y', () => {
     const v = await scan(page);
     expect(v, format(v)).toEqual([]);
   });
+
+  test('Replay-Overlay', async ({ page }) => {
+    await startClassic(page);
+    await page.locator('.cell[data-r="7"][data-c="4"]').click();
+    await page.locator('.cell[data-r="5"][data-c="4"]').click();
+    await page.waitForFunction(
+      () =>
+        ((window as any).game?.moveHistory?.length ?? 0) >= 2,
+      { timeout: 30000 }
+    );
+    await page.evaluate(() => {
+      const app = (window as any).app;
+      app.gameController.resign('white');
+    });
+    await expect(page.locator('#game-over-overlay')).toBeVisible({ timeout: 10000 });
+    await page.locator('#postgame-analysis-btn').click();
+    await page.locator('#modal-actions button', { hasText: 'Partie durchsehen' }).click();
+    await expect(page.locator('#replay-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Remis-Angebot', async ({ page }) => {
+    await startClassic(page);
+    await page.evaluate(() => {
+      const game = (window as any).game;
+      if (game) game.isAI = false;
+    });
+    await domClick(page, '#action-more-btn');
+    await expect(page.locator('#draw-offer-btn')).toBeVisible();
+    await domClick(page, '#draw-offer-btn');
+    await expect(page.locator('#modal-title')).toHaveText(/Remis anbieten/);
+    await page.locator('#modal-actions .btn-primary').click();
+    await expect(page.locator('#draw-offer-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
 });
