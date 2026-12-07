@@ -179,6 +179,29 @@ describe('ShopManager', () => {
       expect(mockGame.points).toBe(20);
       expect(mockGame.log).toHaveBeenCalledWith('Feld besetzt!');
     });
+
+    test('rejection logs follow the locale (en)', () => {
+      mockGame.selectedShopPiece = 'n';
+      setLocale('en');
+      try {
+        shopManager.handleBuyPiece(6, 1); // outside own corridor (cols 3-5)
+        expect(mockGame.log).toHaveBeenCalledWith('Must be placed in your own corridor!');
+
+        mockGame.log.mockClear();
+        mockGame.board[6][4] = { type: 'p', color: 'white' };
+        shopManager.handleBuyPiece(6, 4);
+        expect(mockGame.log).toHaveBeenCalledWith('Cell occupied!');
+
+        mockGame.log.mockClear();
+        mockGame.board[6][4] = null;
+        mockGame.boardShape = 'cross';
+        mockGame.whiteCorridor = 0;
+        shopManager.handleBuyPiece(6, 0);
+        expect(mockGame.log).toHaveBeenCalledWith('This cell does not exist in this board shape!');
+      } finally {
+        setLocale('de');
+      }
+    });
   });
 
   describe('showUpgradeOptions()', () => {

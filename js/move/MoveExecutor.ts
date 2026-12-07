@@ -431,7 +431,7 @@ async function completeMoveExecution(
     UI.renderBoard(game);
     UI.updateStatus(game);
 
-    game.log('Unentschieden durch unzureichendes Material.');
+    game.log(t('log.drawInsufficientMaterial'));
     const overlay = document.getElementById('game-over-overlay');
     const winnerText = document.getElementById('winner-text');
     if (winnerText) winnerText.textContent = t('game.endDrawInsufficient');

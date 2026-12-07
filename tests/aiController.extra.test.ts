@@ -1,5 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { PHASES } from '../js/gameEngine.js';
+import { setLocale } from '../js/i18n.js';
 
 // Setup JSDOM body
 document.body.innerHTML = `
@@ -161,6 +162,21 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
     await controller.aiMove();
 
     expect(game.resign).toHaveBeenCalledWith('black');
+  });
+
+  test('aiMove - resign log follows the locale (en)', async () => {
+    setLocale('en');
+    try {
+      (aiEngine.evaluatePosition as any).mockResolvedValue(-2000);
+      (game.calculateMaterialAdvantage as any).mockReturnValue(0);
+
+      await controller.aiMove();
+
+      expect(game.log).toHaveBeenCalledWith('AI resigns (hopeless position).');
+      expect(game.resign).toHaveBeenCalledWith('black');
+    } finally {
+      setLocale('de');
+    }
   });
   test('aiSetupPieces - affordable piece logic', () => {
     game.points = 1;

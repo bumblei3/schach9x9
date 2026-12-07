@@ -836,7 +836,7 @@ export class AIController {
     // Accept if position is bad for AI (score <= -200 means AI is losing)
     if (score <= -200) {
       shouldAccept = true;
-      this.game.log('KI akzeptiert: Position ist schlecht.');
+      this.game.log(t('log.aiAcceptBadPosition'));
     }
 
     // Accept if insufficient material
@@ -926,7 +926,7 @@ export class AIController {
       // Only resign if truly hopeless (score <= -3000, approx 3 queens down)
       // And ignore pure material difference because player bought upgrades
       if (score <= -3000) {
-        this.game.log('KI gibt auf (aussichtslose Position im Upgrade-Modus).');
+        this.game.log(t('log.aiResignsUpgrade'));
         return true;
       }
       return false;
@@ -935,14 +935,14 @@ export class AIController {
     // Normal Modes Resignation Logic
     // Resign if position is hopeless (score <= -1500 means AI is losing badly)
     if (score <= -1500) {
-      this.game.log('KI gibt auf (aussichtslose Position).');
+      this.game.log(t('log.aiResigns'));
       return true;
     }
 
     // Resign if we're down massive material (more than 15 points)
     // materialAdvantage is white - black, so if it's > 15, white is way ahead
     if (materialAdvantage > 15) {
-      this.game.log('KI gibt auf (massiver Materialverlust).');
+      this.game.log(t('log.aiResignsMaterial'));
       return true;
     }
 

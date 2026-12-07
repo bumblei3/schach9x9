@@ -365,7 +365,7 @@ export class GameController {
       }
     }
     if (corridorBlocked) {
-      this.game.log('In dieser Brettform gibt es nur den Mittelkorridor.');
+      this.game.log(t('log.onlyCenterCorridor'));
       return;
     }
 

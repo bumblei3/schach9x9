@@ -110,19 +110,19 @@ export class ShopManager {
 
     // Validate placement area (must be in own corridor)
     if (r < rowStart || r >= rowStart + 3 || c < colStart || c >= colStart + 3) {
-      if (this.game.log) this.game.log('Muss im eigenen Korridor platziert werden!');
+      if (this.game.log) this.game.log(t('shop.mustPlaceInOwnCorridor'));
       return;
     }
 
     // Kreuz-Form: blockierte Felder existieren nicht.
     if (isBlockedCell(r, c, this.game.boardShape)) {
-      if (this.game.log) this.game.log('Dieses Feld gibt es in dieser Brettform nicht!');
+      if (this.game.log) this.game.log(t('shop.cellNotInBoardForm'));
       return;
     }
 
     // Check if square is occupied
     if (this.game.board[r][c]) {
-      if (this.game.log) this.game.log('Feld besetzt!');
+      if (this.game.log) this.game.log(t('shop.cellOccupied'));
       return;
     }
 
