@@ -53,14 +53,26 @@ vi.mock('../../js/sounds.js', () => ({
   },
 }));
 
-vi.mock('../../js/utils.js', () => ({ debounce: (fn: any) => fn }));
+vi.mock('../../js/utils.js', async importOriginal => {
+  // Spread the real module so parseShareQuery stays functional (the
+  // shared-position deep-link in DOMHandler reads it); debounce stays sync.
+  const orig = await importOriginal<any>();
+  return { ...orig, debounce: (fn: any) => fn };
+});
 vi.mock('../../js/chess-pieces.js', () => ({ setPieceSkin: vi.fn() }));
 vi.mock('../../js/utils/PGNGenerator.js', () => ({
   generatePGN: vi.fn(() => 'MOCK PGN'),
   copyPGNToClipboard: vi.fn(),
   downloadPGN: vi.fn(),
 }));
-vi.mock('../../js/ui/CampaignUI.js', () => ({ CampaignUI: class { show = vi.fn(); } }));
+vi.mock('../../js/utils/GIFExporter.js', () => ({
+  exportReplayGIF: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('../../js/ui/CampaignUI.js', () => ({
+  CampaignUI: class {
+    show = vi.fn();
+  },
+}));
 vi.mock('../../js/ui/AnalysisUI.js', () => ({
   AnalysisUI: class {
     panel = document.createElement('div');
@@ -72,14 +84,20 @@ vi.mock('../../js/ui/AnalysisUI.js', () => ({
 vi.mock('../../js/ui/OpeningBookUI.js', () => ({
   OpeningBookUI: class {
     visible = false;
-    toggle = vi.fn(function (this: any) { this.visible = !this.visible; });
+    toggle = vi.fn(function (this: any) {
+      this.visible = !this.visible;
+    });
     hide = vi.fn();
     setGame = vi.fn();
     updateCurrentOpening = vi.fn();
   },
 }));
 vi.mock('../../js/ui/PostGameAnalysisUI.js', () => ({ hidePostGameStats: vi.fn() }));
-vi.mock('../../js/tutorial.js', () => ({ Tutorial: class { show = vi.fn(); } }));
+vi.mock('../../js/tutorial.js', () => ({
+  Tutorial: class {
+    show = vi.fn();
+  },
+}));
 
 global.URL.createObjectURL = vi.fn(() => 'blob:mock');
 global.URL.revokeObjectURL = vi.fn();
@@ -137,6 +155,7 @@ describe('DOMHandler wiring invariants', () => {
         acceptDraw: vi.fn(),
         declineDraw: vi.fn(),
         shareCurrentPosition: vi.fn().mockResolvedValue(true),
+        loadSharedPosition: vi.fn(() => true),
         updateClockVisibility: vi.fn(),
       },
       battleChess3D: { enabled: false },
@@ -208,6 +227,14 @@ describe('DOMHandler wiring invariants', () => {
       <input type="checkbox" id="auto-hint-blunder" />
       <button id="puzzle-random-btn" type="button"></button>
       <button id="puzzle-hint-btn" type="button"></button>
+      <button id="hint-btn" type="button"></button>
+      <button id="restart-btn-overlay" type="button"></button>
+      <div id="game-over-overlay" class="hidden"></div>
+      <button id="toggle-3d-btn" type="button"></button>
+      <div id="battle-chess-3d-container" class="hidden"></div>
+      <div id="board-wrapper"></div>
+      <button id="export-pgn-btn" type="button"></button>
+      <button id="fullscreen-btn" type="button"><svg></svg></button>
       <div id="more-modes-grid" class="is-collapsed" hidden></div>
       <button id="toggle-more-modes" aria-expanded="false"></button>
       <div data-init-mode="classic" data-init-points="0"></div>
@@ -219,7 +246,9 @@ describe('DOMHandler wiring invariants', () => {
     const store: any = {};
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store[k] || null,
-      setItem: (k: string, v: string) => { store[k] = v; },
+      setItem: (k: string, v: string) => {
+        store[k] = v;
+      },
     });
     vi.stubGlobal('location', { reload: vi.fn() });
     stubMatchMedia(false); // desktop by default
@@ -436,6 +465,16 @@ describe('DOMHandler wiring invariants', () => {
       handler.init();
       await document.getElementById('main-menu-continue-btn')!.click();
       expect(app.init).toHaveBeenCalledWith(0, 'classic');
+    });
+
+    it('clicking continue with a gameController loads without re-init', async () => {
+      localStorage.setItem('schach9x9_save_autosave', 'true');
+      handler.init();
+      const btn = document.getElementById('main-menu-continue-btn')!;
+      btn.click();
+      await vi.waitFor(() => expect(app.gameController.loadGame).toHaveBeenCalled());
+      expect(app.init).not.toHaveBeenCalled();
+      expect(document.getElementById('main-menu')!.classList.contains('active')).toBe(false);
     });
   });
 
@@ -762,6 +801,351 @@ describe('DOMHandler wiring invariants', () => {
         expect(errSpy).toHaveBeenCalledWith('[DOMHandler] App init failed:', expect.any(Error))
       );
       errSpy.mockRestore();
+    });
+  });
+
+  describe('init guards, 3D toggle, exports, fullscreen and shared position', () => {
+    it('second init is a no-op (handlers are not bound twice)', () => {
+      app.gameController.requestHint = vi.fn();
+      handler.init();
+      handler.init();
+      document.getElementById('hint-btn')!.click();
+      expect(app.gameController.requestHint).toHaveBeenCalledTimes(1);
+    });
+
+    it('a throwing app-ready classList.add is logged and init continues', () => {
+      document.body.classList.remove('app-ready');
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const addSpy = vi.spyOn(document.body.classList, 'add').mockImplementationOnce(() => {
+        throw new Error('no dom');
+      });
+      try {
+        handler.init();
+        expect(errSpy).toHaveBeenCalledWith(
+          '[DOMHandler] Failed to add app-ready class:',
+          expect.any(Error)
+        );
+        expect(document.body.classList.contains('app-ready')).toBe(false);
+      } finally {
+        addSpy.mockRestore();
+        errSpy.mockRestore();
+      }
+    });
+
+    it('hint button warns without requestHint and delegates with it', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        handler.init();
+        document.getElementById('hint-btn')!.click();
+        expect(warnSpy).toHaveBeenCalledWith(
+          '[DOMHandler] requestHint not available on gameController'
+        );
+
+        app.gameController.requestHint = vi.fn();
+        document.getElementById('hint-btn')!.click();
+        expect(app.gameController.requestHint).toHaveBeenCalledTimes(1);
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
+
+    it('restart overlay without restartCurrentMode hides overlay and reloads', async () => {
+      const { hidePostGameStats } = await import('../../js/ui/PostGameAnalysisUI.js');
+      handler.init();
+      const overlay = document.getElementById('game-over-overlay')!;
+      overlay.classList.remove('hidden');
+      document.getElementById('restart-btn-overlay')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+      expect(hidePostGameStats).toHaveBeenCalled();
+      expect((location as any).reload).toHaveBeenCalled();
+    });
+
+    it('3D toggle on activates the container, off hides it after the delay', async () => {
+      app.battleChess3D = {
+        enabled: false,
+        scene: {},
+        updateFromGameState: vi.fn(),
+        onWindowResize: vi.fn(),
+      };
+      handler.init();
+      const container = document.getElementById('battle-chess-3d-container')!;
+      const wrapper = document.getElementById('board-wrapper')! as HTMLElement;
+      const toggle = document.getElementById('toggle-3d-btn')!;
+
+      toggle.click();
+      await vi.waitFor(() => expect(app.battleChess3D.enabled).toBe(true));
+      expect(container.classList.contains('hidden')).toBe(false);
+      expect(container.classList.contains('active')).toBe(true);
+      expect(document.body.classList.contains('mode-3d')).toBe(true);
+      expect(toggle.classList.contains('active-3d')).toBe(true);
+      expect(wrapper.style.opacity).toBe('0');
+      expect(app.battleChess3D.updateFromGameState).toHaveBeenCalledWith(app.game);
+      expect(app.battleChess3D.onWindowResize).toHaveBeenCalled();
+
+      toggle.click();
+      await vi.waitFor(() => expect(app.battleChess3D.enabled).toBe(false));
+      expect(container.classList.contains('active')).toBe(false);
+      expect(document.body.classList.contains('mode-3d')).toBe(false);
+      expect(wrapper.style.opacity).toBe('1');
+      await vi.waitFor(() => expect(container.classList.contains('hidden')).toBe(true), {
+        timeout: 2000,
+        interval: 100,
+      });
+    });
+
+    it('3D toggle without board wrapper does nothing', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      vi.mocked(showToast).mockClear();
+      app.battleChess3D = undefined;
+      app.init3D = vi.fn().mockResolvedValue(undefined);
+      handler.init();
+      document.getElementById('board-wrapper')!.remove();
+      document.getElementById('toggle-3d-btn')!.click();
+      expect(app.init3D).not.toHaveBeenCalled();
+      expect(
+        document.getElementById('battle-chess-3d-container')!.classList.contains('hidden')
+      ).toBe(true);
+    });
+
+    it('3D toggle toasts when the lazy 3D init rejects', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      vi.mocked(showToast).mockClear();
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      app.battleChess3D = undefined;
+      app.init3D = vi.fn().mockRejectedValue(new Error('offline'));
+      try {
+        handler.init();
+        document.getElementById('toggle-3d-btn')!.click();
+        await vi.waitFor(() =>
+          expect(showToast).toHaveBeenCalledWith(expect.any(String), 'warning')
+        );
+        expect(warnSpy).toHaveBeenCalledWith(
+          '[DOMHandler] 3D-Initialisierung fehlgeschlagen:',
+          expect.any(Error)
+        );
+        expect(
+          document.getElementById('battle-chess-3d-container')!.classList.contains('hidden')
+        ).toBe(true);
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
+
+    it('3D toggle bails out when init resolves without creating the engine', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      vi.mocked(showToast).mockClear();
+      app.battleChess3D = undefined;
+      app.init3D = vi.fn().mockResolvedValue(undefined);
+      handler.init();
+      document.getElementById('toggle-3d-btn')!.click();
+      await vi.waitFor(() => expect(app.init3D).toHaveBeenCalledTimes(1));
+      await new Promise(r => setTimeout(r, 0));
+      expect(
+        document.getElementById('battle-chess-3d-container')!.classList.contains('hidden')
+      ).toBe(true);
+      expect(showToast).not.toHaveBeenCalledWith(expect.any(String), 'warning');
+    });
+
+    it('shared FEN in the URL auto-starts classic, loads it and strips the query', async () => {
+      const fen = '8/8/8/8/8/8/8/8/8 w - - 0 1';
+      vi.stubGlobal('location', {
+        reload: vi.fn(),
+        search: `?fen=${encodeURIComponent(fen)}&turn=white`,
+        hash: '',
+        pathname: '/schach9x9/',
+        href: 'http://localhost:3000/schach9x9/',
+      });
+      const replaceSpy = vi.spyOn(history, 'replaceState');
+      try {
+        handler.init();
+        await vi.waitFor(() =>
+          expect(app.gameController.loadSharedPosition).toHaveBeenCalledWith(fen, 'white')
+        );
+        expect(app.init).toHaveBeenCalledWith(0, 'classic');
+        expect(document.getElementById('main-menu')!.classList.contains('active')).toBe(false);
+        expect(replaceSpy).toHaveBeenCalledWith(null, '', '/schach9x9/');
+      } finally {
+        replaceSpy.mockRestore();
+      }
+    });
+
+    it('PGN export toasts success when the clipboard copy works', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      const { copyPGNToClipboard, generatePGN, downloadPGN } =
+        await import('../../js/utils/PGNGenerator.js');
+      vi.mocked(showToast).mockClear();
+      vi.mocked(copyPGNToClipboard).mockResolvedValueOnce(true);
+      app.game.moveHistory = [{ from: { r: 7, c: 4 }, to: { r: 6, c: 4 } }];
+      handler.init();
+      document.getElementById('export-pgn-btn')!.click();
+      await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.any(String), 'success'));
+      expect(generatePGN).toHaveBeenCalledWith(app.game);
+      expect(downloadPGN).not.toHaveBeenCalled();
+      expect(document.getElementById('main-menu')!.classList.contains('active')).toBe(false);
+    });
+
+    it('GIF export delegates to the exporter and closes the menu', async () => {
+      const { exportReplayGIF } = await import('../../js/utils/GIFExporter.js');
+      vi.mocked(exportReplayGIF).mockClear();
+      app.game.moveHistory = [{ from: { r: 7, c: 4 }, to: { r: 6, c: 4 } }];
+      handler.init();
+      document.getElementById('export-gif-btn')!.click();
+      await vi.waitFor(() => expect(exportReplayGIF).toHaveBeenCalledWith(app.game));
+      expect(document.getElementById('main-menu')!.classList.contains('active')).toBe(false);
+    });
+
+    it('GIF export failure logs and toasts an error', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      const { exportReplayGIF } = await import('../../js/utils/GIFExporter.js');
+      vi.mocked(showToast).mockClear();
+      vi.mocked(exportReplayGIF).mockRejectedValueOnce(new Error('canvas gone'));
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      app.game.moveHistory = [{ from: { r: 7, c: 4 }, to: { r: 6, c: 4 } }];
+      try {
+        handler.init();
+        document.getElementById('export-gif-btn')!.click();
+        await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.any(String), 'error'));
+        expect(errSpy).toHaveBeenCalledWith('GIF export failed:', expect.any(Error));
+      } finally {
+        errSpy.mockRestore();
+      }
+    });
+
+    it('share button without a gameController only warns', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      vi.mocked(showToast).mockClear();
+      handler.init();
+      app.gameController = null;
+      document.getElementById('share-position-btn')!.click();
+      expect(showToast).toHaveBeenCalledWith(expect.any(String), 'warning');
+    });
+
+    it('fullscreen button requests fullscreen, icon shows the expand glyphs when not fullscreen', async () => {
+      const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+      (document.documentElement as any).requestFullscreen = requestFullscreen;
+      handler.init();
+      const btn = document.getElementById('fullscreen-btn')!;
+      const svg = btn.querySelector('svg')!;
+      document.dispatchEvent(new Event('fullscreenchange'));
+      expect(svg.innerHTML).toContain('M8 3');
+      expect(btn.classList.contains('active-fullscreen')).toBe(false);
+      btn.click();
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+      (document.documentElement as any).requestFullscreen = undefined;
+    });
+
+    it('fullscreenchange without the button in the DOM is a no-op', () => {
+      handler.init();
+      document.getElementById('fullscreen-btn')!.remove();
+      expect(() => document.dispatchEvent(new Event('fullscreenchange'))).not.toThrow();
+    });
+
+    it('mentor select STANDARD enables the mentor and toasts success', async () => {
+      const { showToast } = await import('../../js/ui/OverlayManager.js');
+      vi.mocked(showToast).mockClear();
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<select id="ki-mentor-level-select"><option value="OFF">OFF</option><option value="STANDARD">STANDARD</option><option value="STRICT">STRICT</option></select>'
+      );
+      handler.init();
+      const select = document.getElementById('ki-mentor-level-select') as HTMLSelectElement;
+      select.value = 'STANDARD';
+      select.dispatchEvent(new Event('change'));
+      expect(app.game.mentorLevel).toBe('STANDARD');
+      expect(app.game.kiMentorEnabled).toBe(true);
+      expect(localStorage.getItem('ki_mentor_level')).toBe('STANDARD');
+      expect(showToast).toHaveBeenCalledWith(expect.any(String), 'success');
+    });
+
+    it('early-return guards: empty mode card, empty info tab, menu tab without data-tab', () => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div data-init-mode="" id="empty-mode-card"></div><button class="menu-tab-btn" id="tabless-menu-btn" type="button"></button>'
+      );
+      document
+        .querySelector('.info-tabs')!
+        .insertAdjacentHTML(
+          'beforeend',
+          '<button class="tab-btn" data-tab="" id="empty-info-tab" type="button"></button>'
+        );
+      handler.init();
+
+      document.getElementById('empty-mode-card')!.click();
+      expect(app.init).not.toHaveBeenCalled();
+
+      document.getElementById('empty-info-tab')!.click();
+      expect(
+        document
+          .querySelector('.info-tabs .tab-btn[data-tab="history"]')!
+          .classList.contains('active')
+      ).toBe(true);
+
+      const tabless = document.getElementById('tabless-menu-btn')!;
+      tabless.click();
+      expect(tabless.classList.contains('active')).toBe(false);
+    });
+
+    it('resign and draw offer without a gameController open no modal', () => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<button id="resign-btn" type="button"></button><button id="draw-offer-btn" type="button"></button><div id="generic-modal" class="hidden"><h2 id="modal-title"></h2><div id="modal-message"></div><div id="modal-actions"></div></div>'
+      );
+      handler.init();
+      app.gameController = null;
+      document.getElementById('resign-btn')!.click();
+      document.getElementById('draw-offer-btn')!.click();
+      expect(document.getElementById('generic-modal')!.classList.contains('hidden')).toBe(true);
+    });
+
+    it('leaderboard button still opens the overlay when the list element is missing', () => {
+      document.getElementById('leaderboard-list')!.remove();
+      handler.init();
+      document.getElementById('leaderboard-btn')!.click();
+      expect(document.getElementById('leaderboard-overlay')!.classList.contains('hidden')).toBe(
+        false
+      );
+    });
+
+    it('puzzle hint with no solution move renders nothing', async () => {
+      const ui = await import('../../js/ui.js');
+      app.game.puzzleState = { active: true, solution: [], currentMoveIndex: 0 };
+      handler.init();
+      vi.mocked(ui.renderBoard).mockClear();
+      document.getElementById('puzzle-hint-btn')!.click();
+      expect(ui.renderBoard).not.toHaveBeenCalled();
+    });
+
+    it('clicking inside the open overflow menu keeps it open', () => {
+      handler.init();
+      const more = document.getElementById('action-more-btn')!;
+      const menu = document.getElementById('action-overflow-menu')!;
+      more.click();
+      expect(menu.classList.contains('hidden')).toBe(false);
+      menu.click();
+      expect(menu.classList.contains('hidden')).toBe(false);
+    });
+
+    it('mobile overflow without a backdrop element still opens as a sheet', () => {
+      stubMatchMedia(true);
+      document.getElementById('sheet-backdrop')!.remove();
+      handler.init();
+      const menu = document.getElementById('action-overflow-menu')!;
+      document.getElementById('action-more-btn')!.click();
+      expect(menu.classList.contains('hidden')).toBe(false);
+      expect(menu.classList.contains('is-sheet')).toBe(true);
+    });
+
+    it('webdriver environments get the more-modes section expanded at init', () => {
+      Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
+      try {
+        handler.init();
+        expect(document.getElementById('toggle-more-modes')!.getAttribute('aria-expanded')).toBe(
+          'true'
+        );
+        expect((document.getElementById('more-modes-grid') as HTMLElement).hidden).toBe(false);
+      } finally {
+        delete (navigator as any).webdriver;
+      }
     });
   });
 });
