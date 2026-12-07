@@ -228,4 +228,43 @@ describe('ShopManager.performUpgrade', () => {
     sm.performUpgrade(7, 1, 'c');
     expect(game.board[7][1].type).toBe('r'); // unchanged
   });
+
+  test('showUpgradeOptions wires upgrade buttons to performUpgrade', async () => {
+    const { showModal } = await import('../../js/ui.js');
+    game.board[7][4] = { type: 'p', color: 'white' };
+    const performSpy = vi.spyOn(sm, 'performUpgrade').mockImplementation(() => {});
+
+    const handlers: ((e: any) => void)[] = [];
+    const fakeBtn = (symbol: string) => ({
+      getAttribute: (k: string) =>
+        k === 'data-r' ? '7' : k === 'data-c' ? '4' : k === 'data-symbol' ? symbol : null,
+      addEventListener: vi.fn((ev: string, cb: any) => {
+        if (ev === 'click') handlers.push(cb);
+      }),
+    });
+    const fakeBtns = [fakeBtn('n'), fakeBtn('b')];
+
+    const realDoc = globalThis.document;
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: {
+        ...(realDoc as any),
+        querySelectorAll: (s: string) => (s === '.upgrade-btn' ? fakeBtns : []),
+      },
+    });
+    try {
+      sm.showUpgradeOptions(7, 4);
+
+      expect(showModal).toHaveBeenCalled();
+      const content = (showModal as any).mock.calls[0][1] as string;
+      expect(content).toContain('data-symbol="n"');
+      expect(content).toContain('data-symbol="b"');
+      expect(handlers).toHaveLength(2);
+
+      handlers[1]({});
+      expect(performSpy).toHaveBeenCalledWith(7, 4, 'b');
+    } finally {
+      Object.defineProperty(globalThis, 'document', { configurable: true, value: realDoc });
+    }
+  });
 });

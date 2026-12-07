@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { KeyboardManager } from '../js/input/KeyboardManager.js';
+import { renderBoard, showToast } from '../js/ui.js';
 
 // Mock dynamic import for ui.js
 vi.mock('../js/ui.js', () => ({
@@ -405,5 +406,56 @@ describe('KeyboardManager', () => {
   it('should not crash if game is missing during emergency recovery', () => {
     delete app.game;
     expect(() => keyboardManager.performEmergencyRecovery()).not.toThrow();
+  });
+
+  it('field selection: Shift+letter then digit selects the square', async () => {
+    app.game.board = Array.from({ length: 9 }, () => Array(9).fill(null));
+    app.game.board[5][4] = { type: 'p', color: 'white' };
+    app.game.getValidMoves = vi.fn(() => [{ r: 3, c: 4 }]);
+    app.game.selectedSquare = null;
+
+    const shiftE = new KeyboardEvent('keydown', { key: 'E', shiftKey: true });
+    Object.defineProperty(shiftE, 'target', { value: document.body });
+    await keyboardManager.handleKeyDown(shiftE);
+    expect(showToast).toHaveBeenCalled();
+
+    const digit = new KeyboardEvent('keydown', { key: '4' });
+    Object.defineProperty(digit, 'target', { value: document.body });
+    await keyboardManager.handleKeyDown(digit);
+
+    expect(app.game.selectedSquare).toEqual({ r: 5, c: 4 });
+    expect(app.game.validMoves).toEqual([{ r: 3, c: 4 }]);
+    expect(renderBoard).toHaveBeenCalledWith(app.game);
+  });
+
+  it('field selection: pending file expires after the timeout', async () => {
+    vi.useFakeTimers();
+    try {
+      app.game.board = [[]];
+      app.game.selectedSquare = { r: 0, c: 0 };
+
+      const shiftE = new KeyboardEvent('keydown', { key: 'E', shiftKey: true });
+      Object.defineProperty(shiftE, 'target', { value: document.body });
+      await keyboardManager.handleKeyDown(shiftE);
+
+      vi.advanceTimersByTime(2100);
+
+      const digit = new KeyboardEvent('keydown', { key: '4' });
+      Object.defineProperty(digit, 'target', { value: document.body });
+      await keyboardManager.handleKeyDown(digit);
+
+      expect(app.game.selectedSquare).toEqual({ r: 0, c: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('digit without a pending file does nothing', async () => {
+    app.game.selectedSquare = { r: 0, c: 0 };
+    const digit = new KeyboardEvent('keydown', { key: '4' });
+    Object.defineProperty(digit, 'target', { value: document.body });
+    await keyboardManager.handleKeyDown(digit);
+    expect(app.game.selectedSquare).toEqual({ r: 0, c: 0 });
+    expect(renderBoard).not.toHaveBeenCalled();
   });
 });
