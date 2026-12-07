@@ -1,4 +1,5 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import { de, en, setLocale } from '../js/i18n.js';
 
 // Mock the dependencies used by AchievementsManager
 const statistics = {
@@ -248,5 +249,45 @@ describe('AchievementsManager', () => {
     const after = (globalThis as any).localStorage.getItem('schach9x9_achievements');
     expect(after).not.toBe(before);
     expect(JSON.parse(after).find((a: any) => a.id === 'first_win').unlocked).toBe(true);
+  });
+});
+
+describe('AchievementsManager.nameOf/descriptionOf', () => {
+  const IDS = [
+    'first_win',
+    'win_streak_5',
+    'ten_wins',
+    'checkmate_in_5',
+    'promote_pawn',
+    'win_with_king_only',
+  ] as const;
+  const ach = (id: string) =>
+    ({ id, name: `RAW-${id}`, description: `RAW-DESC-${id}`, unlocked: false }) as any;
+
+  afterEach(() => setLocale('de'));
+
+  test.each(IDS)('de: %s liefert den Wörterbuch-Wert', id => {
+    setLocale('de');
+    expect(AchievementsManager.nameOf(ach(id))).toBe(
+      de[`achievement.${id}.name` as keyof typeof de]
+    );
+    expect(AchievementsManager.descriptionOf(ach(id))).toBe(
+      de[`achievement.${id}.description` as keyof typeof de]
+    );
+  });
+
+  test.each(IDS)('en: %s ist übersetzt', id => {
+    setLocale('en');
+    expect(AchievementsManager.nameOf(ach(id))).toBe(
+      en[`achievement.${id}.name` as keyof typeof en]
+    );
+    expect(AchievementsManager.descriptionOf(ach(id))).toBe(
+      en[`achievement.${id}.description` as keyof typeof en]
+    );
+  });
+
+  test('unbekannte ID fällt auf die Rohdaten zurück', () => {
+    expect(AchievementsManager.nameOf(ach('nope'))).toBe('RAW-nope');
+    expect(AchievementsManager.descriptionOf(ach('nope'))).toBe('RAW-DESC-nope');
   });
 });

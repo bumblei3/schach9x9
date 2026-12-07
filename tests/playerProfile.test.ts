@@ -5,7 +5,7 @@
  * Speicher, Speicherfehler sind kein Showstopper) plus die jsdom-
  * Verdrahtung: Anzeige in #player-name, URL wird bereinigt.
  */
-import { describe, test, expect, beforeEach } from 'vitest';
+import { describe, test, expect, beforeEach, vi } from 'vitest';
 import {
   PLAYER_NAME_STORAGE_KEY,
   applyPlayerProfile,
@@ -58,6 +58,15 @@ describe('playerNameFromSearch', () => {
     expect(playerNameFromSearch('?spieler=')).toBeNull();
     expect(playerNameFromSearch('?spieler=%20%20')).toBeNull();
   });
+
+  test('werfender Search-String → null statt Crash', () => {
+    const evil = {
+      toString() {
+        throw new Error('boom');
+      },
+    };
+    expect(playerNameFromSearch(evil as unknown as string)).toBeNull();
+  });
 });
 
 describe('resolvePlayerName', () => {
@@ -94,6 +103,31 @@ describe('resolvePlayerName', () => {
       fromUrl: true,
     });
   });
+
+  test('Speicherfehler beim Lesen → null, kein Crash', () => {
+    const throwing = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {},
+    };
+    expect(resolvePlayerName('', throwing as never)).toEqual({ name: null, fromUrl: false });
+  });
+
+  test('werfender localStorage-Zugriff im Default-Pfad → null', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('blocked');
+      },
+    });
+    try {
+      expect(resolvePlayerName('')).toEqual({ name: null, fromUrl: false });
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    }
+  });
 });
 
 describe('applyPlayerProfile (jsdom)', () => {
@@ -115,5 +149,25 @@ describe('applyPlayerProfile (jsdom)', () => {
     localStorage.setItem(PLAYER_NAME_STORAGE_KEY, 'Ada');
     expect(applyPlayerProfile()).toBe('Ada');
     expect(document.getElementById('player-name')?.textContent).toBe('Ada');
+  });
+
+  test('ohne Namen bleibt die Kopfzeile unverändert', () => {
+    expect(applyPlayerProfile()).toBeNull();
+    expect(document.getElementById('player-name')?.textContent).toBe('Du');
+  });
+
+  test('Name ohne Kopfzeilen-Element wird trotzdem zurückgegeben', () => {
+    document.body.innerHTML = '<div>kein Platzhalter</div>';
+    localStorage.setItem(PLAYER_NAME_STORAGE_KEY, 'Ada');
+    expect(applyPlayerProfile()).toBe('Ada');
+  });
+
+  test('ohne window ist applyPlayerProfile ein No-op', () => {
+    vi.stubGlobal('window', undefined);
+    try {
+      expect(applyPlayerProfile()).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
