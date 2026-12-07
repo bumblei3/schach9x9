@@ -108,14 +108,14 @@ class ErrorManager {
       contentContainer.innerHTML = `
         <div class="critical-error-content" style="background: var(--bg-panel); padding: 2rem; border-radius: 16px; max-width: 500px; text-align: center;">
              <div class="error-icon-large">💥</div>
-             <h2 class="error-title">Kritischer Fehler</h2>
+             <h2 class="error-title">${t('error.criticalTitle')}</h2>
              <p class="error-description">
-               Ein unerwartetes Problem ist aufgetreten und das Spiel wurde gestoppt.
+               ${t('error.criticalDescription')}
              </p>
              <div class="error-details-box" id="error-details-content"></div>
              <div style="display: flex; gap: 10px; justify-content: center; margin-top: 1rem;">
-               <button class="btn-primary" data-action="reload">Neustarten</button>
-               <button class="btn-secondary" data-action="copy">Kopieren</button>
+               <button class="btn-primary" data-action="reload">${t('error.restart')}</button>
+               <button class="btn-secondary" data-action="copy">${t('error.copy')}</button>
              </div>
         </div>
       `;
@@ -143,7 +143,10 @@ class ErrorManager {
       copyBtn.addEventListener('click', () => {
         const details = document.getElementById('error-details-content');
         if (details) {
-          navigator.clipboard.writeText(details.innerText).then(() => alert('Kopiert!')).catch(() => {});
+          navigator.clipboard
+            .writeText(details.innerText)
+            .then(() => notificationUI.show(t('error.copied'), 'success'))
+            .catch(() => {});
         }
       });
     }
