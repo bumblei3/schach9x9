@@ -5,7 +5,7 @@
  * below the file's coverage threshold.
  */
 
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // drawArrow touches the DOM; the updateArrows path early-returns before it
 // when there is no topMovesContainer, but stub it to be safe.
@@ -14,6 +14,7 @@ vi.mock('../../js/ui/ArrowRenderer.js', () => ({
 }));
 
 const { AnalysisManager } = await import('../../js/ai/AnalysisManager.js');
+const { drawArrow } = await import('../../js/ui/ArrowRenderer.js');
 
 function makeManager(stats: any) {
   return new AnalysisManager({ stats });
@@ -111,6 +112,23 @@ describe('AnalysisManager (post-game)', () => {
       manager = makeManager({ totalMoves: 10, captures: { white: 2, black: 1 } });
     });
 
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    const withTopMove = (dataset: { from?: string; to?: string }) => {
+      const topMoves = document.createElement('div');
+      const item = document.createElement('div');
+      item.className = 'top-move-item';
+      if (dataset.from !== undefined) item.dataset.from = dataset.from;
+      if (dataset.to !== undefined) item.dataset.to = dataset.to;
+      topMoves.appendChild(item);
+      return new AnalysisManager({
+        stats: {},
+        aiController: { analysisUI: { topMovesContainer: topMoves } },
+      } as any);
+    };
+
     test('toggleBestMove flips the flag and returns it', () => {
       expect(manager.showBestMove).toBe(false);
       const after = manager.toggleBestMove();
@@ -146,6 +164,46 @@ describe('AnalysisManager (post-game)', () => {
       m2.toggleBestMove();
       // No #board-container element exists -> early return.
       expect(() => m2.updateArrows()).not.toThrow();
+    });
+
+    test('valid top move draws the arrow; toggling off removes it', () => {
+      document.body.innerHTML = '<div id="board-container"></div>';
+      (drawArrow as any).mockClear();
+      const m = withTopMove({ from: '6,4', to: '4,4' });
+
+      expect(m.toggleBestMove()).toBe(true);
+      expect(drawArrow).toHaveBeenCalledWith(
+        document.getElementById('board-container'),
+        expect.objectContaining({ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } })
+      );
+      expect((m as any).bestMoveArrow).not.toBeNull();
+
+      expect(m.toggleBestMove()).toBe(false);
+      expect((m as any).bestMoveArrow).toBeNull();
+    });
+
+    test('top move without dataset coordinates draws nothing', () => {
+      document.body.innerHTML = '<div id="board-container"></div>';
+      (drawArrow as any).mockClear();
+      const m = withTopMove({});
+      m.toggleBestMove();
+      expect(drawArrow).not.toHaveBeenCalled();
+    });
+
+    test('malformed dataset coordinates draw nothing', () => {
+      document.body.innerHTML = '<div id="board-container"></div>';
+      (drawArrow as any).mockClear();
+      const m = withTopMove({ from: '6,4,2', to: '4,4' });
+      m.toggleBestMove();
+      expect(drawArrow).not.toHaveBeenCalled();
+    });
+
+    test('valid top move but missing board-container draws nothing', () => {
+      document.body.innerHTML = '';
+      (drawArrow as any).mockClear();
+      const m = withTopMove({ from: '6,4', to: '4,4' });
+      m.toggleBestMove();
+      expect(drawArrow).not.toHaveBeenCalled();
     });
   });
 });
