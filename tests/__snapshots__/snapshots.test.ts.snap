@@ -750,9 +750,9 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
         </div>
 
         <!-- Draw Offer Overlay -->
-        <div id="draw-offer-overlay" class="modal-overlay hidden">
+        <div id="draw-offer-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="draw-offer-title">
           <div class="modal-content">
-            <h2 data-i18n="game.drawOffered">Remis angeboten</h2>
+            <h2 id="draw-offer-title" data-i18n="game.drawOffered">Remis angeboten</h2>
             <p id="draw-offer-message" data-i18n="game.opponentOffersDraw">Dein Gegner bietet ein Unentschieden an.</p>
             <div class="modal-buttons">
               <button id="accept-draw-btn" class="btn-primary" data-i18n="draw.accept">Annehmen</button>
@@ -785,10 +785,10 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
         </div>
 
         <!-- Replay Overlay -->
-        <div id="replay-overlay" class="fullscreen-overlay hidden">
+        <div id="replay-overlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="replay-title">
           <div class="replay-content">
             <div class="replay-header">
-              <h2 data-i18n="replay.title">Partie durchgehen</h2>
+              <h2 id="replay-title" data-i18n="replay.title">Partie durchgehen</h2>
               <button id="replay-close-btn" class="close-icon-btn">×</button>
             </div>
             <div class="replay-body">
