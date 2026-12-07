@@ -1,8 +1,10 @@
 # schach9x9 — Status (Stand: 2026-12-07)
 
 Laufender Zustand des Repos `bumblei3/schach9x9`.
-Release-Tag ist `v2.2.0`. `main` ist `02fb08b`. Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
+Release-Tag ist `v2.2.0`. `main` ist `664df48`. Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
 `ROADMAP.md` ist die Planung, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel.
+
+**A11y-Auffahrt auf zwoelf Zustaende erweitert, Dialog-Semantik nachgezogen (2026-12-07):** Der A11y-Spec scannte bisher 7 Zustaende; dazu kamen Kampagnen-Overlay, Aufstellungs-Shop (sauber), Partieende-Overlay, Beförderungs-Modal und Tutor-Overlay. Funde: `region`-Verstöße in Kampagnen-, Game-over- und Beförderungs-Overlay (Inhalt außerhalb jeder Landmarke) und ein `label-content-name-mismatch` (serious) bei allen sieben Beförderungsoptionen (div mit `role=button` und `aria-label`, sichtbarer Text ist Figurenname plus Kosten). Fix: Overlays sind jetzt `role=dialog` mit `aria-modal` und Titelbindung (statisch: Game-over, Beförderung, Generic-Modal; dynamisch: Kampagne, Tutor); Beförderungsoptionen sind echte `<button>` ohne `aria-label` (Name aus dem Inhalt, ★-Badge `aria-hidden`, `font/color: inherit` gegen Button-Defaults, Key `promotion.to` gestrichen). Scan-Ausgabe nennt jetzt die Knoten-Targets. Gates: A11y 12/12, Visual 5/5 unverändert, `vitest` 290/3321 (Snapshot nur die Dialog-Attribute), `tsc`/`eslint` grün. E2E-Gesamt 166 Fälle in 50 Specs.
 
 **Share- und GIF-Export erstmals E2E-gefahren (PR #309, 2026-12-07):** Zwei beworbene Aktionsleisten-Funktionen hatten null Specs — `#share-position-btn` und `#export-gif-btn` kamen in keinem E2E vor (PGN war abgedeckt). Live-Probe gegen `dist`: Teilen schreibt einen `?fen=…`-Link plus FEN-Zeile in die Zwischenablage, GIF-Export lädt nach e2–e4 samt KI-Antwort ein nicht-leeres `schach9x9-replay.gif`. Neu `e2e/share-and-gif-export.spec.ts` (2 Fälle über den echten Overflow-Menü-Pfad mit Clipboard-Capture wie beim PGN-Spec; zwei Läufe grün, ~3 s). E2E-Gesamt jetzt 161 Fälle in 50 Specs. Die Funktionen selbst waren heil — die Lücke war reine fehlende Absicherung.
 

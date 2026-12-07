@@ -170,6 +170,9 @@ export async function showTutorSuggestions(
       overlay = document.createElement('div');
       overlay.id = 'tutor-overlay';
       overlay.className = 'modal-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Aufstellungs-Vorlagen');
       overlay.innerHTML = `
           <div class="modal-content" style="max-width: 600px; text-align: left;">
             <div class="menu-header">
@@ -250,6 +253,9 @@ export async function showTutorSuggestions(
       overlay = document.createElement('div');
       overlay.id = 'tutor-overlay';
       overlay.className = 'modal-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', t('tutor.hintsTitle'));
       overlay.innerHTML = `
       <div class="modal-content" style="max-width: 500px; text-align: left;">
         <div class="menu-header">

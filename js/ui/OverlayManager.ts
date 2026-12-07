@@ -135,12 +135,10 @@ export function showPromotionUI(
 
   try {
     options.forEach(opt => {
-      const btn = document.createElement('div');
+      const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'promotion-option';
       btn.dataset.piece = opt.type;
-      btn.tabIndex = 0;
-      btn.setAttribute('role', 'button');
-      btn.setAttribute('aria-label', t('promotion.to', { name: t(opt.key) }));
 
       if (recommended.has(opt.type)) {
         btn.classList.add('recommended');
@@ -152,19 +150,13 @@ export function showPromotionUI(
       }
 
       btn.innerHTML = `
-        ${recommended.has(opt.type) ? '<div class="promo-badge">★</div>' : ''}
+        ${recommended.has(opt.type) ? '<div class="promo-badge" aria-hidden="true">★</div>' : ''}
         <div class="piece-svg">${svgs ? svgs[color][opt.type] : '?'}</div>
         <div class="piece-name">${t(opt.key)}</div>
         <div class="piece-cost">${opt.cost} ${t('promotion.points')}</div>
       `;
 
       btn.onclick = () => selectPiece(opt);
-      btn.onkeydown = e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectPiece(opt);
-        }
-      };
 
       optionsContainer.appendChild(btn);
     });

@@ -19,18 +19,26 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] as co
 
 async function scan(
   page: Page
-): Promise<{ id: string; impact: string; help: string; nodes: number }[]> {
+): Promise<{ id: string; impact: string; help: string; nodes: number; targets: string[] }[]> {
   const r = await new AxeBuilder({ page }).withTags([...TAGS]).analyze();
   return r.violations.map(v => ({
     id: v.id,
     impact: v.impact ?? 'n/a',
     help: v.help,
     nodes: v.nodes.length,
+    targets: v.nodes.flatMap(n => n.target.map(t => JSON.stringify(t))),
   }));
 }
 
-function format(violations: { id: string; impact: string; help: string; nodes: number }[]): string {
-  return violations.map(v => `  - ${v.id} [${v.impact}] ${v.help} (${v.nodes} Knoten)`).join('\n');
+function format(
+  violations: { id: string; impact: string; help: string; nodes: number; targets: string[] }[]
+): string {
+  return violations
+    .map(
+      v =>
+        `  - ${v.id} [${v.impact}] ${v.help} (${v.nodes} Knoten) → ${v.targets.slice(0, 4).join(', ')}`
+    )
+    .join('\n');
 }
 
 async function startClassic(page: Page): Promise<void> {
@@ -104,6 +112,72 @@ test.describe('A11y @a11y', () => {
     await startClassic(page);
     await domClick(page, '#menu-btn');
     await expect(page.locator('#main-menu')).toHaveClass(/active/);
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Kampagnen-Overlay', async ({ page }) => {
+    await page.locator('#campaign-start-btn').click();
+    await expect(page.locator('#campaign-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Aufstellungs-Shop', async ({ page }) => {
+    await page.locator('[data-mode="setup"]').click();
+    await page.waitForSelector('.cell[data-r="7"][data-c="4"]');
+    await page.locator('.cell[data-r="7"][data-c="4"]').click();
+    await expect(page.locator('#shop-panel')).toBeVisible({ timeout: 15000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Partieende-Overlay', async ({ page }) => {
+    await startClassic(page);
+    await domClick(page, '#resign-btn');
+    await page.locator('#modal-actions .btn-primary').click();
+    await expect(page.locator('#game-over-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Beförderungs-Modal', async ({ page }) => {
+    await startClassic(page);
+    // Minimale Stellung wie im Visual-Spec: weißer Bauer vor der Beförderung,
+    // Mentor aus, sonst fängt die Vorab-Warnung den Zug ab.
+    await page.evaluate(() => {
+      localStorage.setItem('ki_mentor_level', 'OFF');
+      const g = (window as any).app.game;
+      g.board = Array.from({ length: 9 }, () => Array(9).fill(null));
+      g.board[8][4] = { type: 'k', color: 'white', hasMoved: true };
+      g.board[0][8] = { type: 'k', color: 'black', hasMoved: true };
+      g.board[1][4] = { type: 'p', color: 'white', hasMoved: true };
+      g.turn = 'white';
+      g.phase = 'PLAY';
+      g.isAI = false;
+      g.kiMentorEnabled = false;
+      g.selectedSquare = null;
+      g.validMoves = null;
+    });
+    await page.locator('.cell[data-r="1"][data-c="4"]').click();
+    await page.locator('.cell[data-r="0"][data-c="4"]').click();
+    await expect(page.locator('#promotion-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Tutor-Overlay', async ({ page }) => {
+    test.setTimeout(120_000);
+    await startClassic(page);
+    // Wie im Tutor-Spec: Tipp vor dem ersten Zug anfordern (waehrend der
+    // KI-Zug laeuft, ignoriert der Tutor die Anfrage).
+    await domClick(page, '#hint-btn');
+    await expect(page.locator('#tutor-overlay')).toBeVisible({ timeout: 60000 });
 
     const v = await scan(page);
     expect(v, format(v)).toEqual([]);
