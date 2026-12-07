@@ -542,6 +542,48 @@ describe('MoveController', () => {
       expect(game.stats.playerMoves).toBe(1);
       expect(game.stats.playerBestMoves).toBe(1);
     });
+
+    it('mentor warning defers the move until confirmed', async () => {
+      game.board[6][4] = { type: 'p', color: 'white', hasMoved: false } as any;
+      game.turn = 'white';
+      game.selectedSquare = { r: 6, c: 4 };
+      game.validMoves = [{ r: 5, c: 4 }];
+      game.stats = { playerMoves: 0, playerBestMoves: 0 };
+      game.isTutorMove = vi.fn(() => true);
+      const analysis = { category: 'blunder' };
+      let finalizeCb: (() => void) | undefined;
+      game.kiMentorEnabled = true;
+      const tutorMock = {
+        handlePlayerMove: vi.fn(),
+        analyzePlayerMovePreExecution: vi.fn().mockResolvedValue(analysis),
+        showBlunderWarning: vi.fn((_a: unknown, cb: () => void) => {
+          finalizeCb = cb;
+        }),
+      } as any;
+      game.tutorController = tutorMock;
+
+      await moveController.handlePlayClick(5, 4);
+
+      expect(tutorMock.analyzePlayerMovePreExecution).toHaveBeenCalledWith({
+        from: { r: 6, c: 4 },
+        to: { r: 5, c: 4 },
+      });
+      expect(tutorMock.showBlunderWarning).toHaveBeenCalledWith(
+        analysis,
+        expect.any(Function)
+      );
+      expect(game.moveHistory.length).toBe(0);
+
+      finalizeCb!();
+      await vi.waitFor(() => expect(game.moveHistory.length).toBe(1));
+      // Tracking (handlePlayClick) and finishMove each count the move.
+      await vi.waitFor(() => expect(game.stats.playerMoves).toBe(2));
+      expect(game.stats.playerBestMoves).toBe(1);
+      expect(tutorMock.handlePlayerMove).toHaveBeenCalledWith(
+        { r: 6, c: 4 },
+        { r: 5, c: 4 }
+      );
+    });
   });
 
   describe('Draw Conditions', () => {
@@ -905,5 +947,161 @@ describe('MoveController', () => {
       const hash3 = moveController.getBoardHash();
       expect(hash1).not.toBe(hash3);
     });
+  });
+});
+
+describe('MoveController delegations', () => {
+  let game: TestGame;
+  let moveController: MoveController;
+
+  beforeEach(() => {
+    setupJSDOM();
+    game = new Game() as unknown as TestGame;
+    game.board = createEmptyBoard() as any;
+    game.phase = PHASES.PLAY;
+    moveController = new MoveController(game as unknown as Game);
+    game.moveController = moveController;
+    game.log = vi.fn();
+    game.stopClock = vi.fn();
+    game.startClock = vi.fn();
+    game.updateBestMoves = vi.fn();
+    game.stats = {
+      playerMoves: 0,
+      playerBestMoves: 0,
+      totalMoves: 0,
+      captures: 0,
+      promotions: 0,
+      accuracies: [],
+    };
+    game.board[0][0] = { type: 'k', color: 'black', hasMoved: false } as any;
+    game.board[8][8] = { type: 'k', color: 'white', hasMoved: false } as any;
+    vi.clearAllMocks();
+  });
+
+  it('finishMove clears selection, counts stats and switches turn', () => {
+    game.turn = 'white';
+    game.selectedSquare = { r: 6, c: 4 };
+    game.validMoves = [{ r: 5, c: 4 }];
+
+    moveController.finishMove();
+
+    expect(game.selectedSquare).toBeNull();
+    expect(game.validMoves).toBeNull();
+    expect(game.stats.totalMoves).toBe(1);
+    expect(game.stats.playerMoves).toBe(1);
+    expect(game.turn).toBe('black');
+  });
+
+  it('redoMove returns early with empty stack or wrong phase', async () => {
+    game.selectedSquare = { r: 1, c: 1 };
+    await moveController.redoMove();
+    expect(game.selectedSquare).toEqual({ r: 1, c: 1 });
+
+    moveController.redoStack = [{ from: { r: 6, c: 4 }, to: { r: 5, c: 4 } } as any];
+    game.phase = PHASES.GAME_OVER;
+    await moveController.redoMove();
+    expect(game.selectedSquare).toEqual({ r: 1, c: 1 });
+    expect(moveController.redoStack.length).toBe(1);
+  });
+
+  it('redoMove re-executes the undone move', async () => {
+    game.board[6][4] = { type: 'p', color: 'white', hasMoved: false } as any;
+    moveController.redoStack = [
+      { piece: { type: 'p', color: 'white' }, from: { r: 6, c: 4 }, to: { r: 5, c: 4 } },
+    ] as any;
+
+    await moveController.redoMove();
+
+    expect(moveController.redoStack.length).toBe(0);
+    expect(game.board[6][4]).toBeNull();
+    expect(game.board[5][4]).toEqual(expect.objectContaining({ type: 'p', color: 'white' }));
+    expect(game.moveHistory.length).toBe(1);
+  });
+
+  it('redoMove returns when pop yields nothing despite a non-empty stack', async () => {
+    moveController.redoStack = { length: 1, pop: () => undefined } as any;
+    await moveController.redoMove();
+    expect(game.selectedSquare).toBeNull();
+  });
+
+  it('showPromotionUI delegates to the UI with a finishMove callback', () => {
+    const record: any = { piece: { type: 'p', color: 'white' } };
+    moveController.showPromotionUI(0, 4, 'white', record);
+    expect(UI.showPromotionUI).toHaveBeenCalledWith(
+      game,
+      0,
+      4,
+      'white',
+      record,
+      expect.any(Function)
+    );
+  });
+
+  it('animateMove resolves immediately when animations are disabled', async () => {
+    (Storage.prototype.getItem as any).mockImplementationOnce(() => 'true');
+    await expect(
+      moveController.animateMove(
+        { r: 6, c: 4 },
+        { r: 5, c: 4 },
+        { type: 'p', color: 'white' } as any
+      )
+    ).resolves.toBeUndefined();
+  });
+
+  it('reconstructBoardAtMove restores the saved board and sets the highlight', () => {
+    const savedBoard = createEmptyBoard();
+    savedBoard[6][4] = { type: 'p', color: 'white', hasMoved: false } as any;
+    savedBoard[8][8] = { type: 'k', color: 'white', hasMoved: false } as any;
+    savedBoard[0][0] = { type: 'k', color: 'black', hasMoved: false } as any;
+    game.savedGameState = { board: savedBoard } as any;
+    game.moveHistory = [
+      { piece: { type: 'p', color: 'white' }, from: { r: 6, c: 4 }, to: { r: 5, c: 4 } },
+    ] as any;
+    game.board[5][4] = { type: 'p', color: 'white', hasMoved: true } as any;
+    game.board[6][4] = null;
+
+    moveController.reconstructBoardAtMove(0);
+
+    expect(game.board[6][4]).toEqual(expect.objectContaining({ type: 'p', color: 'white' }));
+    expect(game.lastMoveHighlight).toEqual({ from: { r: 6, c: 4 }, to: { r: 5, c: 4 } });
+  });
+
+  it('reconstructBoardAtMove(-1) clears the highlight', () => {
+    game.lastMoveHighlight = { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } } as any;
+    moveController.reconstructBoardAtMove(-1);
+    expect(game.lastMoveHighlight).toBeNull();
+  });
+
+  it('undoMoveForReplay puts the piece back and restores the captured one', () => {
+    game.board[5][4] = { type: 'p', color: 'white', hasMoved: true } as any;
+    game.board[6][4] = null;
+    const move: any = {
+      piece: { type: 'p', color: 'white', hasMoved: false },
+      captured: { type: 'n', color: 'black' },
+      from: { r: 6, c: 4 },
+      to: { r: 5, c: 4 },
+    };
+
+    moveController.undoMoveForReplay(move);
+
+    expect(game.board[6][4]).toEqual(expect.objectContaining({ type: 'p', hasMoved: false }));
+    expect(game.board[5][4]).toEqual(
+      expect.objectContaining({ type: 'n', color: 'black', hasMoved: true })
+    );
+  });
+
+  it('setTheme stores the theme, applies it to the body and persists it', () => {
+    const setSpy = vi.spyOn(localStorage, 'setItem');
+    try {
+      moveController.setTheme('dark-neon');
+      expect(game.currentTheme).toBe('dark-neon');
+      expect(document.body.getAttribute('data-theme')).toBe('dark-neon');
+      expect(setSpy).toHaveBeenCalledWith('chess_theme', 'dark-neon');
+
+      moveController.applyTheme('light');
+      expect(document.body.getAttribute('data-theme')).toBe('light');
+    } finally {
+      setSpy.mockRestore();
+    }
   });
 });
