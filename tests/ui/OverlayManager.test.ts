@@ -266,4 +266,89 @@ describe('OverlayManager', () => {
       expect(toast.classList.contains('hiding')).toBe(true);
     });
   });
+
+  describe('edge cases', () => {
+    test('promotion UI logs missing SVGs, still renders and focuses the first recommended option', () => {
+      (window as any).PIECE_SVGS = { white: {}, black: {} };
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        const game = {
+          board: Array(9)
+            .fill(null)
+            .map(() => Array(9).fill(null)),
+          log: vi.fn(),
+        };
+        game.board[0][0] = { type: 'p', color: 'white' };
+
+        OverlayManager.showPromotionUI(
+          game as any,
+          0,
+          0,
+          'white',
+          { from: { r: 0, c: 0 }, to: { r: 0, c: 0 } },
+          vi.fn()
+        );
+
+        expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('Missing SVG'));
+        expect(document.querySelectorAll('.promotion-option').length).toBe(7);
+        const first = document.querySelector('.promotion-option.recommended') as HTMLElement;
+        expect(first).not.toBeNull();
+        expect(document.activeElement).toBe(first);
+      } finally {
+        errSpy.mockRestore();
+      }
+    });
+
+    test('showPuzzleOverlay fills the difficulty line when the element exists', () => {
+      document
+        .getElementById('puzzle-overlay')!
+        .insertAdjacentHTML('beforeend', '<div id="puzzle-difficulty">unset</div>');
+
+      OverlayManager.showPuzzleOverlay({
+        id: 'x',
+        title: 'X',
+        description: 'Y',
+        difficulty: 'easy',
+        solution: [],
+      } as any);
+
+      const diffEl = document.getElementById('puzzle-difficulty')!;
+      expect(diffEl.textContent).not.toBe('unset');
+      expect(diffEl.textContent!.length).toBeGreaterThan(0);
+    });
+
+    test('showCampaignVictoryModal renders analysis and animates the stars', async () => {
+      await import('../../js/ui/ui_effects.js'); // Modul vorab laden (Cache), damit der Delay-Callback unten deterministisch feuert
+      await OverlayManager.showCampaignVictoryModal('Kapitel 7', 2, [], {
+        accuracy: 85,
+        advice: 'Stark gespielt.',
+      });
+
+      expect(document.getElementById('modal-title')!.textContent).toBe('Sieg!');
+      const message = document.getElementById('modal-message')!.innerHTML;
+      expect(message).toContain('Kapitel 7');
+      expect(message).toContain('85%');
+      expect(message).toContain('Stark gespielt.');
+
+      await vi.advanceTimersByTimeAsync(150);
+      const stars = [...document.querySelectorAll('.victory-star-anim')].map(
+        s => s.textContent
+      );
+      expect(stars).toEqual(['★', '★', '☆']);
+    });
+
+    test('showCampaignVictoryModal without analysis omits the summary block', async () => {
+      await OverlayManager.showCampaignVictoryModal('Kapitel 3', 1);
+
+      const message = document.getElementById('modal-message')!.innerHTML;
+      expect(message).toContain('Kapitel 3');
+      expect(message).not.toContain('Genauigkeit');
+
+      await vi.advanceTimersByTimeAsync(150);
+      const stars = [...document.querySelectorAll('.victory-star-anim')].map(
+        s => s.textContent
+      );
+      expect(stars).toEqual(['★', '☆', '☆']);
+    });
+  });
 });
