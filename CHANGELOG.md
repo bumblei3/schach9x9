@@ -5,6 +5,57 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.2.1] – 2026-12-07
+
+Tag „Zugänglicher & schneller". Changes since `v2.2.0` — ein Politur- und
+Härtungs-Release ohne neue Modi: Barrierefreiheit, Klang-Feedback,
+Startgeschwindigkeit und Testabdeckung.
+
+### Barrierefreiheit & Dialoge
+
+- **Alle Overlays sind echte Dialoge** (#310-#312, #314): `role=dialog` mit
+  `aria-modal` und Titelbindung für Spielende, Beförderung, Generic-Modal,
+  Kampagne, Tutor, Info, Statistik, Hilfe, Tutorial, Puzzle-Menü/-Panel,
+  Bestenliste, Replay, Remis-Angebot und Erfolge. Die Axe-Auffahrt deckt
+  jetzt 26 Zustände ab (vorher 7).
+- **Beförderungsoptionen sind native Buttons** (#310): Name aus dem sichtbaren
+  Inhalt statt `aria-label` auf einem div — der Million-Mismatch
+  (`label-content-name-mismatch`, serious) ist weg.
+- **Heatmap-Zellen als echtes Grid** (#312): Zeilen-Wrapper, fokussierbare
+  Gridcells mit lokalisierten Zelltexten statt hartcodiertem Deutsch.
+- **Replay-Board-Klon ohne Duplikate** (#312): keine zweite Landmarke und
+  keine zweite `#board`-ID im Overlay mehr.
+
+### Klang & Rückmeldung
+
+- **Feedback-Sounds verdrahtet** (#315): Undo (Button und Tastatur),
+  Shop-Kauf und Tutor-Hinweis spielen jetzt ihre Sounds — die Methoden
+  existierten, wurden aber nie aufgerufen. `SoundManager.init()` wirft ohne
+  WebAudio nicht mehr.
+
+### Performance
+
+- **Board- und Animations-CSS aus dem render-blockenden Bundle** (#313):
+  63,5 → 54,0 KiB; FCP lokal 1,50 → 1,35 s.
+- **HTML-Minify im Build** (#316): Kommentare und Whitespace an Blockgrenzen
+  kollabiert (Inline-Grenzen unangetastet) — HTML 83,7 → 73,1 KiB, FCP
+  1,35 → 1,20 s. CI-FCP-Median über beide Stufen: 3454 → 3155 ms.
+
+### Sicherheit & Qualität
+
+- **Code-Scanning-Board geleert** (#318): alle fünf offenen CodeQL-Alerts
+  an der Quelle behoben; `npm audit` (voll und `--omit=dev`) bei 0 Findings.
+- **Gezielte Testabdeckung** (#317, #319-#322, #325-#333): Issue-Reporter
+  76 → 97 %, DOMHandler 124/124 Funktionen, PieceManager3D 100 % Zeilen,
+  AnalysisUI 98 %, KeyboardManager 100 %, OverlayManager 99 %,
+  GameController Mode-Starter und Timer-Pfade. Share- und GIF-Export
+  erstmals E2E-abgedeckt. Gesamt: 3395 Vitest-Tests + 180 E2E-Fälle.
+
+### Abhängigkeiten
+
+- Playwright 1.65.2 (#323), Prettier 3.10.2 und Vite-Bump (#324).
+
+
 ## [2.2.0] – 2026-12-07
 
 Tag „Zweisprachig & regelkorrekt". Changes since `v2.1.0`.
