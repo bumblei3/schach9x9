@@ -127,6 +127,7 @@ describe('DOMHandler wiring invariants', () => {
         showShop: vi.fn(),
         exitPuzzleMode: vi.fn(),
         nextPuzzle: vi.fn(),
+        updateClockVisibility: vi.fn(),
       },
       battleChess3D: { enabled: false },
     };
@@ -151,6 +152,15 @@ describe('DOMHandler wiring invariants', () => {
       </div>
       <div id="stats-overlay" class="hidden">
         <button id="stats-close-btn" type="button"></button>
+      </div>
+      <input type="checkbox" id="ai-opponent-toggle" checked />
+      <input type="checkbox" id="clock-toggle" />
+      <button id="critical-restart-btn" type="button"></button>
+      <button id="leaderboard-btn" type="button"></button>
+      <div id="leaderboard-overlay" class="hidden">
+        <div id="leaderboard-list"></div>
+        <button id="leaderboard-close-btn" type="button"></button>
+        <button id="leaderboard-clear-btn" type="button"></button>
       </div>
       <div id="more-modes-grid" class="is-collapsed" hidden></div>
       <button id="toggle-more-modes" aria-expanded="false"></button>
@@ -469,6 +479,70 @@ describe('DOMHandler wiring invariants', () => {
       document.getElementById('stats-close-btn')!.click();
       expect(overlay.classList.contains('hidden')).toBe(true);
       expect(btn.classList.contains('active')).toBe(false);
+    });
+  });
+
+  describe('settings toggles & leaderboard wiring', () => {
+    it('ai opponent toggle restores the saved state on init', () => {
+      localStorage.setItem('chess_ai_opponent', 'false');
+      handler.init();
+      const toggle = document.getElementById('ai-opponent-toggle') as HTMLInputElement;
+      expect(toggle.checked).toBe(false);
+    });
+
+    it('ai opponent change persists the choice and applies it to the game', () => {
+      handler.init();
+      const toggle = document.getElementById('ai-opponent-toggle') as HTMLInputElement;
+      expect(toggle.checked).toBe(true);
+
+      toggle.click();
+      expect(toggle.checked).toBe(false);
+      expect(localStorage.getItem('chess_ai_opponent')).toBe('false');
+      expect(app.game.isAI).toBe(false);
+
+      toggle.click();
+      expect(localStorage.getItem('chess_ai_opponent')).toBe('true');
+      expect(app.game.isAI).toBe(true);
+    });
+
+    it('clock toggle restores, persists and updates visibility', () => {
+      localStorage.setItem('chess_clock_enabled', 'true');
+      handler.init();
+      const toggle = document.getElementById('clock-toggle') as HTMLInputElement;
+      expect(toggle.checked).toBe(true);
+
+      toggle.click();
+      expect(toggle.checked).toBe(false);
+      expect(localStorage.getItem('chess_clock_enabled')).toBe('false');
+      expect(app.game.clockEnabled).toBe(false);
+      expect(app.gameController.updateClockVisibility).toHaveBeenCalled();
+    });
+
+    it('critical restart button reloads the page', () => {
+      handler.init();
+      document.getElementById('critical-restart-btn')!.click();
+      expect((location as any).reload).toHaveBeenCalled();
+    });
+
+    it('leaderboard renders seeded entries, clears them and closes', async () => {
+      const { leaderboardManager } = await import('../../js/leaderboard.js');
+      leaderboardManager.add('win', 12, 'medium');
+
+      handler.init();
+      const overlay = document.getElementById('leaderboard-overlay')!;
+      const list = document.getElementById('leaderboard-list')!;
+
+      document.getElementById('leaderboard-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(false);
+      expect(list.innerHTML).toContain('12');
+      expect(list.innerHTML).toContain('medium');
+
+      document.getElementById('leaderboard-clear-btn')!.click();
+      expect(leaderboardManager.getAll()).toEqual([]);
+      expect(list.innerHTML).toContain('Noch keine');
+
+      document.getElementById('leaderboard-close-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
     });
   });
 });
