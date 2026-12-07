@@ -289,13 +289,39 @@ export function verdict(newWins: number, oldWins: number, total: number): string
   return 'VERDICT: equal - no measurable delta at this sample.';
 }
 
+/** Resolved measurement config (env-driven, see file header). */
+export interface MatchConfig {
+  newDir: string;
+  oldDir: string;
+  numGames: number;
+  elo: number;
+  maxMoves: number;
+  useFens: boolean;
+}
+
+function positiveIntOr(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+
+/**
+ * Env → config. Numeric fallbacks matter: a typo'd env (MATCH_GAMES=abc)
+ * used to become NaN and silently produce an empty match with a NaN
+ * verdict, wasting a measurement run on a bogus baseline.
+ */
+export function matchConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MatchConfig {
+  return {
+    newDir: env.NEW_REF || __dirname,
+    oldDir: env.OLD_REF || '/tmp/s9-baseline',
+    numGames: positiveIntOr(env.MATCH_GAMES, 6),
+    elo: positiveIntOr(env.MATCH_ELO, 1600),
+    maxMoves: positiveIntOr(env.MATCH_MAXMOVES, 200),
+    useFens: !!env.MATCH_FENS,
+  };
+}
+
 async function main(): Promise<void> {
-  const newDir = process.env.NEW_REF || __dirname;
-  const oldDir = process.env.OLD_REF || '/tmp/s9-baseline';
-  const numGames = Number(process.env.MATCH_GAMES ?? 6);
-  const elo = Number(process.env.MATCH_ELO ?? 1600);
-  const maxMoves = Number(process.env.MATCH_MAXMOVES ?? 200);
-  const useFens = !!process.env.MATCH_FENS;
+  const { newDir, oldDir, numGames, elo, maxMoves, useFens } = matchConfigFromEnv();
 
   console.log('[MatchRefs] NEW=' + newDir);
   console.log('[MatchRefs] OLD=' + oldDir);

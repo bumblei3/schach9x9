@@ -16,6 +16,7 @@ import {
   startingBoard,
   materialDiff,
   fenToBoardTurn,
+  matchConfigFromEnv,
 } from '../js/matchRefs.js';
 import { parseFEN } from '../js/utils.js';
 
@@ -98,5 +99,58 @@ describe('matchRefs gate — side-to-move parsing', () => {
   });
   it('defaults to white for malformed turn field', () => {
     expect(fenToBoardTurn('9/9/9/9/9/9/9/3q5/k1K5N x - - 0 1')).toBe('white');
+  });
+});
+
+describe('matchConfigFromEnv — measurement config defaults and hardening', () => {
+  it('falls back to the documented defaults on an empty env', () => {
+    const cfg = matchConfigFromEnv({});
+    expect(cfg.oldDir).toBe('/tmp/s9-baseline');
+    expect(cfg.newDir.endsWith('/js')).toBe(true);
+    expect(cfg.numGames).toBe(6);
+    expect(cfg.elo).toBe(1600);
+    expect(cfg.maxMoves).toBe(200);
+    expect(cfg.useFens).toBe(false);
+  });
+
+  it('applies env overrides', () => {
+    const cfg = matchConfigFromEnv({
+      NEW_REF: '/work/new',
+      OLD_REF: '/work/old',
+      MATCH_GAMES: '10',
+      MATCH_ELO: '1200',
+      MATCH_MAXMOVES: '80',
+      MATCH_FENS: '1',
+    });
+    expect(cfg).toEqual({
+      newDir: '/work/new',
+      oldDir: '/work/old',
+      numGames: 10,
+      elo: 1200,
+      maxMoves: 80,
+      useFens: true,
+    });
+  });
+
+  it('falls back instead of NaN for garbage numeric env', () => {
+    const cfg = matchConfigFromEnv({
+      MATCH_GAMES: 'abc',
+      MATCH_ELO: '-5',
+      MATCH_MAXMOVES: '0',
+    });
+    expect(cfg.numGames).toBe(6);
+    expect(cfg.elo).toBe(1600);
+    expect(cfg.maxMoves).toBe(200);
+  });
+
+  it('treats empty strings as unset', () => {
+    const cfg = matchConfigFromEnv({ NEW_REF: '', OLD_REF: '', MATCH_FENS: '' });
+    expect(cfg.newDir.endsWith('/js')).toBe(true);
+    expect(cfg.oldDir).toBe('/tmp/s9-baseline');
+    expect(cfg.useFens).toBe(false);
+  });
+
+  it('floors fractional game counts', () => {
+    expect(matchConfigFromEnv({ MATCH_GAMES: '6.9' }).numGames).toBe(6);
   });
 });

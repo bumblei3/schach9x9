@@ -72,7 +72,7 @@ Doku mit den exakten Aufrufen: [`bench/ABSOLUTE_STRENGTH_BASELINE.md`](bench/ABS
   bei Zeitablauf zählt das Material-Delta zur Ausgangsstellung.
 - **Track B (absolut, 8×8):** `npm run match:stockfish -- --games=8 --depth=4
   --sf-depth=8 --sf-elo=1400` (Stockfish 18 als Child-Prozess).
-- **Statik:** `npx vitest run` (3333 Tests in 290 Dateien), `npx tsc --noEmit`,
+- **Statik:** `npx vitest run` (3338 Tests in 290 Dateien), `npx tsc --noEmit`,
   eslint sauber.
 
 Die Farbbalance-Probe `js/asymmetryProbe.ts` ist ein eigenes Skript ohne
@@ -116,7 +116,7 @@ Import im Produktionspfad (knip: ungenutzte Datei) — kein Teil der CI.
 
 ## 🧪 Qualitätssicherung & Testing
 
-Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3333 Vitest-Tests in 290 Dateien** plus 50 Playwright-E2E-Specs (zuletzt 180 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde, Share-/GIF-Export, A11y-Auffahrt ueber 26 Zustaende und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
+Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3338 Vitest-Tests in 290 Dateien** plus 50 Playwright-E2E-Specs (zuletzt 180 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde, Share-/GIF-Export, A11y-Auffahrt ueber 26 Zustaende und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
 
 Das Projekt ist **TypeScript Strict Mode compliant** (0 Errors, ein dokumentiertes `any`).
 
@@ -133,7 +133,7 @@ veraltet bei jeder Änderung und sagt nichts aus, was nachprüfbar ist.
 Test-Suite Highlights:
 
 - 17 MoveOrdering-Tests (inkl. 5 Threat-Detection-Tests)
-- 3333 Vitest-Tests in 290 Dateien plus 50 Playwright-Specs, zuletzt 180 Faelle gruen
+- 3338 Vitest-Tests in 290 Dateien plus 50 Playwright-Specs, zuletzt 180 Faelle gruen
 - Unit-, Integrations- und E2E-Tests (Playwright, Chromium)
 
 ## 📁 Projektstruktur
