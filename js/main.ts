@@ -5,10 +5,15 @@
 
 import { registerServiceWorker } from './serviceWorkerRegistration.js';
 import { initI18n } from './i18n.js';
+import { applyPlayerProfile } from './playerProfile.js';
 
 // So früh wie möglich, damit die statische UI-Schale in der gespeicherten
 // Sprache rendert. Module-Scripte sind deferred, das Markup ist also da.
 initI18n();
+
+// Spielername aus einem base3-Link (?spieler=…) übernehmen und in der
+// Kopfzeile zeigen. Die statische Schale (#player-name) ist da.
+applyPlayerProfile();
 
 // Stylesheets für Ansichten, die auf der Startseite nicht vorkommen (Shop,
 // Analyse, Promotion, Debug Console) liegen in css/views.css. Als eigener Chunk
