@@ -116,7 +116,7 @@ Import im Produktionspfad (knip: ungenutzte Datei) — kein Teil der CI.
 
 ## 🧪 Qualitätssicherung & Testing
 
-Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3321 Vitest-Tests in 290 Dateien** plus 50 Playwright-E2E-Specs (zuletzt 176 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde, Share-/GIF-Export, A11y-Auffahrt ueber 22 Zustaende und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
+Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3321 Vitest-Tests in 290 Dateien** plus 50 Playwright-E2E-Specs (zuletzt 180 Faelle gruen, inklusive Touch-Drag, Touch-Zielgroessen, Offline-Runde, Share-/GIF-Export, A11y-Auffahrt ueber 26 Zustaende und dem Kampagnen-Smoke über alle 25 Kapitel) wird eine extrem hohe Stabilitaet gewaehrleistet. Jede Änderung wird durch eine CI-Pipeline (Linting, Testing, Strict Type Checking) verifiziert.
 
 Das Projekt ist **TypeScript Strict Mode compliant** (0 Errors, ein dokumentiertes `any`).
 
@@ -133,7 +133,7 @@ veraltet bei jeder Änderung und sagt nichts aus, was nachprüfbar ist.
 Test-Suite Highlights:
 
 - 17 MoveOrdering-Tests (inkl. 5 Threat-Detection-Tests)
-- 3321 Vitest-Tests in 290 Dateien plus 50 Playwright-Specs, zuletzt 176 Faelle gruen
+- 3321 Vitest-Tests in 290 Dateien plus 50 Playwright-Specs, zuletzt 180 Faelle gruen
 - Unit-, Integrations- und E2E-Tests (Playwright, Chromium)
 
 ## 📁 Projektstruktur
