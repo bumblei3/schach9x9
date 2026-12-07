@@ -121,3 +121,108 @@ describe('AnalysisUI-Replay: Ausgangszustand', () => {
     expect(game.replayMode).toBe(false);
   });
 });
+
+describe('AnalysisUI-Replay: Navigation per Button und Tastatur', () => {
+  function stepText(): string {
+    return document.getElementById('replay-step-number')!.textContent ?? '';
+  }
+
+  test('prev/next buttons step through the game and update the side panel', () => {
+    const game = makeGame();
+    const ui = new AnalysisUI({ game } as never);
+    ui.enterReplayMode();
+    expect(stepText()).toBe('1 / 2');
+    // Keine Analyse im Cache → ehrlicher Leerzustand statt falscher Notation.
+    expect(document.getElementById('replay-better-content')!.classList.contains('empty')).toBe(
+      true
+    );
+
+    document.getElementById('replay-next-btn')!.click();
+    expect(stepText()).toBe('2 / 2');
+
+    document.getElementById('replay-prev-btn')!.click();
+    expect(stepText()).toBe('1 / 2');
+
+    // Am Anfang: Prev ist ein No-op, kein Unterlauf.
+    document.getElementById('replay-prev-btn')!.click();
+    expect(stepText()).toBe('1 / 2');
+  });
+
+  test('keyboard: ArrowRight/ArrowLeft step, Escape exits and detaches', () => {
+    const game = makeGame();
+    const ui = new AnalysisUI({ game } as never);
+    ui.enterReplayMode();
+    const overlay = document.getElementById('replay-overlay')!;
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(stepText()).toBe('2 / 2');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(stepText()).toBe('1 / 2');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(overlay.classList.contains('hidden')).toBe(true);
+    expect(game.replayMode).toBe(false);
+
+    // Handler sind abgemeldet: Pfeiltasten ändern nichts mehr.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(stepText()).toBe('1 / 2');
+  });
+
+  test('renderReplayBoard clones the board container stripped of landmark and duplicate id', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div id="board-container"><div id="board-wrapper" role="region" aria-label="Schachbrett"><div id="board" data-testid="board"><div class="cell" data-r="0" data-c="0"></div><div class="cell" data-r="0" data-c="1"></div></div></div></div>'
+    );
+    const game = makeGame();
+    const ui = new AnalysisUI({ game } as never);
+
+    ui.enterReplayMode();
+
+    const replayBoard = document.getElementById('replay-board')!;
+    expect(replayBoard.querySelectorAll('.cell').length).toBe(2);
+    // Klon-Semantik abgestreift: keine-landmark-duplikat, keine zweite #board-ID.
+    expect(replayBoard.querySelector('#board-wrapper')?.getAttribute('role')).toBeNull();
+    expect(replayBoard.querySelector('#board')).toBeNull();
+
+    // Nächster Schritt klont erneut (innerHTML-Reset), statt zu stapeln.
+    document.getElementById('replay-next-btn')!.click();
+    expect(stepText()).toBe('2 / 2');
+    expect(replayBoard.querySelectorAll('.cell').length).toBe(2);
+  });
+});
+
+describe('AnalysisUI: top-move click', () => {
+  test('clicking a top-move item logs its dataset', () => {
+    document.body.innerHTML = `
+      <div id="analysis-panel">
+        <div id="top-moves-content"></div>
+      </div>`;
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const ui = new AnalysisUI({ game: makeGame() } as never);
+      ui.updatePanel(
+        120,
+        [
+          {
+            move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } },
+            notation: 'e4',
+            score: 30,
+          } as never,
+        ],
+        5,
+        100
+      );
+
+      const item = document.querySelector<HTMLElement>('.top-move-item')!;
+      expect(item).not.toBeNull();
+      item.click();
+      expect(logSpy).toHaveBeenCalledWith(
+        'Top move clicked:',
+        expect.objectContaining({ from: '6,4', to: '4,4' })
+      );
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
+});
