@@ -619,7 +619,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
           </div>
 
           <!-- Overlays (Game Over, Promotion, etc.) -->
-          <div id="game-over-overlay" class="modal-overlay hidden">
+          <div id="game-over-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winner-text">
             <div class="modal-content">
               <h2 id="winner-text" data-i18n="game.gameOver">Spiel beendet</h2>
               <div id="game-over-stats" class="game-over-stats" style="
@@ -637,9 +637,9 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
             </div>
           </div>
 
-          <div id="promotion-overlay" class="modal-overlay hidden">
+          <div id="promotion-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
             <div class="modal-content">
-              <h2 data-i18n="board.promotion">Beförderung</h2>
+              <h2 id="promotion-title" data-i18n="board.promotion">Beförderung</h2>
               <div id="promotion-options" class="promotion-grid"></div>
             </div>
           </div>
@@ -827,7 +827,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
             </div>
           </div>
         </div>
-        <div id="generic-modal" class="modal-overlay hidden">
+        <div id="generic-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
           <div class="modal-content">
             <h2 id="modal-title">Titel</h2>
             <div id="modal-message">Nachricht</div>
