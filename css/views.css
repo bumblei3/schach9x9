@@ -7,8 +7,14 @@
    tools/lighthouse-local.mjs (Median aus 5 Läufe, identischer Build):
    88,5 KiB render-blockierend → 54,6 KiB, FCP 1,95 s → 1,69 s.
    Die Startseite selbst wird dadurch nicht gestört: Sie liegt nach dem
-   ersten Paint längst im DOM, und die Menü-CSS (base/themes/layout/board/
+   ersten Paint längst im DOM, und die Menü-CSS (base/themes/layout/
    components/menu) bleibt im blockierenden Bundle.
+
+   Zweite Stufe (2026-12-07): Auch board.css und animations.css hierher
+   gezogen (beide erst ab der Partie sichtbar). main.css 63,5 KiB → 54,0 KiB,
+   FCP-Median 1,50 s → 1,35 s (5/5 Läufe konstant vor und nach). Der
+   Perf-Score selbst ist auf dieser Maschine bimodal (0,82/1,00) und taugt
+   mit 5 Läufen nicht als Vergleich — FCP und Bytes sind die Aussage.
    =========================================== */
 
 /* Analyse: Panel, Variantenbaum, Bewertungsbalken */
@@ -22,3 +28,9 @@
 
 /* Shop: Truppen anheuern (Setup-/Kreuz-Modus) */
 @import './shop.css';
+
+/* Board: Schachbrett, Zellen, Figuren (erst bei Partie sichtbar) */
+@import './board.css';
+
+/* Animations: Keyframes & Transitions der Spiel-Ansichten */
+@import './animations.css';
