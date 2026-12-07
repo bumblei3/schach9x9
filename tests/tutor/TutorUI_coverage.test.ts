@@ -112,5 +112,65 @@ describe('TutorUI Coverage', () => {
 
       expect(mockGame.tutorController.applySetupTemplate).toHaveBeenCalledWith('defensive');
     });
+
+    it('close button hides the setup overlay', async () => {
+      mockGame.phase = 'SETUP_WHITE_PIECES';
+      await TutorUI.showTutorSuggestions(mockGame);
+
+      const overlay = document.getElementById('tutor-overlay')!;
+      expect(overlay.classList.contains('hidden')).toBe(false);
+
+      document.getElementById('close-tutor-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+    });
+
+    it('renders raw piece letters when no SVG exists for a piece', async () => {
+      const prevSvgs = (window as any).PIECE_SVGS;
+      (window as any).PIECE_SVGS = { white: { r: '<svg>r</svg>' } };
+      try {
+        mockGame.phase = 'SETUP_WHITE_PIECES';
+        mockGame.tutorController.getSetupTemplates.mockReturnValue([
+          {
+            id: 'mixed',
+            name: 'Gemischt',
+            pieces: ['r', 'x'],
+            isRecommended: false,
+            description: 'Test',
+          },
+        ]);
+
+        await TutorUI.showTutorSuggestions(mockGame);
+
+        const body = document.getElementById('tutor-hints-body')!;
+        expect(body.innerHTML).toContain('template-piece-icon');
+        expect(body.textContent).toContain('x');
+      } finally {
+        (window as any).PIECE_SVGS = prevSvgs;
+      }
+    });
+  });
+
+  describe('showTutorSuggestions - hints path', () => {
+    it('renders tactics highlights of a hint', async () => {
+      mockGame.phase = 'PLAY';
+
+      await TutorUI.showTutorSuggestions(mockGame, [
+        {
+          notation: 'Sf3',
+          move: { from: { r: 7, c: 6 }, to: { r: 5, c: 5 } },
+          analysis: {
+            category: 'best',
+            qualityLabel: 'Stark',
+            tacticalExplanations: [],
+            strategicExplanations: [],
+          },
+          tacticsHighlight: ['Gabel auf f7'],
+        } as any,
+      ]);
+
+      const body = document.getElementById('tutor-hints-body')!;
+      expect(body.textContent).toContain('Gabel auf f7');
+      expect(document.getElementById('tutor-overlay')!.classList.contains('hidden')).toBe(false);
+    });
   });
 });
