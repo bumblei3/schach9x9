@@ -112,6 +112,15 @@ describe('ShopManager.handleBuyPiece', () => {
     expect(game.points).toBe(before);
     expect(game.log).toHaveBeenCalledWith('Feld besetzt!');
   });
+
+  test('rejects a blocked cross-board corner square', () => {
+    game.boardShape = 'cross';
+    const before = game.points;
+    sm.handleBuyPiece(6, 0);
+    expect(game.board[6][0]).toBeNull();
+    expect(game.points).toBe(before);
+    expect(game.log).toHaveBeenCalledWith('Dieses Feld gibt es in dieser Brettform nicht!');
+  });
 });
 
 describe('ShopManager.handleSellPiece', () => {
@@ -129,6 +138,19 @@ describe('ShopManager.handleSellPiece', () => {
     expect(game.board[7][1]).toBeNull();
     expect(game.points).toBe(10 + refund);
     expect(game.log).toHaveBeenCalledWith('Figur entfernt, Punkte erstattet.');
+  });
+
+  test('removes the piece from the 3D board when selling with 3D active', () => {
+    game.board[7][1] = { type: 'n', color: 'white', hasMoved: false };
+    const removePiece = vi.fn();
+    (window as any).battleChess3D = { enabled: true, removePiece };
+    try {
+      sm.handleSellPiece(7, 1);
+      expect(removePiece).toHaveBeenCalledWith(7, 1);
+      expect(game.board[7][1]).toBeNull();
+    } finally {
+      delete (window as any).battleChess3D;
+    }
   });
 
   test('refuses to sell the Plünderer pawn', () => {
@@ -263,6 +285,11 @@ describe('ShopManager.performUpgrade', () => {
 
       handlers[1]({});
       expect(performSpy).toHaveBeenCalledWith(7, 4, 'b');
+
+      // Abbrechen-Callback des Modals ist ein No-op (kein zweiter Kauf).
+      const actions = (showModal as any).mock.calls[0][2];
+      actions[0].callback();
+      expect(performSpy).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(globalThis, 'document', { configurable: true, value: realDoc });
     }
