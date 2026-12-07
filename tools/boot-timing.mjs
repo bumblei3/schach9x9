@@ -12,7 +12,7 @@
  * Das Brett (#board) ist auf der Startseite leer — es wird erst beim
  * Partiestart gefuellt, darum ist die Menue-Karte der Messpunkt.
  */
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { resolveChromePath } from './chrome-path.mjs';
 
 const args = process.argv.slice(2);
