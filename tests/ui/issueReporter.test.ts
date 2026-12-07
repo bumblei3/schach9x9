@@ -82,6 +82,19 @@ describe('buildIssueReport', () => {
     });
     expect(title).toBe('[Unklar] Wohin mit dem Erzbischof?');
   });
+
+  it('clips overlong error lines', () => {
+    const { body } = buildIssueReport({
+      kind: 'Fehler',
+      summary: '',
+      detail: 'Etwas ist schiefgegangen.',
+      game: null,
+      errors: ['x'.repeat(500)],
+      env,
+    });
+    expect(body).not.toContain('x'.repeat(401));
+    expect(body).toContain('…');
+  });
 });
 
 describe('githubIssueUrl', () => {
@@ -98,6 +111,7 @@ describe('bindIssueReporter', () => {
   beforeEach(() => {
     document.body.innerHTML = `
       <button id="report-issue-btn" type="button"></button>
+      <button id="feedback-btn" type="button" data-report-issue></button>
       <div id="issue-report-overlay" class="hidden">
         <select id="issue-report-kind"><option value="Fehler">Fehler</option></select>
         <input id="issue-report-summary" />
@@ -143,5 +157,104 @@ describe('bindIssueReporter', () => {
       true
     );
     open.mockRestore();
+  });
+
+  it('opens via the menu button and via a data-report-issue trigger', () => {
+    bindIssueReporter(() => null);
+    const overlay = document.getElementById('issue-report-overlay')!;
+
+    document.getElementById('report-issue-btn')!.click();
+    expect(overlay.classList.contains('hidden')).toBe(false);
+
+    document.getElementById('issue-report-cancel')!.click();
+    expect(overlay.classList.contains('hidden')).toBe(true);
+
+    document.getElementById('feedback-btn')!.click();
+    expect(overlay.classList.contains('hidden')).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(overlay.classList.contains('hidden')).toBe(true);
+  });
+
+  it('closes on backdrop click', () => {
+    bindIssueReporter(() => null);
+    const overlay = document.getElementById('issue-report-overlay')!;
+
+    document.getElementById('report-issue-btn')!.click();
+    expect(overlay.classList.contains('hidden')).toBe(false);
+    overlay.click();
+    expect(overlay.classList.contains('hidden')).toBe(true);
+  });
+
+  it('binds idempotently when called twice', () => {
+    bindIssueReporter(() => null);
+    bindIssueReporter(() => null);
+    const overlay = document.getElementById('issue-report-overlay')!;
+    expect(overlay.dataset.reporterBound).toBe('1');
+    expect(document.getElementById('feedback-btn')!.dataset.bound).toBe('1');
+
+    document.getElementById('feedback-btn')!.click();
+    expect(overlay.classList.contains('hidden')).toBe(false);
+  });
+
+  function stubClipboard(writeText: (t: string) => Promise<void>) {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+  }
+
+  function setDetail(text: string) {
+    (document.getElementById('issue-report-detail') as HTMLTextAreaElement).value = text;
+  }
+
+  it('copies the composed report body to the clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    try {
+      bindIssueReporter(() => null);
+      setDetail('Die Sonne blendet auf der Startseite.');
+      document.getElementById('issue-report-copy')!.click();
+      await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+      expect(String(writeText.mock.calls[0][0])).toContain('Die Sonne blendet');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    }
+  });
+
+  it('falls back to the textarea path when the clipboard API rejects', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    stubClipboard(writeText);
+    const execCommand = vi.fn(() => true);
+    (document as unknown as { execCommand: unknown }).execCommand = execCommand;
+    try {
+      bindIssueReporter(() => null);
+      setDetail('Die Sonne blendet auf der Startseite.');
+      document.getElementById('issue-report-copy')!.click();
+      await vi.waitFor(() => expect(execCommand).toHaveBeenCalledWith('copy'));
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      delete (document as unknown as { execCommand?: unknown }).execCommand;
+    }
+  });
+
+  it('keeps the overlay open and copies the body when the popup is blocked', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    try {
+      bindIssueReporter(() => null);
+      document.getElementById('report-issue-btn')!.click();
+      setDetail('Die Sonne blendet auf der Startseite.');
+      document.getElementById('issue-report-open')!.click();
+      await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+      expect(String(writeText.mock.calls[0][0])).toContain('Die Sonne blendet');
+      expect(document.getElementById('issue-report-overlay')!.classList.contains('hidden')).toBe(
+        false
+      );
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      open.mockRestore();
+    }
   });
 });
