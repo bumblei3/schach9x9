@@ -336,6 +336,21 @@ describe('BoardRenderer Component', () => {
     expect(document.querySelectorAll('.cell.drag-target').length).toBe(0);
   });
 
+  test('dragend clears a lingering drag-over highlight', () => {
+    setupDragGame();
+    const source = cellAt(6, 4);
+    const target = cellAt(4, 4);
+
+    source.dispatchEvent(dragEvent('dragstart'));
+    target.dispatchEvent(dragEvent('dragover', '6,4'));
+    expect(target.classList.contains('drag-over')).toBe(true);
+
+    source.dispatchEvent(dragEvent('dragend'));
+    expect(target.classList.contains('drag-over')).toBe(false);
+    expect(source.classList.contains('dragging')).toBe(false);
+    expect(document.querySelectorAll('.cell.drag-target').length).toBe(0);
+  });
+
   test('drop on an illegal target does not call handleCellClick', () => {
     setupDragGame();
     const illegal = cellAt(0, 0);
@@ -367,6 +382,10 @@ describe('BoardRenderer Component', () => {
     expect(target.classList.contains('drag-over')).toBe(true);
     // cellSize 0 in jsdom → Fallback 64: left = 5 - 32.
     expect(dragEl.style.left).toBe('-27px');
+
+    // Zweiter Move: vorheriges Highlight wird geräumt und neu gesetzt.
+    source.dispatchEvent(touchEvent('touchmove', 5, 6));
+    expect(target.classList.contains('drag-over')).toBe(true);
 
     source.dispatchEvent(touchEvent('touchend', 5, 6));
     expect(game.selectedSquare).toEqual({ r: 6, c: 4 });
