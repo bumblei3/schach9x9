@@ -29,7 +29,6 @@ describe('ShopUI', () => {
       <div id="shop-buttons"></div>
       <div id="tutor-recommendations-section"></div>
       <div id="points-display"></div>
-      <div id="tutor-points-display"></div>
       <div id="selected-piece-display"></div>
       <button id="finish-setup-btn"></button>
       <div class="shop-item" data-cost="100"></div>
@@ -63,7 +62,6 @@ describe('ShopUI', () => {
     ShopUI.updateShopUI(game);
 
     expect(document.getElementById('points-display')?.textContent).toBe('200');
-    expect(document.getElementById('tutor-points-display')?.textContent).toBe('50');
 
     const items = document.querySelectorAll('.shop-item');
     expect(items[0].classList.contains('disabled')).toBe(false); // cost 100 < 200

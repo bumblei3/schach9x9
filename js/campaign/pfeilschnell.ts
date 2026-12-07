@@ -1,7 +1,7 @@
 import { PIECE_VALUES } from '../config.js';
 import { campaignManager } from './CampaignManager.js';
 
-export const PFEILSCHNELL_BISHOP_COST = 2;
+const PFEILSCHNELL_BISHOP_COST = 2;
 
 export interface ShopPriceGame {
   campaignMode?: boolean;
@@ -13,8 +13,8 @@ export interface ShopPriceGame {
 const WHITE_SHOP = new Set(['SETUP_WHITE_KING', 'SETUP_WHITE_PIECES']);
 const BLACK_SHOP = new Set(['SETUP_BLACK_KING', 'SETUP_BLACK_PIECES']);
 
-export const FESTUNG_ROOK_COST = 3;
-export const MAJESTAET_QUEEN_COST = 7;
+const FESTUNG_ROOK_COST = 3;
+const MAJESTAET_QUEEN_COST = 7;
 
 /** True while this side is hiring on an Anwerbe-Kapitel and owns the talent. */
 function hiringDiscount(game: ShopPriceGame, talentId: string): boolean {

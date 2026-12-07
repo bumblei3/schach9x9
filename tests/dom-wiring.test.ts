@@ -30,7 +30,6 @@ function codeText(): string {
     }
   };
   walk(resolve(process.cwd(), 'js'));
-  out += readFileSync(resolve(process.cwd(), 'scripts', 'debug.ts'), 'utf8');
   return out;
 }
 
@@ -40,7 +39,6 @@ const code = codeText();
 const DELEGATED_ATTRIBUTES = [
   'data-report-issue', // js/ui/issueReporter.ts
   'data-action', // OverlayManager / ErrorManager
-  'data-dbg', // scripts/debug.ts
 ] as const;
 
 describe('DOM-Verdrahtung', () => {

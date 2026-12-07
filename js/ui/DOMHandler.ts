@@ -1036,18 +1036,6 @@ export class DOMHandler {
       });
     }
 
-    const puzzleBtn = document.getElementById('puzzle-mode-btn');
-    if (puzzleBtn) {
-      puzzleBtn.addEventListener('click', () => {
-        if (this.gameController && this.gameController.startPuzzleMode) {
-          this.gameController.startPuzzleMode();
-          if (mainMenu) {
-            mainMenu.classList.remove('active');
-          }
-        }
-      });
-    }
-
     const helpBtn = document.getElementById('help-btn');
     const helpOverlay = document.getElementById('help-overlay');
     const closeHelpBtn = document.getElementById('close-help-btn');

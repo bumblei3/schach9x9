@@ -67,8 +67,6 @@ describe('UI Module - Advanced Features', () => {
             <div id="stat-best-moves"></div>
             <div id="stat-material"></div>
             
-            <div id="tutor-panel" class="hidden"></div>
-            <div id="tutor-suggestions"></div>
             <div id="tutor-overlay" class="hidden">
                 <div id="tutor-hints-body"></div>
                 <button id="close-tutor-btn">×</button>

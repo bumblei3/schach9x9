@@ -8,7 +8,6 @@ vi.mock('../js/ui.js', () => ({
   renderBoard: vi.fn(),
   updateShopUI: vi.fn(),
   getPieceText: vi.fn(piece => (piece ? piece.type : '')),
-  setTutorLoading: vi.fn(),
 }));
 
 vi.mock('../js/aiEngine.js', () => ({

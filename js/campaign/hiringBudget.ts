@@ -1,7 +1,7 @@
 import { t } from '../i18n.js';
 
-export const ELITE_GARDE_BUDGET = 10;
-export const TAKTIKER_BUDGET = 5;
+const ELITE_GARDE_BUDGET = 10;
+const TAKTIKER_BUDGET = 5;
 
 export interface HiringBudget {
   total: number;

@@ -7,7 +7,6 @@ vi.mock('../../js/ui.js', () => ({
   renderBoard: vi.fn(),
   updateShopUI: vi.fn(),
   getPieceText: vi.fn((p: any) => (p ? p.type : '')),
-  setTutorLoading: vi.fn(),
 }));
 
 vi.mock('../../js/aiEngine.js', () => ({

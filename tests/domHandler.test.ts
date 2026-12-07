@@ -150,7 +150,6 @@ describe('DOMHandler', () => {
             <button id="load-btn"></button>
             <button id="resign-btn"></button>
             <button id="draw-offer-btn"></button>
-            <button id="puzzle-mode-btn"></button>
             <button id="export-pgn-btn"></button>
             <button id="help-btn"></button>
             <div id="help-overlay"></div>
@@ -290,9 +289,6 @@ describe('DOMHandler', () => {
     const resignActions = (UI.showModal as ReturnType<typeof vi.fn>).mock.calls[1][2];
     resignActions[0].callback();
     expect(app.gameController.resign).toHaveBeenCalled();
-
-    document.getElementById('puzzle-mode-btn')!.click();
-    expect(app.gameController.startPuzzleMode).toHaveBeenCalled();
   });
 
   test('should handle skin selection', () => {

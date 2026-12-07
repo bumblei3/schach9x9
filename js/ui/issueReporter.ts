@@ -66,7 +66,7 @@ export interface IssueReportInput {
   env: IssueEnvironment;
 }
 
-export function currentEnvironment(): IssueEnvironment {
+function currentEnvironment(): IssueEnvironment {
   const href = typeof location !== 'undefined' ? location.href : '';
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   const lang = typeof navigator !== 'undefined' ? navigator.language : '';
