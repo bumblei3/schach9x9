@@ -106,4 +106,73 @@ describe('ShopUI', () => {
     expect(header?.textContent).toBe('Truppen anheuern');
     expect(shopBtn?.classList.contains('hidden')).toBe(false);
   });
+
+  test('showShop returns early without panel', () => {
+    document.body.innerHTML = '';
+    expect(() => ShopUI.showShop(game, true)).not.toThrow();
+  });
+
+  test('showShop shows the mobile backdrop on small viewports', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div id="sheet-backdrop" class="hidden"></div><div id="action-overflow-menu" class="hidden"></div>'
+    );
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockReturnValue({
+        matches: true,
+        media: '(max-width: 768px)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+    );
+    try {
+      ShopUI.showShop(game, true);
+      const backdrop = document.getElementById('sheet-backdrop')!;
+      expect(backdrop.classList.contains('hidden')).toBe(false);
+      expect(backdrop.getAttribute('aria-hidden')).toBe('false');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  test('showShop(false) hides the backdrop only when the overflow is closed', () => {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div id="sheet-backdrop"></div><div id="action-overflow-menu" class="hidden"></div>'
+    );
+    ShopUI.showShop(game, false);
+    const backdrop = document.getElementById('sheet-backdrop')!;
+    expect(backdrop.classList.contains('hidden')).toBe(true);
+    expect(backdrop.getAttribute('aria-hidden')).toBe('true');
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('action-overflow-menu')!.classList.remove('hidden');
+    ShopUI.showShop(game, false);
+    expect(backdrop.classList.contains('hidden')).toBe(false);
+  });
+
+  test('updateShopUI prefers the global UI updateTutorRecommendations', () => {
+    const globalUpdate = vi.fn();
+    (window as any).UI = { updateTutorRecommendations: globalUpdate };
+    try {
+      ShopUI.updateShopUI(game);
+      expect(globalUpdate).toHaveBeenCalledWith(game);
+      expect(updateTutorRecommendations).not.toHaveBeenCalled();
+    } finally {
+      delete (window as any).UI;
+    }
+  });
+
+  test('updateShopUI falls back to the legacy global updateTutorRecommendations', () => {
+    const legacy = vi.fn();
+    (window as any).updateTutorRecommendations = legacy;
+    try {
+      ShopUI.updateShopUI(game);
+      expect(legacy).toHaveBeenCalledWith(game);
+      expect(updateTutorRecommendations).not.toHaveBeenCalled();
+    } finally {
+      delete (window as any).updateTutorRecommendations;
+    }
+  });
 });

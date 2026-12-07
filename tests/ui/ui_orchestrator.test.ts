@@ -81,6 +81,58 @@ describe('UI Orchestrator - Animation Tests', () => {
       // Should handle null gracefully and not throw
       expect(document.querySelector).toHaveBeenCalled();
     });
+
+    it('marks the piece element and removes the mark after 1600ms', () => {
+      vi.mocked(AIEngine.findKing).mockReturnValue({ r: 4, c: 4 });
+      const pieceMock = { classList: { add: vi.fn(), remove: vi.fn() } };
+      elementMock.querySelector.mockReturnValue(pieceMock);
+
+      animateCheck(mockGame, 'white');
+
+      expect(pieceMock.classList.add).toHaveBeenCalledWith('king-in-check');
+      vi.advanceTimersByTime(1600);
+      expect(pieceMock.classList.remove).toHaveBeenCalledWith('king-in-check');
+    });
+
+    it('shows the check status banner and restores the status after 2200ms', () => {
+      document.body.innerHTML = '<div id="status-display">Zug läuft</div>';
+      vi.mocked(AIEngine.findKing).mockReturnValue(null);
+      mockGame.phase = 'play';
+      mockGame.turn = 'black';
+      mockGame.moveHistory = [];
+      mockGame.getBoardHash = () => '';
+      mockGame.isInCheck = () => false;
+
+      animateCheck(mockGame, 'black');
+
+      const statusEl = document.getElementById('status-display')!;
+      expect(statusEl.textContent).toContain('SCHACH!');
+      expect(statusEl.getAttribute('data-prev-status')).toBe('Zug läuft');
+      expect(statusEl.classList.contains('status-check')).toBe(true);
+
+      vi.advanceTimersByTime(2200);
+
+      expect(statusEl.classList.contains('status-check')).toBe(false);
+      expect(statusEl.textContent).not.toContain('SCHACH!');
+    });
+
+    it('does not restore over a status that changed in the meantime', () => {
+      document.body.innerHTML = '<div id="status-display">Zug läuft</div>';
+      vi.mocked(AIEngine.findKing).mockReturnValue(null);
+      mockGame.phase = 'play';
+      mockGame.turn = 'white';
+      mockGame.moveHistory = [];
+      mockGame.getBoardHash = () => '';
+
+      animateCheck(mockGame, 'white');
+      const statusEl = document.getElementById('status-display')!;
+      statusEl.textContent = 'Sonstiges';
+
+      vi.advanceTimersByTime(2200);
+
+      expect(statusEl.classList.contains('status-check')).toBe(false);
+      expect(statusEl.textContent).toBe('Sonstiges');
+    });
   });
 
   describe('animateCheckmate', () => {
@@ -113,6 +165,16 @@ describe('UI Orchestrator - Animation Tests', () => {
       vi.mocked(AIEngine.findKing).mockReturnValue(null);
       animateCheckmate(mockGame, 'black');
       expect(confettiSystem.spawn).not.toHaveBeenCalled();
+    });
+
+    it('marks the piece element as checkmated', () => {
+      vi.mocked(AIEngine.findKing).mockReturnValue({ r: 0, c: 4 });
+      const pieceMock = { classList: { add: vi.fn(), remove: vi.fn() } };
+      elementMock.querySelector.mockReturnValue(pieceMock);
+
+      animateCheckmate(mockGame, 'black');
+
+      expect(pieceMock.classList.add).toHaveBeenCalledWith('king-in-checkmate');
     });
   });
 });

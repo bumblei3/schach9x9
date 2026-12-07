@@ -115,6 +115,35 @@ describe('ArrowRenderer', () => {
       document.body.removeChild(container);
     });
 
+    test('animate=true dashes the path in and fades the head in', async () => {
+      const svgProto = (window as any).SVGElement?.prototype;
+      const hadLength = svgProto && typeof svgProto.getTotalLength === 'function';
+      if (svgProto && !hadLength) svgProto.getTotalLength = () => 100;
+      try {
+        const svg = drawArrow(boardContainer, {
+          from: { r: 6, c: 4 },
+          to: { r: 4, c: 4 },
+          color: '#4f9cf9',
+          animate: true,
+        });
+
+        expect(svg).not.toBeNull();
+        const path = svg!.querySelector('path') as unknown as SVGPathElement;
+        const head = svg!.querySelector('polygon') as unknown as SVGSVGElement;
+        expect(path.style.strokeDasharray).toBe('100');
+        expect(head.style.opacity).toBe('0');
+
+        // frameDom callback (rAF stubbed to setTimeout 0 in beforeEach)
+        await vi.advanceTimersByTimeAsync(0);
+        expect(path.style.strokeDashoffset).toBe('0');
+
+        await vi.advanceTimersByTimeAsync(300);
+        expect(head.style.opacity).toBe('1');
+      } finally {
+        if (svgProto && !hadLength) delete svgProto.getTotalLength;
+      }
+    });
+
     test('should return null when from cell not found', () => {
       const result = drawArrow(boardContainer, {
         from: { r: 99, c: 99 }, // Invalid
