@@ -1,43 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import { existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { resolveChromePath } from './tools/chrome-path.mjs';
 
-/**
- * Chromium executable resolution, in order:
- * 1. `CHROME_PATH` env (same knob the tool scripts use), if it exists.
- * 2. `/usr/bin/chromium-browser`, if it exists — this is the CI runner path
- *    and stays first among the fallbacks so CI keeps launching the exact
- *    browser it launches today.
- * 3. The newest Playwright-managed Chromium in the local cache
- *    (`PLAYWRIGHT_CACHE_DIR` or `~/.cache/ms-playwright`). This is the local
- *    fallback: a system symlink can outlive the browser revision it points
- *    to (the previous hardcoded 1248 target vanished while 1255 stayed).
- * 4. `undefined` — Playwright's own managed browser.
- */
-function resolveChromiumExecutable(): string | undefined {
-  const explicit = process.env.CHROME_PATH;
-  if (explicit && existsSync(explicit)) return explicit;
-  const system = '/usr/bin/chromium-browser';
-  if (existsSync(system)) return system;
-  const cacheDir =
-    process.env.PLAYWRIGHT_CACHE_DIR ?? join(process.env.HOME ?? '', '.cache', 'ms-playwright');
-  let best: { rev: number; path: string } | null = null;
-  for (const entry of readdirSync(cacheDir, { throwIfNoEntry: false }) ?? []) {
-    const match = /^chromium-(\d+)$/.exec(entry);
-    if (!match) continue;
-    for (const sub of ['chrome-linux64/chrome', 'chrome-linux/chrome']) {
-      const candidate = join(cacheDir, entry, sub);
-      if (existsSync(candidate)) {
-        const rev = Number(match[1]);
-        if (!best || rev > best.rev) best = { rev, path: candidate };
-        break;
-      }
-    }
-  }
-  return best?.path;
-}
-
-const chromiumExecutable = resolveChromiumExecutable();
+// Chromium resolution lives in tools/chrome-path.mjs (shared with the local
+// measurement tools): CHROME_PATH, else the system browser if it exists
+// (the CI runner path, unchanged), else the newest Playwright-cache build,
+// else Playwright's own managed browser.
+const chromiumExecutable = resolveChromePath() ?? undefined;
 
 /**
  * Read environment variables from file.
