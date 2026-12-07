@@ -182,4 +182,75 @@ test.describe('A11y @a11y', () => {
     const v = await scan(page);
     expect(v, format(v)).toEqual([]);
   });
+
+  test('Info-Panel', async ({ page }) => {
+    await startClassic(page);
+    await domClick(page, '#info-toggle-btn');
+    await expect(page.locator('#info-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Statistik-Overlay', async ({ page }) => {
+    await startClassic(page);
+    await domClick(page, '#stats-btn');
+    await expect(page.locator('#stats-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Hilfe-Overlay', async ({ page }) => {
+    await domClick(page, '#help-btn');
+    await expect(page.locator('#help-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Tutorial-Overlay', async ({ page }) => {
+    await page.locator('.menu-tab-btn[data-tab="learn"]').click();
+    await page.locator('#start-tutorial-btn').click();
+    await expect(page.locator('#tutorial-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Puzzle-Menü', async ({ page }) => {
+    await page.locator('.gamemode-card[data-mode="puzzle"]').click();
+    await expect(page.locator('#puzzle-menu-overlay')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.puzzle-card')).not.toHaveCount(0);
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Puzzle-Panel', async ({ page }) => {
+    await page.locator('.gamemode-card[data-mode="puzzle"]').click();
+    await expect(page.locator('#puzzle-menu-overlay')).toBeVisible({ timeout: 10000 });
+    await page.locator('.puzzle-card').first().click();
+    await expect(page.locator('#puzzle-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Bestenliste', async ({ page }) => {
+    await domClick(page, '#leaderboard-btn');
+    await expect(page.locator('#leaderboard-overlay')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
+
+  test('Generic-Modal (Aufgeben bestätigen)', async ({ page }) => {
+    await startClassic(page);
+    await domClick(page, '#resign-btn');
+    await expect(page.locator('#generic-modal')).toBeVisible({ timeout: 10000 });
+
+    const v = await scan(page);
+    expect(v, format(v)).toEqual([]);
+  });
 });
