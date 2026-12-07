@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 vi.mock('../../js/ui.js', () => ({
   renderBoard: vi.fn(),
   updateStatus: vi.fn(),
+  showStatisticsOverlay: vi.fn(),
   updateShopUI: vi.fn(),
   showShop: vi.fn(),
   showToast: vi.fn(),
@@ -137,6 +138,20 @@ describe('DOMHandler wiring invariants', () => {
       <div id="action-overflow-menu" class="hidden"></div>
       <div id="sheet-backdrop" class="hidden"></div>
       <button id="shop-panel" class="hidden"></button>
+      <button id="info-toggle-btn" type="button"></button>
+      <button id="stats-btn" type="button"></button>
+      <div id="info-overlay" class="hidden">
+        <div class="info-tabs">
+          <button class="tab-btn active" data-tab="history" type="button"></button>
+          <button class="tab-btn" data-tab="log" type="button"></button>
+        </div>
+        <div id="tab-history" class="tab-pane active"></div>
+        <div id="tab-log" class="tab-pane"></div>
+        <button id="info-close-btn" type="button"></button>
+      </div>
+      <div id="stats-overlay" class="hidden">
+        <button id="stats-close-btn" type="button"></button>
+      </div>
       <div id="more-modes-grid" class="is-collapsed" hidden></div>
       <button id="toggle-more-modes" aria-expanded="false"></button>
       <div data-init-mode="classic" data-init-points="0"></div>
@@ -379,6 +394,81 @@ describe('DOMHandler wiring invariants', () => {
       expect(toggle.getAttribute('aria-expanded')).toBe('true');
       expect(grid.hidden).toBe(false);
       expect(grid.classList.contains('is-collapsed')).toBe(false);
+    });
+  });
+
+  describe('info & statistics overlays', () => {
+    it('info toggle shows and hides the overlay and mirrors the button state', () => {
+      handler.init();
+      const btn = document.getElementById('info-toggle-btn')!;
+      const overlay = document.getElementById('info-overlay')!;
+
+      btn.click();
+      expect(overlay.classList.contains('hidden')).toBe(false);
+      expect(btn.classList.contains('active')).toBe(true);
+
+      btn.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+      expect(btn.classList.contains('active')).toBe(false);
+    });
+
+    it('info close button hides the overlay and clears the toggle state', () => {
+      handler.init();
+      const btn = document.getElementById('info-toggle-btn')!;
+      const overlay = document.getElementById('info-overlay')!;
+
+      btn.click();
+      expect(overlay.classList.contains('hidden')).toBe(false);
+      document.getElementById('info-close-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+      expect(btn.classList.contains('active')).toBe(false);
+    });
+
+    it('info tabs switch the active pane', () => {
+      handler.init();
+      const historyBtn = document.querySelector<HTMLElement>('.tab-btn[data-tab="history"]')!;
+      const logBtn = document.querySelector<HTMLElement>('.tab-btn[data-tab="log"]')!;
+
+      logBtn.click();
+      expect(logBtn.classList.contains('active')).toBe(true);
+      expect(historyBtn.classList.contains('active')).toBe(false);
+      expect(document.getElementById('tab-log')!.classList.contains('active')).toBe(true);
+      expect(document.getElementById('tab-history')!.classList.contains('active')).toBe(false);
+
+      historyBtn.click();
+      expect(historyBtn.classList.contains('active')).toBe(true);
+      expect(document.getElementById('tab-history')!.classList.contains('active')).toBe(true);
+      expect(document.getElementById('tab-log')!.classList.contains('active')).toBe(false);
+    });
+
+    it('stats button delegates to showStatisticsOverlay and toggles back', async () => {
+      const ui = await import('../../js/ui.js');
+      handler.init();
+      const btn = document.getElementById('stats-btn')!;
+      const overlay = document.getElementById('stats-overlay')!;
+
+      btn.click();
+      expect(ui.showStatisticsOverlay).toHaveBeenCalledWith(app.game);
+      expect(btn.classList.contains('active')).toBe(true);
+
+      // Die echte showStatisticsOverlay entfernt `hidden` — hier simuliert:
+      overlay.classList.remove('hidden');
+      btn.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+      expect(btn.classList.contains('active')).toBe(false);
+    });
+
+    it('stats close button hides the overlay and clears the toggle state', () => {
+      handler.init();
+      const btn = document.getElementById('stats-btn')!;
+      const overlay = document.getElementById('stats-overlay')!;
+
+      btn.click();
+      overlay.classList.remove('hidden');
+      expect(btn.classList.contains('active')).toBe(true);
+      document.getElementById('stats-close-btn')!.click();
+      expect(overlay.classList.contains('hidden')).toBe(true);
+      expect(btn.classList.contains('active')).toBe(false);
     });
   });
 });
