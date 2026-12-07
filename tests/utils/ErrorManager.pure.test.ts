@@ -118,6 +118,22 @@ describe('ErrorManager.showCriticalError — DOM overlay branches', () => {
     expect(document.getElementById('error-overlay')!.classList.contains('hidden')).toBe(false);
   });
 
+  test('fills #error-message when the static markup branch is used', () => {
+    // Shape of index.html: container already carries .critical-error-content,
+    // so showCriticalError skips its injection branch — the message must land
+    // in the markup's own #error-message slot instead of being dropped.
+    document.body.innerHTML = `
+      <div id="error-overlay" class="hidden">
+        <div class="critical-error-content">
+          <div id="error-message"></div>
+          <button id="critical-restart-btn">Neustarten</button>
+        </div>
+      </div>`;
+    errorManager.showCriticalError(new Error('kaboom'));
+    expect(document.getElementById('error-message')!.textContent).toContain('kaboom');
+    expect(document.getElementById('error-overlay')!.classList.contains('hidden')).toBe(false);
+  });
+
   test('re-injects content into the container (innerHTML replaces existing markup)', () => {
     document.body.innerHTML = `
       <div id="error-overlay" class="hidden">

@@ -121,6 +121,13 @@ class ErrorManager {
       `;
     }
 
+    // Static-markup branch: index.html carries its own #error-message slot
+    // (the injected fallback above uses #error-details-content instead).
+    const messageEl = document.getElementById('error-message');
+    if (messageEl) {
+      messageEl.textContent = displayMsg;
+    }
+
     const detailsBox = document.getElementById('error-details-content');
     if (detailsBox) {
       detailsBox.textContent = `${displayMsg}\n\n${error instanceof Error && error.stack ? error.stack : ''}`;
