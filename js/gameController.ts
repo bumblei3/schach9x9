@@ -301,6 +301,7 @@ export class GameController {
       const handled = await this.currentModeStrategy.handleInteraction(this.game, this, r, c);
       if (handled) {
         UI.renderBoard(this.game);
+        this.sync3DSelection();
         return;
       }
     }
@@ -313,6 +314,14 @@ export class GameController {
     }
 
     UI.renderBoard(this.game);
+    this.sync3DSelection();
+  }
+
+  /** Mirror selection + legal-move hints into the 3D scene (if enabled). */
+  private sync3DSelection(): void {
+    if (window.battleChess3D?.enabled) {
+      window.battleChess3D.syncSelection(this.game);
+    }
   }
 
   // Helper methods made public for Strategies

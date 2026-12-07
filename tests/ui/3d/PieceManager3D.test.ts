@@ -299,6 +299,38 @@ describe('PieceManager3D', () => {
     expect(pieceManager.lastMoveHighlights).toHaveLength(0);
   });
 
+  test('syncSelectionFromGame shows move rings + selected marker, clears both without selection', () => {
+    pieceManager.syncSelectionFromGame({
+      phase: 'PLAY',
+      selectedSquare: { r: 6, c: 4 },
+      validMoves: [
+        { r: 5, c: 4 },
+        { r: 4, c: 4 },
+      ],
+    } as any);
+    expect(pieceManager.highlights).toHaveLength(2);
+    expect(pieceManager.selectedMarker).not.toBeNull();
+    expect(pieceManager.selectedMarker!.visible).toBe(true);
+    expect(pieceManager.selectedMarker!.userData).toMatchObject({
+      type: 'selected',
+      row: 6,
+      col: 4,
+    });
+
+    pieceManager.syncSelectionFromGame({
+      phase: 'PLAY',
+      selectedSquare: null,
+      validMoves: null,
+    } as any);
+    expect(pieceManager.highlights).toHaveLength(0);
+    expect(pieceManager.selectedMarker!.visible).toBe(false);
+
+    // Setup phases keep their zone highlights untouched.
+    pieceManager.highlightZones([{ r: 0, c: 0 }], 0x6366f1);
+    pieceManager.syncSelectionFromGame({ phase: 'SETUP_WHITE_KING' } as any);
+    expect(pieceManager.highlights).toHaveLength(1);
+  });
+
   test('updateSetupHighlights should add the white king corridor zone', () => {
     const spy = vi.spyOn(mockSceneManager.scene, 'add');
     const mockGame = {

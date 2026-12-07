@@ -22,6 +22,7 @@ export class PieceManager3D {
   public pieces: Record<string, THREE.Group>;
   public highlights: THREE.Mesh[] = [];
   public lastMoveHighlights: THREE.Mesh[] = [];
+  public selectedMarker: THREE.Mesh | null = null;
   public battleAnimator: BattleAnimator | null;
   public animating: boolean;
   public currentSkin: string;
@@ -70,6 +71,7 @@ export class PieceManager3D {
     );
     this.updateSetupHighlights(game);
     this.highlightLastMove(game);
+    this.syncSelectionFromGame(game);
   }
 
   /**
@@ -231,6 +233,50 @@ export class PieceManager3D {
       if (this.sceneManager.scene) this.sceneManager.scene.remove(h);
     });
     this.highlights = [];
+  }
+
+  /** Persistent marker for the selected piece (one mesh, repositioned). */
+  highlightSelected(square: Square | null): void {
+    if (!square) {
+      if (this.selectedMarker) this.selectedMarker.visible = false;
+      return;
+    }
+    if (!this.selectedMarker) {
+      const geometry = new THREE.RingGeometry(0.42, 0.5, 32);
+      const material = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.9,
+      });
+      this.selectedMarker = new THREE.Mesh(geometry, material);
+      this.selectedMarker.rotation.x = -Math.PI / 2;
+      if (this.sceneManager.scene) this.sceneManager.scene.add(this.selectedMarker);
+    }
+    const pos = this.sceneManager.boardToWorld(square.r, square.c);
+    this.selectedMarker.position.set(pos.x, 0.06, pos.z);
+    this.selectedMarker.userData = { type: 'selected', row: square.r, col: square.c };
+    this.selectedMarker.visible = true;
+  }
+
+  /**
+   * Mirror the 2D selection (selected square + legal-move hints) into 3D.
+   * Called on every full sync and on selection changes from GameController.
+   * Setup phases own the zone highlights, so they are left untouched here.
+   */
+  syncSelectionFromGame(game: Game): void {
+    if (game.phase !== PHASES.PLAY && game.phase !== PHASES.ANALYSIS) {
+      this.highlightSelected(null);
+      return;
+    }
+    const selected = game.selectedSquare ?? null;
+    if (selected) {
+      this.highlightMoves(game.validMoves ?? []);
+      this.highlightSelected(selected);
+    } else {
+      this.clearHighlights();
+      this.highlightSelected(null);
+    }
   }
 
   async animateMove(
