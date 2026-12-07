@@ -48,15 +48,22 @@ vi.mock('../js/ui/PuzzleMenu.js', () => ({
     show = vi.fn();
   },
 }));
-vi.mock('../js/ui/NotificationUI.js', () => ({
-  notificationUI: { show: vi.fn() },
-}));
 vi.mock('../js/ui/OpeningTrainerMenu.js', () => ({
   OpeningTrainerMenu: class {
     destroy = vi.fn();
     updateProgress = vi.fn();
-    constructor() {}
+    cb: any;
+    constructor(_el: any, _mgr: any, cb: any) {
+      this.cb = cb;
+    }
   },
+}));
+vi.mock('../js/ui/NotificationUI.js', () => ({
+  notificationUI: { show: vi.fn() },
+}));
+vi.mock('../js/ui/PostGameAnalysisUI.js', () => ({
+  hidePostGameStats: vi.fn(),
+  showPostGameStats: vi.fn(),
 }));
 vi.mock('../js/ui.js', () => ({
   renderBoard: vi.fn(),
@@ -545,5 +552,127 @@ describe('mode starters & trainer moves', () => {
     expect((controller as any).openingTrainerManager).toBeDefined();
     expect((controller as any).openingTrainerMenu).toBeDefined();
     expect((controller as any).currentModeStrategy).toBeDefined();
+  });
+});
+
+describe('AI setup timers, trainer retry and game-end book learning', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test('placing the white king schedules the AI king placement', () => {
+    vi.useFakeTimers();
+    game.phase = PHASES.SETUP_WHITE_KING;
+    game.isAI = true;
+    game.aiSetupKing = vi.fn();
+
+    controller.placeKing(6, 4, 'white');
+
+    expect(game.aiSetupKing).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(game.aiSetupKing).toHaveBeenCalledTimes(1);
+  });
+
+  test('loadGame in black-king setup phase triggers AI king placement after the delay', () => {
+    vi.useFakeTimers();
+    storageManager.loadGame.mockReturnValue({} as any);
+    (storageManager.loadStateIntoGame as any).mockImplementation((g: any) => {
+      g.phase = PHASES.SETUP_BLACK_KING;
+      g.isAI = true;
+      return true;
+    });
+    game.aiSetupKing = vi.fn();
+
+    (controller as any).loadGame();
+
+    expect(game.aiSetupKing).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(game.aiSetupKing).toHaveBeenCalledTimes(1);
+  });
+
+  test('loadGame in black-pieces setup phase triggers AI piece placement after the delay', () => {
+    vi.useFakeTimers();
+    storageManager.loadGame.mockReturnValue({} as any);
+    (storageManager.loadStateIntoGame as any).mockImplementation((g: any) => {
+      g.phase = PHASES.SETUP_BLACK_PIECES;
+      g.isAI = true;
+      return true;
+    });
+    game.aiSetupPieces = vi.fn();
+
+    (controller as any).loadGame();
+
+    expect(game.aiSetupPieces).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(game.aiSetupPieces).toHaveBeenCalledTimes(1);
+  });
+
+  test('trainer menu callback loads the next position', async () => {
+    await controller.startOpeningTrainerMode();
+    const manager = (controller as any).openingTrainerManager;
+    const spy = vi.spyOn(manager, 'getNextPosition');
+    spy.mockClear();
+
+    (controller as any).openingTrainerMenu.cb();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  test('submitTrainerMove incorrect: feedback first, next position after the pause', async () => {
+    vi.useFakeTimers();
+    const { notificationUI } = await import('../js/ui/NotificationUI.js');
+    const manager = {
+      submitMove: vi.fn(() => ({ feedback: 'Daneben.', correct: false })),
+      progress: {},
+      getNextPosition: vi.fn(() => null),
+    };
+    (controller as any).openingTrainerManager = manager;
+    (controller as any).currentTrainerPosition = { hash: 'h1' };
+    (controller as any).openingTrainerMenu = { updateProgress: vi.fn() };
+
+    controller.submitTrainerMove({ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } });
+
+    expect(notificationUI.show).toHaveBeenCalledWith('Daneben.', 'error');
+    expect(manager.getNextPosition).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(manager.getNextPosition).toHaveBeenCalled();
+  });
+
+  test('handleGameEnd applies the result to the opening book', async () => {
+    const { openingBook } = await import('../js/ai/OpeningBook.js');
+    const applySpy = vi.spyOn(openingBook, 'applyGameResult').mockImplementation(() => {});
+    (controller as any).handleGameEnd.mockRestore?.();
+    (controller as any).heatmapUI = null;
+    game.initialBoard = Array.from({ length: 9 }, () => Array(9).fill(null));
+    game.moveHistory = [
+      { from: { r: 6, c: 4 }, to: { r: 4, c: 4 }, piece: { type: 'p', color: 'white' } },
+    ];
+    game.stats = { totalMoves: 2, promotions: 0 };
+
+    controller.handleGameEnd('win', 'white');
+
+    expect(applySpy).toHaveBeenCalledWith(
+      [expect.objectContaining({ piece: 'p' })],
+      'white',
+      'win',
+      game.initialBoard
+    );
+    applySpy.mockRestore();
+  });
+
+  test('campaign survival: king alive after required moves wins', async () => {
+    const { campaignManager } = await import('../js/campaign/CampaignManager.js');
+    vi.spyOn(campaignManager, 'getLevel').mockReturnValue({
+      winCondition: { type: 'survival', requiredMoves: 2 },
+    } as any);
+    game.campaignMode = true;
+    game.currentLevelId = 'survival_test';
+    game.stats = { totalMoves: 4 };
+    game.turn = 'white';
+    game.board[8][4] = { type: 'k', color: 'white', hasMoved: true };
+
+    controller.checkCampaignObjectives();
+
+    expect(controller.handleGameEnd).toHaveBeenCalledWith('win', 'white');
   });
 });
