@@ -5,6 +5,7 @@
  * getShareUrl, loadSharedPosition, shareCurrentPosition).
  */
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { notificationUI } from '../js/ui/NotificationUI.js';
 
 // --- Mocks (mirror gameController.test.ts) ---------------------------------
 vi.mock('../js/statisticsManager.js', () => ({ StatisticsManager: class { constructor() {} } }));
@@ -100,5 +101,31 @@ describe('share / FEN', () => {
     const r = await controller.shareCurrentPosition();
     expect(r).toBe(true);
     vi.unstubAllGlobals();
+  });
+
+  test('loadSharedPosition info-toast when analysis mode cannot be entered', () => {
+    vi.spyOn(controller, 'enterAnalysisMode').mockReturnValue(false);
+    try {
+      expect(controller.loadSharedPosition('9/9/9/9/9/9/9/9/9 w')).toBe(true);
+      expect(notificationUI.show).toHaveBeenCalledWith(expect.any(String), 'info');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  test('shareCurrentPosition falls back to log lines when clipboard fails', async () => {
+    const nav: any = (globalThis as any).navigator;
+    Object.defineProperty(nav, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    try {
+      const r = await controller.shareCurrentPosition();
+      expect(r).toBe(false);
+      expect(game.log).toHaveBeenCalledWith(expect.stringContaining('Teilen:'));
+      expect(game.log).toHaveBeenCalledWith(expect.stringContaining('FEN:'));
+    } finally {
+      delete nav.clipboard;
+    }
   });
 });
