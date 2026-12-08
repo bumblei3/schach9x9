@@ -12,6 +12,14 @@
 
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { updateStatus, renderBoard, showPuzzleOverlay } from '../js/ui.js';
+import { de } from '../js/i18n.js';
+import { logger } from '../js/logger.js';
+import { notificationUI } from '../js/ui/NotificationUI.js';
+import { campaignManager } from '../js/campaign/CampaignManager.js';
+import { openingBook } from '../js/ai/OpeningBook.js';
+import { ClassicModeStrategy } from '../js/modes/strategies/ClassicMode.js';
+import { SetupModeStrategy } from '../js/modes/strategies/SetupMode.js';
+import { CampaignModeStrategy } from '../js/modes/strategies/CampaignMode.js';
 
 // --- Mock all heavy / IO dependencies of the controller -------------------
 vi.mock('../js/statisticsManager.js', () => ({
@@ -20,11 +28,14 @@ vi.mock('../js/statisticsManager.js', () => ({
   },
 }));
 vi.mock('../js/TimeManager.js', () => ({
+  TIME_CONTROLS: { blitz5: { base: 300, increment: 3 } },
   TimeManager: class {
     constructor() {}
     stopClock() {}
     startClock() {}
     tickClock() {}
+    setTimeControl() {}
+    updateClockVisibility() {}
   },
 }));
 vi.mock('../js/shop/ShopManager.js', () => ({
@@ -66,6 +77,7 @@ vi.mock('../js/ui/PostGameAnalysisUI.js', () => ({
   showPostGameStats: vi.fn(),
 }));
 vi.mock('../js/ui.js', () => ({
+  initBoardUI: vi.fn(),
   renderBoard: vi.fn(),
   updateStatus: vi.fn(),
   updateShopUI: vi.fn(),
@@ -81,7 +93,7 @@ vi.mock('../js/ui.js', () => ({
   showModal: vi.fn(),
 }));
 vi.mock('../js/sounds.js', () => ({
-  soundManager: { playGameOver: vi.fn(), playGameStart: vi.fn(), playMove: vi.fn() },
+  soundManager: { init: vi.fn(), playGameOver: vi.fn(), playGameStart: vi.fn(), playMove: vi.fn() },
 }));
 vi.mock('../js/effects.js', () => ({ confettiSystem: { spawn: vi.fn() } }));
 vi.mock('../js/logger.js', () => ({
@@ -674,5 +686,341 @@ describe('AI setup timers, trainer retry and game-end book learning', () => {
     controller.checkCampaignObjectives();
 
     expect(controller.handleGameEnd).toHaveBeenCalledWith('win', 'white');
+  });
+});
+
+describe('coverage rest: initGame, placeKing, puzzle/trainer paths', () => {
+  const withStore = (store: Record<string, string>, fn: () => void) => {
+    const ls: any = (globalThis as any).localStorage;
+    const orig = ls.getItem;
+    ls.getItem = (k: string) => (k in store ? store[k] : null);
+    try {
+      fn();
+    } finally {
+      ls.getItem = orig;
+    }
+  };
+  const SEEN = { schach9x9_tutorial_seen: '1' };
+
+  test('initGame selects CampaignModeStrategy for campaign mode', () => {
+    withStore(SEEN, () => {
+      controller.initGame(18, 'campaign');
+      expect((controller as any).currentModeStrategy).toBeInstanceOf(CampaignModeStrategy);
+    });
+  });
+
+  test('initGame falls back to SetupModeStrategy for unknown modes', () => {
+    const initSpy = vi.spyOn(SetupModeStrategy.prototype, 'init').mockImplementation(() => {});
+    try {
+      withStore(SEEN, () => {
+        controller.initGame(10, 'bogus-mode' as any);
+        expect((controller as any).currentModeStrategy).toBeInstanceOf(SetupModeStrategy);
+      });
+    } finally {
+      initSpy.mockRestore();
+    }
+  });
+
+  test('initGame delegates daily-puzzle and opening-trainer to their starters', () => {
+    const dailySpy = vi.spyOn(controller, 'startDailyPuzzleMode').mockImplementation(() => {});
+    const trainerSpy = vi
+      .spyOn(controller, 'startOpeningTrainerMode')
+      .mockImplementation(() => {});
+    try {
+      withStore(SEEN, () => {
+        controller.initGame(0, 'daily-puzzle');
+        expect(dailySpy).toHaveBeenCalledTimes(1);
+        expect((controller as any).currentModeStrategy).toBeNull();
+
+        controller.initGame(0, 'opening-trainer');
+        expect(trainerSpy).toHaveBeenCalledTimes(1);
+        expect((controller as any).currentModeStrategy).toBeNull();
+      });
+    } finally {
+      dailySpy.mockRestore();
+      trainerSpy.mockRestore();
+    }
+  });
+
+  test('initGame restores the saved menu settings', () => {
+    const initSpy = vi.spyOn(ClassicModeStrategy.prototype, 'init').mockImplementation(() => {});
+    const tcSpy = vi.spyOn(controller.timeManager, 'setTimeControl');
+    try {
+      withStore(
+        {
+          ...SEEN,
+          chess_ai_opponent: 'false',
+          chess_ai_personality: 'aggressive',
+          chess_ai_difficulty: 'expert',
+          chess_clock_enabled: 'true',
+          chess_time_control: 'blitz5',
+          chess_tutor_mode: 'standard',
+        },
+        () => {
+          game.isAI = true;
+          controller.initGame(10, 'classic');
+          expect(game.isAI).toBe(false);
+          expect(game.aiPersonality).toBe('aggressive');
+          expect(game.difficulty).toBe('expert');
+          expect(game.clockEnabled).toBe(true);
+          expect(tcSpy).toHaveBeenCalledWith('blitz5');
+          expect(game.tutorMode).toBe('standard');
+        }
+      );
+    } finally {
+      initSpy.mockRestore();
+      tcSpy.mockRestore();
+    }
+  });
+
+  test('handleCellClick falls back to game.handlePlayClick without a strategy', async () => {
+    (controller as any).currentModeStrategy = null;
+    game.phase = PHASES.PLAY;
+    game.isAI = false;
+    game.handlePlayClick = vi.fn().mockResolvedValue(undefined);
+
+    await controller.handleCellClick(3, 3);
+
+    expect(game.handlePlayClick).toHaveBeenCalledWith(3, 3);
+  });
+
+  test('sync3DSelection forwards to the 3D board when enabled', () => {
+    const syncSelection = vi.fn();
+    (window as any).battleChess3D = { enabled: true, syncSelection };
+    try {
+      (controller as any).sync3DSelection();
+      expect(syncSelection).toHaveBeenCalledWith(game);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
+  });
+
+  test('placeKing rejects a cross-board corner corridor', () => {
+    game.boardShape = 'cross';
+
+    controller.placeKing(8, 1, 'white');
+
+    expect(game.log).toHaveBeenCalledWith(de['log.onlyCenterCorridor']);
+    expect(game.board[7][1]).toBeNull();
+  });
+
+  test('placeKing keeps a gifted piece that cannot relocate', () => {
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        game.board[r][c] = { type: 'p', color: 'black' };
+      }
+    }
+    game.board[7][4] = { type: 'p', color: 'white', gifted: true };
+
+    controller.placeKing(8, 4, 'white');
+
+    expect(game.log).toHaveBeenCalledWith(de['log.plundererPawnStays']);
+    expect(game.board[7][4]).toEqual(expect.objectContaining({ type: 'p', gifted: true }));
+  });
+
+  test('upgradePiece delegates own pieces to the shop manager', () => {
+    game.phase = PHASES.SETUP_WHITE_UPGRADES;
+    game.board[6][4] = { type: 'p', color: 'white' };
+    (controller as any).shopManager = { showUpgradeOptions: vi.fn() };
+
+    controller.upgradePiece(6, 4);
+
+    expect((controller as any).shopManager.showUpgradeOptions).toHaveBeenCalledWith(6, 4);
+  });
+
+  test('loadGame logs loadFailed when restoring the state fails', () => {
+    storageManager.loadGame.mockReturnValue({} as any);
+    storageManager.loadStateIntoGame.mockReturnValue(false);
+    (renderBoard as any).mockClear();
+
+    (controller as any).loadGame();
+
+    expect(game.log).toHaveBeenCalledWith(expect.stringContaining('Fehler beim Laden'));
+    expect(renderBoard).not.toHaveBeenCalled();
+  });
+
+  test('startPuzzleMode without index only shows the puzzle menu', () => {
+    (controller as any).puzzleMenu = { show: vi.fn(), hide: vi.fn() };
+
+    controller.startPuzzleMode();
+
+    expect((controller as any).puzzleMenu.show).toHaveBeenCalledTimes(1);
+  });
+
+  test('loadPuzzle updates the 3D board when enabled', async () => {
+    const { puzzleManager } = await import('../js/puzzleManager.js');
+    vi.spyOn(puzzleManager, 'loadPuzzle').mockReturnValue({ id: 'p1' } as any);
+    const updateFromGameState = vi.fn();
+    (window as any).battleChess3D = { enabled: true, updateFromGameState };
+    (controller as any).puzzleMenu = { show: vi.fn(), hide: vi.fn() };
+    try {
+      controller.loadPuzzle(0);
+      expect(puzzleManager.loadPuzzle).toHaveBeenCalledWith(game, 0);
+      expect(updateFromGameState).toHaveBeenCalledWith(game);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
+  });
+
+  test('randomPuzzle updates the 3D board when enabled', async () => {
+    const { puzzleManager } = await import('../js/puzzleManager.js');
+    vi.spyOn(puzzleManager, 'randomPuzzle').mockReturnValue({ id: 'p2' } as any);
+    const updateFromGameState = vi.fn();
+    (window as any).battleChess3D = { enabled: true, updateFromGameState };
+    try {
+      controller.randomPuzzle();
+      expect(updateFromGameState).toHaveBeenCalledWith(game);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
+  });
+
+  test('nextPuzzle does nothing in daily-puzzle mode and updates 3D otherwise', async () => {
+    const { puzzleManager } = await import('../js/puzzleManager.js');
+    const nextSpy = vi.spyOn(puzzleManager, 'nextPuzzle').mockReturnValue({ id: 'p3' } as any);
+
+    game.mode = 'daily-puzzle';
+    controller.nextPuzzle();
+    expect(nextSpy).not.toHaveBeenCalled();
+
+    const updateFromGameState = vi.fn();
+    (window as any).battleChess3D = { enabled: true, updateFromGameState };
+    try {
+      game.mode = 'puzzle';
+      controller.nextPuzzle();
+      expect(nextSpy).toHaveBeenCalledWith(game);
+      expect(updateFromGameState).toHaveBeenCalledWith(game);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
+  });
+
+  test('startOpeningTrainerMode destroys the previous menu on restart', async () => {
+    await controller.startOpeningTrainerMode();
+    const firstMenu = (controller as any).openingTrainerMenu;
+    const destroySpy = vi.spyOn(firstMenu, 'destroy');
+
+    await controller.startOpeningTrainerMode();
+
+    expect(destroySpy).toHaveBeenCalledTimes(1);
+  });
+
+  test('loadTrainerPosition returns early without a manager', () => {
+    (controller as any).openingTrainerManager = null;
+    const sentinel = { hash: 'keep-me' };
+    (controller as any).currentTrainerPosition = sentinel;
+
+    (controller as any).loadTrainerPosition();
+
+    expect((controller as any).currentTrainerPosition).toBe(sentinel);
+  });
+
+  test('loadTrainerPosition updates the 3D board when enabled', async () => {
+    await controller.startOpeningTrainerMode();
+    // The unit-env book is empty, so stub the next position with a real
+    // book hash (81 squares x 2 chars + turn char, kings only).
+    const squares = Array(81).fill('..');
+    squares[8 * 9 + 4] = 'wk';
+    squares[0 * 9 + 4] = 'bk';
+    const hash = squares.join('') + 'w';
+    (controller as any).openingTrainerManager.getNextPosition = vi.fn().mockReturnValue({
+      hash,
+      expectedMove: { from: { r: 7, c: 4 }, to: { r: 5, c: 4 } },
+      seenCount: 0,
+    });
+    const updateFromGameState = vi.fn();
+    (window as any).battleChess3D = { enabled: true, updateFromGameState };
+    try {
+      (controller as any).loadTrainerPosition();
+      expect(updateFromGameState).toHaveBeenCalledWith(game);
+    } finally {
+      delete (window as any).battleChess3D;
+    }
+  });
+
+  test('requestHint warns when no tutor and no AI controller are available', async () => {
+    game.tutorController = undefined;
+    game.aiController = null;
+    game.isAI = false;
+
+    await controller.requestHint();
+
+    expect(notificationUI.show).toHaveBeenCalledWith(de['toast.tipsUnavailableMode'], 'warning');
+  });
+
+  test('checkKingOnlyWin returns false without a board', () => {
+    (game as any).board = undefined;
+    expect((controller as any).checkKingOnlyWin('white')).toBe(false);
+  });
+
+  test('handleGameEnd logs a warning when book learning fails', () => {
+    const bookSpy = vi.spyOn(openingBook, 'applyGameResult').mockImplementation(() => {
+      throw new Error('book boom');
+    });
+    try {
+      // The shared beforeEach spies handleGameEnd with a no-op; restore the
+      // real method so the book-learning block actually runs.
+      (controller.handleGameEnd as any).mockRestore();
+      game.campaignMode = true;
+      game.currentLevelId = undefined;
+      game.stats = { totalMoves: 4, promotions: 0, accuracies: [] };
+      game.initialBoard = game.board;
+      game.moveHistory = [
+        { piece: { type: 'p', color: 'white' }, from: { r: 6, c: 4 }, to: { r: 5, c: 4 } },
+      ];
+
+      controller.handleGameEnd('lose', 'black');
+
+      expect(bookSpy).toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('Opening book learning failed'),
+        expect.anything()
+      );
+    } finally {
+      bookSpy.mockRestore();
+    }
+  });
+
+  test('checkCampaignObjectives guards: not campaign, no level id, unknown level', () => {
+    const getLevelSpy = vi.spyOn(campaignManager, 'getLevel');
+    try {
+      game.campaignMode = false;
+      controller.checkCampaignObjectives();
+      expect(getLevelSpy).not.toHaveBeenCalled();
+
+      game.campaignMode = true;
+      game.currentLevelId = undefined;
+      controller.checkCampaignObjectives();
+      expect(getLevelSpy).not.toHaveBeenCalled();
+
+      game.currentLevelId = 'missing-level';
+      getLevelSpy.mockReturnValue(undefined as never);
+      controller.checkCampaignObjectives();
+      expect(controller.handleGameEnd).not.toHaveBeenCalled();
+    } finally {
+      getLevelSpy.mockRestore();
+    }
+  });
+
+  test('checkCampaignObjectives wins when the capture target is gone', () => {
+    const getLevelSpy = vi.spyOn(campaignManager, 'getLevel').mockReturnValue({
+      winCondition: { type: 'capture_target' },
+      targetPiece: { r: 2, c: 2 },
+    } as never);
+    try {
+      game.campaignMode = true;
+      game.currentLevelId = 'capture-lvl';
+      game.board[2][2] = null;
+
+      controller.checkCampaignObjectives();
+      expect(controller.handleGameEnd).toHaveBeenCalledWith('win', 'white');
+
+      (controller.handleGameEnd as any).mockClear();
+      game.board[2][2] = { type: 'p', color: 'black' };
+      controller.checkCampaignObjectives();
+      expect(controller.handleGameEnd).not.toHaveBeenCalled();
+    } finally {
+      getLevelSpy.mockRestore();
+    }
   });
 });
