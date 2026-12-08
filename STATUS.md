@@ -1,8 +1,10 @@
 # schach9x9 — Status (Stand: 2026-12-07)
 
 Laufender Zustand des Repos `bumblei3/schach9x9`.
-Release-Tag ist `v2.2.1`. `main` ist `816d296` (Merge von PR #358). Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
+Release-Tag ist `v2.2.1`. `main` ist `d8b5b86` (Merge von PR #359). Akt IV (Kapitel 19–25) liegt auf `main`: stille Mattaufgaben, kein Stellungstext. Kapitel 26 gibt es nicht.
 `ROADMAP.md` ist die Planung, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel.
+
+**Coverage-Restrunde 18: puzzleManager (2026-12-08, Branch `test/coverage-puzzle-manager`):** Die letzten Statement-Lücken von `js/puzzleManager.ts` geschlossen (JSON-Messbasis über die volle Suite): 103/103 Statements (100 % — keine offene Zeile). Neu abgedeckt (neue Datei `tests/puzzleManager.coverage.test.ts`, 6 Tests): der Infinite-Mode-Abbruch in `loadPuzzle` (Generator liefert `null` → `false`), der fehlende Slot innerhalb der Liste (`false` ohne State-Änderung), `randomPuzzle` in allen drei Zweigen (leere Liste → `false`; deterministisch erstes ungelöstes Puzzle bei `Math.random() === 0` nach Markieren des ersten als gelöst; Fallback auf alle Puzzles, wenn alle gelöst sind) und der Storage-Fehlerpfad in `markSolved` (werfendes `getItem` → Warnung, kein Throw). Keine Produktionscode-Änderung. Verifiziert: `vitest` 305 Dateien / 3729 Tests, `tsc`/`eslint` (geänderte Dateien) grün; Build + Smoke-/Puzzle-E2E 12/12.
 
 **Touch-Drag-Spec entkoppelt von fixer Wartezeit (2026-12-08, Branch `fix/touch-drag-polling`):** `e2e/touch-drag.spec.ts` wartete nach der Geste fix 600/500 ms und behauptete dann `moveHistory.length === 1` — eine Rennbedingung (langsamer Runner: Zug noch nicht durch; schnelle KI-Antwort: schon 2 Züge in der Historie), die den main-Lauf von PR #358 einmal rot gemacht hat, während der PR-Lauf mit identischem Produktionscode grün war. Jetzt pollen alle drei Tests auf den beobachtbaren Endeffekt: Test 1 auf Bauer auf e4 plus erster History-Eintrag exakt `(7,4) -> (5,4)` (unabhängig davon, ob die KI schon geantwortet hat), Tests 2/3 auf die Invalid-Move-Feedback-Klasse am Zielfeld als Nachweis der touchend-Verarbeitung, danach die Null-Züge-Aussage. Keine Produktionsänderung. Verifiziert: Spec lokal 9/9 (3 Tests × 3 Wiederholungen), `tsc` grün.
 
