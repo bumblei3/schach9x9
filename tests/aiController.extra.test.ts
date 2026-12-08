@@ -1,6 +1,7 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { PHASES } from '../js/gameEngine.js';
 import { setLocale } from '../js/i18n.js';
+import { logger } from '../js/logger.js';
 
 // Setup JSDOM body
 document.body.innerHTML = `
@@ -246,5 +247,289 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
     controller.aiWorkers = [];
     const result = await controller.getHint();
     expect(result).toBeNull();
+  });
+
+  test('setBoardVariantForWorkers posts to the single and pooled workers', () => {
+    const single: any = { postMessage: vi.fn() };
+    const pooled: any = { postMessage: vi.fn() };
+    controller.aiWorker = single;
+    controller.aiWorkers = [pooled];
+
+    controller.setBoardVariantForWorkers('8x8');
+
+    const payload = { type: 'setBoardVariant', data: { variant: '8x8' } };
+    expect(single.postMessage).toHaveBeenCalledWith(payload);
+    expect(pooled.postMessage).toHaveBeenCalledWith(payload);
+  });
+
+  test('aiSetupPieces breaks when nothing is affordable', () => {
+    game.blackCorridor = 3;
+    game.points = 0.5;
+    controller.aiSetupPieces();
+    expect(game.placeShopPiece).not.toHaveBeenCalled();
+  });
+
+  test('aiSetupPieces breaks when the corridor is full', () => {
+    game.blackCorridor = 3;
+    game.points = 10;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 3; c < 6; c++) {
+        game.board[r][c] = { type: 'p', color: 'black' };
+      }
+    }
+    controller.aiSetupPieces();
+    expect(game.placeShopPiece).not.toHaveBeenCalled();
+  });
+
+  test('initWorkerPool logs a fetch failure for the opening book', async () => {
+    (global.fetch as any).mockRejectedValueOnce(new Error('net down'));
+    const errSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+    try {
+      controller.initWorkerPool();
+      await vi.waitFor(() =>
+        expect(errSpy).toHaveBeenCalledWith(
+          expect.stringContaining('Could not load opening-book.json'),
+          expect.anything()
+        )
+      );
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test('initWorkerPool logs an HTTP failure for the opening book', async () => {
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: false,
+      status: 404,
+      json: async () => ({}),
+    });
+    const errSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+    try {
+      controller.initWorkerPool();
+      await vi.waitFor(() =>
+        expect(
+          errSpy.mock.calls.some(
+            c =>
+              String(c[0]).includes('Could not load opening-book.json') &&
+              String((c[1] as Error)?.message).includes('HTTP error! status: 404')
+          )
+        ).toBe(true)
+      );
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test('initWorkerPool logs construction failures and the empty pool', () => {
+    const OrigWorker = (globalThis as any).Worker;
+    vi.stubGlobal(
+      'Worker',
+      class {
+        constructor() {
+          throw new Error('no worker');
+        }
+      }
+    );
+    const errSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+    try {
+      controller.initWorkerPool();
+      expect(controller.aiWorkers.length).toBe(0);
+      const messages = errSpy.mock.calls.map(c => String(c[0]));
+      expect(messages.some(m => m.includes('Failed to initialize worker'))).toBe(true);
+      expect(messages.some(m => m.includes('no workers available'))).toBe(true);
+    } finally {
+      errSpy.mockRestore();
+      vi.stubGlobal('Worker', OrigWorker);
+    }
+  });
+
+  test('requestTopMoves forwards unrelated messages and resolves on reply', async () => {
+    const prevHandler = vi.fn();
+    const fake: any = { onmessage: prevHandler, postMessage: vi.fn() };
+    fake.postMessage.mockImplementation((msg: any) => {
+      fake.onmessage({ data: { type: 'bestMove', data: {} } });
+      fake.onmessage({
+        data: {
+          type: 'topMoves',
+          id: msg.id,
+          data: [{ move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }, score: 42 }],
+        },
+      });
+    });
+    controller.aiWorkers = [fake];
+
+    const result = await controller.requestTopMoves(3, 4, 1000);
+
+    expect(result).toEqual([{ move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }, score: 42 }]);
+    expect(prevHandler).toHaveBeenCalled();
+    expect(fake.onmessage).toBe(prevHandler);
+    expect(fake.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'getTopMoves',
+        data: expect.objectContaining({ count: 3, depth: 4, maxTimeMs: 1000 }),
+      })
+    );
+  });
+
+  test('requestTopMoves resolves [] on timeout and restores the handler', async () => {
+    vi.useFakeTimers();
+    try {
+      const prevHandler = vi.fn();
+      const fake: any = { onmessage: prevHandler, postMessage: vi.fn() };
+      controller.aiWorkers = [fake];
+
+      const pending = controller.requestTopMoves(3, 4, 10);
+      await vi.advanceTimersByTimeAsync(2510);
+
+      await expect(pending).resolves.toEqual([]);
+      expect(fake.onmessage).toBe(prevHandler);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('requestTopMoves returns [] when the pool yields no workers', async () => {
+    const OrigWorker = (globalThis as any).Worker;
+    vi.stubGlobal(
+      'Worker',
+      class {
+        constructor() {
+          throw new Error('no worker');
+        }
+      }
+    );
+    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    try {
+      controller.aiWorkers = [];
+      await expect(controller.requestTopMoves()).resolves.toEqual([]);
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('no workers'));
+    } finally {
+      warnSpy.mockRestore();
+      vi.stubGlobal('Worker', OrigWorker);
+    }
+  });
+
+  test('aiMove on easy with inaccuracy roll dispatches depth 2', async () => {
+    (aiEngine.evaluatePosition as any).mockResolvedValue(0);
+    game.difficulty = 'easy';
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.05);
+    try {
+      const movePromise = controller.aiMove();
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      const worker = controller.aiWorkers[0];
+      const dispatch = (worker.postMessage as any).mock.calls
+        .map((c: any[]) => c[0])
+        .find((m: any) => m.type === 'getBestMove');
+      expect(dispatch).toBeDefined();
+      expect(dispatch.data.depth).toBe(2);
+
+      const messageEvent = {
+        data: {
+          type: 'bestMove',
+          data: { move: { from: { r: 1, c: 4 }, to: { r: 3, c: 4 } }, score: 10 },
+        },
+      } as MessageEvent;
+      if (worker.listeners && worker.listeners['message']) {
+        worker.listeners['message'](messageEvent);
+      }
+      if (worker.onmessage) {
+        worker.onmessage(messageEvent);
+      }
+      await movePromise;
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
+  test('aiMove displays the PV line from the worker reply', async () => {
+    (aiEngine.evaluatePosition as any).mockResolvedValue(0);
+    const movePromise = controller.aiMove();
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    const worker = controller.aiWorkers[0];
+    const messageEvent = {
+      data: {
+        type: 'bestMove',
+        data: {
+          move: { from: { r: 1, c: 4 }, to: { r: 3, c: 4 } },
+          score: 50,
+          pv: 'e7e5 e2 x',
+        },
+      },
+    } as MessageEvent;
+    if (worker.listeners && worker.listeners['message']) {
+      worker.listeners['message'](messageEvent);
+    }
+    if (worker.onmessage) {
+      worker.onmessage(messageEvent);
+    }
+    await movePromise;
+
+    expect(document.getElementById('ai-best-move')!.textContent).toContain('KI Plan: e7e5 e2 x');
+  });
+
+  test('aiMove completes via worker errors when all workers fail', async () => {
+    (aiEngine.evaluatePosition as any).mockResolvedValue(0);
+    const errSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+    try {
+      const movePromise = controller.aiMove();
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      for (const worker of controller.aiWorkers) {
+        (worker as any).onerror?.(new Error('worker boom'));
+      }
+      await movePromise;
+
+      expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('Worker 0 error'), expect.anything());
+      expect(game.log).toHaveBeenCalledWith(expect.stringContaining('kann nicht ziehen'));
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test('aiMove times out after 30s when workers never reply', async () => {
+    (aiEngine.evaluatePosition as any).mockResolvedValue(0);
+    vi.useFakeTimers();
+    try {
+      const movePromise = controller.aiMove();
+      await vi.advanceTimersByTimeAsync(30000);
+      await expect(movePromise).resolves.toBeUndefined();
+      expect(game.log).toHaveBeenCalledWith(expect.stringContaining('kann nicht ziehen'));
+
+      // A late worker reply after the timeout must not process again.
+      const worker = controller.aiWorkers[0];
+      const lateEvent = {
+        data: {
+          type: 'bestMove',
+          data: { move: { from: { r: 1, c: 4 }, to: { r: 3, c: 4 } }, score: 10 },
+        },
+      } as MessageEvent;
+      if (worker.listeners && worker.listeners['message']) {
+        worker.listeners['message'](lateEvent);
+      }
+      expect(game.executeMove).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('analyzePosition guards when inactive and dispatches when active', () => {
+    const fake: any = { postMessage: vi.fn(), onmessage: null, terminate: vi.fn() };
+    controller.aiWorkers = [fake];
+    game.analysisMode = false;
+    controller.analysisActive = false;
+
+    controller.analyzePosition();
+    expect(fake.postMessage).not.toHaveBeenCalled();
+
+    game.analysisMode = true;
+    controller.analyzePosition();
+    expect(fake.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'analyze',
+        data: expect.objectContaining({ depth: 8, topMovesCount: 3, color: 'black' }),
+      })
+    );
   });
 });
