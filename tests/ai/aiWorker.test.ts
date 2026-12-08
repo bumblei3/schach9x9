@@ -11,6 +11,7 @@
  */
 
 import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { BOARD_VARIANTS, getCurrentBoardVariant } from '../../js/config.js';
 
 // Capture postMessage calls and remember the registered handler.
 const posted: any[] = [];
@@ -182,5 +183,126 @@ describe('aiWorker protocol', () => {
     const logger = (await import('../../js/logger.js')).logger;
     await send('definitely-not-a-real-type', {});
     expect(logger.warn).toHaveBeenCalled();
+  });
+
+  test('numeric ids pass sanitization; invalid ids become undefined', async () => {
+    await send('evaluatePosition', { board: [], forColor: 'white' }, 42 as any);
+    expect(posted.some(m => m.type === 'positionScore' && m.id === 42)).toBe(true);
+
+    posted.length = 0;
+    await send('getBestMove', { board: [], color: 'white', depth: 1 }, {} as any);
+    const best = posted.find(m => m.type === 'bestMove');
+    expect(best).toBeDefined();
+    expect(best.id).toBeUndefined();
+  });
+
+  test('messages from unexpected origins are rejected', async () => {
+    const logger = (await import('../../js/logger.js')).logger;
+    workerStub.location = { origin: 'http://localhost:3000' };
+    try {
+      await workerStub.onmessage!({
+        data: { type: 'evaluatePosition', data: { board: [], forColor: 'white' }, id: 'x' },
+        origin: 'https://evil.example',
+      });
+      expect(logger.warn).toHaveBeenCalledWith(
+        '[AI Worker] Rejected message from unexpected origin:',
+        'https://evil.example'
+      );
+      expect(posted.length).toBe(0);
+    } finally {
+      delete workerStub.location;
+    }
+  });
+
+  test('non-object messages and missing string type are ignored', async () => {
+    const logger = (await import('../../js/logger.js')).logger;
+    await workerStub.onmessage!({ data: null });
+    await workerStub.onmessage!({ data: 'plain-string' });
+    await workerStub.onmessage!({ data: { type: 42, data: {} } });
+    expect(logger.warn).toHaveBeenCalledWith('[AI Worker] Message missing string type');
+    expect(posted.length).toBe(0);
+  });
+
+  test('setBoardVariant applies variant + rules (const, alias, default)', async () => {
+    const MG = await import('../../js/ai/MoveGenerator.js');
+    const setRulesSpy = vi.spyOn(MG, 'setRules');
+    const resetRulesSpy = vi.spyOn(MG, 'resetRules');
+    try {
+      await send('setBoardVariant', { variant: BOARD_VARIANTS.STANDARD_8X8 });
+      expect(getCurrentBoardVariant()).toBe(BOARD_VARIANTS.STANDARD_8X8);
+      expect(setRulesSpy).toHaveBeenCalledWith(expect.objectContaining({ ep: -1 }));
+      expect(resetRulesSpy).not.toHaveBeenCalled();
+
+      setRulesSpy.mockClear();
+      await send('setBoardVariant', { variant: '8x8' });
+      expect(getCurrentBoardVariant()).toBe(BOARD_VARIANTS.STANDARD_8X8);
+      expect(setRulesSpy).toHaveBeenCalled();
+
+      await send('setBoardVariant', { variant: BOARD_VARIANTS.SCHACH9X9 });
+      expect(getCurrentBoardVariant()).toBe(BOARD_VARIANTS.SCHACH9X9);
+      expect(resetRulesSpy).toHaveBeenCalled();
+    } finally {
+      setRulesSpy.mockRestore();
+      resetRulesSpy.mockRestore();
+      await send('setBoardVariant', { variant: BOARD_VARIANTS.SCHACH9X9 });
+    }
+  });
+
+  test('getBestMove at moveNumber 0 clears the transposition table', async () => {
+    const TT = await import('../../js/ai/transpositionTable.js');
+    const clearSpy = vi.spyOn(TT, 'clearTranspositionTable');
+    try {
+      await send('getBestMove', { board: [], color: 'white', depth: 1, moveNumber: 0 });
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+      clearSpy.mockClear();
+      await send('getBestMove', { board: [], color: 'white', depth: 1, moveNumber: 2 });
+      expect(clearSpy).not.toHaveBeenCalled();
+    } finally {
+      clearSpy.mockRestore();
+    }
+  });
+
+  test('evaluatePosition/getTopMoves/analyze/search without data post nothing', async () => {
+    await send('evaluatePosition', null);
+    await send('getTopMoves', null);
+    await send('analyze', null);
+    await send('search', null);
+    expect(posted.length).toBe(0);
+    expect(aiEngine.evaluatePosition).not.toHaveBeenCalled();
+    expect(aiEngine.getTopMoves).not.toHaveBeenCalled();
+    expect(aiEngine.getBestMoveDetailed).not.toHaveBeenCalled();
+  });
+
+  test('analyze posts a zero analysis when getTopMoves throws', async () => {
+    (aiEngine as any).getTopMoves.mockRejectedValueOnce(new Error('boom'));
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await send('analyze', { board: [], color: 'white' });
+      const analysis = posted.find(m => m.type === 'analysis');
+      expect(analysis.data).toEqual({ score: 0, depth: 4, nodes: 0, topMoves: [] });
+      expect(errSpy).toHaveBeenCalled();
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test('legacy SEARCH without payload posts nothing', async () => {
+    await workerStub.onmessage!({ data: { type: 'SEARCH', id: 'legacy-1' } });
+    expect(posted.length).toBe(0);
+  });
+
+  test('a throwing book metadata lands in the outer catch', async () => {
+    const logger = (await import('../../js/logger.js')).logger;
+    const evilBook: any = {};
+    Object.defineProperty(evilBook, 'metadata', {
+      get() {
+        throw new Error('meta-boom');
+      },
+    });
+    await send('loadBook', { book: evilBook });
+    expect(logger.error).toHaveBeenCalledWith(
+      '[AI Worker] Error handling message:',
+      expect.anything()
+    );
   });
 });
