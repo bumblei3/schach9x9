@@ -13,6 +13,7 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import * as TacticsDetector from '../../js/tutor/TacticsDetector.js';
 import * as aiEngine from '../../js/aiEngine.js';
+import { de } from '../../js/i18n.js';
 
 // BOARD_SIZE / getCurrentBoardSize live in config.ts and are re-exported by the
 // AI board helpers — the factory must provide them or square maths yields NaN.
@@ -82,5 +83,121 @@ describe('detectThreatsAfterMove — square attribution', () => {
     const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
 
     expect(threats).toEqual([]);
+  });
+
+  function threatGame(threatsMock: unknown[]) {
+    const game = makeGame(() => []);
+    game.board[4][4] = MOVER;
+    game.board[2][3] = THREATENED_PAWN;
+    game.board[4][2] = { type: 'n', color: 'black', hasMoved: false };
+    vi.spyOn(aiEngine, 'getAllThreats').mockReturnValue(threatsMock as never);
+    return game;
+  }
+
+  test('SEE is evaluated against the actual attacker piece on the board', () => {
+    const game = threatGame([
+      { isDirect: true, targetSquare: THREATENED_SQUARE, attackerSquare: 38, type: 'n' },
+    ]);
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    expect(threats).toHaveLength(1);
+    expect(threats[0].pos).toEqual({ r: 2, c: 3 });
+    expect(threats[0].warning).toContain('Bauer');
+  });
+
+  test('discovered warning uses the via-tactic text when a blocker is recorded', () => {
+    const game = threatGame([
+      {
+        isDirect: false,
+        targetSquare: THREATENED_SQUARE,
+        attackerSquare: 38,
+        blockerSquare: 30,
+      },
+    ]);
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    const expected = de['tactic.discoveredThreat']
+      .replace('{piece}', 'Bauer')
+      .replace('{via}', de['tactic.viaMove'] as string);
+    expect(threats[0].warning).toBe(expected);
+  });
+
+  test('pinned warning names the king when the x-ray target is the king', () => {
+    const game = threatGame([
+      {
+        isDirect: false,
+        targetSquare: THREATENED_SQUARE,
+        attackerSquare: 38,
+        xrayTargetType: aiEngine.PIECE_KING,
+      },
+    ]);
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    const expected = de['tactic.pinnedTo']
+      .replace('{piece}', 'Bauer')
+      .replace('{target}', de['piece.k'] as string);
+    expect(threats[0].warning).toBe(expected);
+  });
+
+  test('pinned-to-queen warning gains the direct suffix when also directly attacked', () => {
+    const game = threatGame([
+      {
+        isDirect: false,
+        targetSquare: THREATENED_SQUARE,
+        attackerSquare: 38,
+        xrayTargetType: aiEngine.PIECE_QUEEN,
+      },
+      { isDirect: true, targetSquare: THREATENED_SQUARE, attackerSquare: 38 },
+    ]);
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    const expected =
+      de['tactic.pinnedTo']
+        .replace('{piece}', 'Bauer')
+        .replace('{target}', de['piece.q'] as string) + de['tactic.directPinned'];
+    expect(threats[0].warning).toBe(expected);
+  });
+
+  test('x-ray warning fires for a pure x-ray attack', () => {
+    const game = threatGame([
+      { isDirect: false, targetSquare: THREATENED_SQUARE, attackerSquare: 38 },
+    ]);
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    expect(threats[0].warning).toBe(
+      (de['tactic.xray'] as string).replace('{piece}', 'Bauer')
+    );
+  });
+
+  test('king in check is reported from the direct king threats', () => {
+    const game = threatGame([
+      { isDirect: true, targetSquare: 76, attackerSquare: 38, type: 'n' },
+    ]);
+    game.board[8][4] = { type: 'k', color: 'white', hasMoved: false };
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    expect(threats.some(t => t.warning === de['tactic.kingInCheck'])).toBe(true);
+  });
+
+  test('discovered check is reported from the x-ray king target', () => {
+    const game = threatGame([
+      {
+        isDirect: false,
+        targetSquare: THREATENED_SQUARE,
+        attackerSquare: 38,
+        xrayTargetSquare: 76,
+      },
+    ]);
+    game.board[8][4] = { type: 'k', color: 'white', hasMoved: false };
+
+    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
+
+    expect(threats.some(t => t.warning === de['tactic.discoveredCheck'])).toBe(true);
   });
 });

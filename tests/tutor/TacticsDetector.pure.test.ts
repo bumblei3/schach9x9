@@ -6,6 +6,7 @@ import {
   detectBattery,
   detectPins,
   detectDiscoveredAttacks,
+  detectFairyPatterns,
   countDefenders,
   countAttackers,
   detectTacticalPatterns,
@@ -262,5 +263,284 @@ describe('TacticsDetector.detectTacticalPatterns guards', () => {
     const check = patterns.find((p: any) => p.type === 'check');
     expect(check).toBeTruthy();
     expect(check!.targets).toEqual([]);
+  });
+});
+
+describe('TacticsDetector.canPieceAttackSquare via detectRemovingGuard', () => {
+  function guardGame(board: any, moves: Record<string, { r: number; c: number }[]>, underAttack: (r: number, c: number) => boolean, extra: any = {}) {
+    return gameWith(board, {
+      isSquareUnderAttack: vi.fn(underAttack),
+      getValidMoves: vi.fn((r: number, c: number) => moves[`${r},${c}`] ?? []),
+      ...extra,
+    });
+  }
+
+  test('pawn guard: captured pawn defended diagonally', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'n', color: 'white', hasMoved: false };
+    board[5][5] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 5, c: 5 }] }, (r, c) => r === 5 && c === 5);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'p', color: 'black' });
+    expect(res.length).toBe(1);
+    expect(res[0].undefendedPos).toEqual({ r: 5, c: 5 });
+  });
+
+  test('king guard: captured king defended the adjacent square', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[4][5] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 4, c: 5 }] }, (r, c) => r === 4 && c === 5);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'k', color: 'black' });
+    expect(res.length).toBe(1);
+    expect(res[0].undefendedPos).toEqual({ r: 4, c: 5 });
+  });
+
+  test('bishop guard: captured bishop defended diagonally', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[6][6] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 6, c: 6 }] }, (r, c) => r === 6 && c === 6);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'b', color: 'black' });
+    expect(res.length).toBe(1);
+    expect(res[0].undefendedPos).toEqual({ r: 6, c: 6 });
+  });
+
+  test('archbishop guard: knight-part defense counts', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[5][6] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 5, c: 6 }] }, (r, c) => r === 5 && c === 6);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'a', color: 'black' });
+    expect(res.length).toBe(1);
+    expect(res[0].undefendedPos).toEqual({ r: 5, c: 6 });
+  });
+
+  test('chancellor guard: knight-part defense counts', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[6][5] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 6, c: 5 }] }, (r, c) => r === 6 && c === 5);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'c', color: 'black' });
+    expect(res.length).toBe(1);
+    expect(res[0].undefendedPos).toEqual({ r: 6, c: 5 });
+  });
+
+  test('rook captured piece cannot defend a diagonal square', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[5][5] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,4': [{ r: 5, c: 5 }] }, (r, c) => r === 5 && c === 5);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 4 }, { type: 'r', color: 'black' });
+    expect(res).toEqual([]);
+  });
+
+  test('slider guard blocked by an intervening piece does not count', () => {
+    const board = emptyBoard();
+    board[4][0] = { type: 'n', color: 'white', hasMoved: false };
+    board[4][3] = { type: 'p', color: 'white', hasMoved: false };
+    board[4][6] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '4,0': [{ r: 4, c: 6 }] }, (r, c) => r === 4 && c === 6);
+    const res = detectRemovingGuard(g, analyzer, { r: 4, c: 0 }, { type: 'r', color: 'black' });
+    expect(res).toEqual([]);
+  });
+
+  test('slider guard blocked by a cross-board cell does not count', () => {
+    const board = emptyBoard();
+    board[0][3] = { type: 'n', color: 'white', hasMoved: false };
+    board[0][7] = { type: 'q', color: 'black', hasMoved: false };
+    const g = guardGame(board, { '0,3': [{ r: 0, c: 7 }] }, (r, c) => r === 0 && c === 7, {
+      boardShape: 'cross',
+    });
+    const res = detectRemovingGuard(g, analyzer, { r: 0, c: 3 }, { type: 'r', color: 'black' });
+    expect(res).toEqual([]);
+  });
+});
+
+describe('TacticsDetector blocked scans and pattern pushes', () => {
+  test('detectSkewers stops at a blocked cell', () => {
+    const board = emptyBoard();
+    board[0][3] = { type: 'r', color: 'white', hasMoved: false };
+    board[0][5] = { type: 'p', color: 'black', hasMoved: false };
+    board[0][8] = { type: 'q', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      boardShape: 'cross',
+      getValidMoves: vi.fn((r: number, c: number) => (r === 0 && c === 3 ? [{ r: 0, c: 5 }] : [])),
+    });
+    expect(detectSkewers(g, analyzer, { r: 0, c: 3 }, 'white')).toEqual([]);
+  });
+
+  test('detectPins stops at a blocked cell', () => {
+    const board = emptyBoard();
+    board[0][3] = { type: 'r', color: 'white', hasMoved: false };
+    board[0][5] = { type: 'p', color: 'black', hasMoved: false };
+    board[0][8] = { type: 'k', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      boardShape: 'cross',
+      getValidMoves: vi.fn((r: number, c: number) => (r === 0 && c === 3 ? [{ r: 0, c: 5 }] : [])),
+    });
+    expect(detectPins(g, analyzer, { r: 0, c: 3 }, 'white')).toEqual([]);
+  });
+
+  test('detectDiscoveredAttacks stops at a blocked cell', () => {
+    const board = emptyBoard();
+    board[0][3] = { type: 'r', color: 'white', hasMoved: false };
+    board[0][5] = { type: 'p', color: 'white', hasMoved: false };
+    board[0][8] = { type: 'q', color: 'black', hasMoved: false };
+    const g = gameWith(board, { boardShape: 'cross' });
+    const res = detectDiscoveredAttacks(g, analyzer, { r: 0, c: 5 }, { r: 1, c: 5 }, 'white');
+    expect(res).toEqual([]);
+  });
+
+  test('detectBattery stops at a blocked cell', () => {
+    const board = emptyBoard();
+    board[0][3] = { type: 'r', color: 'white', hasMoved: false };
+    const g = gameWith(board, { boardShape: 'cross' });
+    expect(detectBattery(g, analyzer, { r: 0, c: 3 }, 'white')).toEqual([]);
+  });
+
+  test('check pattern targets the opponent king square', () => {
+    const board = emptyBoard();
+    board[4][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[0][4] = { type: 'k', color: 'black', hasMoved: false };
+    const g = gameWith(board, { isInCheck: vi.fn().mockReturnValue(true) });
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 4, c: 4 },
+      to: { r: 4, c: 6 },
+    });
+    const check = patterns.find(p => p.type === 'check');
+    expect(check).toBeTruthy();
+    expect(check!.targets).toEqual([{ r: 0, c: 4 }]);
+  });
+
+  test('discovered pattern fires when the pawn uncovers the rook', () => {
+    const board = emptyBoard();
+    board[4][0] = { type: 'r', color: 'white', hasMoved: false };
+    board[4][4] = { type: 'p', color: 'white', hasMoved: false };
+    board[4][8] = { type: 'q', color: 'black', hasMoved: false };
+    const g = gameWith(board);
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 4, c: 4 },
+      to: { r: 5, c: 4 },
+    });
+    const discovered = patterns.find(p => p.type === 'discovered');
+    expect(discovered).toBeTruthy();
+    expect(discovered!.targets).toEqual([{ r: 4, c: 8 }]);
+  });
+
+  test('defense pattern fires when the move covers a threatened piece', () => {
+    const board = emptyBoard();
+    board[6][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[4][4] = { type: 'q', color: 'white', hasMoved: false };
+    const g = gameWith(board, {
+      isSquareUnderAttack: vi.fn((r: number, c: number) => r === 4 && c === 4),
+      getValidMoves: vi.fn((r: number, c: number) => (r === 5 && c === 4 ? [{ r: 4, c: 4 }] : [])),
+    });
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 6, c: 4 },
+      to: { r: 5, c: 4 },
+    });
+    const defense = patterns.find(p => p.type === 'defense');
+    expect(defense).toBeTruthy();
+    expect(defense!.targets).toEqual([{ r: 4, c: 4 }]);
+  });
+
+  test('skewer pattern fires along the rook line', () => {
+    const board = emptyBoard();
+    board[6][0] = { type: 'r', color: 'white', hasMoved: false };
+    board[4][4] = { type: 'q', color: 'black', hasMoved: false };
+    board[4][6] = { type: 'p', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      getValidMoves: vi.fn((r: number, c: number) => (r === 4 && c === 0 ? [{ r: 4, c: 4 }] : [])),
+    });
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 6, c: 0 },
+      to: { r: 4, c: 0 },
+    });
+    const skewer = patterns.find(p => p.type === 'skewer');
+    expect(skewer).toBeTruthy();
+    expect(skewer!.targets).toEqual([
+      { r: 4, c: 4 },
+      { r: 4, c: 6 },
+    ]);
+  });
+
+  test('battery pattern fires when aligning with a friendly rook', () => {
+    const board = emptyBoard();
+    board[4][0] = { type: 'r', color: 'white', hasMoved: false };
+    board[6][3] = { type: 'r', color: 'white', hasMoved: false };
+    board[4][8] = { type: 'q', color: 'black', hasMoved: false };
+    const g = gameWith(board);
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 6, c: 3 },
+      to: { r: 4, c: 3 },
+    });
+    const battery = patterns.find(p => p.type === 'battery');
+    expect(battery).toBeTruthy();
+    expect(battery!.targets).toEqual([{ r: 4, c: 0 }]);
+  });
+
+  test('removing-guard pattern fires after capturing the defender pawn', () => {
+    const board = emptyBoard();
+    board[6][3] = { type: 'n', color: 'white', hasMoved: false };
+    board[4][4] = { type: 'p', color: 'black', hasMoved: false };
+    board[5][5] = { type: 'q', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      isSquareUnderAttack: vi.fn((r: number, c: number) => r === 5 && c === 5),
+      getValidMoves: vi.fn((r: number, c: number) => (r === 4 && c === 4 ? [{ r: 5, c: 5 }] : [])),
+    });
+    const patterns = detectTacticalPatterns(g, analyzer, {
+      from: { r: 6, c: 3 },
+      to: { r: 4, c: 4 },
+    });
+    const removing = patterns.find(p => p.type === 'removing_guard');
+    expect(removing).toBeTruthy();
+    expect(removing!.targets).toEqual([{ r: 5, c: 5 }]);
+  });
+
+  test('detectFairyPatterns returns [] without a move', () => {
+    const g = gameWith(emptyBoard());
+    expect(detectFairyPatterns(g, analyzer, null as never)).toEqual([]);
+  });
+
+  test('archbishop skewer is named', () => {
+    const board = emptyBoard();
+    board[5][1] = { type: 'a', color: 'white', hasMoved: false };
+    board[1][3] = { type: 'q', color: 'black', hasMoved: false };
+    board[0][4] = { type: 'p', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      getValidMoves: vi.fn((r: number, c: number) => (r === 4 && c === 0 ? [{ r: 1, c: 3 }] : [])),
+    });
+    const patterns = detectFairyPatterns(g, analyzer, {
+      from: { r: 5, c: 1 },
+      to: { r: 4, c: 0 },
+    });
+    const skewer = patterns.find(p => p.type === 'archbishop_skewer');
+    expect(skewer).toBeTruthy();
+    expect(skewer!.targets).toEqual([
+      { r: 1, c: 3 },
+      { r: 0, c: 4 },
+    ]);
+  });
+
+  test('chancellor fork is named', () => {
+    const board = emptyBoard();
+    board[6][4] = { type: 'c', color: 'white', hasMoved: false };
+    board[4][7] = { type: 'q', color: 'black', hasMoved: false };
+    board[7][4] = { type: 'r', color: 'black', hasMoved: false };
+    const g = gameWith(board, {
+      getValidMoves: vi.fn((r: number, c: number) =>
+        r === 4 && c === 4 ? [{ r: 4, c: 7 }, { r: 7, c: 4 }] : []
+      ),
+    });
+    const patterns = detectFairyPatterns(g, analyzer, {
+      from: { r: 6, c: 4 },
+      to: { r: 4, c: 4 },
+    });
+    const fork = patterns.find(p => p.type === 'chancellor_fork');
+    expect(fork).toBeTruthy();
+    expect(fork!.targets).toEqual([
+      { r: 4, c: 7 },
+      { r: 7, c: 4 },
+    ]);
   });
 });
