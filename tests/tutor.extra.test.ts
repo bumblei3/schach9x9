@@ -90,6 +90,18 @@ describe('TutorController Extra Coverage', () => {
       );
     });
 
+    test('guess mode ignores a move that is not in the legal list', () => {
+      game.tutorMode = 'guess_the_move';
+      game.tutorPoints = 30;
+      (game.getAllLegalMoves as any).mockReturnValue([
+        { from: { r: 0, c: 0 }, to: { r: 1, c: 0 } },
+      ]);
+
+      tutor.handlePlayerMove({ r: 6, c: 4 }, { r: 5, c: 4 });
+
+      expect(game.tutorPoints).toBe(30);
+    });
+
     test('should do nothing if phase is not PLAY', () => {
       game.phase = PHASES.SETUP_WHITE_PIECES;
       tutor.handlePlayerMove({ r: 6, c: 4 }, { r: 5, c: 4 });

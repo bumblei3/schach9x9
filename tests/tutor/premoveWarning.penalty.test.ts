@@ -141,4 +141,42 @@ describe('pre-move warning penalty (static exchange evaluation)', () => {
 
     expect(result).toBeNull();
   });
+
+  it('returns null when the from-square is empty', async () => {
+    const result = await MoveAnalyzer.analyzePlayerMovePreExecution(game, {
+      from: { r: 5, c: 5 },
+      to: { r: 5, c: 6 },
+    });
+    expect(result).toBeNull();
+    expect(aiEngine.evaluatePosition).not.toHaveBeenCalled();
+  });
+
+  it('black mover: penalty is added to the white-perspective eval', async () => {
+    game.board[1][4] = { type: 'p', color: 'black' };
+    game.board[2][0] = { type: 'r', color: 'white' };
+    vi.mocked(aiEngine.getAllThreats).mockReturnValue([
+      threatOnOurPiece({ r: 2, c: 0 }, { r: 2, c: 4 }),
+    ] as never);
+    vi.mocked(aiEngine.see).mockReturnValue(300);
+    vi.mocked(aiEngine.evaluatePosition).mockResolvedValue(0);
+
+    const result = await MoveAnalyzer.analyzePlayerMovePreExecution(game, {
+      from: { r: 1, c: 4 },
+      to: { r: 2, c: 4 },
+    });
+
+    expect(result).not.toBeNull();
+  });
+
+  it('skips threats whose attacker square is empty on the UI board', async () => {
+    vi.mocked(aiEngine.getAllThreats).mockReturnValue([
+      { targetSquare: OUR_PAWN.r * BOARD + OUR_PAWN.c, attackerSquare: 0, isDirect: true },
+    ] as never);
+    vi.mocked(aiEngine.evaluatePosition).mockResolvedValue(0);
+
+    const result = await MoveAnalyzer.analyzePlayerMovePreExecution(game, move);
+
+    expect(aiEngine.see).not.toHaveBeenCalled();
+    expect(result).toBeNull();
+  });
 });
