@@ -54,16 +54,34 @@ test.describe('Touch-Zug per Drag @touch', () => {
       { typ: 'touchMove', x: nach.x, y: nach.y },
       { typ: 'touchEnd', x: nach.x, y: nach.y },
     ]);
-    await page.waitForTimeout(600);
 
-    const stand = await page.evaluate(() => ({
-      bauerAufE4: document
-        .querySelector('.cell[data-r="5"][data-c="4"]')
-        ?.getAttribute('data-piece'),
-      moves: (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0,
-    }));
-    expect(stand.bauerAufE4).toBe('p');
-    expect(stand.moves).toBe(1);
+    // Kein fixes Warten: getaktete Wartezeit + exakt `moves === 1` ist eine
+    // Rennbedingung (langsamer Runner: Zug noch nicht durch; schnelle
+    // KI-Antwort: schon 2 Züge in der Historie). Stattdessen pollen wir auf
+    // den beobachtbaren Endeffekt und prüfen den ersten History-Eintrag —
+    // der ist unabhängig davon, ob die KI schon geantwortet hat.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => {
+            const game = (
+              window as unknown as { game?: { moveHistory?: { from: any; to: any }[] } }
+            ).game;
+            const first = game?.moveHistory?.[0];
+            const pawn = document
+              .querySelector('.cell[data-r="5"][data-c="4"]')
+              ?.getAttribute('data-piece');
+            return (
+              pawn === 'p' &&
+              first?.from?.r === 7 &&
+              first?.from?.c === 4 &&
+              first?.to?.r === 5 &&
+              first?.to?.c === 4
+            );
+          }),
+        { timeout: 5000 }
+      )
+      .toBe(true);
   });
 
   test('Drag auf ein illegales Feld tut nichts', async ({ page }) => {
@@ -76,10 +94,25 @@ test.describe('Touch-Zug per Drag @touch', () => {
       { typ: 'touchMove', x: nach.x, y: nach.y },
       { typ: 'touchEnd', x: nach.x, y: nach.y },
     ]);
-    await page.waitForTimeout(500);
 
+    // Erst abwarten, bis das touchend als ungültiges Ziel verarbeitet wurde
+    // (Feedback-Klasse am Zielfeld), dann die Null-Züge-Aussage treffen —
+    // statt nach fixer Zeit zu raten, ob die Geste schon verarbeitet ist.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(
+            () =>
+              document
+                .querySelector('.cell[data-r="4"][data-c="4"]')
+                ?.classList.contains('invalid-move') ?? false
+          ),
+        { timeout: 5000 }
+      )
+      .toBe(true);
     const moves = await page.evaluate(
-      () => (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0
+      () =>
+        (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0
     );
     expect(moves).toBe(0);
   });
@@ -92,10 +125,24 @@ test.describe('Touch-Zug per Drag @touch', () => {
       { typ: 'touchStart', x: feld.x, y: feld.y },
       { typ: 'touchEnd', x: feld.x, y: feld.y },
     ]);
-    await page.waitForTimeout(500);
 
+    // Wie oben: erst das Verarbeiten des touchend abwarten (Feedback-Klasse
+    // am Feld selbst), dann null Züge feststellen.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(
+            () =>
+              document
+                .querySelector('.cell[data-r="7"][data-c="4"]')
+                ?.classList.contains('invalid-move') ?? false
+          ),
+        { timeout: 5000 }
+      )
+      .toBe(true);
     const moves = await page.evaluate(
-      () => (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0
+      () =>
+        (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0
     );
     expect(moves).toBe(0);
   });
