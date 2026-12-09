@@ -1318,30 +1318,10 @@
                       <div class="card-desc" data-i18n="modes.continueDesc">Setze dein zuletzt gespeichertes Spiel fort.</div>
                     </div>
 
-                    <div class="gamemode-card" id="campaign-start-btn">
-                      <span class="card-tag tag-new" data-i18n="campaign">Kampagne</span>
-                      <div class="card-icon">⚔️</div>
-                      <div class="card-title" data-i18n="campaign">Kampagne</div>
-                      <div class="card-desc" data-i18n="modes.campaignDesc">
-                        Erlebe eine epische Geschichte und kämpfe gegen immer stärkere Gegner.
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      class="gamemode-card"
-                      data-init-mode="classic"
-                      data-init-points="0"
-                      data-mode="classic"
-                    >
-                      <div class="card-icon">🏰</div>
-                      <div class="card-title" data-i18n="modes.classic9x9">Klassisch 9×9</div>
-                      <div class="card-desc" data-i18n="modes.fixedSetupDesc">
-                        Feste Aufstellung mit Erzbischof und Kanzler. Sofort spielen oder mit 15 Punkten verbessern.
-                      </div>
-                    </button>
-
-                    <!-- Unsolved: syncDailyPuzzleMenu() moves this card ahead of Kampagne. -->
+                    <!-- Daily puzzle: placed for "unsolved today" (every first visit), so the
+                         menu is painted final; syncDailyPuzzleMenu() only moves it behind
+                         Klassisch once it is solved. Moving it on load repainted the card
+                         after the JS arrived and made it the late LCP element. -->
                     <button
                       type="button"
                       class="gamemode-card gamemode-card-daily"
@@ -1366,6 +1346,30 @@
                         >
                       </div>
                     </button>
+
+                    <div class="gamemode-card" id="campaign-start-btn">
+                      <span class="card-tag tag-new" data-i18n="campaign">Kampagne</span>
+                      <div class="card-icon">⚔️</div>
+                      <div class="card-title" data-i18n="campaign">Kampagne</div>
+                      <div class="card-desc" data-i18n="modes.campaignDesc">
+                        Erlebe eine epische Geschichte und kämpfe gegen immer stärkere Gegner.
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="gamemode-card"
+                      data-init-mode="classic"
+                      data-init-points="0"
+                      data-mode="classic"
+                    >
+                      <div class="card-icon">🏰</div>
+                      <div class="card-title" data-i18n="modes.classic9x9">Klassisch 9×9</div>
+                      <div class="card-desc" data-i18n="modes.fixedSetupDesc">
+                        Feste Aufstellung mit Erzbischof und Kanzler. Sofort spielen oder mit 15 Punkten verbessern.
+                      </div>
+                    </button>
+
                   </div>
                 </section>
 
