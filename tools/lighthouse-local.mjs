@@ -12,6 +12,11 @@
  *   node tools/lighthouse-local.mjs [url] [laeufe]
  *   node tools/lighthouse-local.mjs http://localhost:5050/ 5
  *
+ * Version: wie die CI (treosh/lighthouse-ci-action bringt 12.6.1 mit). Bis
+ * 2026-12-10 holte das Skript `lighthouse@latest` (13.x); das simuliert anders
+ * und meldete für denselben Build 1,00, wo die CI 0,75 misst. Eine andere
+ * Version nur bewusst: LIGHTHOUSE_VERSION=13.8.0 node tools/lighthouse-local.mjs
+ *
  * Voraussetzung: ein laufender Server (z. B. `npx http-server dist -p 5050 -s`)
  * und ein Chrome; das Skript nutzt CHROME_PATH, falls gesetzt.
  */
@@ -21,6 +26,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { resolveChromePath } from './chrome-path.mjs';
 
+// Muss zur CI passen (Lighthouse-Version der treosh/lighthouse-ci-action).
+const LIGHTHOUSE_VERSION = process.env.LIGHTHOUSE_VERSION ?? '12.6.1';
 const url = process.argv[2] ?? 'http://localhost:5050/';
 const runs = Math.max(1, Number(process.argv[3] ?? 5) || 5);
 const chrome = resolveChromePath();
@@ -56,7 +63,7 @@ for (let i = 1; i <= runs; i++) {
     'npx',
     [
       '-y',
-      'lighthouse@latest',
+      `lighthouse@${LIGHTHOUSE_VERSION}`,
       url,
       '--only-categories=performance',
       '--output=json',
@@ -84,7 +91,7 @@ const median = values => {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
-console.log(`\n${url} — ${runs} Läufe`);
+console.log(`\n${url} — ${runs} Läufe, Lighthouse ${LIGHTHOUSE_VERSION}`);
 for (const [name] of METRICS) {
   const values = rows.map(r => r[name]);
   const unit = name === 'Bytes' ? 'KiB' : name === 'perf' ? '' : 's';

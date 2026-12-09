@@ -28,6 +28,8 @@ test.describe('Accessibility Scans @a11y', () => {
 
   test('Game Board (Initial State) should be accessible', async ({ page }) => {
     await page.goto('/');
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
 
     // Start Game (Standard)
     await page.click('.gamemode-card[data-mode="standard8x8"]', { force: true });
@@ -48,6 +50,8 @@ test.describe('Accessibility Scans @a11y', () => {
 
   test('Shop Panel should be accessible', async ({ page }) => {
     await page.goto('/');
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
 
     // Start Shop Game
     await page.click('.gamemode-card[data-mode="setup"]');
@@ -64,6 +68,8 @@ test.describe('Accessibility Scans @a11y', () => {
 
   test('Settings Menu should be accessible', async ({ page }) => {
     await page.goto('/');
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
 
     // Open Menu from Game (simulate if needed, or just check main menu settings tab)
     // Actually, Main Menu has a settings tab.

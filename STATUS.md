@@ -11,18 +11,19 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Gesundheit
 
-| Gate             | Ergebnis                                                                                                                     | Gemessen                             |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Unit-Tests       | `vitest`: 306 Dateien, **3740/3740**                                                                                         | lokal, 2026-12-10 (`365adbf`)        |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                         | lokal, 2026-12-10                    |
-| E2E              | Playwright **184/184**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                      | lokal, 2026-12-10                    |
-| Performance      | Lighthouse 12.6.1 (wie CI): **0,75**, FCP 3,3 s, LCP 4,9 s — Budget 0,90. Im Browser beobachtet: erstes Zeichnen nach 135 ms | CI auf PR #362 und lokal, 2026-12-10 |
-| CI               | `main` `8c7b34b` grün (CI/CD inklusive E2E, CodeQL)                                                                          | Run 48103232391, 2026-12-08          |
-| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                 | 2026-12-08                           |
+| Gate             | Ergebnis                                                                                                                                                                  | Gemessen                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Unit-Tests       | `vitest`: 307 Dateien, **3744/3744**                                                                                                                                      | lokal, 2026-12-10 (PR „Lazy-Chunks nach dem ersten Paint“) |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                      | lokal, 2026-12-10                                          |
+| E2E              | Playwright **184/184**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                   | lokal, 2026-12-10                                          |
+| Performance      | Lighthouse 12.6.1 (wie CI): **0,96**, FCP 1,97 s, LCP 2,50 s — Budget 0,90 (vorher 0,75 / 3,26 s / 4,92 s). Im Browser: erstes Zeichnen ~0,2 s, App bedienbar unverändert | lokal, je 5 Läufe, 2026-12-10                              |
+| CI               | `main` `8c7b34b` grün (CI/CD inklusive E2E, CodeQL)                                                                                                                       | Run 48103232391, 2026-12-08                                |
+| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                              | 2026-12-08                                                 |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
-Ein Einzellauf ist keine Aussage. Achtung: `tools/lighthouse-local.mjs` holt
-`lighthouse@latest` (13.x) und zeigt deshalb andere Zahlen als die CI (12.6.1).
+Ein Einzellauf ist keine Aussage. `tools/lighthouse-local.mjs` misst seit
+2026-12-10 mit derselben Version wie die CI (12.6.1); vorher holte es 13.x und
+meldete andere Zahlen.
 
 ## Release-Linie
 
@@ -65,18 +66,19 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   [`docs/PLAYTEST_BOBLATT.md`](docs/PLAYTEST_BOBLATT.md).
   [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md) hat noch
   **keine Daten**. Ohne sie ist jede Produktentscheidung Spekulation.
-- **Lighthouse unter Budget (0,75 statt 0,90, CI-Version 12.6.1):** `main.js`
-  fordert App, OverlayManager und weitere Chunks (≈ 390 KiB) schon nach
-  ~88 ms an, vor dem ersten Zeichnen; die Simulation rechnet sie deshalb in
-  FCP und LCP ein. Hebel: diese Imports erst nach dem ersten Zeichnen starten.
-  Dazu ungenutztes JS im Start-Bundle (App 134 von 174 KiB, OverlayManager 79
-  von 199 KiB).
+- **Lighthouse-Restwarnungen:** FCP 1,97 s über dem Warnwert 1,8 s
+  (`main.js` 128 KiB, davon ein großer Teil das Wörterbuch in `js/i18n.ts`),
+  Gesamtgewicht 708 KiB über 500 KiB, ungenutztes JS (App 134 von 174 KiB,
+  OverlayManager 79 von 199 KiB). Warnungen, keine Fehler.
 - **Release v2.2.2:** Tag und CHANGELOG für die Fixes seit v2.2.1.
 - **Geparkt:** NNUE, Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-10: Lazy-Chunks (App, OverlayManager, views.css, AchievementUI)
+  starten erst nach dem ersten Paint (`js/utils/afterFirstPaint.ts`).
+  Lighthouse 12.6.1: 0,75 → 0,96. Für echte Nutzer neutral (gemessen).
 - 2026-12-10: Die Tagespuzzle-Karte wird nicht mehr nach dem Laden umgehängt
   (PR #362). Das LCP-Element ist damit stabil; die CI-Zahl bleibt 0,75
   (die zuerst gemeldeten 0,82 → 1,00 kamen von Lighthouse 13, siehe Historie).
@@ -88,10 +90,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Nächster sinnvoller Schritt
 
-Technisch: die Lazy-Imports nach dem ersten Zeichnen starten, damit Lighthouse
-in der CI-Version über das Budget von 0,90 kommt. Für das Spiel selbst: der
-Playtest — die Engine bleibt eingefroren, die Tests sind breit, was fehlt, sind
-Daten von echten Spielern.
+Der Playtest. Die Engine bleibt eingefroren, die Tests sind breit, Lighthouse
+liegt im Budget. Was fehlt, sind Daten von echten Spielern.
 
 ## Lizenz
 
