@@ -29,14 +29,20 @@ export function syncDailyPuzzleMenu(): void {
   const continueBtn = document.getElementById('main-menu-continue-btn');
   const classic = grid.querySelector<HTMLElement>('.gamemode-card[data-mode="classic"]');
 
+  // Only touch the DOM when the card is not already in place: a move
+  // (even to the same spot) re-inserts the card, which repaints it after
+  // the JS has loaded and made its icon the late LCP element. index.html
+  // already places it for the unsolved case.
   if (!solved) {
     if (continueBtn && continueBtn.parentElement === grid) {
-      continueBtn.insertAdjacentElement('afterend', card);
-    } else {
+      if (continueBtn.nextElementSibling !== card)
+        continueBtn.insertAdjacentElement('afterend', card);
+    } else if (grid.firstElementChild !== card) {
       grid.prepend(card);
     }
     return;
   }
 
-  if (classic) classic.insertAdjacentElement('afterend', card);
+  if (classic && classic.nextElementSibling !== card)
+    classic.insertAdjacentElement('afterend', card);
 }

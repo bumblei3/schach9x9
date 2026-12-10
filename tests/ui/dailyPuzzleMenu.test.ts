@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 const dailyMock = vi.hoisted(() => ({
   isSolvedToday: vi.fn(() => false),
@@ -79,5 +81,46 @@ describe('syncDailyPuzzleMenu', () => {
   it('does nothing when the card is absent', () => {
     document.body.innerHTML = '<div id="main-menu"></div>';
     expect(() => syncDailyPuzzleMenu()).not.toThrow();
+  });
+
+  // A DOM move re-inserts the card and repaints it after the JS arrived:
+  // that made its icon the late LCP element (Lighthouse LCP 4.8 s in half
+  // of the runs). So: no mutation when the card already stands right.
+  async function childListMutations(run: () => void): Promise<number> {
+    const grid = document.querySelector('.gamemode-grid-featured')!;
+    const seen: MutationRecord[] = [];
+    const obs = new MutationObserver(records => seen.push(...records));
+    obs.observe(grid, { childList: true });
+    run();
+    await Promise.resolve();
+    seen.push(...obs.takeRecords());
+    obs.disconnect();
+    return seen.length;
+  }
+
+  it('does not move an unsolved card that already sits after Fortsetzen', async () => {
+    syncDailyPuzzleMenu(); // now in the unsolved spot
+    expect(await childListMutations(() => syncDailyPuzzleMenu())).toBe(0);
+  });
+
+  it('does not move a solved card that already sits behind Klassisch', async () => {
+    dailyMock.isSolvedToday.mockReturnValue(true);
+    expect(await childListMutations(() => syncDailyPuzzleMenu())).toBe(0);
+  });
+
+  it('index.html already places the daily card for the unsolved case', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const featured = html.slice(
+      html.indexOf('gamemode-grid-featured'),
+      html.indexOf('menu-section-more')
+    );
+    const continueAt = featured.indexOf('id="main-menu-continue-btn"');
+    const dailyAt = featured.indexOf('data-mode="daily-puzzle"');
+    const otherAts = [
+      ...featured.matchAll(/data-mode="(?!daily-puzzle)[^"]+"|id="campaign-start-btn"/g),
+    ].map(m => m.index!);
+    expect(continueAt).toBeGreaterThanOrEqual(0);
+    expect(dailyAt).toBeGreaterThan(continueAt);
+    for (const at of otherAts) expect(dailyAt).toBeLessThan(at);
   });
 });
