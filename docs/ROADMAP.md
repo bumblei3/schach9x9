@@ -1,6 +1,6 @@
 # schach9x9 — Roadmap
 
-Stand: 2026-12-07 · `main` `5473520` · Live: https://bumblei3.github.io/schach9x9/
+Stand: 2026-12-10 · `main` `073a788` (v2.2.2) · Live: https://bumblei3.github.io/schach9x9/
 
 Dieses Dokument ist die kanonische Planung. `STATUS.md` hält den Mess-Ist-Stand, `bench/NEGATIVE_RESULTS.md` die verworfenen Hebel. Ältere Vorschläge in `docs/verbesserungsvorschlaege.md` sind historisch (TS-Migration, Multiplayer, Opening Book, PGN … sind erledigt oder bewusst abgelehnt).
 
@@ -253,6 +253,6 @@ Diese drei Punkte sind keine Technik, sondern Richtung. Default, falls niemand e
 
 ## Release-Linie
 
-Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.2.1`; der aktuelle `main`-Stand steht dort.
+Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.2.2`; der aktuelle `main`-Stand steht dort.
 
 v2.0 ist die erste Version, die man jemandem zeigen kann mit „das ist Feenschach, nicht Schach mit einem Extra-Feld“.

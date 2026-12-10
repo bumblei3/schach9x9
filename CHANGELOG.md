@@ -5,13 +5,67 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.2.2] – 2026-12-10
+
+Tag „Schneller Start“. Changes since `v2.2.1`: deutlich schnellerer erster
+Bildaufbau, die letzten Übersetzungsreste, korrekte 3D-Ansicht und breite
+Testabdeckung. Die Engine bleibt eingefroren; es gibt keine neuen Modi.
+
+### Tempo
+
+- **Lazy-Chunks erst nach dem ersten Paint** (#364): App, OverlayManager,
+  `views.css` und AchievementUI laden erst, nachdem das Menü gezeichnet ist
+  (`js/utils/afterFirstPaint.ts`). Lighthouse 12.6.1 (wie CI), je 5 Läufe:
+  Score 0,75 → 0,96, FCP 3,26 → 1,97 s, LCP 4,92 → 2,50 s. Die Zeit, bis die
+  App bedienbar ist, ändert sich für echte Nutzer nicht (gemessen).
+- **Tagespuzzle-Karte steht statisch** (#362): Sie wird nicht mehr nach dem
+  Laden umgehängt, das LCP-Element bleibt stabil.
+- `tools/lighthouse-local.mjs` misst mit derselben Lighthouse-Version wie
+  die CI (12.6.1).
+
+### 3D-Ansicht
+
+- **Auswahl- und Zugringe in 3D** (#338); ein Kamera-Dreh zählt nicht mehr
+  als Klick aufs Brett.
+- **Ressourcen-Lecks geschlossen** (#338): Figuren, Markierungen und
+  Kampfeffekte geben Geometrie und Material beim Entfernen frei. Der en
+  passant geschlagene Bauer verschwindet jetzt auch in 3D.
+- **Kamera** (#338): kein Verschieben mehr; ein Doppelklick setzt die Ansicht
+  zurück.
+
+### Sprache & Texte
+
+- **Letzte Übersetzungsreste** (#338): Status, Overlays, Toasts,
+  Siegmeldungen, Tutorial, Shop-Figurennamen, Upgrade-Texte,
+  Kampagnen-Gegner, Eröffnungsdatenbank, Brett-`aria-label`s und das
+  Fehler-Overlay folgen der gewählten Sprache.
+
 ### Hinzugefügt
 
 - **Spielername aus base3 übernehmen**: Kommt der Spieler über einen base3-Link
   (`?spieler=…`), wird der Name lokal gespeichert, in der Kopfzeile statt „Du“
   angezeigt und aus der URL entfernt. Ohne Parameter bleibt der gespeicherte
   Name stehen; ein Konto gibt es weiterhin nicht (Cross-Origin bleibt
-  Cross-Origin — base3 und das Spiel haben getrennte Browser-Speicher).
+  Cross-Origin — base3 und das Spiel haben getrennte Browser-Speicher). (#339)
+
+### Behoben
+
+- **Fehler-Overlay** füllt `#error-message` auch im statischen Markup.
+- **Eröffnungsbuch** blendet nur den aktuellen Abschnitt um statt des ganzen
+  Panels.
+
+### Tests & Werkzeuge
+
+- **Coverage-Runden 3–19** (#335–#337, #342–#361): Engine, Controller,
+  Tutor und UI-Kernmodule bei 100 % Statements. Gesamt: 3744 Vitest-Tests in
+  307 Dateien, 184 E2E-Fälle, Axe ohne Verstöße.
+- **Konsolen-Gate als E2E-Spec** (#343): Kernabläufe laufen ohne Fehler oder
+  Warnungen in der Konsole.
+- **Touch-Drag-E2E pollt** statt fester Wartezeiten (#359) und ist damit
+  stabil.
+- Chromium wird für Tools, Playtests und Playwright gleich aufgelöst
+  (`CHROME_PATH`, Systempfad, Cache); die maschinelle Playtest-Baseline lief
+  erneut auf `main` (#340).
 
 ## [2.2.1] – 2026-12-07
 
