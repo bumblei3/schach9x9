@@ -9,6 +9,24 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-10 — Release v2.2.2 „Schneller Start“ (PR #365)
+
+**Inhalt:** alles seit `v2.2.1`. Lazy-Chunks nach dem ersten Paint (#364,
+Lighthouse 12.6.1: 0,75 → 0,96), statische Tagespuzzle-Karte (#362), 3D-Ringe,
+Ressourcen-Lecks und Kamera (#338), die letzten Übersetzungsreste (#338), der
+Spielername aus dem base3-Link (#339) und die Coverage-Runden 3–19.
+
+**Schnitt:** `package.json` 2.2.1 → 2.2.2, kuratierter CHANGELOG-Abschnitt,
+neuer Stand in STATUS, README und ROADMAP. Tag `v2.2.2` (annotiert) auf dem
+Merge-Commit `073a788`, GitHub-Release mit deutschen Notizen.
+
+**Verifikation:** Pre-Push-Hook lokal (eslint, vitest 3744/3744). CI auf dem PR
+und auf `main` `073a788` grün, inklusive E2E und CodeQL (Run 48536688715).
+
+**Anmerkung:** Streng nach SemVer wäre das v2.3.0, weil #339 ein kleines
+Feature ist. Es blieb bei 2.2.2, weil der Spielername nur eine Anzeige ist und
+kein neuer Modus.
+
 ## 2026-12-10 — Lazy-Chunks nach dem ersten Paint (Branch `perf/defer-lazy-chunks`)
 
 **Ursache:** `js/main.ts` startete die Imports von `views.css`, `AchievementUI` und `App` (mit OverlayManager, zusammen ≈ 390 KiB) sofort beim Ausführen, ~88 ms nach der Navigation. Der Browser zeichnete das Menü erst bei ~135 ms. Lighthouse 12.6.1 (die CI-Version) rechnet in seiner Simulation jede Anfrage, die vor dem ersten Zeichnen startet, in FCP und LCP ein: 0,75, FCP 3,26 s, LCP 4,92 s.
