@@ -6,7 +6,7 @@
  * en-passant-Ziel — sonst kollidieren zwei Stellungen, die sich nur in den
  * Rechten unterscheiden, und die TT-Antwort (ein gespeicherter Zug) kann in der
  * aktuellen Stellung illegal sein. Genau das war der `illegal-ours`-Mechanismus
- * im Such-Server (STATUS.md, 0-ms-Antworten).
+ * im Such-Server (docs/HISTORY.md, 0-ms-Antworten).
  */
 import { describe, expect, test, beforeEach, afterEach } from 'vitest';
 import { setBoardVariant, BOARD_VARIANTS } from '../js/config.js';

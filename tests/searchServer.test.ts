@@ -3,7 +3,7 @@
  *
  * Der Server ist jetzt Teil des Messpfads: `match:stockfish` laeuft die eigene
  * Suche dort, weil die Suche synchron den Event-Loop blockiert und Stockfish
- * sonst verstummt (siehe STATUS.md, Track B). Ein Server, der Anfragen
+ * sonst verstummt (siehe docs/HISTORY.md, Track B). Ein Server, der Anfragen
  * verschluckt, laesst den Lauf still abbrechen — genau das Muster, das hier
  * getestet werden muss.
  *

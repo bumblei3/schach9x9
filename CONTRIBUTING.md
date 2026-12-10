@@ -169,8 +169,10 @@ Job-Status.
 - **Dokumentation:** lokale Markdown-Links müssen aufgelöst werden, und
   Dateien, die andere Docs referenzieren, müssen existieren. `STATUS.md`
   führt die Gesundheitstabelle (Testzahlen, CI-Läufe) und die Abschnitte
-  „Erledigt“/„Nächster sinnvoller Schritt“; `docs/ROADMAP.md` führt die
-  Releasezeile und den nächsten konkreten Schritt.
+  „Erledigt“/„Nächster sinnvoller Schritt“ und bleibt eine Bildschirmseite;
+  der ausführliche Absatz einer Runde (Ursache, Messung, Verifikation) kommt
+  oben in `docs/HISTORY.md`. `docs/ROADMAP.md` führt die Releasezeile und
+  den nächsten konkreten Schritt.
 
 ## Was nicht rein muss
 
