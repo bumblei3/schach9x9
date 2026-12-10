@@ -7,6 +7,8 @@ test.describe('Shop System @shop', () => {
       localStorage.setItem('disable_animations', 'true');
     });
     await page.goto('/');
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
     // Enter Setup Mode
     await page.click('.gamemode-card[data-mode="setup"]');
 

@@ -9,6 +9,27 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-10 — Lazy-Chunks nach dem ersten Paint (Branch `perf/defer-lazy-chunks`)
+
+**Ursache:** `js/main.ts` startete die Imports von `views.css`, `AchievementUI` und `App` (mit OverlayManager, zusammen ≈ 390 KiB) sofort beim Ausführen, ~88 ms nach der Navigation. Der Browser zeichnete das Menü erst bei ~135 ms. Lighthouse 12.6.1 (die CI-Version) rechnet in seiner Simulation jede Anfrage, die vor dem ersten Zeichnen startet, in FCP und LCP ein: 0,75, FCP 3,26 s, LCP 4,92 s.
+
+**Fix:** `js/utils/afterFirstPaint.ts` löst auf, sobald der `paint`-Eintrag `first-contentful-paint` da ist, danach starten die drei Imports. `requestAnimationFrame` allein reicht nicht: es feuert, wenn das Bild erzeugt wird (~81 ms), präsentiert wird es später (~135 ms) — gemessen, die Anfragen lagen damit noch vor dem Paint. Ein Hintergrund-Tab zeichnet nie; eine Zeitgrenze von 1 s startet die App dann trotzdem. Ohne Paint-Timing (jsdom, alte Engines) reicht ein Animation-Frame.
+
+**Messung** (`tools/lighthouse-local.mjs`, jetzt fest auf 12.6.1, `http-server dist -s`, je 5 Läufe):
+
+| | perf | FCP | LCP |
+|---|---|---|---|
+| `main` | 0,75 | 3,26 s | 4,92 s |
+| mit Fix | **0,96** | 1,97 s | 2,50 s |
+
+Die Anfragen starten jetzt 3–5 ms nach dem beobachteten ersten Paint (drei Einzelläufe). **Für echte Nutzer neutral:** Playwright mit CPU 4× ergab erstes Zeichnen 240 → 216 ms und App bedienbar 255 → 257 ms (Median aus 5). Mit langsamem 4G + CPU 4× waren es 1336 → 1332 ms und 3829 → 3831 ms. Der Gewinn liegt in der Lighthouse-Simulation, nicht in der gefühlten Ladezeit. Er kostet aber auch nichts.
+
+**Messfehler unterwegs (zur Warnung):** Eine Zwischenmessung zeigte 0,75 für den fertigen Build. Auf demselben Port lief noch der Server der vorigen Variante (`pkill -f` hatte den `node`-Kindprozess nicht getroffen). Vor jeder Messung prüfen, welcher Build ausgeliefert wird (Hash von `main-*.js`).
+
+**E2E:** Die App startet jetzt nach dem `load`-Ereignis, nicht mehr davor. Fünf Specs klickten direkt nach `page.goto`/`reload` ins Menü, ohne auf `body.app-ready` zu warten (drei davon schlugen fehl: `accessibility.spec.ts` „Game Board“, `campaign.spec.ts` „a learned talent“, `fuzz.spec.ts`). Sie warten jetzt wie die übrigen Specs auf `app-ready`. Playwright 184/184.
+
+**Tests:** `tests/utils/afterFirstPaint.test.ts` (4): löst sofort auf, wenn schon gezeichnet wurde; wartet auf `first-contentful-paint` und nicht auf `first-paint`; gibt nach der Zeitgrenze auf; fällt ohne Paint-Timing auf einen Frame zurück. `vitest` 307 Dateien / 3744 Tests, `npm run lint` und Build grün.
+
 ## Bis 2026-12-10 (ehemals STATUS.md)
 
 Laufender Zustand des Repos `bumblei3/schach9x9`.

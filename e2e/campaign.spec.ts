@@ -76,6 +76,8 @@ test.describe('Campaign Mode', () => {
       );
     });
     await page.reload();
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
     await page.click('#campaign-start-btn');
     await page.locator('.campaign-level-card').first().click();
     const marked = page.locator('.cell.piece-talented').first();

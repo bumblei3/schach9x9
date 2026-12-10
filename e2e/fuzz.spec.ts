@@ -6,6 +6,8 @@ test.describe('Fuzz Testing / Stress Test', () => {
 
     // 1. Start a Classic 9x9 Game (simplest setup)
     await page.goto('/');
+    // The app wires the menu after the first paint (js/utils/afterFirstPaint.ts).
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
     await page.click('.gamemode-card[data-mode="classic"]', { force: true });
     await page
       .locator('#modal-actions')
