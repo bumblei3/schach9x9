@@ -35,11 +35,10 @@ meldete andere Zahlen.
 | v2.0.0     | Kampagne Akt II, Fairy-Tactics, Coach, Tagespuzzle                                       | getaggt (2026-08-23)              |
 | v2.1.0     | „Kreuz & Aufstellung“: quadratisches Brett, Kreuz-Korridore, KI-Aufstellung, Statuspille | getaggt (2026-11-16)              |
 | v2.2.0     | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                 | getaggt (2026-12-07)              |
-| **v2.2.1** | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                 | **getaggt (2026-12-07), aktuell** |
+| v2.2.1     | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                 | getaggt (2026-12-07)              |
+| **v2.2.2** | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen     | **getaggt (2026-12-10), aktuell** |
 
-Seit v2.2.1 auf `main` (noch ohne Tag): 3D-Ressourcen-Lecks und Kamera,
-letzte Übersetzungsreste, stabiler Touch-Drag-E2E, Coverage-Runden 3–19.
-Mit PR #362 kommt dazu, dass die Tagespuzzle-Karte nicht mehr nach dem Laden umgehängt wird. Kandidat für v2.2.2.
+Seit v2.2.2 auf `main` (noch ohne Tag): nichts.
 
 ## Engine — eingefroren
 
@@ -70,12 +69,12 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   (`main.js` 128 KiB, davon ein großer Teil das Wörterbuch in `js/i18n.ts`),
   Gesamtgewicht 708 KiB über 500 KiB, ungenutztes JS (App 134 von 174 KiB,
   OverlayManager 79 von 199 KiB). Warnungen, keine Fehler.
-- **Release v2.2.2:** Tag und CHANGELOG für die Fixes seit v2.2.1.
 - **Geparkt:** NNUE, Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-10: v2.2.2 getaggt.
 - 2026-12-10: Lazy-Chunks (App, OverlayManager, views.css, AchievementUI)
   starten erst nach dem ersten Paint (`js/utils/afterFirstPaint.ts`).
   Lighthouse 12.6.1: 0,75 → 0,96. Für echte Nutzer neutral (gemessen).
