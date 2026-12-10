@@ -253,6 +253,6 @@ Diese drei Punkte sind keine Technik, sondern Richtung. Default, falls niemand e
 
 ## Release-Linie
 
-Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.2.1`; der aktuelle `main`-Stand steht dort.
+Die Tabelle steht in [`STATUS.md`](../STATUS.md). Kurz: Tag `v2.2.2`; der aktuelle `main`-Stand steht dort.
 
 v2.0 ist die erste Version, die man jemandem zeigen kann mit „das ist Feenschach, nicht Schach mit einem Extra-Feld“.
