@@ -9,7 +9,30 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
-## 2026-12-10 — Release v2.2.2 „Schneller Start“ (PR #365)
+## 2026-12-10 — Rückmeldung nach jeder Partie (PR #366)
+
+**Anlass:** Der Playtest (#225) hat keine Daten. Der einzige Rückkanal im Spiel
+war „Problem melden“, und der öffnet ein GitHub-Issue. Tester ohne Konto
+kommen da nicht weiter, und für „das war nett, aber der Shop war unklar“ ist
+ein Issue zu schwer.
+
+**Umsetzung:** `js/ui/gameFeedback.ts`. Das Spielende-Fenster zeigt fünf Sterne
+(native Radio-Buttons, 44-px-Ziele) und ein optionales Textfeld. Ein Stern
+speichert sofort in `localStorage` (`schach9x9_playtest_feedback`, die neuesten
+100), denn „Nächste Mission“ in der Kampagne lädt die Seite neu. Der Text hängt
+sich an denselben Eintrag; ohne Stern entsteht keiner. Pro Eintrag: Modus,
+Brett, Level, KI-Stufe, Ergebnis aus Spielersicht, Zugzahl, Version.
+„Rückmeldungen kopieren“ liefert Klartext, eine Zeile pro Partie. Der Aufruf
+sitzt im zentralen `handleGameEnd`, damit Matt, Aufgabe, Remis und Zeit
+gleich behandelt werden.
+
+**Verifikation:** Unit-Tests für Speicher, Export und Karte (100 % der
+Zeilen), neue E2E-Spec `e2e/game-feedback.spec.ts` (aufgeben, bewerten,
+kopieren, neu laden). Die zwei DOM-Snapshots unterscheiden sich nur um die
+neue Sektion. Lokal vitest 3752/3752, 43/43 E2E in den betroffenen Specs, Axe
+ohne Verstöße; CI auf dem PR grün. Screenshots Desktop und 390 px geprüft.
+
+ „Schneller Start“ (PR #365)
 
 **Inhalt:** alles seit `v2.2.1`. Lazy-Chunks nach dem ersten Paint (#364,
 Lighthouse 12.6.1: 0,75 → 0,96), statische Tagespuzzle-Karte (#362), 3D-Ringe,

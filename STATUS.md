@@ -64,7 +64,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   [`docs/PLAYTEST_PROTOCOL.md`](docs/PLAYTEST_PROTOCOL.md) und
   [`docs/PLAYTEST_BOBLATT.md`](docs/PLAYTEST_BOBLATT.md).
   [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md) hat noch
-  **keine Daten**. Ohne sie ist jede Produktentscheidung Spekulation.
+  **keine Daten**. Seit #366 bewerten Tester jede Partie im Spielende-Fenster
+  und schicken die kopierten Rückmeldungen ohne Konto. Ohne sie ist jede Produktentscheidung Spekulation.
 - **Lighthouse-Restwarnungen:** FCP 1,97 s über dem Warnwert 1,8 s
   (`main.js` 128 KiB, davon ein großer Teil das Wörterbuch in `js/i18n.ts`),
   Gesamtgewicht 708 KiB über 500 KiB, ungenutztes JS (App 134 von 174 KiB,
@@ -74,6 +75,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-10: Rückmeldung nach jeder Partie (Sterne und Text, lokal,
+  kopierbar) für den Playtest (#366).
 - 2026-12-10: v2.2.2 getaggt.
 - 2026-12-10: Lazy-Chunks (App, OverlayManager, views.css, AchievementUI)
   starten erst nach dem ersten Paint (`js/utils/afterFirstPaint.ts`).

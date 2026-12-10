@@ -338,7 +338,7 @@ function clip(value: string, max: number): string {
   return value.slice(0, max - 1) + '…';
 }
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
