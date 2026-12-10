@@ -1009,6 +1009,21 @@
                data-i18n="analysis.postGameAnalysis">
                 📊 Nachspiel-Analyse
               </button>
+              <section id="game-feedback" class="game-feedback" aria-labelledby="game-feedback-title" hidden>
+                <h3 id="game-feedback-title" class="game-feedback-title" data-i18n="playtest.title">Wie hat dir die Partie gefallen?</h3>
+                <fieldset class="game-feedback-stars">
+                  <legend class="sr-only" data-i18n="playtest.ratingLegend">Bewertung, 1 bis 5 Sterne</legend>
+                  <label><input type="radio" name="game-feedback-rating" value="1" /><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star1">1 Stern</span></label>
+                  <label><input type="radio" name="game-feedback-rating" value="2" /><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star2">2 Sterne</span></label>
+                  <label><input type="radio" name="game-feedback-rating" value="3" /><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star3">3 Sterne</span></label>
+                  <label><input type="radio" name="game-feedback-rating" value="4" /><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star4">4 Sterne</span></label>
+                  <label><input type="radio" name="game-feedback-rating" value="5" /><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star5">5 Sterne</span></label>
+                </fieldset>
+                <label class="game-feedback-label" for="game-feedback-note" data-i18n="playtest.noteLabel">Was war verwirrend oder störend? (optional)</label>
+                <textarea id="game-feedback-note" class="issue-report-input" rows="2" maxlength="500"></textarea>
+                <p id="game-feedback-status" class="game-feedback-status" role="status"></p>
+                <button type="button" id="game-feedback-copy" class="btn-secondary" data-i18n="playtest.copy" hidden>Rückmeldungen kopieren</button>
+              </section>
               <button id="restart-btn-overlay" class="btn-primary" data-i18n="menu.newGame">Neues Spiel</button>
               <button id="close-game-over-btn" class="btn-secondary" data-i18n="board.close">Schließen</button>
             </div>

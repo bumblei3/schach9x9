@@ -20,6 +20,7 @@ import { OpeningBookUI } from './OpeningBookUI.js';
 import { hidePostGameStats } from './PostGameAnalysisUI.js';
 import { syncDailyPuzzleMenu } from './dailyPuzzleMenu.js';
 import { bindIssueReporter } from './issueReporter.js';
+import { bindGameFeedback } from './gameFeedback.js';
 import { AI_PERSONALITIES } from '../ai/personalities.js';
 import { Tutorial } from '../tutorial.js';
 import type { App } from '../App.js';
@@ -522,6 +523,7 @@ export class DOMHandler {
 
     this.initMenuHandlers();
     bindIssueReporter(() => this.app.game);
+    bindGameFeedback();
     this.initAnalysisHandlers();
     this.initPuzzleHandlers();
     this.initLeaderboardHandlers();

@@ -69,6 +69,19 @@ beobachtbare Kriterien, falls ein Spieler auf die Idee kommt:
 - **9×9:** Ein Bauer zweiziehen, wenn ein gegnerischer Bauer neben dem
   Landungsfeld steht — die KI darf **en passant** schlagen.
 
+## Rückmeldung im Spiel (seit 2026-12-10)
+
+Nach jeder Partie zeigt das Spielende-Fenster „Wie hat dir die Partie
+gefallen?“: 1–5 Sterne und optional „Was war verwirrend oder störend?“. Ein
+Stern speichert sofort auf dem Gerät (`localStorage`,
+`schach9x9_playtest_feedback`, höchstens 100 Partien); der Text hängt sich an.
+Kein Konto, kein Server.
+
+Am Ende der Sitzung tippt der Tester auf **„Rückmeldungen kopieren“** und
+schickt den Text per Mail oder Messenger. Pro Partie steht dort eine Zeile:
+Zeit, Modus, Brett, Level, Gegner, Ergebnis, Zugzahl, Sterne, darunter der
+Kommentar. Die Sterne sind die Metrik „Würde ich wieder spielen?“ je Partie.
+
 ## Speicherung & Datenschutz
 
 - Keine Login-Daten im Protokoll.

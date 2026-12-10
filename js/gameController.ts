@@ -30,6 +30,7 @@ import { getHeatmapUI, HeatmapUI } from './ui/HeatmapUI.js';
 import { hidePostGameStats, showPostGameStats } from './ui/PostGameAnalysisUI.js';
 import { renderMaterialGraph, renderMoveTimeGraph, renderVariantTree } from './ui/GameStatusUI.js';
 import { PuzzleMenu } from './ui/PuzzleMenu.js';
+import { prepareGameFeedback } from './ui/gameFeedback.js';
 import { notificationUI } from './ui/NotificationUI.js';
 import { confettiSystem } from './effects.js';
 import type { Player } from './types/core.js';
@@ -1266,6 +1267,21 @@ export class GameController {
     let playerResult: 'win' | 'loss' | 'draw' = 'draw';
     if (result === 'win') {
       playerResult = winnerColor === this.game.playerColor ? 'win' : 'loss';
+    }
+
+    // Playtest-Rückmeldung im Spielende-Fenster vorbereiten (Issue #225)
+    try {
+      prepareGameFeedback({
+        mode: this.game.mode || 'classic',
+        boardSize: this.game.boardSize || BOARD_SIZE,
+        isAI: !!this.game.isAI,
+        difficulty: this.game.difficulty,
+        levelId: this.game.currentLevelId || undefined,
+        result: playerResult,
+        moves: Math.ceil(this.game.stats?.totalMoves / 2) || 0,
+      });
+    } catch (e) {
+      logger.warn('[GameController] Feedback card failed:', e);
     }
 
     // Leaderboard entry
