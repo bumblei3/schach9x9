@@ -1,6 +1,6 @@
 # Playtest-Kit — Einladung, Ablauf, Auswertung
 
-Stand: 2026-12-04 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md) und
+Stand: 2026-12-10 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md) und
 [`PLAYTEST_BOBLATT.md`](PLAYTEST_BOBLATT.md). Das Protokoll sagt _warum_ und _was
 gemessen wird_, dieses Blatt ist die operative Hälfte: wie man Spieler
 einlädt, wie die 2× 30 Min ablaufen und wie die Blätter zu einer Entscheidung
@@ -16,7 +16,9 @@ werden.
 >
 > Du spielst zwei Durchgänge à 30 Minuten gegen die KI, solo, im Browser.
 > Kein Account, keine Installation, keine Aufnahme. Am Ende füllst du ein
-> kurzes Blatt aus (Zeilen, Sätze, keine Umschreibungspflicht).
+> kurzes Blatt aus (Zeilen, Sätze, keine Umschreibungspflicht). Nach jeder
+> Partie fragt das Spiel nach 1–5 Sternen; am Ende tippst du auf
+> „Rückmeldungen kopieren“ und schickst mir den Text.
 >
 > Was ich konkret wissen will:
 >
@@ -79,13 +81,17 @@ Regeln für die Durchführung:
   Scheitern des Spielers.
 - **Konsolen-Meldungen** sammeln, falls der Spieler sie sieht; eigene
   Beobachtungen mit Zeitstempel.
+- **Sterne nicht überspringen lassen:** Nach jeder Partie kurz bewerten
+  (das Spielende-Fenster fragt). Am Ende tippt der Spieler auf
+  „Rückmeldungen kopieren“ und schickt den Text; er kommt neben das Blatt.
 - Nach der Sitzung: echte Fehler sofort als Issue mit `playtest`-Label,
   nicht ins Blatt.
 
 ## 4. Auswertung
 
 Pro Spieler eine Zeile in [`PLAYTEST_ERGEBNISSE.md`](PLAYTEST_ERGEBNISSE.md),
-wie im Blatt vorgegeben. Erst ab **drei** Blättern Muster bilden:
+wie im Blatt vorgegeben, dazu der kopierte Sterne-Text (Durchschnitt je
+Modus, Kommentare wörtlich). Erst ab **drei** Blättern Muster bilden:
 
 | Beobachtung                           | Was es bedeutet                  | Nächster Schritt                              |
 | ------------------------------------- | -------------------------------- | --------------------------------------------- |

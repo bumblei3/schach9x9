@@ -5,6 +5,14 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Rückmeldung nach jeder Partie** (#366): Das Spielende-Fenster fragt „Wie
+  hat dir die Partie gefallen?“ (1–5 Sterne) und optional „Was war verwirrend
+  oder störend?“. Ein Stern speichert sofort auf dem Gerät (höchstens 100
+  Partien), „Rückmeldungen kopieren“ legt alles als Text in die
+  Zwischenablage. Kein Konto, kein Server. Für den Playtest (#225).
+
 ## [2.2.2] – 2026-12-10
 
 Tag „Schneller Start“. Changes since `v2.2.1`: deutlich schnellerer erster

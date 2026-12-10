@@ -1,6 +1,6 @@
 # Playtest-Blatt — Feedback in Daten, nicht in Gefühle
 
-Stand: 2026-11-20 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Das
+Stand: 2026-12-10 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Das
 Protokoll beschreibt *warum* und *was*; dieses Blatt ist das Arbeitsblatt, das
 ein Spieler ausfüllt und das die Zahlen in genau das Format bringt, das das
 Protokoll verlangt.
@@ -13,6 +13,7 @@ Ohne Zahlen ist jede weitere Produktentscheidung Spekulation.
 | Kanal | Wofür | Wie |
 |-------|-------|-----|
 | **Problem melden** (im Menü, „Rückmeldung") | Einzelfehler, Unklarheiten, Vorschläge | Öffnet ein vorbefülltes GitHub-Issue mit Modus, Stellung, letzten Client-Fehlern und Umgebung. Kein Backend, kein Token — der Tester schickt selbst ab. |
+| **Sterne nach jeder Partie** (Spielende-Fenster) | „Würde ich wieder spielen?“ je Partie, plus ein Satz, was störte | 1–5 Sterne, optional Text. Bleibt auf dem Gerät. Am Ende „Rückmeldungen kopieren“ und den Text per Mail oder Messenger schicken. Kein Konto. |
 | **GitHub Issues** | Alles, was länger ist als ein Issue-Kommentar | <https://github.com/bumblei3/schach9x9/issues> |
 | **Dieses Blatt** | Die 30-Minuten-Sitzung als Zahlen | Ausdrucken oder in `docs/PLAYTEST_ERGEBNISSE.md` übertragen |
 
