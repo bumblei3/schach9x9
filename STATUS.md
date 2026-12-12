@@ -1,4 +1,4 @@
-# schach9x9 — Status (Stand: 2026-12-10)
+# schach9x9 — Status (Stand: 2026-12-12)
 
 Kurze Ist-Seite des Repos `bumblei3/schach9x9`. Planung:
 [`docs/ROADMAP.md`](docs/ROADMAP.md). Verworfene Engine-Hebel:
@@ -27,18 +27,19 @@ meldete andere Zahlen.
 
 ## Release-Linie
 
-| Version    | Inhalt                                                                                   | Stand                             |
-| ---------- | ---------------------------------------------------------------------------------------- | --------------------------------- |
-| v1.7.0     | Eval-Patch, Replay, Share-Link, 8×8-Regeln                                               | released                          |
-| v1.8.0     | M0: LMR4 + NMP R=1, dokumentierte Baseline                                               | getaggt                           |
-| v1.9.0     | M1.1: inkrementeller Hash + Quiesce-Fix (+52 Elo gegen SF 1400)                          | getaggt                           |
-| v2.0.0     | Kampagne Akt II, Fairy-Tactics, Coach, Tagespuzzle                                       | getaggt (2026-08-23)              |
-| v2.1.0     | „Kreuz & Aufstellung“: quadratisches Brett, Kreuz-Korridore, KI-Aufstellung, Statuspille | getaggt (2026-11-16)              |
-| v2.2.0     | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                 | getaggt (2026-12-07)              |
-| v2.2.1     | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                 | getaggt (2026-12-07)              |
-| **v2.2.2** | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen     | **getaggt (2026-12-10), aktuell** |
+| Version    | Inhalt                                                                                       | Stand                             |
+| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------- |
+| v1.7.0     | Eval-Patch, Replay, Share-Link, 8×8-Regeln                                                   | released                          |
+| v1.8.0     | M0: LMR4 + NMP R=1, dokumentierte Baseline                                                   | getaggt                           |
+| v1.9.0     | M1.1: inkrementeller Hash + Quiesce-Fix (+52 Elo gegen SF 1400)                              | getaggt                           |
+| v2.0.0     | Kampagne Akt II, Fairy-Tactics, Coach, Tagespuzzle                                           | getaggt (2026-08-23)              |
+| v2.1.0     | „Kreuz & Aufstellung“: quadratisches Brett, Kreuz-Korridore, KI-Aufstellung, Statuspille     | getaggt (2026-11-16)              |
+| v2.2.0     | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                     | getaggt (2026-12-07)              |
+| v2.2.1     | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                     | getaggt (2026-12-07)              |
+| v2.2.2     | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10)              |
+| **v2.2.3** | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | **getaggt (2026-12-12), aktuell** |
 
-Seit v2.2.2 auf `main` (noch ohne Tag): nichts.
+Seit v2.2.3 auf `main` (noch ohne Tag): nichts.
 
 ## Engine — eingefroren
 
@@ -75,6 +76,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-12: v2.2.3 getaggt.
 - 2026-12-11: Wörterbücher (`js/i18n.ts`) aus dem Einstiegs-Chunk: `main.js`
   132 → 6 KiB. Die CI misst Lighthouse jetzt komprimiert wie GitHub Pages
   (vorher 713 KiB unkomprimiert statt ~200 KiB). Alle Lighthouse-Warnwerte

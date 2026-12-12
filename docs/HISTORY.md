@@ -67,7 +67,7 @@ kopieren, neu laden). Die zwei DOM-Snapshots unterscheiden sich nur um die
 neue Sektion. Lokal vitest 3752/3752, 43/43 E2E in den betroffenen Specs, Axe
 ohne Verstöße; CI auf dem PR grün. Screenshots Desktop und 390 px geprüft.
 
- „Schneller Start“ (PR #365)
+## 2026-12-10 — Release v2.2.2 „Schneller Start“ (PR #365)
 
 **Inhalt:** alles seit `v2.2.1`. Lazy-Chunks nach dem ersten Paint (#364,
 Lighthouse 12.6.1: 0,75 → 0,96), statische Tagespuzzle-Karte (#362), 3D-Ringe,
