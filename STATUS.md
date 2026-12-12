@@ -17,7 +17,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-11                                           |
 | E2E              | Playwright **186/186**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-11                                           |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11                               |
-| CI               | `main` `073a788` (Release v2.2.2) grün (CI/CD inklusive E2E, CodeQL)                                                                                                        | Run 48536688715, 2026-12-10                                 |
+| CI               | `main` `8d3ce77` (#366, Rückmeldung nach jeder Partie) grün (CI/CD inklusive E2E, CodeQL)                                                                                   | Run 48541637383, 2026-12-10                                 |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                                                  |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
