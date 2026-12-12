@@ -11,11 +11,9 @@
  * reiner Zusatzpfad statt eines Refactors des Normalfalls.
  */
 
-export type Locale = 'de' | 'en';
+import { isLocale, LOCALE_STORAGE_KEY, readSavedLocale, type Locale } from './i18nLocale.js';
 
-const LOCALES: readonly Locale[] = ['de', 'en'];
-
-const STORAGE_KEY = 'chess_locale';
+export { isLocale, type Locale };
 
 // `de`/`en` sind exportiert, weil `tests/i18n.test.ts` das Marker-Audit gegen
 // die Wörterbücher führt (zwei Teilstring-Fehler — `classic` an „Klassisch 30"
@@ -2461,10 +2459,6 @@ const dictionaries: Record<Locale, Record<string, string>> = { de, en };
 
 let current: Locale = 'de';
 
-export function isLocale(value: string): value is Locale {
-  return (LOCALES as readonly string[]).includes(value);
-}
-
 export function getLocale(): Locale {
   return current;
 }
@@ -2501,7 +2495,8 @@ function applyI18n(root: ParentNode = document): void {
     for (const attr of TRANSLATED_ATTRIBUTES) {
       const attrKey = el.getAttribute(`data-i18n-${attr}`);
       if (attrKey) {
-        el.setAttribute(attr, t(attrKey as I18nKey));
+        const value = t(attrKey as I18nKey);
+        if (el.getAttribute(attr) !== value) el.setAttribute(attr, value);
       }
     }
   };
@@ -2512,8 +2507,11 @@ function applyI18n(root: ParentNode = document): void {
 
 function translateElement(el: Element, key: I18nKey): void {
   const target = t(key);
+  // Gleicher Text wird nicht neu geschrieben. Seit die Wörterbücher erst nach
+  // dem ersten Paint laden, ersetzte das Zurückschreiben des deutschen Markups
+  // die Textknoten, und Lighthouse zählte sie als neues LCP-Element (2,6 → 5,3 s).
   if (el.childElementCount === 0) {
-    el.textContent = target;
+    if (el.textContent !== target) el.textContent = target;
     return;
   }
   const textNodes = Array.from(el.childNodes).filter(
@@ -2521,16 +2519,16 @@ function translateElement(el: Element, key: I18nKey): void {
       n.nodeType === Node.TEXT_NODE && !!n.textContent && n.textContent.trim().length > 0
   );
   if (textNodes.length === 0) return;
-  textNodes[0].textContent = target;
+  if (textNodes[0].textContent !== target) textNodes[0].textContent = target;
   for (const node of textNodes.slice(1)) {
-    node.textContent = '';
+    if (node.textContent !== '') node.textContent = '';
   }
 }
 
 export function setLocale(locale: Locale): void {
   current = locale;
   try {
-    localStorage.setItem(STORAGE_KEY, locale);
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // Speicher nicht verfügbar (Privatmodus) — die Wahl gilt nur für diese Sitzung.
   }
@@ -2540,15 +2538,7 @@ export function setLocale(locale: Locale): void {
 }
 
 export function initI18n(): void {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch {
-    saved = null;
-  }
-  if (saved && isLocale(saved)) {
-    current = saved;
-  }
+  current = readSavedLocale();
   document.documentElement.lang = current;
   applyI18n();
 }

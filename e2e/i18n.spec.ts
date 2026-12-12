@@ -53,3 +53,45 @@ test('Rückschaltung auf Deutsch', async ({ page }) => {
   await expect(page.locator('#view-play .section-title')).toHaveText('Neues Spiel');
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
+
+test('Englisch: nach einem Reload ist die deutsche Schale in keinem Frame sichtbar', async ({
+  page,
+}) => {
+  await page.locator('.menu-tab-btn[data-tab="settings"]').click();
+  await page.selectOption('#language-select', 'en');
+  await expect(page.locator('#menu-btn')).toHaveAttribute('aria-label', 'Open menu');
+
+  // Die Wörterbücher laden seit dem Lazy-Umbau nicht mehr im Einstiegs-Chunk.
+  // Bis die Übersetzung steht, hält `html.i18n-pending` die Seite unsichtbar.
+  // Jeder Frame, in dem der Body sichtbar ist, notiert den Abschnittstitel.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __visibleTitles: string[] }).__visibleTitles = seen;
+    const sample = (): void => {
+      const title = document.querySelector('#view-play .section-title');
+      if (document.body && title && getComputedStyle(document.body).visibility !== 'hidden') {
+        seen.push(title.textContent?.trim() ?? '');
+      }
+      if (!document.body?.classList.contains('app-ready')) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  // Lokal ist der Chunk sonst vor dem ersten Frame da, und der Test sähe nie,
+  // was eine langsame Verbindung zeigt.
+  await page.route(/\/assets\/i18n-[^/]*\.js$/, async route => {
+    await new Promise(r => setTimeout(r, 800));
+    await route.continue();
+  });
+
+  await page.reload();
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'), {
+    timeout: 20000,
+  });
+  await expect(page.locator('html')).not.toHaveClass(/i18n-pending/);
+  const seen = await page.evaluate(
+    () => (window as unknown as { __visibleTitles: string[] }).__visibleTitles
+  );
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen).not.toContain('Neues Spiel');
+});

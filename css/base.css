@@ -139,6 +139,12 @@
   }
 }
 
+/* Gespeicherte Sprache ist nicht Deutsch: bis die Übersetzung steht, nichts
+   zeigen statt kurz die deutsche Schale (js/main.ts). */
+html.i18n-pending body {
+  visibility: hidden;
+}
+
 /* --- Body --- */
 body {
   font-family: var(--font-main);

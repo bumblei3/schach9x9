@@ -9,6 +9,41 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-11 — Wörterbücher nach dem ersten Paint, Lighthouse komprimiert
+
+**Anlass:** Die Lighthouse-Warnungen aus `STATUS.md`: FCP 1,97 s (Warnwert
+1,8 s), Gesamtgewicht 708 KiB (Warnwert 500 KiB). `main.js` hatte 132 KiB,
+fast alles die beiden Wörterbücher aus `js/i18n.ts`, weil `main.ts`
+`initI18n()` statisch importierte.
+
+**Umsetzung:** `js/i18nLocale.ts` liest die gespeicherte Sprache ohne
+Wörterbücher. Bei `de` lädt `main.ts` `i18n.ts` erst nach dem ersten Paint,
+wie die übrigen Chunks: Das Markup ist deutsch, vorher gibt es nichts zu
+tun. Bei einer anderen Sprache lädt es sofort, und `html.i18n-pending` hält
+den Body unsichtbar, bis übersetzt ist. App und AchievementUI starten erst,
+wenn die Sprache gesetzt ist. `main.js`: 132 → 6 KiB.
+
+**Was dabei auffiel:** Der erste Lauf maß FCP 2,12 → 1,50 s, aber LCP
+2,64 → 5,29 s. `applyI18n` schrieb auch unter `de` jeden Text zurück. Das
+ersetzte die Textknoten, und weil das jetzt nach dem ersten Paint geschah,
+zählte Lighthouse sie als neues LCP-Element. Seitdem schreibt `applyI18n`
+nur, wenn sich Text oder Attribut ändert: 0,99 / FCP 1,50 s / LCP 2,10 s.
+
+**Gesamtgewicht:** Die CI lieferte `dist/` mit `http-server` ohne
+Kompression aus, GitHub Pages komprimiert. Die 713 KiB waren unkomprimierte
+Bytes; ein Browser lädt von der Live-Seite rund 200 KiB (`main.js` dort
+43 KB statt 132 KB, mit `curl --compressed` gemessen). Der Lighthouse-Job
+komprimiert den Build jetzt vor (`gzip -k`) und serviert mit `-g`.
+Komprimiert, je 5 Läufe: `main` 1,00 / FCP 1,07 s / LCP 1,52 s / 203 KiB,
+nach dem Umbau 1,00 / 0,92 s / 1,35 s / 201 KiB.
+
+**Verifikation:** `tests/i18nLocale.test.ts`, `tests/i18n.noRewrite.test.ts`
+(schlägt fehl, wenn das Zurückschreiben wiederkommt) und in
+`e2e/i18n.spec.ts` ein Reload unter Englisch mit um 800 ms gebremstem
+Wörterbuch-Chunk, der in jedem sichtbaren Frame den Titel notiert. Ohne die
+`i18n-pending`-Regel sah er 20 Frames „Neues Spiel“ und schlug fehl. vitest
+3759/3759, Playwright 186/186 (zweimal hintereinander).
+
 ## 2026-12-10 — Rückmeldung nach jeder Partie (PR #366)
 
 **Anlass:** Der Playtest (#225) hat keine Daten. Der einzige Rückkanal im Spiel

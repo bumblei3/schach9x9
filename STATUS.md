@@ -11,14 +11,14 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Gesundheit
 
-| Gate             | Ergebnis                                                                                                                                                                  | Gemessen                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Unit-Tests       | `vitest`: 307 Dateien, **3744/3744**                                                                                                                                      | lokal, 2026-12-10 (PR „Lazy-Chunks nach dem ersten Paint“) |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                      | lokal, 2026-12-10                                          |
-| E2E              | Playwright **184/184**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                   | lokal, 2026-12-10                                          |
-| Performance      | Lighthouse 12.6.1 (wie CI): **0,96**, FCP 1,97 s, LCP 2,50 s — Budget 0,90 (vorher 0,75 / 3,26 s / 4,92 s). Im Browser: erstes Zeichnen ~0,2 s, App bedienbar unverändert | lokal, je 5 Läufe, 2026-12-10                              |
-| CI               | `main` `8d3ce77` (#366, Rückmeldung nach jeder Partie) grün (CI/CD inklusive E2E, CodeQL)                                                                                 | Run 48541637383, 2026-12-10                                |
-| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                              | 2026-12-08                                                 |
+| Gate             | Ergebnis                                                                                                                                                                    | Gemessen                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Unit-Tests       | `vitest`: 310 Dateien, **3759/3759**                                                                                                                                        | lokal, 2026-12-11 (PR „Wörterbücher nach dem ersten Paint“) |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-11                                           |
+| E2E              | Playwright **186/186**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-11                                           |
+| Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11                               |
+| CI               | `main` `8d3ce77` (#366, Rückmeldung nach jeder Partie) grün (CI/CD inklusive E2E, CodeQL)                                                                                   | Run 48541637383, 2026-12-10                                 |
+| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                                                  |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
 Ein Einzellauf ist keine Aussage. `tools/lighthouse-local.mjs` misst seit
@@ -66,15 +66,19 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md) hat noch
   **keine Daten**. Seit #366 bewerten Tester jede Partie im Spielende-Fenster
   und schicken die kopierten Rückmeldungen ohne Konto. Ohne sie ist jede Produktentscheidung Spekulation.
-- **Lighthouse-Restwarnungen:** FCP 1,97 s über dem Warnwert 1,8 s
-  (`main.js` 128 KiB, davon ein großer Teil das Wörterbuch in `js/i18n.ts`),
-  Gesamtgewicht 708 KiB über 500 KiB, ungenutztes JS (App 134 von 174 KiB,
-  OverlayManager 79 von 199 KiB). Warnungen, keine Fehler.
+- **Ungenutztes JavaScript:** App nutzt beim Start 40 von 176 KiB,
+  OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
+  Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
+  schneiden.
 - **Geparkt:** NNUE, Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-11: Wörterbücher (`js/i18n.ts`) aus dem Einstiegs-Chunk: `main.js`
+  132 → 6 KiB. Die CI misst Lighthouse jetzt komprimiert wie GitHub Pages
+  (vorher 713 KiB unkomprimiert statt ~200 KiB). Alle Lighthouse-Warnwerte
+  eingehalten.
 - 2026-12-10: Rückmeldung nach jeder Partie (Sterne und Text, lokal,
   kopierbar) für den Playtest (#366).
 - 2026-12-10: v2.2.2 getaggt.
