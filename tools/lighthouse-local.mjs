@@ -17,8 +17,12 @@
  * und meldete für denselben Build 1,00, wo die CI 0,75 misst. Eine andere
  * Version nur bewusst: LIGHTHOUSE_VERSION=13.8.0 node tools/lighthouse-local.mjs
  *
- * Voraussetzung: ein laufender Server (z. B. `npx http-server dist -p 5050 -s`)
- * und ein Chrome; das Skript nutzt CHROME_PATH, falls gesetzt.
+ * Voraussetzung: ein laufender Server und ein Chrome; das Skript nutzt
+ * CHROME_PATH, falls gesetzt. Wie in der CI und auf GitHub Pages komprimiert
+ * (seit 2026-12-11; vorher maß die CI unkomprimierte Bytes):
+ *   find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' \
+ *     -o -name '*.json' -o -name '*.svg' \) -exec gzip -kf -9 {} \;
+ *   npx http-server dist -p 5050 -s -g
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';

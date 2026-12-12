@@ -423,8 +423,16 @@ jobs:
           name: production-build
           path: dist/
 
+      # GitHub Pages liefert gzip aus, http-server ohne -g nicht. Ohne diesen
+      # Schritt maß `total-byte-weight` unkomprimierte Bytes (713 KiB statt
+      # ~200 KiB, die ein Browser von der Live-Seite lädt) und FCP/LCP rechneten
+      # mit der dreifachen Übertragung. Die .gz-Kopien bleiben in diesem Job;
+      # das Pages-Artifact kommt aus dem Build-Job.
+      - name: Pre-compress like GitHub Pages
+        run: find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.json' -o -name '*.svg' \) -exec gzip -k -9 {} \;
+
       - name: Serve built site (background)
-        run: nohup npx http-server dist -p 5050 -s > /tmp/http-server.log 2>&1 & disown
+        run: nohup npx http-server dist -p 5050 -s -g > /tmp/http-server.log 2>&1 & disown
 
       - name: Wait for server
         run: |

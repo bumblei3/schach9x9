@@ -4,13 +4,9 @@
  */
 
 import { registerServiceWorker } from './serviceWorkerRegistration.js';
-import { initI18n } from './i18n.js';
+import { readSavedLocale } from './i18nLocale.js';
 import { applyPlayerProfile } from './playerProfile.js';
 import { afterFirstPaint } from './utils/afterFirstPaint.js';
-
-// So früh wie möglich, damit die statische UI-Schale in der gespeicherten
-// Sprache rendert. Module-Scripte sind deferred, das Markup ist also da.
-initI18n();
 
 // Spielername aus einem base3-Link (?spieler=…) übernehmen und in der
 // Kopfzeile zeigen. Die statische Schale (#player-name) ist da.
@@ -23,12 +19,6 @@ applyPlayerProfile();
 // tools/lighthouse-local.mjs). Seit 2026-12-10 erst nach dem ersten Paint
 // (siehe startLazyChunks unten).
 
-// Der Erfolge-Button soll schon im ersten Menü sein. Das Modul wird sonst
-// erst in `App.init()` geladen (also beim ersten Partiestart) und der Button
-// käme einem neuen Nutzer zu spät. Der Import ist idempotent
-// (`addAchievementsButton` prüft die ID), der späte Aufruf in App.init bleibt
-// als Absicherung.
-
 // Alle nachgeladenen Chunks (views.css, AchievementUI, App + OverlayManager,
 // zusammen ≈ 390 KiB) starten erst nach dem ersten Paint. Vorher teilten sie
 // sich auf langsamen Verbindungen die Bandbreite mit CSS und Schrift, und die
@@ -36,14 +26,36 @@ applyPlayerProfile();
 // 4,9 s). Das Menü ist statisches Markup und braucht sie für den ersten Paint
 // nicht.
 const startLazyChunks = afterFirstPaint();
-void startLazyChunks.then(() => import('../css/views.css'));
-void startLazyChunks.then(() =>
+
+// Die Wörterbücher (`i18n.ts`, rund 120 KiB) liegen nicht im Einstiegs-Chunk.
+// Das Markup ist deutsch: Für `de` lädt das Modul erst nach dem ersten Paint,
+// wie die übrigen Chunks. Ist eine andere Sprache gespeichert, lädt es sofort,
+// und die Seite bleibt so lange unsichtbar (`html.i18n-pending`, base.css),
+// damit niemand kurz die deutsche Schale sieht. Die App startet in beiden
+// Fällen erst, wenn die Sprache gesetzt ist.
+const savedLocale = readSavedLocale();
+const root = document.documentElement;
+if (savedLocale !== 'de') root.classList.add('i18n-pending');
+const i18nReady = (savedLocale === 'de' ? startLazyChunks : Promise.resolve())
+  .then(() => import('./i18n.js'))
+  .then(({ initI18n }) => initI18n())
+  .catch(e => console.error('[Main] i18n failed:', e))
+  .finally(() => root.classList.remove('i18n-pending'));
+// Der Erfolge-Button soll schon im ersten Menü sein. Das Modul wird sonst
+// erst in `App.init()` geladen (also beim ersten Partiestart) und der Button
+// käme einem neuen Nutzer zu spät. Der Import ist idempotent
+// (`addAchievementsButton` prüft die ID), der späte Aufruf in App.init bleibt
+// als Absicherung.
+// Er trägt übersetzten Text, lädt also erst nach der Sprache.
+void Promise.all([startLazyChunks, i18nReady]).then(() =>
   import('./ui/AchievementUI').catch(e => console.error('[Main] AchievementUI failed:', e))
 );
+void startLazyChunks.then(() => import('../css/views.css'));
 
 const init = async () => {
   try {
     await startLazyChunks;
+    await i18nReady;
     const { App } = await import('./App.js');
     const app = new App();
     (window as unknown as Record<string, unknown>).app = app;
