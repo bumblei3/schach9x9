@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.2.3] – 2026-12-12
+
+Tag „Bereit für den Playtest“. Changes since `v2.2.2`: eine Rückmeldung nach
+jeder Partie und ein kleinerer Einstiegs-Chunk. Die Engine bleibt
+eingefroren; es gibt keine neuen Modi.
+
 ### Hinzugefügt
 
 - **Rückmeldung nach jeder Partie** (#366): Das Spielende-Fenster fragt „Wie
@@ -15,12 +21,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Tempo
 
-- **Wörterbücher nach dem ersten Paint**: Die deutschen und englischen Texte
+- **Wörterbücher nach dem ersten Paint** (#369): Die deutschen und englischen Texte
   (`js/i18n.ts`) liegen nicht mehr im Einstiegs-Chunk, `main.js` schrumpft
   von 132 auf 6 KiB. Bei gespeicherter englischer Sprache laden sie sofort,
   und die Seite bleibt bis zur Übersetzung unsichtbar, damit kein deutsches
   Menü aufblitzt. Gleicher Text wird nicht mehr neu geschrieben.
-- **Lighthouse misst komprimiert**: Die CI liefert den Build wie GitHub Pages
+- **Lighthouse misst komprimiert** (#369): Die CI liefert den Build wie GitHub Pages
   mit gzip aus. Vorher zählte sie unkomprimierte Bytes (713 statt ~200 KiB).
   Lighthouse 12.6.1, je 5 Läufe, komprimiert: FCP 1,07 → 0,92 s, LCP 1,52 →
   1,35 s, Score 1,00.
