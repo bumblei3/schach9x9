@@ -456,7 +456,7 @@ jobs:
       # wuerde LHCI beim Mehrfachlauf optimistisch aggregieren (der beste Lauf
       # zaehlt) — die Config stellt deshalb je Assertion auf "median".
       - name: Lighthouse CI (Performance Budget, Median aus 3 Läufen)
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         continue-on-error: true
         with:
           urls: |
