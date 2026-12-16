@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.3.0] – 2026-12-16
+
+Tag „Bereit für Besuch“. Changes since `v2.2.3`: auf dem Handy richtig
+spielbar, Tipps, die den Zug wirklich bewerten, und ein Fehlerbericht zum
+Kopieren. Die Engine bleibt eingefroren; es gibt keine neuen Modi.
+
 ### Hinzugefügt
 
 - **Figuren-Erklärung beim Antippen:** Wer Erzbischof, Kanzler, Engel oder

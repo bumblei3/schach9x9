@@ -37,11 +37,10 @@ meldete andere Zahlen.
 | v2.2.0     | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                     | getaggt (2026-12-07)              |
 | v2.2.1     | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                     | getaggt (2026-12-07)              |
 | v2.2.2     | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10)              |
-| **v2.2.3** | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | **getaggt (2026-12-12), aktuell** |
+| v2.2.3     | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12)              |
+| **v2.3.0** | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | **getaggt (2026-12-16), aktuell** |
 
-Seit v2.2.3 auf `main` (noch ohne Tag): Figuren neu gezeichnet, Menü und Brett
-für das Handy aufgeräumt, Erfolge in der Navigation, Figuren-Erklärung
-beim Antippen, Handy-Bedienung per Finger repariert, Shop mit echten Figuren, Sprache nach Browser (2026-12-16).
+Seit v2.3.0 auf `main` (noch ohne Tag): nichts.
 
 ## Engine — eingefroren
 
@@ -78,6 +77,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-16: v2.3.0 getaggt.
 - 2026-12-12: v2.2.3 getaggt.
 - 2026-12-11: Wörterbücher (`js/i18n.ts`) aus dem Einstiegs-Chunk: `main.js`
   132 → 6 KiB. Die CI misst Lighthouse jetzt komprimiert wie GitHub Pages
