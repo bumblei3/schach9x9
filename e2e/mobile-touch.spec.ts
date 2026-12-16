@@ -87,3 +87,17 @@ test('Einstellungen stehen nur im Einstellungs-Tab', async ({ page }) => {
   await page.locator('.menu-tab-btn[data-tab="settings"]').tap();
   await expect(page.locator('#difficulty-select')).toBeVisible();
 });
+
+test('„Bester Zug“ verdeckt das offene „Mehr“-Menü nicht', async ({ page }) => {
+  await startMode(page, 'classic');
+  await page.locator('#modal-actions .btn-primary').tap();
+  await cell(page, 7, 4).tap();
+  await cell(page, 5, 4).tap();
+  const feedback = page.locator('.tutor-feedback');
+  await expect(feedback).toBeVisible();
+  await page.locator('#action-more-btn').tap();
+  await expect(page.locator('#action-overflow-menu')).toBeVisible();
+  // Nicht toBeHidden(): Die Meldung verschwindet nach einigen Sekunden ohnehin.
+  const visibility = await feedback.evaluate(el => getComputedStyle(el).visibility);
+  expect(visibility).toBe('hidden');
+});

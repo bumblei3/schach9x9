@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Aufräumen vor dem ersten Beitrag
+
+`withHalo` (`js/assets/pieces/halo.ts`) zeichnet jede Figur einmal breiter und
+einfarbig hinter sich selbst. „Minimalistisch“ (beide Farben, Weiß jetzt weiß
+gefüllt) und das schwarze „Holz“ bekommen so eine helle Kontur, ohne die Formen
+zu ändern. Die Statuspille startet übersetzt („Lädt…“/„Loading…“), und die
+Zugbewertung blendet sich aus, solange das „Mehr“-Menü offen ist.
+
 ## 2026-12-16 — Sprache nach Browser, Link-Vorschau
 
 **Anlass:** Vor dem ersten öffentlichen Beitrag: Die Seite startete immer
