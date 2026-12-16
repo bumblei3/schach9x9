@@ -2,7 +2,7 @@ import { t } from '../i18n.js';
 import { logger } from '../logger.js';
 import { PHASES, BOARD_SIZE, type Game, type Square } from '../gameEngine.js';
 import type { MoveInfo } from './MoveAnalyzer.js';
-import { getTutorDepth, isBlockedCell } from '../config.js';
+import { getTutorDepth, isBlockedCell, PIECE_VALUES } from '../config.js';
 import type { SearchResult, MoveResult } from '../aiEngine.js';
 import {
   showTutorSuggestions as showTutorSuggestionsUI,
@@ -220,21 +220,6 @@ export async function showTutorSuggestions(
       : (game.bestMoves as TutorHint[] | null | undefined);
   await showTutorSuggestionsUI(game, hints);
 }
-
-/**
- * Piece value mapping for cost calculation
- */
-const PIECE_VALUES: Record<string, number> = {
-  q: 9,
-  c: 8,
-  a: 7,
-  r: 5,
-  n: 3,
-  b: 3,
-  p: 1,
-  e: 12,
-  k: 0,
-};
 
 /**
  * Calculates the total cost of a pieces array
@@ -502,7 +487,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'royal_guard_18',
           name: t('setup.royal_guard_18.name'),
           description: t('setup.royal_guard_18.description'),
-          pieces: ['e', 'n', 'p', 'p', 'p'],
+          pieces: ['e', 'p', 'p', 'p', 'p'],
         },
         18
       ),
@@ -598,7 +583,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'legendary_25',
           name: t('setup.legendary_25.name'),
           description: t('setup.legendary_25.description'),
-          pieces: ['e', 'c', 'n', 'p', 'p'],
+          pieces: ['e', 'c', 'n'],
         },
         25
       ),
@@ -614,7 +599,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'dark_tower_30',
           name: t('setup.dark_tower_30.name'),
           description: t('setup.dark_tower_30.description'),
-          pieces: ['e', 'r', 'r', 'c'], // 12+5+5+8 = 30
+          pieces: ['e', 'r', 'r', 'b', 'n'], // 14+5+5+3+3 = 30
         },
         30
       ),
@@ -632,7 +617,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'divine_30',
           name: t('setup.divine_30.name'),
           description: t('setup.divine_30.description'),
-          pieces: ['e', 'e', 'n', 'n'], // 12+12+3+3 = 30
+          pieces: ['e', 'e', 'p', 'p'], // 14+14+1+1 = 30
           isRecommended: true,
         },
         30
@@ -649,7 +634,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'imperator_50',
           name: t('setup.imperator_50.name'),
           description: t('setup.imperator_50.description'),
-          pieces: ['e', 'e', 'c', 'c', 'r', 'r'], // 12+12+8+8+5+5 = 50
+          pieces: ['e', 'e', 'c', 'c', 'b', 'n'], // 14+14+8+8+3+3 = 50
         },
         50
       ),
@@ -658,7 +643,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'queens_wrath_50',
           name: t('setup.queens_wrath_50.name'),
           description: t('setup.queens_wrath_50.description'),
-          pieces: ['q', 'q', 'q', 'q', 'e', 'p', 'p'], // 9*4=36 + 12 + 1 + 1 = 50
+          pieces: ['q', 'q', 'q', 'q', 'e'], // 9*4 + 14 = 50
         },
         50
       ),
@@ -667,7 +652,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
           id: 'ultimate_50',
           name: t('setup.ultimate_50.name'),
           description: t('setup.ultimate_50.description'),
-          pieces: ['e', 'q', 'c', 'a', 'r', 'r', 'n', 'p'], // 12+9+8+7+5+5+3+1 = 50
+          pieces: ['e', 'q', 'c', 'a', 'r', 'r', 'p', 'p'], // 14+9+8+7+5+5+1+1 = 50
           isRecommended: true,
         },
         50
@@ -860,11 +845,7 @@ export function placePiece(game: Game, r: number, c: number, type: string, isWhi
     hasMoved: false,
   };
 
-  const getVal = (type: string) => {
-    const map: Record<string, number> = { q: 9, c: 8, a: 7, r: 5, n: 3, b: 3, p: 1, e: 12, k: 0 };
-    return map[type] || 0;
-  };
-  game.points -= getVal(type);
+  game.points -= PIECE_VALUES[type] || 0;
 }
 
 /**

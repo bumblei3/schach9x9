@@ -15,6 +15,7 @@ vi.mock('../js/config.js', () => ({
     SETUP_BLACK_PIECES: 'setup_black_pieces',
     ANALYSIS: 'analysis',
   },
+  PIECE_VALUES: { p: 1, n: 3, b: 3, r: 5, q: 9 },
 }));
 
 vi.mock('../js/utils.js', () => ({

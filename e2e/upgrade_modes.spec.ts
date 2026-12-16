@@ -110,7 +110,7 @@ test.describe('Upgrade Modes @upgrade', () => {
     await expect(page.locator('#board .cell').first()).toBeVisible();
 
     // 2. Perform Upgrade Pawn(6,5) -> Nightrider('j')
-    // Initial points: 15. Pawn(1) -> Nightrider(6). Cost: 5. Remaining: 10.
+    // Initial points: 15. Pawn(1) -> Nightrider(4). Cost: 3. Remaining: 12.
     await page.evaluate(() => {
       const { app } = window as any;
       if (app && app.gameController && app.gameController.shopManager) {
@@ -119,7 +119,7 @@ test.describe('Upgrade Modes @upgrade', () => {
     });
 
     // 3. Verify points decreased
-    await expect(page.locator('#points-display')).toHaveText('10');
+    await expect(page.locator('#points-display')).toHaveText('12');
 
     // 4. Verify the piece was upgraded (data-piece attribute or piece visual change)
     const upgradedCell = page.locator('.cell[data-r="6"][data-c="5"] .piece-svg');

@@ -719,7 +719,7 @@ describe('MoveController', () => {
     it('should return correct value for Angel piece', () => {
       const angel = { type: 'e', color: 'white' } as any;
 
-      expect(moveController.getMaterialValue(angel)).toBe(12);
+      expect(moveController.getMaterialValue(angel)).toBe(14);
     });
   });
 

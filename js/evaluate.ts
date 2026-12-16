@@ -105,6 +105,7 @@ export const EVAL_VALUES: Record<number, number> = {
   [PIECE_ARCHBISHOP]: 650,
   [PIECE_CHANCELLOR]: 850,
   [PIECE_ANGEL]: 1220,
+  [PIECE_NIGHTRIDER]: 600,
 };
 
 // =====================================================================

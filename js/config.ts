@@ -166,11 +166,11 @@ export const PIECE_VALUES: Record<string, number> = {
   n: 3,
   b: 3,
   r: 5,
-  j: 6, // Nightrider (Sliding Knight)
+  j: 4, // Nightrider (Sliding Knight), gemessen 4,1
   a: 7, // Archbishop (Bishop + Knight)
   c: 8, // Chancellor (Rook + Knight) - Fixed from 9 to 8
   q: 9,
-  e: 12, // Angel (Queen + Knight)
+  e: 14, // Angel (Queen + Knight), gemessen 14,1
   k: 0, // King has no value for material count
 };
 
@@ -210,8 +210,8 @@ export const SHOP_PIECES: Record<string, ShopPieceConfig> = {
   ARCHBISHOP: { points: 7, symbol: 'a', name: 'Erzbischof' },
   QUEEN: { points: 9, symbol: 'q', name: 'Dame' },
   CHANCELLOR: { points: 8, symbol: 'c', name: 'Kanzler' },
-  ANGEL: { points: 12, symbol: 'e', name: 'Engel' },
-  NIGHTRIDER: { points: 6, symbol: 'j', name: 'Nachtreiter' },
+  ANGEL: { points: 14, symbol: 'e', name: 'Engel' },
+  NIGHTRIDER: { points: 4, symbol: 'j', name: 'Nachtreiter' },
 };
 
 /**

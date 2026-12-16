@@ -81,7 +81,7 @@ describe('Shop System', () => {
 
       gameController.placeShopPiece(6, 0);
 
-      expect(game.points).toBe(3); // 15 - 12 = 3
+      expect(game.points).toBe(1); // 15 - 14 = 1
       expect(game.board[6][0]).toEqual({ type: 'e', color: 'white', hasMoved: false });
     });
 

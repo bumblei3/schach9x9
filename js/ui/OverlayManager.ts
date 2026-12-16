@@ -105,7 +105,7 @@ export function showPromotionUI(
   // Figurenname ueber die zentrale piece.*-Map, nicht lokal hart kodiert.
   const allOptions = [
     { type: 'q', key: 'piece.q' as const, cost: 9 },
-    { type: 'e', key: 'piece.e' as const, cost: 12 },
+    { type: 'e', key: 'piece.e' as const, cost: 14 },
     { type: 'c', key: 'piece.c' as const, cost: 8 },
     { type: 'a', key: 'piece.a' as const, cost: 7 },
     { type: 'r', key: 'piece.r' as const, cost: 5 },

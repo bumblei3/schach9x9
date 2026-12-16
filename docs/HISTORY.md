@@ -9,6 +9,22 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Figurenpreise gemessen
+
+Selbstspiel mit zufälligen Armeen im 3×3-Feld (Tiefe 4, Farben getauscht, 3386
+Partien, Budget 25 gegen 25 und 25 gegen 17 bis 24), danach logistische
+Regression auf die Figurenzahlen. Werte in Punkten: Bauer 0,4 · Springer 2,3 ·
+Läufer 3,1 · Turm 4,4 · Nachtreiter 4,1 · Erzbischof 6,5 · Kanzler 8,0 ·
+Dame 8,4 · Engel 14,1. Weiß ist rund 1,6 Punkte im Vorteil (57 %).
+
+Geändert: Engel 12 → 14, Nachtreiter 6 → 4. Die kleineren Abweichungen bleiben,
+sie hängen zu stark an der geringen Suchtiefe.
+
+Beim Messen aufgefallen: `EVAL_VALUES` in `evaluate.ts` und `search.ts` hatte
+keinen Eintrag für den Nachtreiter. Mit 600 holt die Engine 54,8 % ± 2,8 gegen
+die alte Fassung (Armeen mit Nachtreiter). 430 statt 600 macht keinen messbaren
+Unterschied (49,3 % ± 1,5). Partien ohne Nachtreiter sind nicht betroffen.
+
 ## 2026-12-16 — Wiederholen und Umwandlung
 
 `undoMove()` nimmt gegen die KI Zug und Antwort zurück, `redoMove()` brachte nur
