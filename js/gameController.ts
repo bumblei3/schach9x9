@@ -5,6 +5,7 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
+import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
 import { storageManager } from './storage.js';
@@ -134,6 +135,7 @@ export class GameController {
     mode: GameMode | 'puzzle' = 'setup',
     menuOpenedAt?: string
   ): void {
+    logGameStart(mode);
     // Hide the menu unless the player reopened it while App.init was awaiting
     // its dynamic imports. A stamp from before those awaits keeps that click.
     const mainMenu = document.getElementById('main-menu');

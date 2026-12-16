@@ -890,8 +890,8 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
           <div class="modal-content issue-report-content">
             <h2 id="issue-report-title" data-i18n="report.title">Fehler melden</h2>
             <p class="issue-report-hint" data-i18n="feedback.hintModal">
-              Der Bericht enthält Modus, Stellung, Browser und die letzten Konsolenmeldungen, aber keinen
-              Namen. Er wird nicht automatisch verschickt: Du kopierst ihn oder öffnest ihn auf GitHub.
+              Der Bericht enthält Modus, Stellung, Browser, die letzten Konsolenmeldungen und Aktionen
+              (Klicks, Tasten, Züge), aber keinen Namen. Er wird nicht automatisch verschickt: Du kopierst ihn oder öffnest ihn auf GitHub.
               Dort ist er nach dem Absenden öffentlich.
             </p>
             <label class="issue-report-label" for="issue-report-kind" data-i18n="report.kindLabel">Art</label>

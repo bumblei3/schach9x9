@@ -1,3 +1,4 @@
+import { logAction } from './utils/actionLog.js';
 import { debounce } from './utils.js';
 import { soundManager } from './sounds.js';
 import {
@@ -107,9 +108,15 @@ export class TutorController implements TutorControllerLike {
     // overlay does not run a second full search before it can open.
     if (!this.game.bestMoves || this.game.bestMoves.length === 0) {
       const movesBefore = this.game.moveHistory?.length;
+      const startedAt = Date.now();
       const hints = (await this.getTutorHints()) as Game['bestMoves'];
+      const outdated = this.game.moveHistory?.length !== movesBefore;
+      logAction(
+        'hint',
+        `${hints?.length ?? 0}, ${Date.now() - startedAt} ms${outdated ? ' (outdated)' : ''}`
+      );
       // Inzwischen gezogen: Der Tipp gilt für eine alte Stellung.
-      if (this.game.moveHistory?.length !== movesBefore) return;
+      if (outdated) return;
       this.game.bestMoves = hints;
     }
     await this.showTutorSuggestions((this.game.bestMoves ?? []) as TutorHint[]);
