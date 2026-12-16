@@ -30,6 +30,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
   deren Antworten sich verdrängten. Wer inzwischen gezogen hat, bekommt keinen
   Tipp mehr für die alte Stellung.
 - **Tasten B, T und O** schalteten ihre Anzeige ein und sofort wieder aus.
+- **Startdialog am PC, Tablet und Handy quer:** „Sofort spielen“ war
+  zusammengequetscht und abgeschnitten. Drei Knöpfe stehen jetzt untereinander.
 - **Designs „Minimalistisch“ und „Holz“:** Figuren haben eine helle Kontur und
   sind auch auf dunklen Feldern gut zu sehen.
 - **„Bester Zug“** verdeckt auf dem Handy nicht mehr das offene „Mehr“-Menü.
