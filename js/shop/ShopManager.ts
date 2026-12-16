@@ -204,7 +204,7 @@ export class ShopManager {
     content += '</div>';
 
     UI.showModal(modalTitle, content, [
-      { text: 'Abbrechen', class: 'btn-secondary', callback: () => {} },
+      { text: t('cancel'), class: 'btn-secondary', callback: () => {} },
     ]);
     // Wire up upgrade buttons (CSP-compliant: no inline onclick handlers).
     document.querySelectorAll('.upgrade-btn').forEach(btn => {

@@ -85,7 +85,11 @@ export function applyPlayerProfile(): string | null {
   const { name, fromUrl } = resolvePlayerName(window.location.search);
   if (name) {
     const el = document.getElementById('player-name');
-    if (el) el.textContent = name;
+    if (el) {
+      el.textContent = name;
+      // Sonst überschreibt die Übersetzung den Namen mit „Du“.
+      el.removeAttribute('data-i18n');
+    }
   }
   if (fromUrl) {
     try {

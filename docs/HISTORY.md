@@ -9,6 +9,21 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Sprache nach Browser, Link-Vorschau
+
+**Anlass:** Vor dem ersten öffentlichen Beitrag: Die Seite startete immer
+deutsch, und geteilte Links hatten keine Vorschau.
+
+**Lösung:** `readInitialLocale` nimmt die gespeicherte Wahl, sonst
+`navigator.language` (`de*` → Deutsch, alles andere Englisch). Englisch lädt
+die Wörterbücher vor dem ersten Paint (`html.i18n-pending`). Open-Graph-Angaben
+stehen statisch und englisch in `index.html`, weil Vorschaudienste kein
+JavaScript ausführen; `public/og-image.png` ist 1200×630.
+
+**Tests:** Vitest und Playwright laufen fest mit `de-DE`, `e2e/locale.spec.ts`
+prüft Englisch und Französisch. Die Lighthouse-Messung der CI sieht seitdem
+die englische Fassung.
+
 ## 2026-12-16 — Shop mit echten Figuren
 
 **Anlass:** Im Shop war der Erzbischof eine Burg, der Kanzler eine Waage, der

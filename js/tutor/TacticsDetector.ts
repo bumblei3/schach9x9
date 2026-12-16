@@ -124,7 +124,7 @@ export function detectTacticalPatterns(
     const valuableThreatened = threatened.filter((t: { type: string }) => t.type !== 'p');
 
     if (valuableThreatened.length >= 2) {
-      const pieces = valuableThreatened.map((t: { name: string }) => t.name).join(' und ');
+      const pieces = valuableThreatened.map((t: { name: string }) => t.name).join(t('list.and'));
       patterns.push({
         type: 'fork',
         severity: 'high',
@@ -1085,7 +1085,7 @@ export function detectFairyPatterns(
       const threatened = getThreatenedPieces(game, analyzer, to, piece.color);
       const valuable = threatened.filter((t: { type: string }) => t.type !== 'p');
       if (valuable.length >= 2) {
-        const names = valuable.map((t: { name: string }) => t.name).join(' und ');
+        const names = valuable.map((t: { name: string }) => t.name).join(t('list.and'));
         patterns.push({
           type: pieceType === 'a' ? 'archbishop_fork' : 'nightrider_fork',
           pieceType,
@@ -1146,7 +1146,7 @@ export function detectFairyPatterns(
       const threatened = getThreatenedPieces(game, analyzer, to, piece.color);
       const valuable = threatened.filter((t: { type: string }) => t.type !== 'p');
       if (valuable.length >= 2) {
-        const names = valuable.map((t: { name: string }) => t.name).join(' und ');
+        const names = valuable.map((t: { name: string }) => t.name).join(t('list.and'));
         patterns.push({
           type: 'chancellor_fork',
           pieceType,
@@ -1162,7 +1162,7 @@ export function detectFairyPatterns(
       const threatened = getThreatenedPieces(game, analyzer, to, piece.color);
       const valuable = threatened.filter((t: { type: string }) => t.type !== 'p');
       if (valuable.length >= 2) {
-        const names = valuable.map((t: { name: string }) => t.name).join(' und ');
+        const names = valuable.map((t: { name: string }) => t.name).join(t('list.and'));
         patterns.push({
           type: 'angel_fork',
           pieceType,

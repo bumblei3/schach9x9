@@ -1,6 +1,12 @@
 import { TextDecoder, TextEncoder } from 'util';
 import { vi } from 'vitest';
 
+// jsdom meldet en-US; die Tests erwarten die deutsche Oberfläche.
+Object.defineProperty(window.navigator, 'language', {
+  get: () => 'de-DE',
+  configurable: true,
+});
+
 global.TextDecoder = TextDecoder;
 global.TextEncoder = TextEncoder;
 
