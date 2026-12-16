@@ -11,8 +11,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Nachtreiter antippt (auch beim Gegner), liest unter dem Brett, wie die Figur
   zieht. Deutsch und Englisch, auch für Screenreader.
 
+### Geändert
+
+- **Shop:** Zeigt die Figuren so, wie sie auf dem Brett aussehen (im gewählten
+  Skin), mit Namen. Bei Erzbischof, Kanzler, Engel und Nachtreiter steht nach
+  der Auswahl die Zugweise.
+
 ### Behoben
 
+- **Shop verdeckt das Brett nicht mehr:** Auf Laptop, Tablet und im
+  Handy-Querformat lag er über den rechten Spalten.
 - **Antippen auf dem Handy:** Figur antippen, Ziel antippen funktioniert. Bisher
   ging mit dem Finger nur Ziehen, ein Tipp galt als ungültiger Zug.
 - **Shop und „Mehr“-Menü auf dem Handy:** Eine Abdunklung lag über allem und

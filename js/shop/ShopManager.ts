@@ -7,6 +7,7 @@ import { logger } from '../logger.js';
 import { soundManager } from '../sounds.js';
 import { t } from '../i18n.js';
 import * as UI from '../ui.js';
+import { moveHint } from '../ui/PieceHint.js';
 
 /**
  * Manages the shop logic during the setup phase.
@@ -47,7 +48,11 @@ export class ShopManager {
       // Get SVG for display
       const svg = PIECE_SVGS['white'][pieceType];
 
-      displayEl.innerHTML = `${t('shop.selected')} <div style="display:inline-block;width:30px;height:30px;vertical-align:middle;">${svg}</div> ${pieceInfo ? t(`piece.${pieceType}` as Parameters<typeof t>[0]) : pieceType} (${cost})`;
+      const name = pieceInfo ? t(`piece.${pieceType}` as Parameters<typeof t>[0]) : pieceType;
+      // Die 9×9-Figuren kennt kaum jemand: Zugweise statt nur Name.
+      const label = moveHint(pieceType) || `${t('shop.selected')} ${name}`;
+
+      displayEl.innerHTML = `<span class="shop-status-icon">${svg}</span> ${label} (${cost})`;
     }
   }
 

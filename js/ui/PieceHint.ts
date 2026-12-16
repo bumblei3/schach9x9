@@ -16,12 +16,16 @@ const MOVE_HINTS: Record<string, () => string> = {
   j: () => t('pieceHint.j'),
 };
 
+/** Zugweise einer 9×9-Figur, leer bei den sechs Schachfiguren. */
+export function moveHint(type: string | null | undefined): string {
+  return (type && MOVE_HINTS[type]?.()) || '';
+}
+
 /** Text zur ausgewählten Figur, leer ohne Auswahl oder bei bekannten Figuren. */
 export function getPieceHint(game: GameLike): string {
   if (game.phase !== PHASES.PLAY || !game.selectedSquare) return '';
   const { r, c } = game.selectedSquare;
-  const type = game.board?.[r]?.[c]?.type;
-  return (type && MOVE_HINTS[type]?.()) || '';
+  return moveHint(game.board?.[r]?.[c]?.type);
 }
 
 export function updatePieceHint(game: GameLike): void {
