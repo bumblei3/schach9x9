@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Wiederholen und Umwandlung
+
+`undoMove()` nimmt gegen die KI Zug und Antwort zurück, `redoMove()` brachte nur
+den Zug zurück; danach rechnete die KI neu. Jetzt spielt es die gespeicherte
+Antwort mit (`game.replayingReply` hält die KI so lange an) und übernimmt die
+damals gewählte Umwandlungsfigur. Im Modus `standard8x8` bietet der Dialog nur
+noch Dame, Turm, Läufer und Springer an; die KI wandelte schon immer nur so um.
+
 ## 2026-12-16 — Partie-Ansicht: freies Brett
 
 **Gemessen** (Menü offen, 9×9): 1280×720 verdeckte 18 Felder und 358 px des Menüs

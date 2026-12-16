@@ -171,6 +171,72 @@ describe('MoveController.redoMove', () => {
   });
 });
 
+describe('MoveController.redoMove gegen die KI', () => {
+  const white = { from: { r: 7, c: 4 }, to: { r: 5, c: 4 }, piece: { type: 'p', color: 'white' } };
+  const black = {
+    from: { r: 1, c: 4 },
+    to: { r: 3, c: 4 },
+    piece: { type: 'p', color: 'black' },
+    promotion: 'q',
+  };
+
+  function setup(over: Partial<AnyGame> = {}) {
+    const game = makeGame({ isAI: true, ...over });
+    const mc = new MoveController(game as any);
+    vi.spyOn(mc, 'updateUndoRedoButtons').mockImplementation(() => {});
+    const flags: boolean[] = [];
+    const execute = vi.spyOn(mc, 'executeMove').mockImplementation(async () => {
+      flags.push(game.replayingReply);
+      game.turn = game.turn === 'white' ? 'black' : 'white';
+    });
+    return { game, mc, execute, flags };
+  }
+
+  test('spielt eigenen Zug und alte Antwort, ohne dass die KI neu rechnet', async () => {
+    const { game, mc, execute, flags } = setup();
+    mc.redoStack = [black, white] as any;
+    await mc.redoMove();
+    expect(execute.mock.calls).toEqual([
+      [white.from, white.to, true, undefined],
+      [black.from, black.to, true, 'q'],
+    ]);
+    expect(flags).toEqual([true, true]);
+    expect(game.replayingReply).toBe(false);
+    expect(mc.redoStack).toEqual([]);
+  });
+
+  test('ohne gespeicherte Antwort darf die KI ziehen', async () => {
+    const { mc, execute, flags } = setup();
+    mc.redoStack = [white] as any;
+    await mc.redoMove();
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(flags).toEqual([false]);
+  });
+
+  test('zu zweit am Gerät bleibt es ein Halbzug', async () => {
+    const { mc, execute } = setup({ isAI: false });
+    mc.redoStack = [black, white] as any;
+    await mc.redoMove();
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(mc.redoStack).toEqual([black]);
+  });
+
+  test('ein Doppelklick bringt die Reihenfolge nicht durcheinander', async () => {
+    const { mc, execute } = setup();
+    mc.redoStack = [black, white] as any;
+    await Promise.all([mc.redoMove(), mc.redoMove()]);
+    expect(execute.mock.calls.map(call => call[0])).toEqual([white.from, black.from]);
+  });
+
+  test('nach einem Fehler ist die Sperre wieder offen', async () => {
+    const { game, mc, execute } = setup();
+    execute.mockRejectedValueOnce(new Error('bumm'));
+    mc.redoStack = [black, white] as any;
+    await expect(mc.redoMove()).rejects.toThrow('bumm');
+    expect(game.replayingReply).toBe(false);
+  });
+});
+
 describe('MoveController.updateUndoRedoButtons', () => {
   test('disables undo/redo buttons when there is no history / empty redo stack', () => {
     const game = makeGame({ phase: 'PLAY', moveHistory: [], redoStack: [] });

@@ -632,7 +632,13 @@ export function finishMove(game: Game, lastTo?: Square): void {
     })
   );
 
-  if (game.isAI && game.turn === 'black' && game.phase === PHASES.PLAY) {
+  // Beim Wiederholen folgt die alte Antwort der KI, sie rechnet dann nicht neu.
+  if (
+    game.isAI &&
+    game.turn === 'black' &&
+    game.phase === PHASES.PLAY &&
+    !game.replayingReply
+  ) {
     afterDom(() => {
       // Use prototype method directly to bypass any own property override
       const proto = Object.getPrototypeOf(game);

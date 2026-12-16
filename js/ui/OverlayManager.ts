@@ -103,7 +103,7 @@ export function showPromotionUI(
 
   // Sort by value descending, mark top 2 as recommended
   // Figurenname ueber die zentrale piece.*-Map, nicht lokal hart kodiert.
-  const options = [
+  const allOptions = [
     { type: 'q', key: 'piece.q' as const, cost: 9 },
     { type: 'e', key: 'piece.e' as const, cost: 12 },
     { type: 'c', key: 'piece.c' as const, cost: 8 },
@@ -112,6 +112,11 @@ export function showPromotionUI(
     { type: 'b', key: 'piece.b' as const, cost: 3 },
     { type: 'n', key: 'piece.n' as const, cost: 3 },
   ].sort((a, b) => b.cost - a.cost);
+  // Normales Schach kennt keine Feenfiguren. Im 8×8 mit Upgrades bleiben sie.
+  const options =
+    game.mode === 'standard8x8'
+      ? allOptions.filter(opt => ['q', 'r', 'b', 'n'].includes(opt.type))
+      : allOptions;
 
   const recommended = new Set([options[0].type, options[1].type]);
 

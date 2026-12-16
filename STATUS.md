@@ -13,9 +13,9 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                                                    |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Unit-Tests       | `vitest`: 315 Dateien, **3812/3812**                                                                                                                                        | lokal, 2026-12-16 (PR „Handy-Bedienung“)                  |
+| Unit-Tests       | `vitest`: 315 Dateien, **3818/3818**                                                                                                                                        | lokal, 2026-12-16 (PR „Handy-Bedienung“)                  |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-16                                           |
-| E2E              | Playwright **240/240**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-16                                           |
+| E2E              | Playwright **241/241**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-16                                           |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11                               |
 | CI               | `main` `8e5517b` (v2.2.3) grün (CI/CD inklusive E2E, CodeQL)                                                                                                                | Run 49342632661, 2026-12-14                                 |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                                                  |
@@ -40,7 +40,7 @@ meldete andere Zahlen.
 | v2.2.3     | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12)              |
 | **v2.3.0** | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | **getaggt (2026-12-16), aktuell** |
 
-Seit v2.3.0 auf `main` (noch ohne Tag): Partie-Ansicht mit freiem Brett, „Mehr“ in Gruppen.
+Seit v2.3.0 auf `main` (noch ohne Tag): Partie-Ansicht mit freiem Brett, „Mehr“ in Gruppen, vollständiges Wiederholen, reguläre Umwandlung im 8×8.
 
 ## Engine — eingefroren
 
