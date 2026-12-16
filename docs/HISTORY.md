@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Tastatur ab der zweiten Partie
+
+`App.init()` läuft bei jedem Partiestart und legte jedes Mal einen weiteren
+`KeyboardManager` an, ohne den alten zu entfernen. Ab der zweiten Partie wirkte
+jede Taste mehrfach. Jetzt ruft `init()` vorher `dispose()` auf. Die Module lädt
+es parallel; vorher blieben Tasten beim ersten Start ein bis zwei Sekunden ohne
+Wirkung.
+
 ## 2026-12-16 — Deploy wartet auf das Paket
 
 Drei Veröffentlichungen scheiterten mit `No artifacts named "github-pages"`,

@@ -36,6 +36,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Tipp mehr für die alte Stellung.
 - **Auf GitHub öffnen:** Meldete „Popup blockiert“, obwohl der Tab aufging.
 - **Meldedialog im Handy-Querformat:** Die Knöpfe lagen außerhalb des Bildschirms.
+- **Tasten ab der zweiten Partie** wirkten mehrfach: T, B und O schalteten sich
+  sofort wieder aus, U nahm mehrere Züge zurück.
+- **Erster Partiestart:** Die Module laden gleichzeitig statt nacheinander.
 - **Tasten B, T und O** schalteten ihre Anzeige ein und sofort wieder aus.
 - **Startdialog am PC, Tablet und Handy quer:** „Sofort spielen“ war
   zusammengequetscht und abgeschnitten. Drei Knöpfe stehen jetzt untereinander.
