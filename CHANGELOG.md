@@ -13,6 +13,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Truppen anheuern:** Die wählbaren Korridore sind beim Aufstellen grün
+  markiert. Im Standarddesign waren sie bisher gar nicht zu sehen.
 - **Sprache:** Beim ersten Besuch folgt die Seite dem Browser: Deutsch für
   deutschsprachige, sonst Englisch. Die eigene Wahl in den Einstellungen gilt
   weiter.
