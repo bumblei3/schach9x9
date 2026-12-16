@@ -429,6 +429,8 @@
                 role="menu"
                 aria-label="Weitere Aktionen" data-i18n-aria-label="a11y.moreActions"
               >
+                <div class="action-group" role="group" aria-labelledby="action-group-help">
+                  <span id="action-group-help" class="action-group-title" data-i18n="action.groupHelp">Hilfen</span>
                 <button
                   id="threats-btn"
                   class="action-icon-btn"
@@ -501,6 +503,68 @@
                   </svg>
                   <span class="action-label" data-i18n="analysis.opening">Eröffnung</span>
                 </button>
+                  <button
+                    id="analysis-mode-btn"
+                    class="action-icon-btn"
+                    role="menuitem"
+                   title="Analyse-Modus" data-i18n-title="action.analysisMode"
+                    aria-label="Analyse-Modus" data-i18n-aria-label="action.analysisMode"
+                    data-tooltip="Analyse-Modus"
+                  >
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <span class="action-label" data-i18n="analysis.analysisMode">Analyse-Modus</span>
+                  </button>
+                </div>
+                <div class="action-group" role="group" aria-labelledby="action-group-game">
+                  <span id="action-group-game" class="action-group-title" data-i18n="action.groupGame">Partie</span>
+                  <button
+                    id="draw-offer-btn"
+                    class="action-icon-btn"
+                    role="menuitem"
+                   title="Remis anbieten" data-i18n-title="game.offerDraw"
+                    aria-label="Remis anbieten" data-i18n-aria-label="game.offerDraw"
+                    data-tooltip="Remis anbieten"
+                  >
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M12 9v4"/><path d="M9 20L15 4"/></svg>
+                    <span class="action-label" data-i18n="game.offerDraw">Remis anbieten</span>
+                  </button>
+                  <button
+                    id="resign-btn"
+                    class="action-icon-btn"
+                    role="menuitem"
+                   title="Aufgeben (Esc)" data-i18n-title="action.resignHint"
+                    aria-label="Aufgeben" data-i18n-aria-label="action.resign"
+                    data-tooltip="Aufgeben"
+                    data-shortcut="Esc"
+                  >
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17L5 12l5-5"/><path d="M15 12l-5-5 5-5"/></svg>
+                    <span class="action-label" data-i18n="action.resign">Aufgeben</span>
+                  </button>
+                  <button
+                    id="save-btn"
+                    class="action-icon-btn"
+                    role="menuitem"
+                   title="Position speichern" data-i18n-title="action.savePosition"
+                    aria-label="Position speichern" data-i18n-aria-label="action.savePosition"
+                    data-tooltip="Position speichern"
+                  >
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="12" x2="12" y2="21"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="12" y2="6"/></svg>
+                    <span class="action-label" data-i18n="save">Speichern</span>
+                  </button>
+                  <button
+                    id="load-btn"
+                    class="action-icon-btn"
+                    role="menuitem"
+                   title="Position laden" data-i18n-title="action.loadPosition"
+                    aria-label="Position laden" data-i18n-aria-label="action.loadPosition"
+                    data-tooltip="Position laden"
+                  >
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M6 12l1.41 1.41"/><path d="M12 6l8.29 13.7"/><path d="M12 22v-4"/><path d="M6 12l1.41-1.41"/><path d="M12 18l8.29-13.7"/></svg>
+                    <span class="action-label" data-i18n="load">Laden</span>
+                  </button>
+                </div>
+                <div class="action-group" role="group" aria-labelledby="action-group-view">
+                  <span id="action-group-view" class="action-group-title" data-i18n="action.groupView">Ansicht</span>
                 <button
                   id="toggle-3d-btn"
                   class="action-icon-btn"
@@ -572,28 +636,6 @@
                   </select>
                 </div>
                 <button
-                  id="info-toggle-btn"
-                  class="action-icon-btn"
-                  role="menuitem"
-                 title="Info / Zugprotokoll" data-i18n-title="action.moveLog"
-                  aria-label="Info / Zugprotokoll" data-i18n-aria-label="action.moveLog"
-                  data-tooltip="Info"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    fill="none"
-                  >
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                  </svg>
-                  <span class="action-label">Info</span>
-                </button>
-                <button
                   id="stats-btn"
                   class="action-icon-btn"
                   role="menuitem"
@@ -614,6 +656,28 @@
                     <rect x="16" y="3" width="4" height="17"></rect>
                   </svg>
                   <span class="action-label" data-i18n="game.statistics">Statistiken</span>
+                </button>
+                <button
+                  id="info-toggle-btn"
+                  class="action-icon-btn"
+                  role="menuitem"
+                 title="Info / Zugprotokoll" data-i18n-title="action.moveLog"
+                  aria-label="Info / Zugprotokoll" data-i18n-aria-label="action.moveLog"
+                  data-tooltip="Info"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    fill="none"
+                  >
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span class="action-label">Info</span>
                 </button>
                 <button
                   id="fullscreen-btn"
@@ -639,52 +703,9 @@
                   </svg>
                   <span class="action-label" data-i18n="action.fullscreen">Vollbild</span>
                 </button>
-
-                  <button
-                    id="resign-btn"
-                    class="action-icon-btn"
-                    role="menuitem"
-                   title="Aufgeben (Esc)" data-i18n-title="action.resignHint"
-                    aria-label="Aufgeben" data-i18n-aria-label="action.resign"
-                    data-tooltip="Aufgeben"
-                    data-shortcut="Esc"
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17L5 12l5-5"/><path d="M15 12l-5-5 5-5"/></svg>
-                    <span class="action-label" data-i18n="action.resign">Aufgeben</span>
-                  </button>
-                  <button
-                    id="draw-offer-btn"
-                    class="action-icon-btn"
-                    role="menuitem"
-                   title="Remis anbieten" data-i18n-title="game.offerDraw"
-                    aria-label="Remis anbieten" data-i18n-aria-label="game.offerDraw"
-                    data-tooltip="Remis anbieten"
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"/><path d="M12 9v4"/><path d="M9 20L15 4"/></svg>
-                    <span class="action-label" data-i18n="game.offerDraw">Remis anbieten</span>
-                  </button>
-                  <button
-                    id="export-pgn-btn"
-                    class="action-icon-btn"
-                    role="menuitem"
-                   title="PGN exportieren" data-i18n-title="action.exportPgn"
-                    aria-label="PGN exportieren" data-i18n-aria-label="action.exportPgn"
-                    data-tooltip="PGN exportieren"
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-                    <span class="action-label" data-i18n="action.exportPgn">PGN exportieren</span>
-                  </button>
-                  <button
-                    id="export-gif-btn"
-                    class="action-icon-btn"
-                    role="menuitem"
-                   title="Replay als GIF exportieren" data-i18n-title="action.exportGif"
-                    aria-label="Replay als GIF exportieren" data-i18n-aria-label="action.exportGif"
-                    data-tooltip="Replay als GIF exportieren"
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                    <span class="action-label" data-i18n="action.exportGifLabel">GIF exportieren</span>
-                  </button>
+                </div>
+                <div class="action-group" role="group" aria-labelledby="action-group-share">
+                  <span id="action-group-share" class="action-group-title" data-i18n="action.groupShare">Teilen &amp; Hilfe</span>
                   <button
                     id="share-position-btn"
                     class="action-icon-btn"
@@ -697,37 +718,26 @@
                     <span class="action-label" data-i18n="action.sharePosition">Position teilen</span>
                   </button>
                   <button
-                    id="save-btn"
+                    id="export-pgn-btn"
                     class="action-icon-btn"
                     role="menuitem"
-                   title="Position speichern" data-i18n-title="action.savePosition"
-                    aria-label="Position speichern" data-i18n-aria-label="action.savePosition"
-                    data-tooltip="Position speichern"
+                   title="PGN exportieren" data-i18n-title="action.exportPgn"
+                    aria-label="PGN exportieren" data-i18n-aria-label="action.exportPgn"
+                    data-tooltip="PGN exportieren"
                   >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="12" x2="12" y2="21"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="12" y2="6"/></svg>
-                    <span class="action-label" data-i18n="save">Speichern</span>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    <span class="action-label">PGN</span>
                   </button>
                   <button
-                    id="load-btn"
+                    id="export-gif-btn"
                     class="action-icon-btn"
                     role="menuitem"
-                   title="Position laden" data-i18n-title="action.loadPosition"
-                    aria-label="Position laden" data-i18n-aria-label="action.loadPosition"
-                    data-tooltip="Position laden"
+                   title="Replay als GIF exportieren" data-i18n-title="action.exportGif"
+                    aria-label="Replay als GIF exportieren" data-i18n-aria-label="action.exportGif"
+                    data-tooltip="Replay als GIF exportieren"
                   >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M6 12l1.41 1.41"/><path d="M12 6l8.29 13.7"/><path d="M12 22v-4"/><path d="M6 12l1.41-1.41"/><path d="M12 18l8.29-13.7"/></svg>
-                    <span class="action-label" data-i18n="load">Laden</span>
-                  </button>
-                  <button
-                    id="analysis-mode-btn"
-                    class="action-icon-btn"
-                    role="menuitem"
-                   title="Analyse-Modus" data-i18n-title="action.analysisMode"
-                    aria-label="Analyse-Modus" data-i18n-aria-label="action.analysisMode"
-                    data-tooltip="Analyse-Modus"
-                  >
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-                    <span class="action-label" data-i18n="analysis.analysisMode">Analyse-Modus</span>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span class="action-label">GIF</span>
                   </button>
                   <button
                     id="help-btn"
@@ -752,6 +762,7 @@
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     <span class="action-label" data-i18n="action.feedback">Fehler melden</span>
                   </button>
+                </div>
               </div>
             </div>
           </div>

@@ -5,6 +5,17 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Geändert
+
+- **„Mehr“-Menü:** Öffnet sich am PC und Tablet neben dem Brett statt darüber
+  und passt ohne Scrollen. Die 18 Einträge stehen in vier Gruppen: Hilfen,
+  Partie, Ansicht, Teilen & Hilfe.
+
+### Behoben
+
+- **Handy quer:** Die Aktionsleiste lag über der eigenen Grundreihe. Sie steht
+  jetzt senkrecht am rechten Rand. „Gegner“ ist nicht mehr abgeschnitten.
+
 ## [2.3.0] – 2026-12-16
 
 Tag „Bereit für Besuch“. Changes since `v2.2.3`: auf dem Handy richtig
