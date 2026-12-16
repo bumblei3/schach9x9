@@ -23,6 +23,13 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Tipps bewerten jetzt den vorgeschlagenen Zug.** Bisher bekam jeder Vorschlag
+  denselben Wert, und oben stand oft der größte Schlagzug, auch wenn er die Dame
+  kostete.
+- **Tipps laufen nicht mehr ins Zeitlimit:** Die Taste H startete zwei Suchen,
+  deren Antworten sich verdrängten. Wer inzwischen gezogen hat, bekommt keinen
+  Tipp mehr für die alte Stellung.
+- **Tasten B, T und O** schalteten ihre Anzeige ein und sofort wieder aus.
 - **Designs „Minimalistisch“ und „Holz“:** Figuren haben eine helle Kontur und
   sind auch auf dunklen Feldern gut zu sehen.
 - **„Bester Zug“** verdeckt auf dem Handy nicht mehr das offene „Mehr“-Menü.

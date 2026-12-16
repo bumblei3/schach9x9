@@ -48,10 +48,10 @@ describe('aiEngine — explicit rule state', () => {
 });
 
 describe('aiEngine.getTopMoves — guaranteed quick-eval fallback', () => {
-  test('a budget below the 200ms candidate threshold falls back to quick-eval scores', async () => {
+  test('a budget below the 50ms candidate threshold falls back to quick-eval scores', async () => {
     const board = sparseBoard();
 
-    const top = await getTopMoves(board, 'white', 3, 2, 100);
+    const top = await getTopMoves(board, 'white', 3, 2, 40);
 
     expect(top).toHaveLength(3);
     for (const entry of top) {
