@@ -66,16 +66,30 @@ export class App {
     }
 
     // Dynamic Imports to avoid circular dependencies during module evaluation
-    const { Game } = await import('./gameEngine.js');
-    const { GameController } = await import('./gameController.js');
-    const { MoveController } = await import('./moveController.js');
-    const { AIController } = await import('./aiController.js');
-    const { TutorController } = await import('./tutorController.js');
-    const { AnalysisManager } = await import('./AnalysisManager.js');
-    const { EvaluationBar } = await import('./ui/EvaluationBar.js');
-    const { UIEffects } = await import('./ui/ui_effects.js');
-    const { KeyboardManager } = await import('./input/KeyboardManager.js');
-    await import('./assets/pieces/index.js'); // Ensure pieces are loaded before UI
+    // Parallel: Nacheinander dauerte der erste Partiestart ein bis zwei Sekunden,
+    // in denen Tasten wie H ins Leere gingen.
+    const [
+      { Game },
+      { GameController },
+      { MoveController },
+      { AIController },
+      { TutorController },
+      { AnalysisManager },
+      { EvaluationBar },
+      { UIEffects },
+      { KeyboardManager },
+    ] = await Promise.all([
+      import('./gameEngine.js'),
+      import('./gameController.js'),
+      import('./moveController.js'),
+      import('./aiController.js'),
+      import('./tutorController.js'),
+      import('./AnalysisManager.js'),
+      import('./ui/EvaluationBar.js'),
+      import('./ui/ui_effects.js'),
+      import('./input/KeyboardManager.js'),
+      import('./assets/pieces/index.js'), // Ensure pieces are loaded before UI
+    ]);
     UI_MODULE = UI;
     window.UI = UI_MODULE;
     await import('./ui/AchievementUI'); // Initialize achievements UI (only once via dynamic import)
@@ -128,6 +142,9 @@ export class App {
     this.uiEffects.startFloatingPieces();
 
     // Input handlers
+    // init() läuft bei jedem Partiestart. Ohne dispose() reagierte ab der zweiten
+    // Partie jede Taste mehrfach: T ein und gleich wieder aus, U zwei Züge zurück.
+    this.keyboardManager?.dispose();
     this.keyboardManager = new KeyboardManager(this);
 
     // Expose global recovery function for console access
