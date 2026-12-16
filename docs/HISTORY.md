@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Deploy wartet auf das Paket
+
+Drei Veröffentlichungen scheiterten mit `No artifacts named "github-pages"`,
+obwohl der Upload 0,4 s vorher geklappt hatte: GitHub listete das Paket noch
+nicht. Ein Neustart lud ein zweites mit gleichem Namen hoch und scheiterte an
+`Multiple artifacts`. Der Job wartet jetzt, bis das Paket gelistet ist, und
+benennt es je Versuch.
+
 ## 2026-12-16 — „Fehler melden“ mit Konsolenmeldungen
 
 **Anlass:** Die Zeitüberschreitungen der Tipps fielen nur auf, weil ein Nutzer
