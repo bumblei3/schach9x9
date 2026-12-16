@@ -13,6 +13,7 @@ import { PIECE_SVGS } from '../assets/pieces/index.js';
 import { DRAG_IMAGE_HIDDEN_OFFSET } from '../constants.js';
 import { t } from '../i18n.js';
 import { afterDom, everyDom } from '../domTimer.js';
+import { updatePieceHint } from './PieceHint.js';
 
 function spokenPiece(type: string, color: string): string {
   const piece = t(`piece.${type}` as Parameters<typeof t>[0]);
@@ -699,6 +700,8 @@ export function renderBoard(game: GameLike): void {
       }
     }
   }
+
+  updatePieceHint(game);
 
   // Draw last move arrow (after all cells rendered)
   const boardContainer = document.getElementById('board-container') as HTMLElement | null;

@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Figuren-Erklärung beim Antippen:** Wer Erzbischof, Kanzler, Engel oder
+  Nachtreiter antippt (auch beim Gegner), liest unter dem Brett, wie die Figur
+  zieht. Deutsch und Englisch, auch für Screenreader.
+
 ### Behoben
 
 - **Figuren lesbar:** Der König war in sechs Figurensets verzeichnet, der

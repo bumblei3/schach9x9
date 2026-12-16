@@ -40,7 +40,8 @@ meldete andere Zahlen.
 | **v2.2.3** | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | **getaggt (2026-12-12), aktuell** |
 
 Seit v2.2.3 auf `main` (noch ohne Tag): Figuren neu gezeichnet, Menü und Brett
-für das Handy aufgeräumt, Erfolge in der Navigation (2026-12-16).
+für das Handy aufgeräumt, Erfolge in der Navigation, Figuren-Erklärung
+beim Antippen (2026-12-16).
 
 ## Engine — eingefroren
 
