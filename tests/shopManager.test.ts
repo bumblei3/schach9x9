@@ -173,30 +173,30 @@ describe('ShopManager', () => {
 
   describe('performUpgrade', () => {
     test('should upgrade knight to nightrider and deduct correct points', () => {
-      // Knight (3) -> Nightrider (6) costs 3 points
+      // Knight (3) -> Nightrider (4) costs 1 point
       mockGame.board[7][4] = { type: 'n', color: 'white', hasMoved: false };
       mockGame.points = 10;
 
       shopManager.performUpgrade(7, 4, 'j');
 
       expect(mockGame.board[7][4].type).toBe('j');
-      expect(mockGame.points).toBe(7); // 10 - 3
+      expect(mockGame.points).toBe(9); // 10 - 1
     });
 
     test('should allow chain upgrade: Knight -> Nightrider -> Chancellor', () => {
-      // Knight (3) -> Nightrider (6) -> Chancellor (8)
+      // Knight (3) -> Nightrider (4) -> Chancellor (8)
       mockGame.board[7][4] = { type: 'n', color: 'white', hasMoved: false };
       mockGame.points = 10;
 
-      // Step 1: Knight -> Nightrider (Costs 3)
+      // Step 1: Knight -> Nightrider (Costs 1)
       shopManager.performUpgrade(7, 4, 'j');
       expect(mockGame.board[7][4].type).toBe('j');
-      expect(mockGame.points).toBe(7); // 10 - 3
+      expect(mockGame.points).toBe(9); // 10 - 1
 
-      // Step 2: Nightrider -> Chancellor (Costs 2: 8-6)
+      // Step 2: Nightrider -> Chancellor (Costs 4: 8-4)
       shopManager.performUpgrade(7, 4, 'c');
       expect(mockGame.board[7][4].type).toBe('c');
-      expect(mockGame.points).toBe(5); // 7 - 2
+      expect(mockGame.points).toBe(5); // 9 - 4
     });
   });
 });

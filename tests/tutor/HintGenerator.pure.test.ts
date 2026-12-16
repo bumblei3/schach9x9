@@ -67,7 +67,8 @@ function makeGame(overrides: any = {}): any {
 describe('HintGenerator.calculatePieceCost', () => {
   test('sums known piece values', () => {
     expect(calculatePieceCost(['q', 'r', 'p'])).toBe(9 + 5 + 1);
-    expect(calculatePieceCost(['c', 'a', 'e'])).toBe(8 + 7 + 12);
+    expect(calculatePieceCost(['c', 'a', 'e'])).toBe(8 + 7 + 14);
+    expect(calculatePieceCost(['j'])).toBe(4);
     expect(calculatePieceCost(['n', 'b', 'k'])).toBe(3 + 3 + 0);
   });
 

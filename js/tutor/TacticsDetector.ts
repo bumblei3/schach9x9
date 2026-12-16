@@ -1,6 +1,6 @@
 import { BOARD_SIZE } from '../gameEngine.js';
 import * as aiEngine from '../aiEngine.js';
-import { isBlockedCell, type BoardShape } from '../config.js';
+import { isBlockedCell, PIECE_VALUES, type BoardShape } from '../config.js';
 import { t } from '../i18n.js';
 import type { GameLike, Piece } from '../types/core.js';
 
@@ -315,17 +315,7 @@ export function detectSkewers(
         if (behindPiece.color === opponentColor) {
           // Heuristic: Front piece value > Behind piece value OR Front is King
           // Value: k=100, q=9, etc.
-          const val: Record<string, number> = {
-            k: 100,
-            q: 9,
-            c: 8,
-            a: 7,
-            r: 5,
-            n: 3,
-            b: 3,
-            p: 1,
-            e: 12,
-          };
+          const val: Record<string, number> = { ...PIECE_VALUES, k: 100 };
           const frontVal = val[targetPiece.type] || 0;
           const behindVal = val[behindPiece.type] || 0;
 

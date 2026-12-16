@@ -41,10 +41,11 @@ describe('AnalysisManager.getPieceValue', () => {
     expect(am.getPieceValue('q')).toBe(9);
   });
 
-  test('returns the custom-piece values (archbishop 7, chancellor 8, angel 12)', () => {
+  test('returns the custom-piece values (archbishop 7, chancellor 8, angel 14, nightrider 4)', () => {
     expect(am.getPieceValue('a')).toBe(7);
     expect(am.getPieceValue('c')).toBe(8);
-    expect(am.getPieceValue('e')).toBe(12);
+    expect(am.getPieceValue('e')).toBe(14);
+    expect(am.getPieceValue('j')).toBe(4);
   });
 
   test('king has value 0', () => {

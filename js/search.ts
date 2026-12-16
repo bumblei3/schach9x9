@@ -16,6 +16,7 @@ import {
   PIECE_ARCHBISHOP,
   PIECE_CHANCELLOR,
   PIECE_ANGEL,
+  PIECE_NIGHTRIDER,
   PIECE_TYPE_INDEX,
   TYPE_MASK,
   COLOR_MASK,
@@ -141,6 +142,7 @@ function orderMoves(
     [PIECE_ARCHBISHOP]: 600,
     [PIECE_CHANCELLOR]: 700,
     [PIECE_ANGEL]: 1000,
+    [PIECE_NIGHTRIDER]: 600,
   };
 
   return moves
@@ -188,6 +190,7 @@ const EVAL_VALUES: Record<number, number> = {
   [PIECE_ARCHBISHOP]: 650,
   [PIECE_CHANCELLOR]: 850,
   [PIECE_ANGEL]: 1220,
+  [PIECE_NIGHTRIDER]: 600,
 };
 
 // =====================================================================

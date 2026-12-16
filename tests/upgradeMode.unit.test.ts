@@ -57,18 +57,18 @@ describe('Troop Upgrade Mode - Unit Tests', () => {
     game.board[7][4] = { type: 'q', color: 'white', hasMoved: false };
     game.points = 10;
 
-    // Upgrade Queen (9) -> Angel (12) cost = 3
+    // Upgrade Queen (9) -> Angel (14) cost = 5
     shopManager.performUpgrade(7, 4, 'e');
 
     expect(game.board[7][4].type).toBe('e');
-    expect(game.points).toBe(7); // 10 - 3
+    expect(game.points).toBe(5); // 10 - 5
     expect(game.log).toHaveBeenCalledWith(expect.stringContaining('verbessert'));
   });
 
   test('should not upgrade if points are insufficient', () => {
     // Place a queen (9 points)
     game.board[7][4] = { type: 'q', color: 'white', hasMoved: false };
-    game.points = 2; // Only 2 points, need 3 for Angel
+    game.points = 2; // Only 2 points, need 5 for Angel
 
     shopManager.performUpgrade(7, 4, 'e');
 

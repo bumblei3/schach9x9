@@ -23,7 +23,7 @@ const PIECE_VALUE: Record<string, number> = {
   a: 800, // archbishop
   c: 900, // chancellor
   e: 1200, // angel
-  j: 1100, // nightrider
+  j: 600, // nightrider
 };
 
 export interface MaterialPoint {

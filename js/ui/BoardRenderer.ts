@@ -2,7 +2,7 @@
  * Modul für das Rendern des Schachbretts.
  * @module BoardRenderer
  */
-import { BOARD_SIZE, PHASES, isBlockedCell } from '../config.js';
+import { BOARD_SIZE, PHASES, PIECE_VALUES, isBlockedCell } from '../config.js';
 import { debounce } from '../utils.js';
 import { particleSystem, floatingTextManager, shakeScreen } from '../effects.js';
 import { updateLastMoveArrow, clearArrows } from './ArrowRenderer.js';
@@ -839,19 +839,7 @@ export async function animateMove(
         }
 
         // Show floating score
-        const values: Record<Exclude<PieceType, null>, number> = {
-          p: 1,
-          n: 3,
-          b: 3,
-          r: 5,
-          q: 9,
-          e: 12,
-          a: 7,
-          c: 8,
-          j: 6,
-          k: 0,
-        };
-        const scoreVal = values[targetPiece.type as Exclude<PieceType, null>] || 0;
+        const scoreVal = PIECE_VALUES[targetPiece.type as Exclude<PieceType, null>] || 0;
         if (scoreVal > 0) {
           floatingTextManager.show(centerX, centerY, `+${scoreVal}`, 'score');
         }

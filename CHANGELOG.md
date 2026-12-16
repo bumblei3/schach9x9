@@ -7,12 +7,17 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Neue Preise:** Der Engel kostet 14 statt 12 Punkte, der Nachtreiter 4 statt 6.
+  Grundlage sind rund 3400 Partien der Engine gegen sich selbst. Sieben
+  Armee-Vorlagen mit Engel sind angepasst.
 - **„Mehr“-Menü:** Öffnet sich am PC und Tablet neben dem Brett statt darüber
   und passt ohne Scrollen. Die 18 Einträge stehen in vier Gruppen: Hilfen,
   Partie, Ansicht, Teilen & Hilfe.
 
 ### Behoben
 
+- **Nachtreiter:** Der Computer hielt ihn für fast wertlos und gab ihn leicht her.
+  Auch Analyse, Materialverlauf und Taktik-Hinweise kennen jetzt seinen Wert.
 - **Wiederholen** bringt gegen den Computer Zug und Antwort zurück, so wie
   Rückgängig beide zurücknimmt. Bisher rechnete er neu und zog oft anders.
 - **Standard 8×8:** Bauern werden nur noch Dame, Turm, Läufer oder Springer,

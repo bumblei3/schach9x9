@@ -23,7 +23,7 @@ test.describe('Classic 9x9 Upgrade Mode', () => {
     // Verify state
     await helper.expectStatus(/Klicke eine Figur für Upgrades/i);
     await expect(page.locator('#selected-piece-display')).toHaveText(
-      'Dame zum Engel 3, Läufer zum Erzbischof 4, Bauer zum Engel 11. Klicke eine Figur auf dem Brett.'
+      'Dame zum Engel 5, Läufer zum Erzbischof 4, Bauer zum Engel 13. Klicke eine Figur auf dem Brett.'
     );
   });
 });
