@@ -56,6 +56,13 @@ export class AIController {
     return rulesFromPosition(this.game.board, this.game.lastMove);
   }
 
+  private hintWorker: Worker | null = null;
+  private pendingHint: {
+    key: string;
+    promise: Promise<SearchResult[]>;
+    done: (_moves: SearchResult[]) => void;
+  } | null = null;
+
   constructor(game: Game) {
     this.game = game;
     this.aiWorker = null;
@@ -498,7 +505,6 @@ export class AIController {
     this.currentBookMode = this.game.mode;
 
     const bookFile = this.is8x8Mode() ? 'opening-book-8x8.json' : 'opening-book.json';
-    const boardVariant = this.is8x8Mode() ? '8x8' : '9x9';
 
     // Load opening book once (8×8 book is small; 9×9 is the fairy book)
     fetch(bookFile)
@@ -512,6 +518,7 @@ export class AIController {
         );
         this.openingBookData = book;
         this.aiWorkers.forEach(w => w.postMessage({ type: 'loadBook', data: { book } }));
+        this.hintWorker?.postMessage({ type: 'loadBook', data: { book } });
       })
       .catch(err => {
         logger.error(`[AIController] Could not load ${bookFile}:`, err);
@@ -519,23 +526,11 @@ export class AIController {
 
     for (let i = 0; i < numWorkers; i++) {
       try {
-        const worker = new AIWorker();
+        const worker = this.createWorker();
         this.aiWorkers.push(worker);
 
         // Dedicated message handler per worker
         worker.onmessage = (e: MessageEvent) => this.handleWorkerMessage(e, i);
-
-        // Board geometry + castling/EP before any search
-        worker.postMessage({ type: 'setBoardVariant', data: { variant: boardVariant } });
-
-        // Send boardShape to worker immediately after creation
-        if (this.game.boardShape) {
-          worker.postMessage({ type: 'setBoardShape', data: { shape: this.game.boardShape } });
-        }
-
-        if (this.openingBookData) {
-          worker.postMessage({ type: 'loadBook', data: { book: this.openingBookData } });
-        }
       } catch (err) {
         logger.error(`[AI] Failed to initialize worker ${i}:`, err);
       }
@@ -548,64 +543,98 @@ export class AIController {
     }
   }
 
+  /** Legt einen Worker an und bringt ihn auf Brett, Form und Eröffnungsbuch. */
+  private createWorker(): Worker {
+    const worker = new AIWorker();
+    // Board geometry + castling/EP before any search
+    worker.postMessage({
+      type: 'setBoardVariant',
+      data: { variant: this.is8x8Mode() ? '8x8' : '9x9' },
+    });
+    if (this.game.boardShape) {
+      worker.postMessage({ type: 'setBoardShape', data: { shape: this.game.boardShape } });
+    }
+    if (this.openingBookData) {
+      worker.postMessage({ type: 'loadBook', data: { book: this.openingBookData } });
+    }
+    return worker;
+  }
+
   /**
    * Top-N engine moves via Web Worker (never blocks the UI thread with search).
    * Falls back to empty array if workers are unavailable (avoids main-thread freeze).
+   *
+   * Tipps haben einen eigenen Worker: Eine Suche lässt sich nicht unterbrechen,
+   * nur beenden. Im KI-Pool blockierte ein alter Tipp den nächsten, bis dieser
+   * ins Zeitlimit lief. Gleiche Anfragen teilen sich eine Suche, eine neue
+   * Stellung beendet die alte.
    */
-  public async requestTopMoves(
+  public requestTopMoves(
     count: number = 3,
     depth: number = 4,
     maxTimeMs: number = 5000,
     moveNumber?: number
   ): Promise<SearchResult[]> {
-    if (!this.aiWorkers || this.aiWorkers.length === 0) {
-      this.initWorkerPool();
+    const data = {
+      board: this.game.board,
+      color: this.game.turn,
+      count,
+      depth,
+      maxTimeMs,
+      moveNumber,
+      rules: this.positionRules(),
+    };
+    const key = JSON.stringify([this.game.mode, this.game.boardShape, data]);
+    if (this.pendingHint?.key === key) return this.pendingHint.promise;
+    this.cancelHintSearch();
+
+    if (!this.aiWorkers?.length || this.currentBookMode !== this.game.mode) {
+      this.terminate();
+      this.initWorkerPool(); // lädt auch das Eröffnungsbuch
     }
-    if (!this.aiWorkers.length) {
+    let worker: Worker;
+    try {
+      worker = this.hintWorker ??= this.createWorker();
+    } catch {
       logger.warn('[AI] requestTopMoves: no workers — skipping main-thread search');
-      return [];
+      return Promise.resolve([]);
     }
 
-    const worker = this.aiWorkers[0]!;
     const reqId = `top-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const prevHandler = worker.onmessage;
-
-    return new Promise<SearchResult[]>(resolve => {
-      const timeoutId = afterDom(() => {
-        worker.onmessage = prevHandler;
-        logger.warn('[AI] requestTopMoves timed out');
-        resolve([]);
-      }, maxTimeMs + 2500);
-
-      worker.onmessage = (e: MessageEvent) => {
-        const msg = e.data;
-        if (msg && msg.type === 'topMoves' && msg.id === reqId) {
-          clearTimeout(timeoutId);
-          worker.onmessage = prevHandler;
-          const data = Array.isArray(msg.data) ? (msg.data as SearchResult[]) : [];
-          resolve(data);
-          return;
-        }
-        // Forward unrelated messages to the previous handler (game AI moves).
-        if (typeof prevHandler === 'function') {
-          prevHandler.call(worker, e);
-        }
-      };
-
-      worker.postMessage({
-        type: 'getTopMoves',
-        id: reqId,
-        data: {
-          board: this.game.board,
-          color: this.game.turn,
-          count,
-          depth,
-          maxTimeMs,
-          moveNumber,
-          rules: this.positionRules(),
-        },
-      });
+    let finish!: (_moves: SearchResult[]) => void;
+    const promise = new Promise<SearchResult[]>(resolve => {
+      finish = resolve;
     });
+    const timeoutId = afterDom(() => {
+      logger.warn('[AI] requestTopMoves timed out');
+      this.cancelHintSearch();
+    }, maxTimeMs + 2500);
+    const done = (moves: SearchResult[]): void => {
+      clearTimeout(timeoutId);
+      this.pendingHint = null;
+      finish(moves);
+    };
+    this.pendingHint = { key, promise, done };
+
+    worker.onmessage = (e: MessageEvent) => {
+      const msg = e.data;
+      if (msg?.type !== 'topMoves' || msg.id !== reqId) return;
+      done(Array.isArray(msg.data) ? (msg.data as SearchResult[]) : []);
+    };
+    worker.onerror = err => {
+      logger.error('[AI] Hint worker error:', err);
+      this.cancelHintSearch();
+    };
+    worker.postMessage({ type: 'getTopMoves', id: reqId, data });
+    return promise;
+  }
+
+  /** Beendet eine laufende Tippsuche; wer darauf wartet, bekommt []. */
+  private cancelHintSearch(): void {
+    if (!this.pendingHint) return;
+    this.hintWorker?.terminate();
+    this.hintWorker = null;
+    this.pendingHint.done([]);
   }
 
   /**
@@ -764,6 +793,9 @@ export class AIController {
   }
 
   public terminate(): void {
+    this.cancelHintSearch();
+    this.hintWorker?.terminate();
+    this.hintWorker = null;
     if (this.aiWorkers) {
       this.aiWorkers.forEach(w => w.terminate());
       this.aiWorkers = [];

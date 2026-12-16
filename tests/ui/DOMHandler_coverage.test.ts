@@ -188,25 +188,21 @@ describe('DOMHandler Comprehensive Coverage', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('Keyboard Shortcuts: should trigger all keys', () => {
+  it('Keyboard Shortcuts: A löst hier aus, H/B/T/O nur im KeyboardManager', () => {
     domHandler.init();
-    const keys = ['a', 'h', 'b', 't', 'o'];
-    const ids = [
-      'toggle-analysis-btn',
-      'hint-btn',
-      'best-move-btn',
-      'threats-btn',
-      'opportunities-btn',
-    ];
-
-    keys.forEach((key, i) => {
+    const press = (key: string, id: string) => {
       const spy = vi
-        .spyOn(document.getElementById(ids[i]) as HTMLElement, 'click')
+        .spyOn(document.getElementById(id) as HTMLElement, 'click')
         .mockImplementation(() => {});
-      const event = new KeyboardEvent('keydown', { key });
-      document.dispatchEvent(event);
-      expect(spy).toHaveBeenCalled();
-    });
+      document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      return spy;
+    };
+    expect(press('a', 'toggle-analysis-btn')).toHaveBeenCalled();
+    // Doppelt ausgewertet, schalteten B/T/O ein und sofort wieder aus.
+    expect(press('h', 'hint-btn')).not.toHaveBeenCalled();
+    expect(press('b', 'best-move-btn')).not.toHaveBeenCalled();
+    expect(press('t', 'threats-btn')).not.toHaveBeenCalled();
+    expect(press('o', 'opportunities-btn')).not.toHaveBeenCalled();
   });
 
   it('Keyboard Shortcuts: should toggle menu on "Escape" keydown if not in SETUP', () => {
