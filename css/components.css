@@ -411,12 +411,24 @@ input:checked + .toggle-slider:before {
 
 .modal-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
   margin-top: 1.5rem;
 }
 
-/* Drei Knöpfe nebeneinander quetschten die Beschriftung aus dem Knopf. */
+/* Knöpfe brechen um, statt unter ihre Beschriftung zu schrumpfen. */
+.modal-buttons > button {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* Der Dialog ist auf jedem Gerät schmal: Ab drei Knöpfen untereinander. */
+.modal-buttons:has(> :nth-child(3)) {
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 @media (max-width: 480px) {
   .modal-buttons {
     flex-direction: column;
