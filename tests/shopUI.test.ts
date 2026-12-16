@@ -15,6 +15,7 @@ vi.mock('../js/ui/TutorUI.js', () => ({
   updateTutorRecommendations: vi.fn(),
 }));
 
+import { setPieceSkin } from '../js/chess-pieces.js';
 import * as ShopUI from '../js/ui/ShopUI.js';
 import { updateTutorRecommendations } from '../js/ui/TutorUI.js';
 
@@ -110,6 +111,22 @@ describe('ShopUI', () => {
   test('showShop returns early without panel', () => {
     document.body.innerHTML = '';
     expect(() => ShopUI.showShop(game, true)).not.toThrow();
+  });
+
+  test('Shop zeigt die Figuren im gewählten Skin', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div data-piece-icon="a"></div>');
+    const icon = document.querySelector('[data-piece-icon="a"]')!;
+    try {
+      ShopUI.updateShopUI(game);
+      const classic = icon.innerHTML;
+      expect(classic).toContain('<svg');
+      setPieceSkin('wood');
+      ShopUI.renderShopIcons();
+      expect(icon.innerHTML).toContain('<svg');
+      expect(icon.innerHTML).not.toBe(classic);
+    } finally {
+      setPieceSkin('classic');
+    }
   });
 
   test('showShop never covers the board with the sheet backdrop', () => {

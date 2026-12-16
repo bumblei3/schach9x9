@@ -4,6 +4,7 @@
  */
 import { shopPieceCost } from '../campaign/pfeilschnell.js';
 import { PIECE_VALUES } from '../config.js';
+import { PIECE_SVGS } from '../chess-pieces.js';
 import { getPieceText } from './BoardRenderer.js';
 import { t } from '../i18n.js';
 import { updateTutorRecommendations } from './TutorUI.js';
@@ -31,12 +32,25 @@ export function showShop(game: GameLike, show: boolean): void {
 }
 
 /**
+ * Zeichnet die Figuren im gewählten Skin in den Shop, damit man dort dieselben
+ * Figuren sieht wie auf dem Brett. Immer weiß: Der Shop ist dunkel.
+ */
+export function renderShopIcons(): void {
+  document.querySelectorAll<HTMLElement>('[data-piece-icon]').forEach(el => {
+    const svg = PIECE_SVGS?.white?.[el.dataset.pieceIcon ?? ''];
+    if (svg) el.innerHTML = svg;
+  });
+}
+
+/**
  * Aktualisiert die Shop-Anzeige.
  * @param game - Die Game-Instanz
  */
 export function updateShopUI(game: GameLike): void {
   const pointsDisplay = document.getElementById('points-display');
   if (pointsDisplay) pointsDisplay.textContent = game.points.toString();
+
+  renderShopIcons();
 
   for (const piece of ['b', 'r', 'q']) {
     const btn = document.querySelector<HTMLElement>(`.shop-item[data-piece="${piece}"]`);

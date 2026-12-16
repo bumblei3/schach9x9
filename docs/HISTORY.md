@@ -9,6 +9,20 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Shop mit echten Figuren
+
+**Anlass:** Im Shop war der Erzbischof eine Burg, der Kanzler eine Waage, der
+Nachtreiter ein Einhorn, ohne Namen. Auf dem Brett sahen alle anders aus.
+
+**Lösung:** `renderShopIcons` zeichnet `PIECE_SVGS` in die Knöpfe, dazu
+`piece.*` als Name. Die Auswahlzeile steht über dem Raster und nutzt
+`moveHint` aus `PieceHint`, damit die Zugweise nur an einer Stelle steht.
+
+**Nebenbefund:** Das Panel lag je nach Breite über bis zu sechs Brettspalten.
+Im Querformat rückt das Brett jetzt daneben (Spielerkarten beim Aufstellen
+ausgeblendet), auf hohen Tablets kommt das Panel von unten.
+`e2e/shop-layout.spec.ts` prüft sieben Bildschirmgrößen per Hit-Test.
+
 ## 2026-12-16 — Handy-Rundgang: Antippen, Shop und „Mehr“-Menü
 
 **Anlass:** Alle Modi auf 390×844 mit echten Touch-Ereignissen durchgespielt,

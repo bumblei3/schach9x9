@@ -13,6 +13,7 @@ import { generatePGN, copyPGNToClipboard, downloadPGN } from '../utils/PGNGenera
 import { exportReplayGIF } from '../utils/GIFExporter.js';
 import { soundManager } from '../sounds.js';
 import { setPieceSkin } from '../chess-pieces.js';
+import { renderShopIcons } from './ShopUI.js';
 import { CampaignUI } from './CampaignUI.js';
 import { leaderboardManager } from '../leaderboard.js';
 import { AnalysisUI } from './AnalysisUI.js';
@@ -1140,6 +1141,7 @@ export class DOMHandler {
         const newSkin = target.value;
         setPieceSkin(newSkin);
         clearPieceCache();
+        renderShopIcons();
         if (this.game) {
           this.game._forceFullRender = true;
           UI.renderBoard(this.game);
