@@ -51,6 +51,7 @@ describe('buildIssueReport', () => {
     expect(title).toBe('[Fehler] Matt zählt nicht');
     expect(body).toContain('Version: 2.0.0');
     expect(body).toContain('Modus: campaign');
+    expect(body).toMatch(/^- Online: ja$/m);
     expect(body).toContain('Kapitel: chapter_19');
     expect(body).toContain('e3–e5');
     expect(body).toContain('wp');
@@ -94,6 +95,30 @@ describe('buildIssueReport', () => {
     });
     expect(body).not.toContain('x'.repeat(401));
     expect(body).toContain('…');
+  });
+});
+
+describe('Konsole im Bericht', () => {
+  const report = (consoleLines?: string[]) =>
+    buildIssueReport({
+      kind: 'Fehler',
+      summary: '',
+      detail: '',
+      game: null,
+      errors: [],
+      consoleLines,
+      env,
+    }).body;
+
+  it('hängt die Meldungen als Codeblock an, ohne dass sie ihn beenden können', () => {
+    const body = report(['12:00 WARN [AI] requestTopMoves timed out', 'a ``` @wer']);
+    expect(body).toContain(
+      "### Konsole\n```\n12:00 WARN [AI] requestTopMoves timed out\na ''' @wer\n```"
+    );
+  });
+
+  it('sagt, wenn es keine gibt', () => {
+    expect(report()).toContain('### Konsole\n- keine');
   });
 });
 
@@ -217,6 +242,19 @@ describe('bindIssueReporter', () => {
       document.getElementById('issue-report-copy')!.click();
       await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
       expect(String(writeText.mock.calls[0][0])).toContain('Die Sonne blendet');
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    }
+  });
+
+  it('kopiert auch ohne Beschreibung', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    try {
+      bindIssueReporter(() => game());
+      document.getElementById('issue-report-copy')!.click();
+      await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+      expect(String(writeText.mock.calls[0][0])).toContain('Modus: campaign');
     } finally {
       Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
     }

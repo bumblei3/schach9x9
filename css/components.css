@@ -374,6 +374,9 @@ input:checked + .toggle-slider:before {
 .issue-report-content {
   max-width: 520px;
   text-align: left;
+  /* Im Handy-Querformat höher als der Bildschirm: sonst sind die Knöpfe weg. */
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
 }
 
 .issue-report-hint {

@@ -3,10 +3,14 @@
  * Application entry point.
  */
 
+import { installConsoleLog } from './utils/consoleLog.js';
 import { registerServiceWorker } from './serviceWorkerRegistration.js';
 import { readInitialLocale } from './i18nLocale.js';
 import { applyPlayerProfile } from './playerProfile.js';
 import { afterFirstPaint } from './utils/afterFirstPaint.js';
+
+// Zuerst, damit „Fehler melden“ auch Meldungen vom Start enthält.
+installConsoleLog();
 
 // Spielername aus einem base3-Link (?spieler=…) übernehmen und in der
 // Kopfzeile zeigen. Die statische Schale (#player-name) ist da.
