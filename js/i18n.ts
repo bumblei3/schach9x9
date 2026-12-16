@@ -1230,7 +1230,7 @@ export const de = {
   'menu.subtitle': 'Starte schnell — oder entdecke weitere Modi.',
   'settings.clockHeader': 'Uhr',
   'settings.clockLabel': 'Spieluhr',
-  'credits.builtWith': 'Entwickelt mit ❤️ vom Google Deepmind Team',
+  'credits.builtWith': 'Entwickelt mit ❤️ von bumblei3',
   // --- Rest-Marker index.html ---
   'draw.accept': 'Annehmen',
   'draw.decline': 'Ablehnen',
@@ -2449,7 +2449,7 @@ export const en: Record<keyof typeof de, string> = {
   'menu.subtitle': 'Start quickly — or discover more modes.',
   'settings.clockHeader': 'Clock',
   'settings.clockLabel': 'Game clock',
-  'credits.builtWith': 'Built with ❤️ by the Google Deepmind team',
+  'credits.builtWith': 'Built with ❤️ by bumblei3',
   // --- Rest-Marker index.html ---
   'draw.accept': 'Accept',
   'draw.decline': 'Decline',
