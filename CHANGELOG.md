@@ -15,6 +15,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **„Fehler melden“** (Menü „Mehr“ und Einstellungen, bisher „Problem melden“):
   Der Bericht enthält jetzt auch die letzten Warnungen und Fehler der Konsole.
+  Dazu die letzten 40 Aktionen: Klicks, Tasten, Züge, Meldungen und Tippsuchen.
   Kopieren geht ohne Beschreibung. Verschickt wird nichts automatisch.
 - **Truppen anheuern:** Die wählbaren Korridore sind beim Aufstellen grün
   markiert. Im Standarddesign waren sie bisher gar nicht zu sehen.

@@ -60,6 +60,10 @@ test('„Fehler melden“ in der Partie kopiert Konsole und Stellung', async ({ 
   await page.locator('#modal-actions .btn-primary').click();
   await expect(page.locator('#status-display')).toContainText('Weiß am Zug');
   await page.evaluate(() => console.warn('[AI] requestTopMoves timed out'));
+  await page.keyboard.press('t');
+  await page.locator('.cell[data-r="7"][data-c="4"]').click();
+  await page.locator('.cell[data-r="5"][data-c="4"]').click();
+  await expect(page.locator('.cell[data-r="5"][data-c="4"]')).toHaveAttribute('data-piece', 'p');
 
   await page.locator('#action-more-btn').click();
   await page.locator('#feedback-btn', { hasText: 'Fehler melden' }).click();
@@ -69,6 +73,9 @@ test('„Fehler melden“ in der Partie kopiert Konsole und Stellung', async ({ 
   const report = await page.evaluate(() => navigator.clipboard.readText());
   expect(report).toContain('WARN [AI] requestTopMoves timed out');
   expect(report).toContain('Modus: classic');
+  expect(report).toMatch(
+    /Partie: classic \(#1\)[\s\S]*Taste: t\n[\s\S]*Feld: e2\n[\s\S]*Feld: e4\n[\s\S]*Zug: white e2–e4/
+  );
   expect(report).toContain(`Version: ${APP_VERSION}`);
 });
 

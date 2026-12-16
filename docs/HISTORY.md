@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Aktionsprotokoll im Fehlerbericht
+
+Der Tastaturfehler unten löste keine Warnung aus; sichtbar wäre er nur im Ablauf
+gewesen. `js/utils/actionLog.ts` merkt sich deshalb die letzten 40 Aktionen im
+Speicher und gibt sie nur im Bericht aus, nicht in der Konsole. Klicks und Tasten
+kommen aus je einem zentralen Listener, dazu Partiestart mit Nummer, Züge, Dialoge,
+Meldungen und Dauer der Tippsuche. Eingaben in Textfelder werden nicht erfasst.
+
 ## 2026-12-16 — Tastatur ab der zweiten Partie
 
 `App.init()` läuft bei jedem Partiestart und legte jedes Mal einen weiteren

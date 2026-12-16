@@ -1,3 +1,4 @@
+import { logAction, squareName } from '../utils/actionLog.js';
 import { PHASES, type Game } from '../gameEngine.js';
 import type { Phase } from '../config.js';
 import * as UI from '../ui.js';
@@ -111,6 +112,11 @@ export async function executeMove(
 
   const piece = game.board[from.r][from.c] as PieceWithMoved;
   if (!piece) return;
+
+  logAction(
+    'move',
+    `${piece.color} ${squareName(from, game.boardSize)}–${squareName(to, game.boardSize)}${isUndoRedo ? ' (Redo)' : ''}`
+  );
 
   const targetPiece = game.board[to.r][to.c];
 

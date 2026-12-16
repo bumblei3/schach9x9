@@ -2,6 +2,7 @@
  * Modul zur Verwaltung von Overlays, Modals und Toasts.
  * @module OverlayManager
  */
+import { logAction } from '../utils/actionLog.js';
 import { renderBoard } from './BoardRenderer.js';
 import { soundManager } from '../sounds.js';
 import { notificationUI } from './NotificationUI.js';
@@ -39,6 +40,7 @@ export function showModal(
     return;
   }
   console.log('[OverlayManager] Showing modal:', title);
+  logAction('dialog', title);
 
   titleEl.textContent = title;
   messageEl.innerHTML = message;

@@ -117,6 +117,19 @@ describe('Konsole im Bericht', () => {
     );
   });
 
+  it('hängt die letzten Aktionen übersetzt an', () => {
+    const { body } = buildIssueReport({
+      kind: 'Fehler',
+      summary: '',
+      detail: '',
+      game: null,
+      errors: [],
+      actions: [{ time: '20:14:09.000', kind: 'key', text: 't' }],
+      env,
+    });
+    expect(body).toContain('### Letzte Aktionen\n```\n20:14:09.000 Taste: t\n```');
+  });
+
   it('sagt, wenn es keine gibt', () => {
     expect(report()).toContain('### Konsole\n- keine');
   });

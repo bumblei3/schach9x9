@@ -3,6 +3,7 @@
  * Manages Toast Notifications for user feedback.
  */
 
+import { logAction } from '../utils/actionLog.js';
 import type { ToastOptions } from '../types/core.js';
 import { t } from '../i18n.js';
 import { afterDom } from '../domTimer.js';
@@ -40,6 +41,7 @@ export class NotificationUI {
     duration: number = 3000
   ): void {
     if (typeof document === 'undefined') return;
+    logAction('message', message);
 
     // Check if container still exists in DOM
     if (!this.container || !document.body.contains(this.container)) {

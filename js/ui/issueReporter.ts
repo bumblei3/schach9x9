@@ -11,6 +11,7 @@ import pkg from '../../package.json';
 import { showToast } from './OverlayManager.js';
 import { t } from '../i18n.js';
 import { errorManager } from '../utils/ErrorManager.js';
+import { recentActions, type ActionKind, type LoggedAction } from '../utils/actionLog.js';
 import { recentConsoleLines } from '../utils/consoleLog.js';
 
 export const APP_VERSION: string = pkg.version;
@@ -22,7 +23,7 @@ const MIN_DETAIL_LENGTH = 8;
 const MAX_DETAIL_LENGTH = 2000;
 const MAX_MOVES = 16;
 /** Die URL ist begrenzt, die Zwischenablage nicht. */
-const MAX_CONSOLE_LINES_IN_URL = 12;
+const MAX_LOG_LINES_IN_URL = 12;
 
 export type IssueKind = 'Fehler' | 'Unklar' | 'Vorschlag';
 
@@ -68,6 +69,8 @@ export interface IssueReportInput {
   errors: string[];
   /** Letzte Warnungen und Fehler der Konsole, älteste zuerst. */
   consoleLines?: string[];
+  /** Letzte Klicks, Tasten, Züge und Meldungen, älteste zuerst. */
+  actions?: LoggedAction[];
   env: IssueEnvironment;
 }
 
@@ -117,7 +120,10 @@ export function buildIssueReport(input: IssueReportInput): { title: string; body
     ...errorLines(input.errors),
     '',
     t('report.console'),
-    ...consoleBlock(input.consoleLines ?? []),
+    ...logBlock(input.consoleLines ?? []),
+    '',
+    t('report.actions'),
+    ...logBlock((input.actions ?? []).map(actionLine)),
     '',
   ];
   return { title, body: lines.join('\n') };
@@ -194,13 +200,14 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
 
   const compose = (
     form: { kind: IssueKind; summary: string; detail: string },
-    maxConsoleLines?: number
+    maxLogLines?: number
   ): { title: string; body: string } => {
     return buildIssueReport({
       ...form,
       game: getGame(),
       errors: errorManager.recentErrors(),
-      consoleLines: recentConsoleLines(maxConsoleLines),
+      consoleLines: recentConsoleLines(maxLogLines),
+      actions: recentActions(maxLogLines),
       env: currentEnvironment(),
     });
   };
@@ -234,7 +241,7 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
   submitBtn.addEventListener('click', async () => {
     const form = readForm(true);
     if (!form) return;
-    const { title, body } = compose(form, MAX_CONSOLE_LINES_IN_URL);
+    const { title, body } = compose(form, MAX_LOG_LINES_IN_URL);
     const url = githubIssueUrl(title, body);
     // Ohne `noopener`: Damit liefert window.open immer null, auch wenn der Tab
     // aufgeht, und jeder bekäme „Popup blockiert“ zu sehen.
@@ -343,7 +350,21 @@ function errorLines(errors: string[]): string[] {
   return errors.slice(-8).map(line => `- ${clip(clean(line), 400)}`);
 }
 
-function consoleBlock(lines: string[]): string[] {
+function actionLine(action: LoggedAction): string {
+  const labels: Record<ActionKind, string> = {
+    start: t('report.actionStart'),
+    click: t('report.actionClick'),
+    key: t('report.actionKey'),
+    square: t('report.actionSquare'),
+    move: t('report.actionMove'),
+    hint: t('report.actionHint'),
+    dialog: t('report.actionDialog'),
+    message: t('report.actionMessage'),
+  };
+  return `${action.time} ${labels[action.kind]}: ${action.text}`;
+}
+
+function logBlock(lines: string[]): string[] {
   if (lines.length === 0) return [t('report.noErrors')];
   // Als Codeblock, damit GitHub nichts davon als Markdown oder @Erwähnung liest.
   return ['```', ...lines.map(line => clean(line).replace(/`/g, "'")), '```'];
