@@ -363,4 +363,9 @@
   .tutor-feedback {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
   }
+
+  /* Das offene „Mehr“-Menü braucht den Platz selbst. */
+  body:has(#action-overflow-menu:not(.hidden)) .tutor-feedback {
+    visibility: hidden;
+  }
 }

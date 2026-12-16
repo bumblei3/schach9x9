@@ -23,6 +23,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Designs „Minimalistisch“ und „Holz“:** Figuren haben eine helle Kontur und
+  sind auch auf dunklen Feldern gut zu sehen.
+- **„Bester Zug“** verdeckt auf dem Handy nicht mehr das offene „Mehr“-Menü.
+- **Englische Fassung:** Beim Start steht „Loading…“ statt „Initialisiere...“.
 - **Englische Fassung:** Letzte deutsche Reste übersetzt („Du“, „Abbrechen“,
   Taktikhinweise, Erfahrungspunkte, Remisangebot). Am Spielende steht „1 Zug“
   statt „1 Züge“.

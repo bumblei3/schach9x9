@@ -61,7 +61,7 @@ test.describe('Persistence & Recovery @persistence', () => {
     await expect(page.locator('.cell[data-r="5"][data-c="4"]')).toHaveAttribute('data-piece', 'p');
 
     // Wait for status to change from initialization
-    await expect(page.locator('#status-display')).not.toHaveText(/Initialisiere/i, {
+    await expect(page.locator('#status-display')).not.toHaveText(/Lädt/i, {
       timeout: 5000,
     });
     const statusText = await page.locator('#status-display').textContent();
