@@ -124,11 +124,11 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
       </div>
     </div>
 
-    <!-- Sheet backdrop (mobile bottom sheets) -->
-    <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
-
     <!-- GAME LAYER: Main board and game controls -->
     <div id="game-layer">
+      <!-- Abdunklung hinter dem „Mehr“-Menü. Muss in #game-layer liegen: Als
+           Geschwister stand sie über dem ganzen Layer und fing jedes Tippen ab. -->
+      <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
       <div id="app-container">
         <!-- Minimal Header -->
         <header class="minimal-header">
@@ -1110,16 +1110,6 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                     </div>
                     <span id="volume-value" class="volume-value" aria-live="polite">30%</span>
                   </div>
-                      <label data-i18n="settings.difficulty">Schwierigkeit</label>
-                      <select id="difficulty-select" class="menu-select" aria-label="Schwierigkeit" data-i18n-aria-label="settings.difficulty">
-                        <option value="beginner" data-i18n="settings.beginner">Anfänger</option>
-                        <option value="easy" data-i18n="easy">Einfach</option>
-                        <option value="medium" data-i18n="medium">Mittel</option>
-                        <option value="hard" data-i18n="hard">Schwer</option>
-                        <option value="expert" data-i18n="expert">Experte</option>
-                      </select>
-                    </div>
-                  </div>
 
                   <div class="setting-group">
                     <h3 data-i18n="settings.clockHeader">Uhr</h3>
@@ -1154,6 +1144,16 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                       </div>
                     </div>
                     <div class="setting-row" style="margin-top: 10px">
+                      <label for="difficulty-select" data-i18n="settings.difficulty">Schwierigkeit</label>
+                      <select id="difficulty-select" class="menu-select" aria-label="Schwierigkeit" data-i18n-aria-label="settings.difficulty">
+                        <option value="beginner" data-i18n="settings.beginner">Anfänger</option>
+                        <option value="easy" data-i18n="easy">Einfach</option>
+                        <option value="medium" data-i18n="medium">Mittel</option>
+                        <option value="hard" data-i18n="hard">Schwer</option>
+                        <option value="expert" data-i18n="expert">Experte</option>
+                      </select>
+                    </div>
+                    <div class="setting-row" style="margin-top: 10px">
                       <label data-i18n="settings.aiPersonality">KI-Persönlichkeit</label>
                       <select id="ai-personality-select" class="menu-select" aria-label="KI-Persönlichkeit" data-i18n-aria-label="settings.aiPersonality">
                         <option value="balanced" data-i18n="settings.balanced">⚖️ Ausgeglichen</option>
@@ -1185,7 +1185,10 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
 
                     <div class="setting-row">
                       <label for="auto-hint-blunder" data-i18n="settings.autoHintBlunder">Auto-Hinweis nach Patzer</label>
-                      <input type="checkbox" id="auto-hint-blunder" class="menu-checkbox">
+                      <label class="toggle-switch">
+                        <input type="checkbox" id="auto-hint-blunder" aria-label="Auto-Hinweis nach Patzer" data-i18n-aria-label="settings.autoHintBlunder">
+                        <span class="toggle-slider"></span>
+                      </label>
                     </div>
 
                   </div>
@@ -1207,8 +1210,9 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
               </div>
             </div>
           </div>
-
         </div>
+      </div>
+    </div>
 
         <!-- Hidden elements for compatibility if needed -->
         <div id="controls-wrapper" class="hidden"></div>

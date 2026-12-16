@@ -728,14 +728,7 @@ export class DOMHandler {
       if (menu.contains(t) || moreBtn.contains(t)) return;
       setOpen(false);
     });
-    backdrop?.addEventListener('click', () => {
-      setOpen(false);
-      // Also close shop if open on mobile
-      const shop = document.getElementById('shop-panel');
-      if (shop && !shop.classList.contains('hidden') && this.gameController) {
-        this.gameController.showShop(false);
-      }
-    });
+    backdrop?.addEventListener('click', () => setOpen(false));
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !menu.classList.contains('hidden')) {

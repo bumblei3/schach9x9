@@ -13,6 +13,17 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Antippen auf dem Handy:** Figur antippen, Ziel antippen funktioniert. Bisher
+  ging mit dem Finger nur Ziehen, ein Tipp galt als ungültiger Zug.
+- **Shop und „Mehr“-Menü auf dem Handy:** Eine Abdunklung lag über allem und
+  fing jedes Tippen ab. Truppen anheuern, Kreuz-Modus und Verbessern waren
+  damit auf dem Handy nicht spielbar.
+- **Einstellungen:** Uhr und KI standen durch ein falsch gesetztes `</div>` in
+  jedem Menü-Tab. Die Schwierigkeit steht jetzt unter „KI & Hilfe“.
+- **Handy-Darstellung:** Puzzle-Karten, Dialogknöpfe, „Mehr“-Beschriftungen und
+  die Anleitung beim Aufstellen sind nicht mehr abgeschnitten; der
+  Tutorial-Kopf hat wieder Abstand, „Bester Zug“ verdeckt die Leiste nicht.
+- **Kampagne:** Die Schwierigkeit ist übersetzt (statt „EASY“).
 - **Figuren lesbar:** Der König war in sechs Figurensets verzeichnet, der
   Erzbischof teils hohl (Weiß wirkte auf dunklen Feldern schwarz). Schwarze
   Figuren in „Klassisch“ und „Modern“ haben jetzt eine helle Kontur.

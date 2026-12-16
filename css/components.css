@@ -416,6 +416,14 @@ input:checked + .toggle-slider:before {
   margin-top: 1.5rem;
 }
 
+/* Drei Knöpfe nebeneinander quetschten die Beschriftung aus dem Knopf. */
+@media (max-width: 480px) {
+  .modal-buttons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
 .points-grid {
   display: flex;
   gap: 1rem;

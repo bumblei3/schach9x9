@@ -22,6 +22,23 @@
   animation: slideUpFade 0.5s var(--transition-bounce) forwards;
 }
 
+/* .menu-header bringt kein seitliches Padding mit; das × steht im Fluss
+   statt absolut, sonst rutscht es unter die Titelzeile. */
+.tutorial-content .menu-header {
+  margin-bottom: 0;
+  padding: 1rem 2.5rem;
+}
+
+.tutorial-content .close-icon-btn {
+  position: static;
+  line-height: 1;
+}
+
+.step-indicator,
+.tutorial-controls button {
+  white-space: nowrap;
+}
+
 .tutorial-body {
   padding: 2.5rem;
   overflow-y: auto;
@@ -176,6 +193,18 @@
     border-radius: 0;
   }
 
+  .tutorial-content .menu-header {
+    padding: 0.5rem 1.25rem;
+  }
+
+  .tutorial-body {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .tutorial-footer {
+    padding: 1rem 1.25rem;
+  }
+
   .tutorial-step h2 {
     font-size: 1.5rem;
   }
@@ -326,5 +355,12 @@
     box-shadow:
       inset 0 0 0 3px rgba(34, 197, 94, 1),
       0 0 18px rgba(34, 197, 94, 0.55);
+  }
+}
+
+/* Handy: über der fixierten Aktionsleiste (und #piece-hint), nicht darauf. */
+@media (max-width: 768px) {
+  .tutor-feedback {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
   }
 }

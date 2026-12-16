@@ -9,6 +9,28 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Handy-Rundgang: Antippen, Shop und „Mehr“-Menü
+
+**Anlass:** Alle Modi auf 390×844 mit echten Touch-Ereignissen durchgespielt,
+Konsole mitgeschnitten. Die Konsole war leer, die Bedienung trotzdem kaputt.
+
+**Antippen:** `touchstart` unterdrückt per `preventDefault` den Klick,
+`touchend` wertete den Tipp als Zug auf dasselbe Feld (`invalid-move`). Figuren
+ließen sich nur ziehen. Jetzt wählt ein Tipp aus. `touch-drag.spec.ts` hatte
+das alte Verhalten festgeschrieben, die übrigen Handy-Specs nutzten `click()`,
+also eine Maus.
+
+**Abdunklung:** `#sheet-backdrop` war Geschwister von `#game-layer` (z-index
+99 gegen 50) und lag damit über Shop, „Mehr“-Menü und Brett. Es liegt jetzt im
+Layer; der Shop dunkelt gar nicht mehr ab, weil das Brett beim Aufstellen
+antippbar sein muss.
+
+**Einstellungen:** Zwei verfrühte `</div>` schlossen `#view-settings` nach
+„Spiel & Sound“. Die Tag-Balance stimmte, weil am Dateiende zwei fehlten.
+
+**Verifikation:** `e2e/mobile-touch.spec.ts` mit `tap()`: Zug, „Mehr“-Menü,
+Aufstellen samt Kauf, Puzzle-Liste, Einstellungs-Tab.
+
 ## 2026-12-16 — Figuren-Erklärung beim Antippen
 
 **Anlass:** Beim Antippen des Erzbischofs erschienen nur Zugpunkte. Wer das

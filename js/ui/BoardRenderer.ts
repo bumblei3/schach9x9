@@ -209,7 +209,6 @@ export function initBoardUI(game: GameLike): void {
 
       cell.addEventListener('click', () => {
         if (game.boardShape && isBlockedCell(r, c, game.boardShape)) return;
-        console.log('[BoardRenderer] Cell click: row=%d, col=%d, phase=%s', r, c, game.phase);
         game.handleCellClick?.(r, c);
       });
 
@@ -398,11 +397,15 @@ export function initBoardUI(game: GameLike): void {
         const target = document.elementFromPoint(touch.clientX, touch.clientY);
         const targetCell = target ? (target.closest('.cell') as HTMLElement) : null;
 
-        if (targetCell && touchDragValidMoves.length > 0) {
+        if (targetCell) {
           const targetR = parseInt(targetCell.dataset.r || '0');
           const targetC = parseInt(targetCell.dataset.c || '0');
 
-          if (touchDragValidMoves.some((m: Square) => m.r === targetR && m.c === targetC)) {
+          if (targetR === fromR && targetC === fromC) {
+            // Antippen ohne Ziehen: auswählen. touchstart hat den Klick per
+            // preventDefault unterdrückt, also hier selbst weiterreichen.
+            game.handleCellClick?.(fromR, fromC);
+          } else if (touchDragValidMoves.some((m: Square) => m.r === targetR && m.c === targetC)) {
             game.selectedSquare = { r: fromR, c: fromC };
             game.validMoves = touchDragValidMoves;
             game.handleCellClick?.(targetR, targetC);

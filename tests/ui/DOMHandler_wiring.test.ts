@@ -733,7 +733,7 @@ describe('DOMHandler wiring invariants', () => {
       expect(ui.renderBoard).not.toHaveBeenCalled();
     });
 
-    it('overflow backdrop closes the menu and the mobile shop', () => {
+    it('overflow backdrop closes the menu but leaves the shop open', () => {
       handler.init();
       const more = document.getElementById('action-more-btn')!;
       const menu = document.getElementById('action-overflow-menu')!;
@@ -745,7 +745,7 @@ describe('DOMHandler wiring invariants', () => {
       document.getElementById('sheet-backdrop')!.click();
 
       expect(menu.classList.contains('hidden')).toBe(true);
-      expect(app.gameController.showShop).toHaveBeenCalledWith(false);
+      expect(app.gameController.showShop).not.toHaveBeenCalled();
     });
   });
 
