@@ -1,4 +1,4 @@
-# schach9x9 — Status (Stand: 2026-12-12)
+# schach9x9 — Status (Stand: 2026-12-16)
 
 Kurze Ist-Seite des Repos `bumblei3/schach9x9`. Planung:
 [`docs/ROADMAP.md`](docs/ROADMAP.md). Verworfene Engine-Hebel:
@@ -13,11 +13,11 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                                                    |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Unit-Tests       | `vitest`: 310 Dateien, **3759/3759**                                                                                                                                        | lokal, 2026-12-11 (PR „Wörterbücher nach dem ersten Paint“) |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-11                                           |
-| E2E              | Playwright **186/186**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-11                                           |
+| Unit-Tests       | `vitest`: 310 Dateien, **3767/3767**                                                                                                                                        | lokal, 2026-12-16 (PR „Figuren und Handy-Layout“)           |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-16                                           |
+| E2E              | Playwright **189/189**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-16                                           |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11                               |
-| CI               | `main` `8d3ce77` (#366, Rückmeldung nach jeder Partie) grün (CI/CD inklusive E2E, CodeQL)                                                                                   | Run 48541637383, 2026-12-10                                 |
+| CI               | `main` `8e5517b` (v2.2.3) grün (CI/CD inklusive E2E, CodeQL)                                                                                                                | Run 49342632661, 2026-12-14                                 |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                                                  |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
@@ -39,7 +39,8 @@ meldete andere Zahlen.
 | v2.2.2     | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10)              |
 | **v2.2.3** | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | **getaggt (2026-12-12), aktuell** |
 
-Seit v2.2.3 auf `main` (noch ohne Tag): nichts.
+Seit v2.2.3 auf `main` (noch ohne Tag): Figuren neu gezeichnet, Menü und Brett
+für das Handy aufgeräumt, Erfolge in der Navigation (2026-12-16).
 
 ## Engine — eingefroren
 

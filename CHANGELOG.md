@@ -5,6 +5,19 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Figuren lesbar:** Der König war in sechs Figurensets verzeichnet, der
+  Erzbischof teils hohl (Weiß wirkte auf dunklen Feldern schwarz). Schwarze
+  Figuren in „Klassisch“ und „Modern“ haben jetzt eine helle Kontur.
+- **Nachtreiter in Modern, Holz, Minimalistisch und Pixel:** Die Grafik
+  fehlte, auf dem Feld stand „undefined“.
+- **Handy-Menü:** Die Navigation ist eine Tab-Leiste statt eines halben
+  Bildschirms, „Klassisch 9×9“ ist auf 390×844 ohne Scrollen sichtbar.
+- **Handy-Brett:** Der Bewertungsbalken überdeckt keine Koordinaten mehr, das
+  Brett ragt nicht mehr über den Container hinaus.
+- **Erfolge** steht in der Navigation statt als gelbe Spalte am rechten Rand.
+
 ## [2.2.3] – 2026-12-12
 
 Tag „Bereit für den Playtest“. Changes since `v2.2.2`: eine Rückmeldung nach

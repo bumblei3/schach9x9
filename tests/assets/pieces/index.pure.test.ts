@@ -20,6 +20,18 @@ describe('piece skins — sets & defaults', () => {
     }
   });
 
+  // Fehlt eine Figur, schreibt BoardRenderer wörtlich „undefined“ aufs Feld —
+  // so war der Nachtreiter (j) in modern, wood, minimalist und pixel.
+  test.each(Object.keys(PIECE_SETS))('%s draws all ten piece types in both colours', skin => {
+    for (const color of ['white', 'black'] as const) {
+      for (const type of 'pnbrqkacej') {
+        expect(PIECE_SETS[skin][color][type], `${skin}/${color}/${type}`).toMatch(
+          /^<svg [^>]*>.+<\/svg>$/
+        );
+      }
+    }
+  });
+
   test('default skin is classic and exposed as PIECE_SVGS', () => {
     expect(PIECE_SVGS).toBe(PIECE_SETS.classic);
   });

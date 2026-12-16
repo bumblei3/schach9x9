@@ -269,15 +269,34 @@
 }
 
 @media (max-width: 600px) {
+  /* Schmaler Balken ganz links; die 28px daneben gehören den Reihenzahlen
+     (.row-labels, left: -24px). Summe = --board-eval-slot in board.css. */
   .evaluation-bar-wrapper {
-    width: 10px;
-    height: 300px;
-    margin-right: 6px;
+    position: relative;
+    width: 8px;
+    /* So hoch wie das Brett (#board-wrapper), nicht wie der Container. */
+    height: min(100cqh, 100cqw - var(--board-eval-slot));
+    margin-right: 28px;
   }
 
+  .evaluation-bar {
+    width: 8px;
+    margin-bottom: 0;
+  }
+
+  /* Für „+5 / 0 / -5“ ist der Balken zu schmal, die Zahl steht darunter. */
+  .eval-bar-labels {
+    display: none;
+  }
+
+  /* In der Zeile der Spaltenbuchstaben, links vom A. */
   .eval-bar-score {
+    position: absolute;
+    top: 100%;
+    left: -2px;
+    min-width: 0;
+    padding: 1px 4px;
     font-size: 0.7rem;
-    padding: 2px 4px;
   }
 }
 

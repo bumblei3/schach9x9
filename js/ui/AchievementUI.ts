@@ -186,11 +186,13 @@ export function addAchievementsButton(): void {
 
   const btn = document.createElement('button');
   btn.id = 'achievements-menu-btn';
-  btn.className = 'menu-btn';
+  btn.type = 'button';
+  btn.className = 'menu-tab-btn';
   // Emoji im eigenen Span, Text als Textknoten: `applyI18n` ersetzt bei
   // Elementen mit Kind-Elementen gezielt den Textknoten, ein `textContent`
   // über dem Button würde das Emoji mit fortnehmen.
   const icon = document.createElement('span');
+  icon.className = 'icon';
   icon.textContent = '🏆';
   btn.appendChild(icon);
   // Das Leerzeichen als eigenen Knoten: `translateElement` ersetzt den ersten
@@ -201,11 +203,11 @@ export function addAchievementsButton(): void {
   btn.setAttribute('data-i18n', 'achievements.title');
   btn.addEventListener('click', showAchievementsPanel);
 
-  // Insert before the last button (usually Settings/Info)
-  const buttons = mainMenu.querySelectorAll('.menu-btn');
-  if (buttons.length > 0) {
-    const lastBtn = buttons[buttons.length - 1];
-    mainMenu.insertBefore(btn, lastBtn);
+  // In die Navigation, hinter „Credits“. Als direktes Kind von #main-menu
+  // (display: flex) wurde der Knopf zur bildschirmhohen gelben Spalte am Rand.
+  const lastTab = [...mainMenu.querySelectorAll('.menu-nav .menu-tab-btn[data-tab]')].pop();
+  if (lastTab) {
+    lastTab.after(btn);
   } else {
     mainMenu.appendChild(btn);
   }

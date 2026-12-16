@@ -9,6 +9,35 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Figuren und Handy-Layout vor dem Playtest
+
+**Anlass:** Die Live-Seite einmal wie ein neuer Spieler angespielt, auf
+1280×800 und 390×844, vor den Einladungen zu #225.
+
+**Figuren:** Der Königs-Pfad war in sechs Sets kaputt und lief schief aus der
+Figur. Beim Erzbischof hatte der Körper in Klassisch, Frost und Infernale
+`fill="none"`: Der weiße sah auf seinem dunklen Startfeld schwarz aus. Beide
+sind neu gezeichnet. Schwarze Figuren in Klassisch und Modern haben eine helle
+statt einer schwarzen Kontur. In Modern, Holz, Minimalistisch und Pixel fehlte
+der Nachtreiter, `BoardRenderer` schrieb dafür „undefined“ aufs Feld;
+`index.pure.test.ts` verlangt jetzt alle zehn Figuren je Set und Farbe.
+
+**Handy:** Die Seitenleiste stand als Block über dem Inhalt, „Klassisch 9×9“
+begann bei ~1270 px. Sie ist jetzt eine Tab-Leiste, die Karten sind kompakt.
+Der Bewertungsbalken lag auf den Reihenzahlen, sein Wert auf der 1; er hat
+jetzt eine eigene Spalte. `#board-container` war `100vw` breit, obwohl
+`.game-area` seitliches Padding hat.
+
+**Erfolge-Knopf:** Er hing direkt im Flex-Container `#main-menu` und wurde zur
+bildschirmhohen gelben Spalte, auch auf dem Desktop. Jetzt steht er in der
+Navigation.
+
+**Verifikation:** `e2e/mobile-layout.spec.ts` (390×844) prüft Sichtbarkeit und
+Überdeckung, dazu Screenshots bei 320, 390, 700 und 1280 px.
+
+**Offen:** „Minimalistisch“ und das schwarze „Holz“-Set haben auf dunklen
+Feldern weiter wenig Kontrast.
+
 ## 2026-12-11 — Wörterbücher nach dem ersten Paint, Lighthouse komprimiert
 
 **Anlass:** Die Lighthouse-Warnungen aus `STATUS.md`: FCP 1,97 s (Warnwert
