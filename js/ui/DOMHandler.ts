@@ -941,19 +941,9 @@ export class DOMHandler {
         if (key === 'a') {
           const btn = document.getElementById('toggle-analysis-btn');
           if (btn) btn.click();
-        } else if (key === 'h') {
-          const btn = document.getElementById('hint-btn');
-          if (btn) btn.click();
-        } else if (key === 'b') {
-          const btn = document.getElementById('best-move-btn');
-          if (btn) btn.click();
-        } else if (key === 't') {
-          const btn = document.getElementById('threats-btn');
-          if (btn) btn.click();
-        } else if (key === 'o') {
-          const btn = document.getElementById('opportunities-btn');
-          if (btn) btn.click();
         }
+        // H, B, T und O gehören dem KeyboardManager. Hier ausgewertet, lösten sie
+        // doppelt aus: T/B/O schalteten ein und sofort wieder aus.
       }
     });
 

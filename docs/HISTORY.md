@@ -9,6 +9,24 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Tipps: falsche Bewertung und Zeitüberschreitungen
+
+**Anlass:** Konsolenprotokoll eines echten Nutzers, `requestTopMoves timed out`
+in Serie. Automatisierte Browser suchen per `navigator.webdriver` nur 1 s auf
+Tiefe 2 und zeigen sonst Platzhalter; deshalb war kein Test rot.
+
+**Zeitüberschreitung:** `H` war in `DOMHandler` und `KeyboardManager` belegt.
+`requestTopMoves` tauschte `worker.onmessage` aus; bei zwei Anfragen stellte die
+erste Antwort den alten Handler wieder her, die zweite ging verloren. Tipps
+haben jetzt einen eigenen Worker, gleiche Anfragen teilen sich eine Suche, eine
+neue Stellung beendet die alte.
+
+**Bewertung:** `getTopMoves` durchsuchte für jeden Kandidaten die Stellung vor
+dem Zug. Jetzt wird der Zug ausgeführt und die Antwort des Gegners gesucht; der
+beste Zug der Hauptsuche ist immer Kandidat. Auch Analyse und Variantenbaum
+nutzen das. Die Spielstärke der KI bleibt gleich: Der absichtliche Patzer unter
+1400 Elo wählt weiter nach der Schnellbewertung.
+
 ## 2026-12-16 — Aufräumen vor dem ersten Beitrag
 
 `withHalo` (`js/assets/pieces/halo.ts`) zeichnet jede Figur einmal breiter und

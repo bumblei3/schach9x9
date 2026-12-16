@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, vi } from 'vitest';
+import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { PHASES } from '../js/gameEngine.js';
 import { setLocale } from '../js/i18n.js';
 import { logger } from '../js/logger.js';
@@ -343,49 +343,76 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
     }
   });
 
-  test('requestTopMoves forwards unrelated messages and resolves on reply', async () => {
-    const prevHandler = vi.fn();
-    const fake: any = { onmessage: prevHandler, postMessage: vi.fn() };
-    fake.postMessage.mockImplementation((msg: any) => {
-      fake.onmessage({ data: { type: 'bestMove', data: {} } });
-      fake.onmessage({
-        data: {
-          type: 'topMoves',
-          id: msg.id,
-          data: [{ move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }, score: 42 }],
-        },
-      });
+  describe('requestTopMoves', () => {
+    let created: any[];
+    const OrigWorker = (globalThis as any).Worker;
+    const reply = [{ move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }, score: 42 }];
+    const searches = () =>
+      created.flatMap(w =>
+        w.postMessage.mock.calls
+          .map((c: any[]) => c[0])
+          .filter((m: any) => m.type === 'getTopMoves')
+          .map((m: any) => ({ worker: w, id: m.id, data: m.data }))
+      );
+
+    beforeEach(() => {
+      created = [];
+      vi.stubGlobal(
+        'Worker',
+        class {
+          onmessage: unknown = null;
+          postMessage = vi.fn();
+          terminate = vi.fn();
+          constructor() {
+            created.push(this);
+          }
+        }
+      );
+      controller.aiWorkers = [];
     });
-    controller.aiWorkers = [fake];
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.stubGlobal('Worker', OrigWorker);
+    });
 
-    const result = await controller.requestTopMoves(3, 4, 1000);
+    test('sucht in einem eigenen Worker und liefert dessen Antwort', async () => {
+      const pending = controller.requestTopMoves(3, 4, 1000);
+      const [search] = searches();
+      expect(controller.aiWorkers).not.toContain(search.worker);
+      expect(search.data).toMatchObject({ count: 3, depth: 4, maxTimeMs: 1000 });
+      search.worker.onmessage({ data: { type: 'topMoves', id: 'fremd', data: [] } });
+      search.worker.onmessage({ data: { type: 'topMoves', id: search.id, data: reply } });
+      await expect(pending).resolves.toEqual(reply);
+    });
 
-    expect(result).toEqual([{ move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }, score: 42 }]);
-    expect(prevHandler).toHaveBeenCalled();
-    expect(fake.onmessage).toBe(prevHandler);
-    expect(fake.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'getTopMoves',
-        data: expect.objectContaining({ count: 3, depth: 4, maxTimeMs: 1000 }),
-      })
-    );
-  });
+    test('zwei gleiche Anfragen teilen sich eine Suche', async () => {
+      const first = controller.requestTopMoves(3, 4, 1000);
+      const second = controller.requestTopMoves(3, 4, 1000);
+      expect(searches()).toHaveLength(1);
+      const [search] = searches();
+      search.worker.onmessage({ data: { type: 'topMoves', id: search.id, data: reply } });
+      await expect(Promise.all([first, second])).resolves.toEqual([reply, reply]);
+    });
 
-  test('requestTopMoves resolves [] on timeout and restores the handler', async () => {
-    vi.useFakeTimers();
-    try {
-      const prevHandler = vi.fn();
-      const fake: any = { onmessage: prevHandler, postMessage: vi.fn() };
-      controller.aiWorkers = [fake];
+    test('eine neue Stellung beendet die alte Suche', async () => {
+      const old = controller.requestTopMoves(3, 4, 1000);
+      game.turn = game.turn === 'white' ? 'black' : 'white';
+      const next = controller.requestTopMoves(3, 4, 1000);
+      await expect(old).resolves.toEqual([]);
+      const [first, second] = searches();
+      expect(first.worker.terminate).toHaveBeenCalled();
+      expect(second.worker).not.toBe(first.worker);
+      second.worker.onmessage({ data: { type: 'topMoves', id: second.id, data: reply } });
+      await expect(next).resolves.toEqual(reply);
+    });
 
+    test('liefert nach dem Zeitlimit [] und beendet die Suche', async () => {
+      vi.useFakeTimers();
       const pending = controller.requestTopMoves(3, 4, 10);
       await vi.advanceTimersByTimeAsync(2510);
-
       await expect(pending).resolves.toEqual([]);
-      expect(fake.onmessage).toBe(prevHandler);
-    } finally {
-      vi.useRealTimers();
-    }
+      expect(searches()[0].worker.terminate).toHaveBeenCalled();
+    });
   });
 
   test('requestTopMoves returns [] when the pool yields no workers', async () => {
