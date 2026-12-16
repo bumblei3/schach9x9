@@ -715,7 +715,12 @@ export class DOMHandler {
         menu.classList.toggle('is-sheet', open);
         this.setSheetBackdrop(open);
       }
+      if (open) this.placeOverflowMenu(menu, moreBtn);
     };
+
+    window.addEventListener('resize', () => {
+      if (!menu.classList.contains('hidden')) this.placeOverflowMenu(menu, moreBtn);
+    });
 
     moreBtn.addEventListener('click', e => {
       e.stopPropagation();
@@ -736,6 +741,30 @@ export class DOMHandler {
         setOpen(false);
       }
     });
+  }
+
+  /**
+   * „Mehr“ neben das Brett statt darüber legen. Handys haben dort keinen Platz,
+   * sie bekommen das Blatt von unten bzw. im Querformat das Panel neben der Leiste.
+   */
+  private placeOverflowMenu(menu: HTMLElement, moreBtn: HTMLElement): void {
+    const GAP = 12;
+    const board = document.getElementById('board-container')?.getBoundingClientRect();
+    const phone = window.matchMedia(
+      '(max-width: 768px), (orientation: landscape) and (max-height: 560px)'
+    ).matches;
+    const left = (board?.right ?? window.innerWidth) + GAP;
+    // #app-container schneidet ab und ist auf breiten Bildschirmen schmaler als sie.
+    const area = document.getElementById('app-container')?.getBoundingClientRect();
+    const right = Math.min(window.innerWidth, area?.right || window.innerWidth);
+    const width = Math.min(360, right - left - GAP);
+    const beside = !phone && width >= 170;
+    menu.classList.toggle('is-beside', beside);
+    if (!beside) return;
+    const anchor = (moreBtn.parentElement ?? moreBtn).getBoundingClientRect();
+    menu.style.setProperty('--menu-left', `${Math.round(left - anchor.left)}px`);
+    menu.style.setProperty('--menu-width', `${Math.round(width)}px`);
+    menu.style.setProperty('--menu-max-height', `${Math.round(anchor.bottom - GAP)}px`);
   }
 
   /** Collapse "Mehr Modi" section on the main play menu. */

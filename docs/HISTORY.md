@@ -9,6 +9,18 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Partie-Ansicht: freies Brett
+
+**Gemessen** (Menü offen, 9×9): 1280×720 verdeckte 18 Felder und 358 px des Menüs
+lagen im Scrollbereich; 1024×768 ebenfalls 18 Felder. Im Handy-Querformat
+667×375 lag schon die geschlossene Aktionsleiste über der weißen Grundreihe.
+
+**Lösung:** `DOMHandler.placeOverflowMenu()` legt das Menü rechts neben das Brett,
+wenn dort mindestens 170 px frei sind. Im Querformat steht die Leiste senkrecht am
+Rand, das Menü öffnet sich links davon. Am PC und Tablet jetzt 0 verdeckte Felder,
+kein Scrollen. Auf Handys liegt das offene Menü weiter über dem Brett, dort fehlt
+der Platz.
+
 ## 2026-12-16 — Aktionsprotokoll im Fehlerbericht
 
 Der Tastaturfehler unten löste keine Warnung aus; sichtbar wäre er nur im Ablauf
