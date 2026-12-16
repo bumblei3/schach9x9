@@ -23,6 +23,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Handy-Darstellung:** Puzzle-Karten, Dialogknöpfe, „Mehr“-Beschriftungen und
   die Anleitung beim Aufstellen sind nicht mehr abgeschnitten; der
   Tutorial-Kopf hat wieder Abstand, „Bester Zug“ verdeckt die Leiste nicht.
+- **Credits** nennen bumblei3 und die Unterstützung durch KI statt fälschlich
+  das „Google Deepmind Team“.
 - **Kampagne:** Die Schwierigkeit ist übersetzt (statt „EASY“).
 - **Figuren lesbar:** Der König war in sechs Figurensets verzeichnet, der
   Erzbischof teils hohl (Weiß wirkte auf dunklen Feldern schwarz). Schwarze
