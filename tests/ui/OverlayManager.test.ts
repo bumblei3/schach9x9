@@ -112,6 +112,20 @@ describe('OverlayManager', () => {
   });
 
   describe('showPromotionUI', () => {
+    test('bietet im normalen 8×8 nur die regulären Figuren an', () => {
+      const offered = (mode: string) => {
+        const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+        board[0][0] = { type: 'p', color: 'white' };
+        OverlayManager.showPromotionUI({ board, mode } as any, 0, 0, 'white', {} as any);
+        return [...document.querySelectorAll<HTMLElement>('#promotion-options .promotion-option')]
+          .map(button => button.dataset.piece)
+          .sort();
+      };
+      expect(offered('standard8x8')).toEqual(['b', 'n', 'q', 'r']);
+      expect(offered('upgrade8x8')).toEqual(['a', 'b', 'c', 'e', 'n', 'q', 'r']);
+      expect(offered('classic')).toEqual(['a', 'b', 'c', 'e', 'n', 'q', 'r']);
+    });
+
     test('displays promotion options', () => {
       const game = {
         board: Array(9)

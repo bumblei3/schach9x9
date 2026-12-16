@@ -13,6 +13,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Wiederholen** bringt gegen den Computer Zug und Antwort zurück, so wie
+  Rückgängig beide zurücknimmt. Bisher rechnete er neu und zog oft anders.
+- **Standard 8×8:** Bauern werden nur noch Dame, Turm, Läufer oder Springer,
+  nicht mehr Engel, Kanzler oder Erzbischof.
 - **Handy quer:** Die Aktionsleiste lag über der eigenen Grundreihe. Sie steht
   jetzt senkrecht am rechten Rand. „Gegner“ ist nicht mehr abgeschnitten.
 

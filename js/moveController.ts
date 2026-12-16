@@ -161,21 +161,40 @@ export class MoveController {
    * Redoes the last undone move
    */
   public async redoMove(): Promise<void> {
-    if (
-      this.redoStack.length === 0 ||
-      (this.game.phase !== PHASES.PLAY && this.game.phase !== PHASES.ANALYSIS)
-    ) {
-      return;
-    }
-    const move = this.redoStack.pop();
+    // Läuft schon eins (Doppelklick): Sonst käme die Antwort vor dem Zug.
+    if (this.game.replayingReply) return;
+    const move = this.popRedo();
     if (!move) return;
+
+    // Gegenstück zu undoMove(): Das nimmt gegen die KI Zug und Antwort zurück.
+    const reply = this.redoStack[this.redoStack.length - 1];
+    this.game.replayingReply =
+      this.game.isAI && move.piece?.color === 'white' && reply?.piece?.color === 'black';
+    try {
+      await this.replay(move);
+      if (this.game.replayingReply && this.game.turn === 'black') {
+        const next = this.popRedo();
+        if (next) await this.replay(next);
+      }
+    } finally {
+      this.game.replayingReply = false;
+    }
+    this.updateUndoRedoButtons();
+  }
+
+  private popRedo(): MoveHistoryEntry | undefined {
+    if (this.game.phase !== PHASES.PLAY && this.game.phase !== PHASES.ANALYSIS) return undefined;
+    return this.redoStack.pop();
+  }
+
+  private async replay(move: MoveHistoryEntry): Promise<void> {
     this.game.selectedSquare = move.from;
     const piece = this.game.board[move.from.r][move.from.c];
     if (piece) {
       this.game.validMoves = this.game.getValidMoves(move.from.r, move.from.c, piece);
     }
-    await this.executeMove(move.from, move.to, true);
-    this.updateUndoRedoButtons();
+    // Mit der damals gewählten Figur, sonst fragte der Dialog erneut.
+    await this.executeMove(move.from, move.to, true, move.promotion ?? undefined);
   }
 
   /**

@@ -167,6 +167,8 @@ export class Game {
   isTutorMove?: (_move: Square) => boolean;
   undoMove?: () => void;
   redoMove?: () => void;
+  /** Wiederholen spielt gleich auch die alte Antwort der KI. */
+  replayingReply?: boolean;
   // Dynamic properties set at runtime by controllers
   gameController?: GameController;
   moveController?: {

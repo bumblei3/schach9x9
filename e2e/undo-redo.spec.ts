@@ -63,4 +63,38 @@ test.describe('Rückgängig / Wiederholen', () => {
     expect(redone.e4).toBe(true);
     expect(redone.e2).toBe(false);
   });
+
+  test('Wiederholen bringt auch die alte Antwort der KI zurück', async ({ page }) => {
+    await helper.startGame('classic');
+    await expect(page.locator('#status-display')).toContainText('Weiß am Zug');
+    await expect(page.locator('.cell[data-r="7"][data-c="4"]')).toHaveAttribute('data-piece', 'p');
+    const history = () =>
+      page.evaluate(() => {
+        const game = (window as any).app.game;
+        return JSON.stringify({
+          moves: game.moveHistory.map((m: any) => [m.from, m.to]),
+          turn: game.turn,
+        });
+      });
+    const bothMoved = () =>
+      page.waitForFunction(() => {
+        const game = (window as any).app.game;
+        return game.moveHistory.length === 2 && game.turn === 'white' && !game.isAnimating;
+      });
+    await helper.clickCell(7, 4);
+    await helper.clickCell(5, 4);
+    await bothMoved();
+    const before = await history();
+
+    await page.locator('#undo-btn').click();
+    await page.waitForFunction(() => (window as any).app.game.moveHistory.length === 0);
+    await page.locator('#redo-btn').click();
+    await bothMoved();
+    expect(await history()).toBe(before);
+    await expect(page.locator('#redo-btn')).toBeDisabled();
+
+    // Die KI darf danach nicht noch einmal ziehen.
+    await page.waitForTimeout(2000);
+    expect(await history()).toBe(before);
+  });
 });
