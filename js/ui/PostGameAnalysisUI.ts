@@ -7,6 +7,10 @@ import type { MoveHistoryEntry } from '../gameEngine.js';
 import { AnalysisUI } from './AnalysisUI.js';
 import { t } from '../i18n.js';
 
+function moveCount(n: number): string {
+  return `${n} ${n === 1 ? t('statistics.moveShort') : t('statistics.movesShort')}`;
+}
+
 /**
  * Displays game stats and shows the "Nachspiel-Analyse" button
  */
@@ -58,14 +62,14 @@ export function showPostGameStats(
         <div style="font-weight:bold;color:#4ade80;margin-bottom:4px;">${t('analysis.white')}</div>
         <div style="font-size:1.5rem;font-weight:bold;color:#4ade80;">${whiteAnalysis.accuracy}%</div>
         <div style="font-size:0.7rem;color:#94a3b8;margin-top:2px;">
-          ${whiteAnalysis.totalMoves} ${t('statistics.movesShort')}
+          ${moveCount(whiteAnalysis.totalMoves)}
         </div>
       </div>
       <div style="flex:1;min-width:140px;text-align:center;">
         <div style="font-weight:bold;color:#f87171;margin-bottom:4px;">${t('analysis.black')}</div>
         <div style="font-size:1.5rem;font-weight:bold;color:#f87171;">${blackAnalysis.accuracy}%</div>
         <div style="font-size:0.7rem;color:#94a3b8;margin-top:2px;">
-          ${blackAnalysis.totalMoves} ${t('statistics.movesShort')}
+          ${moveCount(blackAnalysis.totalMoves)}
         </div>
       </div>
     </div>

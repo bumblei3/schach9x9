@@ -4,7 +4,7 @@
  */
 
 import { registerServiceWorker } from './serviceWorkerRegistration.js';
-import { readSavedLocale } from './i18nLocale.js';
+import { readInitialLocale } from './i18nLocale.js';
 import { applyPlayerProfile } from './playerProfile.js';
 import { afterFirstPaint } from './utils/afterFirstPaint.js';
 
@@ -29,14 +29,14 @@ const startLazyChunks = afterFirstPaint();
 
 // Die Wörterbücher (`i18n.ts`, rund 120 KiB) liegen nicht im Einstiegs-Chunk.
 // Das Markup ist deutsch: Für `de` lädt das Modul erst nach dem ersten Paint,
-// wie die übrigen Chunks. Ist eine andere Sprache gespeichert, lädt es sofort,
+// wie die übrigen Chunks. Gilt eine andere Sprache, lädt es sofort,
 // und die Seite bleibt so lange unsichtbar (`html.i18n-pending`, base.css),
 // damit niemand kurz die deutsche Schale sieht. Die App startet in beiden
 // Fällen erst, wenn die Sprache gesetzt ist.
-const savedLocale = readSavedLocale();
+const initialLocale = readInitialLocale();
 const root = document.documentElement;
-if (savedLocale !== 'de') root.classList.add('i18n-pending');
-const i18nReady = (savedLocale === 'de' ? startLazyChunks : Promise.resolve())
+if (initialLocale !== 'de') root.classList.add('i18n-pending');
+const i18nReady = (initialLocale === 'de' ? startLazyChunks : Promise.resolve())
   .then(() => import('./i18n.js'))
   .then(({ initI18n }) => initI18n())
   .catch(e => console.error('[Main] i18n failed:', e))

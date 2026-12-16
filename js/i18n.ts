@@ -11,7 +11,7 @@
  * reiner Zusatzpfad statt eines Refactors des Normalfalls.
  */
 
-import { isLocale, LOCALE_STORAGE_KEY, readSavedLocale, type Locale } from './i18nLocale.js';
+import { isLocale, LOCALE_STORAGE_KEY, readInitialLocale, type Locale } from './i18nLocale.js';
 
 export { isLocale, type Locale };
 
@@ -627,6 +627,9 @@ export const de = {
   more: 'Mehr',
   move: 'Zug',
   opponent: 'Gegner',
+  'player.you': 'Du',
+  'list.and': ' und ',
+  'piece.pawnAccusative': 'Bauern',
   save: 'Speichern',
   'settings.aiAndHelp': 'KI & Hilfe',
   'settings.aiOpponent': 'AI-Gegner',
@@ -1109,6 +1112,7 @@ export const de = {
   'analysis.black': 'Schwarz',
   'analysis.analyse': 'Analysieren',
   'statistics.movesShort': 'Züge',
+  'statistics.moveShort': 'Zug',
   'statistics.moveTooltip': 'Zug {i}: {score}',
   'statistics.evalWhite': 'weiß',
   'talent.noneAvailable': 'Keine Talente verfügbar für diese Einheit.',
@@ -1846,6 +1850,9 @@ export const en: Record<keyof typeof de, string> = {
   more: 'More',
   move: 'Move',
   opponent: 'Opponent',
+  'player.you': 'You',
+  'list.and': ' and ',
+  'piece.pawnAccusative': 'Pawn',
   save: 'Save',
   'settings.aiAndHelp': 'AI & help',
   'settings.aiOpponent': 'AI opponent',
@@ -2328,6 +2335,7 @@ export const en: Record<keyof typeof de, string> = {
   'analysis.black': 'Black',
   'analysis.analyse': 'Analyse',
   'statistics.movesShort': 'Moves',
+  'statistics.moveShort': 'Move',
   'statistics.moveTooltip': 'Move {i}: {score}',
   'statistics.evalWhite': 'white',
   'talent.noneAvailable': 'No talents available for this unit.',
@@ -2546,7 +2554,7 @@ export function setLocale(locale: Locale): void {
 }
 
 export function initI18n(): void {
-  current = readSavedLocale();
+  current = readInitialLocale();
   document.documentElement.lang = current;
   applyI18n();
 }

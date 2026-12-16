@@ -13,12 +13,19 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Sprache:** Beim ersten Besuch folgt die Seite dem Browser: Deutsch für
+  deutschsprachige, sonst Englisch. Die eigene Wahl in den Einstellungen gilt
+  weiter.
+- **Geteilte Links** zeigen Vorschaubild, Titel und Beschreibung.
 - **Shop:** Zeigt die Figuren so, wie sie auf dem Brett aussehen (im gewählten
   Skin), mit Namen. Bei Erzbischof, Kanzler, Engel und Nachtreiter steht nach
   der Auswahl die Zugweise.
 
 ### Behoben
 
+- **Englische Fassung:** Letzte deutsche Reste übersetzt („Du“, „Abbrechen“,
+  Taktikhinweise, Erfahrungspunkte, Remisangebot). Am Spielende steht „1 Zug“
+  statt „1 Züge“.
 - **Shop verdeckt das Brett nicht mehr:** Auf Laptop, Tablet und im
   Handy-Querformat lag er über den rechten Spalten.
 - **Antippen auf dem Handy:** Figur antippen, Ziel antippen funktioniert. Bisher
