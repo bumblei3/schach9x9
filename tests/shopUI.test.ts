@@ -15,6 +15,7 @@ vi.mock('../js/ui/TutorUI.js', () => ({
   updateTutorRecommendations: vi.fn(),
 }));
 
+import { setPieceSkin } from '../js/chess-pieces.js';
 import * as ShopUI from '../js/ui/ShopUI.js';
 import { updateTutorRecommendations } from '../js/ui/TutorUI.js';
 
@@ -112,44 +113,32 @@ describe('ShopUI', () => {
     expect(() => ShopUI.showShop(game, true)).not.toThrow();
   });
 
-  test('showShop shows the mobile backdrop on small viewports', () => {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div id="sheet-backdrop" class="hidden"></div><div id="action-overflow-menu" class="hidden"></div>'
-    );
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn().mockReturnValue({
-        matches: true,
-        media: '(max-width: 768px)',
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })
-    );
+  test('Shop zeigt die Figuren im gewählten Skin', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div data-piece-icon="a"></div>');
+    const icon = document.querySelector('[data-piece-icon="a"]')!;
     try {
-      ShopUI.showShop(game, true);
-      const backdrop = document.getElementById('sheet-backdrop')!;
-      expect(backdrop.classList.contains('hidden')).toBe(false);
-      expect(backdrop.getAttribute('aria-hidden')).toBe('false');
+      ShopUI.updateShopUI(game);
+      const classic = icon.innerHTML;
+      expect(classic).toContain('<svg');
+      setPieceSkin('wood');
+      ShopUI.renderShopIcons();
+      expect(icon.innerHTML).toContain('<svg');
+      expect(icon.innerHTML).not.toBe(classic);
     } finally {
-      vi.unstubAllGlobals();
+      setPieceSkin('classic');
     }
   });
 
-  test('showShop(false) hides the backdrop only when the overflow is closed', () => {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div id="sheet-backdrop"></div><div id="action-overflow-menu" class="hidden"></div>'
-    );
-    ShopUI.showShop(game, false);
-    const backdrop = document.getElementById('sheet-backdrop')!;
-    expect(backdrop.classList.contains('hidden')).toBe(true);
-    expect(backdrop.getAttribute('aria-hidden')).toBe('true');
-
-    backdrop.classList.remove('hidden');
-    document.getElementById('action-overflow-menu')!.classList.remove('hidden');
-    ShopUI.showShop(game, false);
-    expect(backdrop.classList.contains('hidden')).toBe(false);
+  test('showShop never covers the board with the sheet backdrop', () => {
+    // Beim Aufstellen muss man aufs Brett tippen können.
+    document.body.insertAdjacentHTML('beforeend', '<div id="sheet-backdrop" class="hidden"></div>');
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
+    try {
+      ShopUI.showShop(game, true);
+      expect(document.getElementById('sheet-backdrop')!.classList.contains('hidden')).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test('updateShopUI prefers the global UI updateTutorRecommendations', () => {

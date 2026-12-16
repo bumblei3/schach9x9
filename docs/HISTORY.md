@@ -9,6 +9,107 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Aufräumen vor dem ersten Beitrag
+
+`withHalo` (`js/assets/pieces/halo.ts`) zeichnet jede Figur einmal breiter und
+einfarbig hinter sich selbst. „Minimalistisch“ (beide Farben, Weiß jetzt weiß
+gefüllt) und das schwarze „Holz“ bekommen so eine helle Kontur, ohne die Formen
+zu ändern. Die Statuspille startet übersetzt („Lädt…“/„Loading…“), und die
+Zugbewertung blendet sich aus, solange das „Mehr“-Menü offen ist.
+
+## 2026-12-16 — Sprache nach Browser, Link-Vorschau
+
+**Anlass:** Vor dem ersten öffentlichen Beitrag: Die Seite startete immer
+deutsch, und geteilte Links hatten keine Vorschau.
+
+**Lösung:** `readInitialLocale` nimmt die gespeicherte Wahl, sonst
+`navigator.language` (`de*` → Deutsch, alles andere Englisch). Englisch lädt
+die Wörterbücher vor dem ersten Paint (`html.i18n-pending`). Open-Graph-Angaben
+stehen statisch und englisch in `index.html`, weil Vorschaudienste kein
+JavaScript ausführen; `public/og-image.png` ist 1200×630.
+
+**Tests:** Vitest und Playwright laufen fest mit `de-DE`, `e2e/locale.spec.ts`
+prüft Englisch und Französisch. Die Lighthouse-Messung der CI sieht seitdem
+die englische Fassung.
+
+## 2026-12-16 — Shop mit echten Figuren
+
+**Anlass:** Im Shop war der Erzbischof eine Burg, der Kanzler eine Waage, der
+Nachtreiter ein Einhorn, ohne Namen. Auf dem Brett sahen alle anders aus.
+
+**Lösung:** `renderShopIcons` zeichnet `PIECE_SVGS` in die Knöpfe, dazu
+`piece.*` als Name. Die Auswahlzeile steht über dem Raster und nutzt
+`moveHint` aus `PieceHint`, damit die Zugweise nur an einer Stelle steht.
+
+**Nebenbefund:** Das Panel lag je nach Breite über bis zu sechs Brettspalten.
+Im Querformat rückt das Brett jetzt daneben (Spielerkarten beim Aufstellen
+ausgeblendet), auf hohen Tablets kommt das Panel von unten.
+`e2e/shop-layout.spec.ts` prüft sieben Bildschirmgrößen per Hit-Test.
+
+## 2026-12-16 — Handy-Rundgang: Antippen, Shop und „Mehr“-Menü
+
+**Anlass:** Alle Modi auf 390×844 mit echten Touch-Ereignissen durchgespielt,
+Konsole mitgeschnitten. Die Konsole war leer, die Bedienung trotzdem kaputt.
+
+**Antippen:** `touchstart` unterdrückt per `preventDefault` den Klick,
+`touchend` wertete den Tipp als Zug auf dasselbe Feld (`invalid-move`). Figuren
+ließen sich nur ziehen. Jetzt wählt ein Tipp aus. `touch-drag.spec.ts` hatte
+das alte Verhalten festgeschrieben, die übrigen Handy-Specs nutzten `click()`,
+also eine Maus.
+
+**Abdunklung:** `#sheet-backdrop` war Geschwister von `#game-layer` (z-index
+99 gegen 50) und lag damit über Shop, „Mehr“-Menü und Brett. Es liegt jetzt im
+Layer; der Shop dunkelt gar nicht mehr ab, weil das Brett beim Aufstellen
+antippbar sein muss.
+
+**Einstellungen:** Zwei verfrühte `</div>` schlossen `#view-settings` nach
+„Spiel & Sound“. Die Tag-Balance stimmte, weil am Dateiende zwei fehlten.
+
+**Verifikation:** `e2e/mobile-touch.spec.ts` mit `tap()`: Zug, „Mehr“-Menü,
+Aufstellen samt Kauf, Puzzle-Liste, Einstellungs-Tab.
+
+## 2026-12-16 — Figuren-Erklärung beim Antippen
+
+**Anlass:** Beim Antippen des Erzbischofs erschienen nur Zugpunkte. Wer das
+Tutorial wegklickt, erfährt in der Partie nicht, was die Figur ist.
+
+**Umsetzung:** `js/ui/PieceHint.ts` schreibt am Ende von `renderBoard` eine
+Zeile in `#piece-hint` (`role="status"`), für `a`, `c`, `e`, `j` beider Farben.
+Sie schwebt über der Aktionsleiste und belegt keinen Platz, damit das Brett
+nicht verrutscht; im Handy-Querformat steht sie rechts neben der Leiste.
+
+**Verifikation:** `tests/ui/PieceHint.test.ts`, `e2e/piece-hint.spec.ts` (vier
+Bildschirmgrößen: Text, Brett bleibt stehen, Hinweis nicht auf dem Brett).
+
+## 2026-12-16 — Figuren und Handy-Layout vor dem Playtest
+
+**Anlass:** Die Live-Seite einmal wie ein neuer Spieler angespielt, auf
+1280×800 und 390×844, vor den Einladungen zu #225.
+
+**Figuren:** Der Königs-Pfad war in sechs Sets kaputt und lief schief aus der
+Figur. Beim Erzbischof hatte der Körper in Klassisch, Frost und Infernale
+`fill="none"`: Der weiße sah auf seinem dunklen Startfeld schwarz aus. Beide
+sind neu gezeichnet. Schwarze Figuren in Klassisch und Modern haben eine helle
+statt einer schwarzen Kontur. In Modern, Holz, Minimalistisch und Pixel fehlte
+der Nachtreiter, `BoardRenderer` schrieb dafür „undefined“ aufs Feld;
+`index.pure.test.ts` verlangt jetzt alle zehn Figuren je Set und Farbe.
+
+**Handy:** Die Seitenleiste stand als Block über dem Inhalt, „Klassisch 9×9“
+begann bei ~1270 px. Sie ist jetzt eine Tab-Leiste, die Karten sind kompakt.
+Der Bewertungsbalken lag auf den Reihenzahlen, sein Wert auf der 1; er hat
+jetzt eine eigene Spalte. `#board-container` war `100vw` breit, obwohl
+`.game-area` seitliches Padding hat.
+
+**Erfolge-Knopf:** Er hing direkt im Flex-Container `#main-menu` und wurde zur
+bildschirmhohen gelben Spalte, auch auf dem Desktop. Jetzt steht er in der
+Navigation.
+
+**Verifikation:** `e2e/mobile-layout.spec.ts` (390×844) prüft Sichtbarkeit und
+Überdeckung, dazu Screenshots bei 320, 390, 700 und 1280 px.
+
+**Offen:** „Minimalistisch“ und das schwarze „Holz“-Set haben auf dunklen
+Feldern weiter wenig Kontrast.
+
 ## 2026-12-11 — Wörterbücher nach dem ersten Paint, Lighthouse komprimiert
 
 **Anlass:** Die Lighthouse-Warnungen aus `STATUS.md`: FCP 1,97 s (Warnwert

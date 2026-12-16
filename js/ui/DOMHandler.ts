@@ -13,6 +13,7 @@ import { generatePGN, copyPGNToClipboard, downloadPGN } from '../utils/PGNGenera
 import { exportReplayGIF } from '../utils/GIFExporter.js';
 import { soundManager } from '../sounds.js';
 import { setPieceSkin } from '../chess-pieces.js';
+import { renderShopIcons } from './ShopUI.js';
 import { CampaignUI } from './CampaignUI.js';
 import { leaderboardManager } from '../leaderboard.js';
 import { AnalysisUI } from './AnalysisUI.js';
@@ -728,14 +729,7 @@ export class DOMHandler {
       if (menu.contains(t) || moreBtn.contains(t)) return;
       setOpen(false);
     });
-    backdrop?.addEventListener('click', () => {
-      setOpen(false);
-      // Also close shop if open on mobile
-      const shop = document.getElementById('shop-panel');
-      if (shop && !shop.classList.contains('hidden') && this.gameController) {
-        this.gameController.showShop(false);
-      }
-    });
+    backdrop?.addEventListener('click', () => setOpen(false));
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
@@ -1147,6 +1141,7 @@ export class DOMHandler {
         const newSkin = target.value;
         setPieceSkin(newSkin);
         clearPieceCache();
+        renderShopIcons();
         if (this.game) {
           this.game._forceFullRender = true;
           UI.renderBoard(this.game);

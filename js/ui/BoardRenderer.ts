@@ -13,6 +13,7 @@ import { PIECE_SVGS } from '../assets/pieces/index.js';
 import { DRAG_IMAGE_HIDDEN_OFFSET } from '../constants.js';
 import { t } from '../i18n.js';
 import { afterDom, everyDom } from '../domTimer.js';
+import { updatePieceHint } from './PieceHint.js';
 
 function spokenPiece(type: string, color: string): string {
   const piece = t(`piece.${type}` as Parameters<typeof t>[0]);
@@ -208,7 +209,6 @@ export function initBoardUI(game: GameLike): void {
 
       cell.addEventListener('click', () => {
         if (game.boardShape && isBlockedCell(r, c, game.boardShape)) return;
-        console.log('[BoardRenderer] Cell click: row=%d, col=%d, phase=%s', r, c, game.phase);
         game.handleCellClick?.(r, c);
       });
 
@@ -397,11 +397,15 @@ export function initBoardUI(game: GameLike): void {
         const target = document.elementFromPoint(touch.clientX, touch.clientY);
         const targetCell = target ? (target.closest('.cell') as HTMLElement) : null;
 
-        if (targetCell && touchDragValidMoves.length > 0) {
+        if (targetCell) {
           const targetR = parseInt(targetCell.dataset.r || '0');
           const targetC = parseInt(targetCell.dataset.c || '0');
 
-          if (touchDragValidMoves.some((m: Square) => m.r === targetR && m.c === targetC)) {
+          if (targetR === fromR && targetC === fromC) {
+            // Antippen ohne Ziehen: auswählen. touchstart hat den Klick per
+            // preventDefault unterdrückt, also hier selbst weiterreichen.
+            game.handleCellClick?.(fromR, fromC);
+          } else if (touchDragValidMoves.some((m: Square) => m.r === targetR && m.c === targetC)) {
             game.selectedSquare = { r: fromR, c: fromC };
             game.validMoves = touchDragValidMoves;
             game.handleCellClick?.(targetR, targetC);
@@ -699,6 +703,8 @@ export function renderBoard(game: GameLike): void {
       }
     }
   }
+
+  updatePieceHint(game);
 
   // Draw last move arrow (after all cells rendered)
   const boardContainer = document.getElementById('board-container') as HTMLElement | null;

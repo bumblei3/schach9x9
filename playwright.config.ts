@@ -46,6 +46,9 @@ export default defineConfig({
        layer on top. */
     storageState: './e2e/.storageState.json',
 
+    /* Die Specs prüfen deutsche Texte; ohne das startet die Seite englisch. */
+    locale: 'de-DE',
+
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },

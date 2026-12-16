@@ -5,6 +5,57 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- **Figuren-Erklärung beim Antippen:** Wer Erzbischof, Kanzler, Engel oder
+  Nachtreiter antippt (auch beim Gegner), liest unter dem Brett, wie die Figur
+  zieht. Deutsch und Englisch, auch für Screenreader.
+
+### Geändert
+
+- **Sprache:** Beim ersten Besuch folgt die Seite dem Browser: Deutsch für
+  deutschsprachige, sonst Englisch. Die eigene Wahl in den Einstellungen gilt
+  weiter.
+- **Geteilte Links** zeigen Vorschaubild, Titel und Beschreibung.
+- **Shop:** Zeigt die Figuren so, wie sie auf dem Brett aussehen (im gewählten
+  Skin), mit Namen. Bei Erzbischof, Kanzler, Engel und Nachtreiter steht nach
+  der Auswahl die Zugweise.
+
+### Behoben
+
+- **Designs „Minimalistisch“ und „Holz“:** Figuren haben eine helle Kontur und
+  sind auch auf dunklen Feldern gut zu sehen.
+- **„Bester Zug“** verdeckt auf dem Handy nicht mehr das offene „Mehr“-Menü.
+- **Englische Fassung:** Beim Start steht „Loading…“ statt „Initialisiere...“.
+- **Englische Fassung:** Letzte deutsche Reste übersetzt („Du“, „Abbrechen“,
+  Taktikhinweise, Erfahrungspunkte, Remisangebot). Am Spielende steht „1 Zug“
+  statt „1 Züge“.
+- **Shop verdeckt das Brett nicht mehr:** Auf Laptop, Tablet und im
+  Handy-Querformat lag er über den rechten Spalten.
+- **Antippen auf dem Handy:** Figur antippen, Ziel antippen funktioniert. Bisher
+  ging mit dem Finger nur Ziehen, ein Tipp galt als ungültiger Zug.
+- **Shop und „Mehr“-Menü auf dem Handy:** Eine Abdunklung lag über allem und
+  fing jedes Tippen ab. Truppen anheuern, Kreuz-Modus und Verbessern waren
+  damit auf dem Handy nicht spielbar.
+- **Einstellungen:** Uhr und KI standen durch ein falsch gesetztes `</div>` in
+  jedem Menü-Tab. Die Schwierigkeit steht jetzt unter „KI & Hilfe“.
+- **Handy-Darstellung:** Puzzle-Karten, Dialogknöpfe, „Mehr“-Beschriftungen und
+  die Anleitung beim Aufstellen sind nicht mehr abgeschnitten; der
+  Tutorial-Kopf hat wieder Abstand, „Bester Zug“ verdeckt die Leiste nicht.
+- **Credits** nennen bumblei3 und die Unterstützung durch KI statt fälschlich
+  das „Google Deepmind Team“.
+- **Kampagne:** Die Schwierigkeit ist übersetzt (statt „EASY“).
+- **Figuren lesbar:** Der König war in sechs Figurensets verzeichnet, der
+  Erzbischof teils hohl (Weiß wirkte auf dunklen Feldern schwarz). Schwarze
+  Figuren in „Klassisch“ und „Modern“ haben jetzt eine helle Kontur.
+- **Nachtreiter in Modern, Holz, Minimalistisch und Pixel:** Die Grafik
+  fehlte, auf dem Feld stand „undefined“.
+- **Handy-Menü:** Die Navigation ist eine Tab-Leiste statt eines halben
+  Bildschirms, „Klassisch 9×9“ ist auf 390×844 ohne Scrollen sichtbar.
+- **Handy-Brett:** Der Bewertungsbalken überdeckt keine Koordinaten mehr, das
+  Brett ragt nicht mehr über den Container hinaus.
+- **Erfolge** steht in der Navigation statt als gelbe Spalte am rechten Rand.
+
 ## [2.2.3] – 2026-12-12
 
 Tag „Bereit für den Playtest“. Changes since `v2.2.2`: eine Rückmeldung nach

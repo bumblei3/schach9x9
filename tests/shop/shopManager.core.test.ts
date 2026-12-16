@@ -66,6 +66,13 @@ describe('ShopManager', () => {
       expect(document.getElementById('selected-piece-display')?.innerHTML).toContain('Springer');
     });
 
+    test('9×9-Figuren zeigen ihre Zugweise', () => {
+      shopManager.selectShopPiece('c');
+      const text = document.getElementById('selected-piece-display')?.textContent ?? '';
+      expect(text).toContain('Kanzler: zieht wie Turm oder Springer');
+      expect(text).toContain('(8)');
+    });
+
     test('selected display follows the locale (en)', () => {
       setLocale('en');
       try {

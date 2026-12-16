@@ -11,7 +11,7 @@
  * reiner Zusatzpfad statt eines Refactors des Normalfalls.
  */
 
-import { isLocale, LOCALE_STORAGE_KEY, readSavedLocale, type Locale } from './i18nLocale.js';
+import { isLocale, LOCALE_STORAGE_KEY, readInitialLocale, type Locale } from './i18nLocale.js';
 
 export { isLocale, type Locale };
 
@@ -442,6 +442,10 @@ export const de = {
   'piece.c': 'Kanzler',
   'piece.e': 'Engel',
   'piece.j': 'Nachtreiter',
+  'pieceHint.a': 'Erzbischof: zieht wie Läufer oder Springer',
+  'pieceHint.c': 'Kanzler: zieht wie Turm oder Springer',
+  'pieceHint.e': 'Engel: zieht wie Dame oder Springer',
+  'pieceHint.j': 'Nachtreiter: mehrere Springerzüge in einer Linie',
   'campaign.yourArmy': 'Deine Armee',
   'campaign.title': 'Kampagne',
   'campaign.armyHint': 'Verbessere deine Einheiten durch Erfahrung.',
@@ -623,6 +627,10 @@ export const de = {
   more: 'Mehr',
   move: 'Zug',
   opponent: 'Gegner',
+  'player.you': 'Du',
+  'status.loading': 'Lädt…',
+  'list.and': ' und ',
+  'piece.pawnAccusative': 'Bauern',
   save: 'Speichern',
   'settings.aiAndHelp': 'KI & Hilfe',
   'settings.aiOpponent': 'AI-Gegner',
@@ -1105,6 +1113,7 @@ export const de = {
   'analysis.black': 'Schwarz',
   'analysis.analyse': 'Analysieren',
   'statistics.movesShort': 'Züge',
+  'statistics.moveShort': 'Zug',
   'statistics.moveTooltip': 'Zug {i}: {score}',
   'statistics.evalWhite': 'weiß',
   'talent.noneAvailable': 'Keine Talente verfügbar für diese Einheit.',
@@ -1226,7 +1235,7 @@ export const de = {
   'menu.subtitle': 'Starte schnell — oder entdecke weitere Modi.',
   'settings.clockHeader': 'Uhr',
   'settings.clockLabel': 'Spieluhr',
-  'credits.builtWith': 'Entwickelt mit ❤️ vom Google Deepmind Team',
+  'credits.builtWith': 'Entwickelt mit ❤️ von bumblei3, mit Unterstützung von KI',
   // --- Rest-Marker index.html ---
   'draw.accept': 'Annehmen',
   'draw.decline': 'Ablehnen',
@@ -1660,6 +1669,10 @@ export const en: Record<keyof typeof de, string> = {
   'piece.c': 'Chancellor',
   'piece.e': 'Angel',
   'piece.j': 'Nightrider',
+  'pieceHint.a': 'Archbishop: moves like a bishop or a knight',
+  'pieceHint.c': 'Chancellor: moves like a rook or a knight',
+  'pieceHint.e': 'Angel: moves like a queen or a knight',
+  'pieceHint.j': 'Nightrider: several knight moves in one line',
   'campaign.mercenaryShop': 'Mercenary Shop',
   'campaign.shop': 'Shop',
   'campaign.yourArmy': 'Your Army',
@@ -1838,6 +1851,10 @@ export const en: Record<keyof typeof de, string> = {
   more: 'More',
   move: 'Move',
   opponent: 'Opponent',
+  'player.you': 'You',
+  'status.loading': 'Loading…',
+  'list.and': ' and ',
+  'piece.pawnAccusative': 'Pawn',
   save: 'Save',
   'settings.aiAndHelp': 'AI & help',
   'settings.aiOpponent': 'AI opponent',
@@ -2320,6 +2337,7 @@ export const en: Record<keyof typeof de, string> = {
   'analysis.black': 'Black',
   'analysis.analyse': 'Analyse',
   'statistics.movesShort': 'Moves',
+  'statistics.moveShort': 'Move',
   'statistics.moveTooltip': 'Move {i}: {score}',
   'statistics.evalWhite': 'white',
   'talent.noneAvailable': 'No talents available for this unit.',
@@ -2441,7 +2459,7 @@ export const en: Record<keyof typeof de, string> = {
   'menu.subtitle': 'Start quickly — or discover more modes.',
   'settings.clockHeader': 'Clock',
   'settings.clockLabel': 'Game clock',
-  'credits.builtWith': 'Built with ❤️ by the Google Deepmind team',
+  'credits.builtWith': 'Built with ❤️ by bumblei3, with help from AI',
   // --- Rest-Marker index.html ---
   'draw.accept': 'Accept',
   'draw.decline': 'Decline',
@@ -2538,7 +2556,7 @@ export function setLocale(locale: Locale): void {
 }
 
 export function initI18n(): void {
-  current = readSavedLocale();
+  current = readInitialLocale();
   document.documentElement.lang = current;
   applyI18n();
 }

@@ -44,7 +44,7 @@
 /* On desktop/tablet (wider than the 600px app container) the shop must NOT cover
    the board. Above 768px we dock it as a right-hand side panel so every board
    cell (including the lower corridors) stays clickable during setup. */
-@media (min-width: 769px) {
+@media (min-width: 769px) and (orientation: landscape) {
   .shop-panel {
     left: auto;
     right: 0;
@@ -95,7 +95,7 @@
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 16px;
-  padding: 0.75rem 0.5rem;
+  padding: 0.75rem 0.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -119,8 +119,28 @@
 }
 
 .shop-icon {
-  font-size: 1.5rem;
-  margin-bottom: 4px;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.shop-icon svg,
+.shop-status-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shop-status-icon {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  vertical-align: middle;
+}
+
+.shop-name {
+  color: var(--text-main);
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 
 .shop-cost {
@@ -133,7 +153,9 @@
   font-size: 0.9rem;
   color: var(--text-muted);
   margin-bottom: 1rem;
-  height: 1.2em;
+  /* Feste Höhe, damit das Raster beim Auswählen nicht springt. */
+  min-height: 1.75rem;
+  line-height: 1.75rem;
 }
 
 /* --- Tutor Recommendations --- */
@@ -422,7 +444,10 @@
 
 .puzzle-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  /* Die Karten haben overflow: hidden, ihre Mindesthöhe ist damit 0 — ohne
+     max-content staucht max-height die Zeilen und schneidet den Text ab. */
+  grid-auto-rows: max-content;
   gap: 1.5rem;
   padding: 1rem 0;
   overflow-y: auto;
@@ -509,10 +534,40 @@
   margin: 0;
 }
 
+/* Querformat am Desktop: Das Brett rückt neben das Panel, das sonst rechte
+   Spalten verdeckt. Den Platz geben die beim Aufstellen leeren Spielerkarten. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 561px) {
+  body.setup-mode #app-container {
+    box-sizing: border-box;
+    padding-right: 396px;
+  }
+
+  body.setup-mode .game-area {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+  }
+
+  body.setup-mode .player-info {
+    display: none;
+  }
+}
+
+/* Tablet im Hochformat: von unten, unter dem höchstens 600px breiten Brett. */
+@media (min-width: 769px) and (orientation: portrait) {
+  .shop-panel {
+    max-height: max(200px, 100dvh - 780px);
+  }
+
+  body.setup-mode .action-bar {
+    display: none;
+  }
+}
+
 /* UI-B: stronger bottom-sheet feel on mobile */
 @media (max-width: 768px) {
   .shop-panel {
-    max-height: min(52vh, 420px);
+    /* Endet unter dem Brett (quadratisch, also ~100vw hoch, plus Kopf und
+       Koordinaten), damit die Grundreihe beim Aufstellen frei bleibt. */
+    max-height: max(200px, min(52vh, 420px, 100dvh - 100vw - 88px));
     padding-top: 0.65rem;
     z-index: var(--z-overlay);
   }
@@ -524,9 +579,64 @@
   .shop-item {
     min-height: 44px;
     min-width: 44px;
+    padding: 0.4rem 0.15rem;
+  }
+
+  /* Fünf Spalten: alle neun Figuren in zwei Reihen. */
+  .shop-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.35rem;
+  }
+
+  /* Die Zugweise bleibt sichtbar, wenn man im Shop scrollt. */
+  .shop-status {
+    position: sticky;
+    top: -0.65rem;
+    z-index: 1;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    background: #0b1020;
+  }
+
+  .shop-name {
+    font-size: 0.68rem;
   }
 
   #finish-setup-btn {
     min-height: 48px;
+  }
+
+  /* Vor der Partie ohne Funktion, verdeckte aber die unterste Shop-Reihe. */
+  body.setup-mode .action-bar {
+    display: none;
+  }
+}
+
+/* Handy quer: Panel rechts, Brett links daneben statt darunter. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .shop-panel {
+    top: 0;
+    right: 0;
+    left: auto;
+    width: 46vw;
+    max-width: 380px;
+    max-height: none;
+    padding: 0.65rem 0.75rem;
+    transform: none;
+    border-radius: 20px 0 0 20px;
+  }
+
+  .shop-panel.hidden {
+    transform: translateX(100%);
+  }
+
+  body.setup-mode #app-container {
+    box-sizing: border-box;
+    padding-right: min(46vw, 380px);
+  }
+
+  body.setup-mode .player-info,
+  body.setup-mode .action-bar {
+    display: none;
   }
 }

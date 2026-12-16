@@ -7,6 +7,20 @@
       name="description"
       content="Ein Schachspiel auf einem 9x9 Brett mit neuen Figuren und Regeln."
     />
+    <!-- Link-Vorschau (Reddit, WhatsApp, Discord). Englisch, weil die Dienste
+         kein JavaScript ausführen und Links meist international geteilt werden. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bumblei3.github.io/schach9x9/" />
+    <meta property="og:title" content="Chess 9×9 with fairy pieces" />
+    <meta
+      property="og:description"
+      content="Play chess on a 9×9 board with archbishop, chancellor, angel and nightrider. Free in your browser, no account."
+    />
+    <meta property="og:image" content="https://bumblei3.github.io/schach9x9/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A 9×9 chessboard with the four new pieces" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a0e27" />
     <!--
       Content-Security-Policy (defense-in-depth, per trischach hardening).
@@ -98,11 +112,11 @@
       </div>
     </div>
 
-    <!-- Sheet backdrop (mobile bottom sheets) -->
-    <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
-
     <!-- GAME LAYER: Main board and game controls -->
     <div id="game-layer">
+      <!-- Abdunklung hinter dem „Mehr“-Menü. Muss in #game-layer liegen: Als
+           Geschwister stand sie über dem ganzen Layer und fing jedes Tippen ab. -->
+      <div id="sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
       <div id="app-container">
         <!-- Minimal Header -->
         <header class="minimal-header">
@@ -129,9 +143,7 @@
             <span class="logo-text" data-i18n="appName">Schach 9x9</span>
           </div>
           <div class="header-center">
-            <div id="status-display" data-testid="status-display" class="status-pill">
-              Initialisiere...
-            </div>
+            <div id="status-display" data-testid="status-display" class="status-pill" data-i18n="status.loading">Lädt…</div>
             <div class="header-clocks" aria-label="Uhren" data-i18n-aria-label="a11y.clocks">
               <span class="header-clock header-clock-opp" id="header-clock-black">5:00</span>
               <span class="header-clock-sep" aria-hidden="true">·</span>
@@ -258,7 +270,7 @@
                   </svg>
                 </div>
                 <div>
-                  <div class="player-name" id="player-name">Du</div>
+                  <div class="player-name" id="player-name" data-i18n="player.you">Du</div>
                   <div class="captured-pieces" id="captured-black"></div>
                 </div>
               </div>
@@ -268,6 +280,8 @@
 
           <!-- Action Bar (UI-A: primary + overflow) -->
           <div class="action-bar" role="toolbar" aria-label="Spiel-Aktionen" data-i18n-aria-label="a11y.gameActions">
+            <!-- Zugweise der angetippten 9×9-Figur (js/ui/PieceHint.ts) -->
+            <div id="piece-hint" class="piece-hint" role="status"></div>
             <div class="action-bar-primary">
               <button
                 id="undo-btn"
@@ -919,45 +933,54 @@
               </div>
             </div>
 
+            <div id="selected-piece-display" class="shop-status" data-i18n="board.choosePiece">Wähle eine Figur</div>
             <div id="shop-buttons" class="shop-grid">
               <button class="shop-item" data-piece="p" data-cost="1">
-                <div class="shop-icon">♟️</div>
+                <div class="shop-icon" data-piece-icon="p" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.p">Bauer</div>
                 <div class="shop-cost">1</div>
               </button>
               <button class="shop-item" data-piece="n" data-cost="3">
-                <div class="shop-icon">♞</div>
+                <div class="shop-icon" data-piece-icon="n" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.n">Springer</div>
                 <div class="shop-cost">3</div>
               </button>
               <button class="shop-item" data-piece="b" data-cost="3">
-                <div class="shop-icon">♝</div>
+                <div class="shop-icon" data-piece-icon="b" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.b">Läufer</div>
                 <div class="shop-cost">3</div>
               </button>
               <button class="shop-item" data-piece="r" data-cost="5">
-                <div class="shop-icon">♜</div>
+                <div class="shop-icon" data-piece-icon="r" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.r">Turm</div>
                 <div class="shop-cost">5</div>
               </button>
               <button class="shop-item" data-piece="j" data-cost="6">
-                <div class="shop-icon">🦄</div>
+                <div class="shop-icon" data-piece-icon="j" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.j">Nachtreiter</div>
                 <div class="shop-cost">6</div>
               </button>
               <button class="shop-item" data-piece="a" data-cost="7">
-                <div class="shop-icon">🏰</div>
+                <div class="shop-icon" data-piece-icon="a" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.a">Erzbischof</div>
                 <div class="shop-cost">7</div>
               </button>
               <button class="shop-item" data-piece="c" data-cost="8">
-                <div class="shop-icon">⚖️</div>
+                <div class="shop-icon" data-piece-icon="c" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.c">Kanzler</div>
                 <div class="shop-cost">8</div>
               </button>
               <button class="shop-item" data-piece="q" data-cost="9">
-                <div class="shop-icon">♛</div>
+                <div class="shop-icon" data-piece-icon="q" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.q">Dame</div>
                 <div class="shop-cost">9</div>
               </button>
               <button class="shop-item" data-piece="e" data-cost="12">
-                <div class="shop-icon">👼</div>
+                <div class="shop-icon" data-piece-icon="e" aria-hidden="true"></div>
+                <div class="shop-name" data-i18n="piece.e">Engel</div>
                 <div class="shop-cost">12</div>
               </button>
             </div>
-            <div id="selected-piece-display" class="shop-status" data-i18n="board.choosePiece">Wähle eine Figur</div>
 
             <button id="finish-setup-btn" class="btn-primary full-width" disabled data-i18n="shop.finish">Fertig</button>
           </div>
@@ -1574,16 +1597,6 @@
                     </div>
                     <span id="volume-value" class="volume-value" aria-live="polite">30%</span>
                   </div>
-                      <label data-i18n="settings.difficulty">Schwierigkeit</label>
-                      <select id="difficulty-select" class="menu-select" aria-label="Schwierigkeit" data-i18n-aria-label="settings.difficulty">
-                        <option value="beginner" data-i18n="settings.beginner">Anfänger</option>
-                        <option value="easy" data-i18n="easy">Einfach</option>
-                        <option value="medium" data-i18n="medium">Mittel</option>
-                        <option value="hard" data-i18n="hard">Schwer</option>
-                        <option value="expert" data-i18n="expert">Experte</option>
-                      </select>
-                    </div>
-                  </div>
 
                   <div class="setting-group">
                     <h3 data-i18n="settings.clockHeader">Uhr</h3>
@@ -1618,6 +1631,16 @@
                       </div>
                     </div>
                     <div class="setting-row" style="margin-top: 10px">
+                      <label for="difficulty-select" data-i18n="settings.difficulty">Schwierigkeit</label>
+                      <select id="difficulty-select" class="menu-select" aria-label="Schwierigkeit" data-i18n-aria-label="settings.difficulty">
+                        <option value="beginner" data-i18n="settings.beginner">Anfänger</option>
+                        <option value="easy" data-i18n="easy">Einfach</option>
+                        <option value="medium" data-i18n="medium">Mittel</option>
+                        <option value="hard" data-i18n="hard">Schwer</option>
+                        <option value="expert" data-i18n="expert">Experte</option>
+                      </select>
+                    </div>
+                    <div class="setting-row" style="margin-top: 10px">
                       <label data-i18n="settings.aiPersonality">KI-Persönlichkeit</label>
                       <select id="ai-personality-select" class="menu-select" aria-label="KI-Persönlichkeit" data-i18n-aria-label="settings.aiPersonality" >
                         <option value="balanced" data-i18n="settings.balanced">⚖️ Ausgeglichen</option>
@@ -1649,7 +1672,10 @@
 
                     <div class="setting-row">
                       <label for="auto-hint-blunder" data-i18n="settings.autoHintBlunder">Auto-Hinweis nach Patzer</label>
-                      <input type="checkbox" id="auto-hint-blunder" class="menu-checkbox" />
+                      <label class="toggle-switch">
+                        <input type="checkbox" id="auto-hint-blunder" aria-label="Auto-Hinweis nach Patzer" data-i18n-aria-label="settings.autoHintBlunder" />
+                        <span class="toggle-slider"></span>
+                      </label>
                     </div>
 
                   </div>
@@ -1667,12 +1693,13 @@
               <!-- Credits View -->
               <div id="view-credits" class="menu-view">
                 <h2 class="section-title">Credits</h2>
-                <p data-i18n="credits.builtWith">Entwickelt mit ❤️ vom Google Deepmind Team</p>
+                <p data-i18n="credits.builtWith">Entwickelt mit ❤️ von bumblei3, mit Unterstützung von KI</p>
               </div>
             </div>
           </div>
-
         </div>
+      </div>
+    </div>
 
         <!-- Hidden elements for compatibility if needed -->
         <div id="controls-wrapper" class="hidden"></div>

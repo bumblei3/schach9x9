@@ -4,6 +4,7 @@
  */
 import { shopPieceCost } from '../campaign/pfeilschnell.js';
 import { PIECE_VALUES } from '../config.js';
+import { PIECE_SVGS } from '../chess-pieces.js';
 import { getPieceText } from './BoardRenderer.js';
 import { t } from '../i18n.js';
 import { updateTutorRecommendations } from './TutorUI.js';
@@ -18,27 +19,27 @@ import type { Game } from '../gameEngine.js';
 export function showShop(game: GameLike, show: boolean): void {
   const panel = document.getElementById('shop-panel');
   if (!panel) return;
-  const backdrop = document.getElementById('sheet-backdrop');
 
   if (show) {
     panel.classList.remove('hidden');
     document.body.classList.add('setup-mode');
-    // Mobile: dim the board behind the bottom sheet (desktop keeps side panel).
-    if (backdrop && window.matchMedia('(max-width: 768px)').matches) {
-      backdrop.classList.remove('hidden');
-      backdrop.setAttribute('aria-hidden', 'false');
-    }
+    // Keine Abdunklung: Beim Aufstellen muss das Brett antippbar bleiben.
   } else {
     panel.classList.add('hidden');
     document.body.classList.remove('setup-mode');
-    // Only hide backdrop if the action overflow is also closed.
-    const overflow = document.getElementById('action-overflow-menu');
-    if (backdrop && (!overflow || overflow.classList.contains('hidden'))) {
-      backdrop.classList.add('hidden');
-      backdrop.setAttribute('aria-hidden', 'true');
-    }
   }
   updateShopUI(game);
+}
+
+/**
+ * Zeichnet die Figuren im gewählten Skin in den Shop, damit man dort dieselben
+ * Figuren sieht wie auf dem Brett. Immer weiß: Der Shop ist dunkel.
+ */
+export function renderShopIcons(): void {
+  document.querySelectorAll<HTMLElement>('[data-piece-icon]').forEach(el => {
+    const svg = PIECE_SVGS?.white?.[el.dataset.pieceIcon ?? ''];
+    if (svg) el.innerHTML = svg;
+  });
 }
 
 /**
@@ -48,6 +49,8 @@ export function showShop(game: GameLike, show: boolean): void {
 export function updateShopUI(game: GameLike): void {
   const pointsDisplay = document.getElementById('points-display');
   if (pointsDisplay) pointsDisplay.textContent = game.points.toString();
+
+  renderShopIcons();
 
   for (const piece of ['b', 'r', 'q']) {
     const btn = document.querySelector<HTMLElement>(`.shop-item[data-piece="${piece}"]`);

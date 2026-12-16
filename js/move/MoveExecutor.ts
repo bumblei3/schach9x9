@@ -39,16 +39,11 @@ const PIECE_NAMES: Record<string, { fem?: boolean }> = {
   j: {},
 };
 
-/**
- * Akkusativformen, die sich von der Nominativform unterscheiden. Nur der Bauer
- * ist unregelmaessig (Bauer -> Bauern); alle anderen Figuren sind identisch.
- * Die regelmaessigen kommen weiterhin zentral aus `piece.*`.
- */
-const PIECE_ACC: Record<string, string> = { p: 'Bauern' };
-
+/** „Bauern“ ist die einzige Akkusativform, die vom Nominativ abweicht. */
 function pieceAccusative(type: string): string {
   const name = PIECE_NAMES[type];
-  const piece = PIECE_ACC[type] ?? t(`piece.${type}` as Parameters<typeof t>[0]);
+  const piece =
+    type === 'p' ? t('piece.pawnAccusative') : t(`piece.${type}` as Parameters<typeof t>[0]);
   if (!name) return t('xp.accMasc', { piece: type });
   return t(name.fem ? 'xp.accFem' : 'xp.accMasc', { piece });
 }

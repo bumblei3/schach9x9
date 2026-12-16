@@ -292,7 +292,9 @@ export function loadGame(game: Game): boolean {
     if (drawOverlay) {
       if (game.drawOffered) {
         const message = document.getElementById('draw-offer-message');
-        const offeringColor = game.drawOfferedBy === 'white' ? 'Wei\u00DF' : 'Schwarz';
+        const offeringColor = t(
+          game.drawOfferedBy === 'white' ? 'piece.colorWhite' : 'piece.colorBlack'
+        );
         if (message)
           message.textContent = t('draw.offerMessage', { color: offeringColor });
         drawOverlay.classList.remove('hidden');

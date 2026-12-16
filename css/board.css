@@ -24,13 +24,23 @@
 @media (max-width: 768px) {
   #board-container {
     padding: 0;
-    width: 100vw;
-    max-width: 100vw;
+    /* Nicht 100vw: .game-area hat seitliches Padding, das Brett ragte sonst
+       rechts aus dem Bild. */
+    width: 100%;
+    max-width: 100%;
     height: auto;
     aspect-ratio: 1;
     max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 120px);
     margin: 0 auto;
     box-sizing: border-box;
+  }
+}
+
+/* Schmaler Bewertungsbalken, siehe .evaluation-bar-wrapper in analysis.css:
+   8px Balken + 28px Reihenzahlen + 4px Luft am rechten Rand. */
+@media (max-width: 600px) {
+  #board-container {
+    --board-eval-slot: 40px;
   }
 }
 
