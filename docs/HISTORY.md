@@ -9,6 +9,20 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — „Fehler melden“ mit Konsolenmeldungen
+
+**Anlass:** Die Zeitüberschreitungen der Tipps fielen nur auf, weil ein Nutzer
+seine Konsole kopiert hat. Der vorhandene Bericht enthielt nur Abstürze aus
+`ErrorManager`, keine Warnungen.
+
+**Lösung:** `js/utils/consoleLog.ts` merkt sich ab dem Start die letzten 40
+Warnungen und Fehler im Speicher. Kopiert werden alle, in die GitHub-URL kommen
+wegen der Längengrenze zwölf. Meldungen aus Workern landen nur dann im Bericht,
+wenn der Hauptthread sie ausgibt.
+
+**Nebenbei:** `window.open` mit `noopener` liefert immer `null`, deshalb kam bei
+jeder Meldung „Popup blockiert“. Der alte E2E-Test ersetzte `window.open`.
+
 ## 2026-12-16 — Tipps: falsche Bewertung und Zeitüberschreitungen
 
 **Anlass:** Konsolenprotokoll eines echten Nutzers, `requestTopMoves timed out`

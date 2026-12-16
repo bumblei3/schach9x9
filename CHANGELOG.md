@@ -13,6 +13,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **„Fehler melden“** (Menü „Mehr“ und Einstellungen, bisher „Problem melden“):
+  Der Bericht enthält jetzt auch die letzten Warnungen und Fehler der Konsole.
+  Kopieren geht ohne Beschreibung. Verschickt wird nichts automatisch.
 - **Truppen anheuern:** Die wählbaren Korridore sind beim Aufstellen grün
   markiert. Im Standarddesign waren sie bisher gar nicht zu sehen.
 - **Sprache:** Beim ersten Besuch folgt die Seite dem Browser: Deutsch für
@@ -31,6 +34,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Tipps laufen nicht mehr ins Zeitlimit:** Die Taste H startete zwei Suchen,
   deren Antworten sich verdrängten. Wer inzwischen gezogen hat, bekommt keinen
   Tipp mehr für die alte Stellung.
+- **Auf GitHub öffnen:** Meldete „Popup blockiert“, obwohl der Tab aufging.
+- **Meldedialog im Handy-Querformat:** Die Knöpfe lagen außerhalb des Bildschirms.
 - **Tasten B, T und O** schalteten ihre Anzeige ein und sofort wieder aus.
 - **Startdialog am PC, Tablet und Handy quer:** „Sofort spielen“ war
   zusammengequetscht und abgeschnitten. Drei Knöpfe stehen jetzt untereinander.

@@ -51,3 +51,49 @@ test('settings issue reporter prefills a GitHub issue', async ({ page }) => {
   expect(decoded).toContain(`Version: ${APP_VERSION}`);
   await expect(page.locator('#issue-report-overlay')).toBeHidden();
 });
+
+test('„Fehler melden“ in der Partie kopiert Konsole und Stellung', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/?disable-sw');
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+  await domClick(page, '.gamemode-card[data-mode="classic"]');
+  await page.locator('#modal-actions .btn-primary').click();
+  await expect(page.locator('#status-display')).toContainText('Weiß am Zug');
+  await page.evaluate(() => console.warn('[AI] requestTopMoves timed out'));
+
+  await page.locator('#action-more-btn').click();
+  await page.locator('#feedback-btn', { hasText: 'Fehler melden' }).click();
+  await page.locator('#issue-report-copy').click();
+  await expect(page.locator('body')).toContainText('Bericht kopiert.');
+
+  const report = await page.evaluate(() => navigator.clipboard.readText());
+  expect(report).toContain('WARN [AI] requestTopMoves timed out');
+  expect(report).toContain('Modus: classic');
+  expect(report).toContain(`Version: ${APP_VERSION}`);
+});
+
+test('GitHub öffnet sich ohne falsche Meldung „Popup blockiert“', async ({ page, context }) => {
+  await context.route('https://github.com/**', route =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Issue</title>' })
+  );
+  await page.goto('/?disable-sw');
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+  await domClick(page, '.menu-tab-btn[data-tab="settings"]');
+  await domClick(page, '#report-issue-btn');
+  await page.locator('#issue-report-detail').fill('Der Knopf reagiert nicht.');
+  const popup = context.waitForEvent('page');
+  await page.locator('#issue-report-open').click();
+  await (await popup).waitForURL(/github\.com\/bumblei3\/schach9x9\/issues\/new/);
+  await expect(page.locator('#issue-report-overlay')).toBeHidden();
+  await expect(page.locator('body')).not.toContainText('Popup blockiert');
+});
+
+test('Dialog bleibt im Handy-Querformat bedienbar', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?disable-sw');
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+  await domClick(page, '.menu-tab-btn[data-tab="settings"]');
+  await domClick(page, '#report-issue-btn');
+  await page.locator('#issue-report-cancel').click({ timeout: 5000 });
+  await expect(page.locator('#issue-report-overlay')).toBeHidden();
+});

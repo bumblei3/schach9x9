@@ -2,7 +2,7 @@
  * In-game issue reporter.
  *
  * Anyone can describe what happened. The dialog opens a prefilled GitHub
- * issue with mode, position, and the last client errors. There is no
+ * issue with mode, position, the last client errors and console warnings. There is no
  * backend and no token: GitHub only receives the report after the tester
  * submits it in their own browser.
  */
@@ -11,6 +11,7 @@ import pkg from '../../package.json';
 import { showToast } from './OverlayManager.js';
 import { t } from '../i18n.js';
 import { errorManager } from '../utils/ErrorManager.js';
+import { recentConsoleLines } from '../utils/consoleLog.js';
 
 export const APP_VERSION: string = pkg.version;
 
@@ -20,6 +21,8 @@ const MAX_ISSUE_URL_LENGTH = 7000;
 const MIN_DETAIL_LENGTH = 8;
 const MAX_DETAIL_LENGTH = 2000;
 const MAX_MOVES = 16;
+/** Die URL ist begrenzt, die Zwischenablage nicht. */
+const MAX_CONSOLE_LINES_IN_URL = 12;
 
 export type IssueKind = 'Fehler' | 'Unklar' | 'Vorschlag';
 
@@ -63,6 +66,8 @@ export interface IssueReportInput {
   detail: string;
   game: IssueGame | null;
   errors: string[];
+  /** Letzte Warnungen und Fehler der Konsole, älteste zuerst. */
+  consoleLines?: string[];
   env: IssueEnvironment;
 }
 
@@ -105,11 +110,14 @@ export function buildIssueReport(input: IssueReportInput): { title: string; body
     t('report.browser', { ua: input.env.userAgent || '—' }),
     t('report.window', { viewport: input.env.viewport }),
     t('report.language', { language: input.env.language }),
-    t('report.online', { value: input.env.online ? t('report.aiYes', { difficulty: '' }).trim() : t('report.aiNo') }),
+    t('report.online', { value: t(input.env.online ? 'report.yes' : 'report.aiNo') }),
     t('report.time', { now: input.env.now }),
     '',
     t('report.errors'),
     ...errorLines(input.errors),
+    '',
+    t('report.console'),
+    ...consoleBlock(input.consoleLines ?? []),
     '',
   ];
   return { title, body: lines.join('\n') };
@@ -167,12 +175,14 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
     errorEl.hidden = false;
   };
 
-  const readForm = (): { kind: IssueKind; summary: string; detail: string } | null => {
+  const readForm = (
+    requireDetail: boolean
+  ): { kind: IssueKind; summary: string; detail: string } | null => {
     const kindEl = document.getElementById('issue-report-kind') as HTMLSelectElement | null;
     const summaryEl = document.getElementById('issue-report-summary') as HTMLInputElement | null;
     const detailEl = document.getElementById('issue-report-detail') as HTMLTextAreaElement | null;
     const detail = detailEl?.value.trim() ?? '';
-    if (detail.length < MIN_DETAIL_LENGTH) {
+    if (requireDetail && detail.length < MIN_DETAIL_LENGTH) {
       showError(t('report.describeShort'));
       detailEl?.focus();
       return null;
@@ -182,15 +192,15 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
     return { kind, summary: summaryEl?.value.trim() ?? '', detail };
   };
 
-  const compose = (form: {
-    kind: IssueKind;
-    summary: string;
-    detail: string;
-  }): { title: string; body: string } => {
+  const compose = (
+    form: { kind: IssueKind; summary: string; detail: string },
+    maxConsoleLines?: number
+  ): { title: string; body: string } => {
     return buildIssueReport({
       ...form,
       game: getGame(),
       errors: errorManager.recentErrors(),
+      consoleLines: recentConsoleLines(maxConsoleLines),
       env: currentEnvironment(),
     });
   };
@@ -212,7 +222,9 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
   );
 
   copyBtn.addEventListener('click', async () => {
-    const form = readForm();
+    // Kopieren geht auch ohne Beschreibung: Wer den Bericht in einen Chat
+    // einfügt, schreibt sie dort dazu.
+    const form = readForm(false);
     if (!form) return;
     const { body } = compose(form);
     const copied = await copyText(body);
@@ -220,13 +232,16 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
   });
 
   submitBtn.addEventListener('click', async () => {
-    const form = readForm();
+    const form = readForm(true);
     if (!form) return;
-    const { title, body } = compose(form);
+    const { title, body } = compose(form, MAX_CONSOLE_LINES_IN_URL);
     const url = githubIssueUrl(title, body);
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    // Ohne `noopener`: Damit liefert window.open immer null, auch wenn der Tab
+    // aufgeht, und jeder bekäme „Popup blockiert“ zu sehen.
+    const popup = window.open(url, '_blank');
+    if (popup) popup.opener = null;
     if (!popup) {
-      const copied = await copyText(body);
+      const copied = await copyText(compose(form).body);
       showToast(
         copied ? t('toast.popupBlockedCopied') : t('toast.popupBlockedFailed'),
         copied ? 'warning' : 'error'
@@ -326,6 +341,12 @@ function algebraic(square: IssueSquare, boardSize: number): string {
 function errorLines(errors: string[]): string[] {
   if (errors.length === 0) return [t('report.noErrors')];
   return errors.slice(-8).map(line => `- ${clip(clean(line), 400)}`);
+}
+
+function consoleBlock(lines: string[]): string[] {
+  if (lines.length === 0) return [t('report.noErrors')];
+  // Als Codeblock, damit GitHub nichts davon als Markdown oder @Erwähnung liest.
+  return ['```', ...lines.map(line => clean(line).replace(/`/g, "'")), '```'];
 }
 
 function clean(value: string): string {
