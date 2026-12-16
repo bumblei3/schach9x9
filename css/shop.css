@@ -119,6 +119,8 @@
 }
 
 .shop-icon {
+  /* ♞ ♝ ♜ ♛ sind Text; die Knopffarbe wäre Schwarz auf Dunkel. */
+  color: var(--text-main);
   font-size: 1.5rem;
   margin-bottom: 4px;
 }
@@ -422,7 +424,10 @@
 
 .puzzle-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  /* Die Karten haben overflow: hidden, ihre Mindesthöhe ist damit 0 — ohne
+     max-content staucht max-height die Zeilen und schneidet den Text ab. */
+  grid-auto-rows: max-content;
   gap: 1.5rem;
   padding: 1rem 0;
   overflow-y: auto;
@@ -512,7 +517,9 @@
 /* UI-B: stronger bottom-sheet feel on mobile */
 @media (max-width: 768px) {
   .shop-panel {
-    max-height: min(52vh, 420px);
+    /* Endet unter dem Brett (quadratisch, also ~100vw hoch, plus Kopf und
+       Koordinaten), damit die Grundreihe beim Aufstellen frei bleibt. */
+    max-height: max(200px, min(52vh, 420px, 100dvh - 100vw - 88px));
     padding-top: 0.65rem;
     z-index: var(--z-overlay);
   }
@@ -528,5 +535,10 @@
 
   #finish-setup-btn {
     min-height: 48px;
+  }
+
+  /* Vor der Partie ohne Funktion, verdeckte aber die unterste Shop-Reihe. */
+  body.setup-mode .action-bar {
+    display: none;
   }
 }

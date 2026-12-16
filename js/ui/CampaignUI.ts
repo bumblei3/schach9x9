@@ -15,6 +15,21 @@ interface CampaignUIHost {
   startCampaignLevel?: (_levelId: string) => void;
 }
 
+function difficultyLabel(difficulty: string): string {
+  switch (difficulty) {
+    case 'easy':
+      return t('easy');
+    case 'medium':
+      return t('medium');
+    case 'hard':
+      return t('hard');
+    case 'expert':
+      return t('expert');
+    default:
+      return difficulty;
+  }
+}
+
 export class CampaignUI {
   host: CampaignUIHost;
   container: HTMLElement | null = null;
@@ -56,7 +71,7 @@ export class CampaignUI {
 
           <div id="campaign-shop-view" class="hidden">
              <div class="shop-header" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
-                <button id="campaign-shop-back" class="btn-icon">←</button>
+                <button id="campaign-shop-back" class="btn-secondary">←</button>
                 <h3 style="margin: 0; color: #ffd700;" id="campaign-shop-title">${t('campaign.mercenaryShop')}</h3>
                 <p style="margin: 0; opacity: 0.6; font-size: 0.9rem;" id="campaign-shop-hint">${t('campaign.recruitPerks')}</p>
              </div>
@@ -67,7 +82,7 @@ export class CampaignUI {
 
           <div id="campaign-army-view" class="hidden">
              <div class="army-header" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
-                <button id="campaign-army-back" class="btn-icon">←</button>
+                <button id="campaign-army-back" class="btn-secondary">←</button>
                 <h3 style="margin: 0; color: #818cf8;" id="campaign-army-title">${t('campaign.yourArmy')}</h3>
                 <p style="margin: 0; opacity: 0.6; font-size: 0.9rem;" id="campaign-army-hint">${t('campaign.armyHint')}</p>
              </div>
@@ -260,7 +275,7 @@ export class CampaignUI {
         <div style="font-weight: 800; font-size: 1.25rem; color: var(--text-main); line-height: 1.2;">${campaignLevelTitle(level)}</div>
         <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
             <span style="opacity: 0.6;">${t('campaign.difficulty')}</span>
-            <span style="color: ${this.getDifficultyColor(level.difficulty)}; font-weight: bold;">${level.difficulty.toUpperCase()}</span>
+            <span style="color: ${this.getDifficultyColor(level.difficulty)}; font-weight: bold;">${difficultyLabel(level.difficulty)}</span>
         </div>
         ${starRating}
         ${this.budgetLabel(level)}

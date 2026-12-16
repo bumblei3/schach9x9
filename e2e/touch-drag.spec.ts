@@ -6,7 +6,7 @@ import { E2EHelper } from './helpers/E2EHelper.js';
  * und in `BoardRenderer` implementiert (touchstart/-move/-end), aber kein
  * einziger Spec aeufert eine Beruehrungsgeste. Dieser Spec deckt die drei
  * Grundfaenge ab: Ziehen ausloest den Zug, Ziel hilft nur bei legalem Zielfeld,
- * ein Tippen ohne Bewegung tut nichts.
+ * ein Tippen ohne Bewegung wählt die Figur aus, zieht aber nicht.
  *
  * Die Gesten ueber CDP (`Input.dispatchTouchEvent`) statt `page.touchscreen`,
  * weil das Touch-Ereignis mit `touches`-Listen erst so die Zelle erreicht, wie
@@ -117,7 +117,7 @@ test.describe('Touch-Zug per Drag @touch', () => {
     expect(moves).toBe(0);
   });
 
-  test('Tippen ohne Bewegung setzt nichts', async ({ page }) => {
+  test('Tippen ohne Bewegung wählt aus, zieht aber nicht', async ({ page }) => {
     await startePartie(page);
     const feld = await zentrum(page, 7, 4);
 
@@ -126,20 +126,9 @@ test.describe('Touch-Zug per Drag @touch', () => {
       { typ: 'touchEnd', x: feld.x, y: feld.y },
     ]);
 
-    // Wie oben: erst das Verarbeiten des touchend abwarten (Feedback-Klasse
-    // am Feld selbst), dann null Züge feststellen.
-    await expect
-      .poll(
-        async () =>
-          page.evaluate(
-            () =>
-              document
-                .querySelector('.cell[data-r="7"][data-c="4"]')
-                ?.classList.contains('invalid-move') ?? false
-          ),
-        { timeout: 5000 }
-      )
-      .toBe(true);
+    const zelle = page.locator('.cell[data-r="7"][data-c="4"]');
+    await expect(zelle).toHaveClass(/highlight/);
+    await expect(zelle).not.toHaveClass(/invalid-move/);
     const moves = await page.evaluate(
       () =>
         (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0
