@@ -835,20 +835,6 @@ input:checked + .toggle-slider:before {
   color: var(--text-muted);
 }
 
-/* Menu Button for Achievements */
-#achievements-menu-btn {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  color: #0f172a;
-  border: none;
-  font-weight: 700;
-}
-
-#achievements-menu-btn:hover {
-  background: linear-gradient(135deg, #fcd34d, #fbbf24);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
-  transform: translateY(-2px);
-}
-
 /* Playtest-Rückmeldung im Spielende-Fenster */
 .game-feedback {
   margin: 1rem 0;

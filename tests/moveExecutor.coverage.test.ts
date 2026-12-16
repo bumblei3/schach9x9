@@ -217,6 +217,8 @@ describe('MoveExecutor coverage gaps', () => {
     await MoveExecutor.executeMove(game, moveController, { r: 6, c: 4 }, { r: 5, c: 4 });
     await vi.advanceTimersByTimeAsync(50);
 
-    expect(updateBestMoves).toHaveBeenCalledTimes(1);
+    // Nur Aufrufe für diese Partie zählen: Auf langsamen CI-Runnern feuert hier
+    // noch der echte Timer einer früheren Partie auf demselben Prototyp.
+    expect(updateBestMoves.mock.contexts.filter(ctx => ctx === game)).toHaveLength(1);
   });
 });
