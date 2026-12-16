@@ -83,7 +83,9 @@ test('GitHub öffnet sich ohne falsche Meldung „Popup blockiert“', async ({ 
   await page.locator('#issue-report-detail').fill('Der Knopf reagiert nicht.');
   const popup = context.waitForEvent('page');
   await page.locator('#issue-report-open').click();
-  await (await popup).waitForURL(/github\.com\/bumblei3\/schach9x9\/issues\/new/);
+  await (await popup).waitForURL(
+    url => url.origin === 'https://github.com' && url.pathname === '/bumblei3/schach9x9/issues/new'
+  );
   await expect(page.locator('#issue-report-overlay')).toBeHidden();
   await expect(page.locator('body')).not.toContainText('Popup blockiert');
 });
