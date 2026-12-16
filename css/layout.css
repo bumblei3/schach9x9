@@ -269,6 +269,29 @@
   position: relative;
 }
 
+/* Schwebt über der Leiste, statt Platz zu belegen: Das Brett darf beim
+   Antippen einer Figur nicht verrutschen. */
+.piece-hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: var(--glass-border-bright);
+  background: rgba(15, 23, 42, 0.95);
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.piece-hint:empty {
+  visibility: hidden;
+}
+
 .action-bar-primary {
   display: flex;
   align-items: center;
@@ -894,6 +917,15 @@
     transform: translateX(-50%);
     margin: 0;
     z-index: var(--z-overlay);
+  }
+
+  /* Über der Leiste liegt hier das Brett, also rechts daneben. */
+  .piece-hint {
+    bottom: 0.5rem;
+    left: calc(100% + 0.5rem);
+    transform: none;
+    max-width: calc((100vw - 100%) / 2 - 1rem);
+    border-radius: 12px;
   }
 }
 

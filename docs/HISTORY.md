@@ -9,6 +9,19 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-16 — Figuren-Erklärung beim Antippen
+
+**Anlass:** Beim Antippen des Erzbischofs erschienen nur Zugpunkte. Wer das
+Tutorial wegklickt, erfährt in der Partie nicht, was die Figur ist.
+
+**Umsetzung:** `js/ui/PieceHint.ts` schreibt am Ende von `renderBoard` eine
+Zeile in `#piece-hint` (`role="status"`), für `a`, `c`, `e`, `j` beider Farben.
+Sie schwebt über der Aktionsleiste und belegt keinen Platz, damit das Brett
+nicht verrutscht; im Handy-Querformat steht sie rechts neben der Leiste.
+
+**Verifikation:** `tests/ui/PieceHint.test.ts`, `e2e/piece-hint.spec.ts` (vier
+Bildschirmgrößen: Text, Brett bleibt stehen, Hinweis nicht auf dem Brett).
+
 ## 2026-12-16 — Figuren und Handy-Layout vor dem Playtest
 
 **Anlass:** Die Live-Seite einmal wie ein neuer Spieler angespielt, auf

@@ -249,6 +249,8 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
 
           <!-- Action Bar (UI-A: primary + overflow) -->
           <div class="action-bar" role="toolbar" aria-label="Spiel-Aktionen" data-i18n-aria-label="a11y.gameActions">
+            <!-- Zugweise der angetippten 9×9-Figur (js/ui/PieceHint.ts) -->
+            <div id="piece-hint" class="piece-hint" role="status"></div>
             <div class="action-bar-primary">
               <button id="undo-btn" class="action-icon-btn" title="Rückgängig (U)" data-i18n-title="action.undoHint" aria-label="Rückgängig (U)" data-i18n-aria-label="action.undoHint" data-tooltip="Rückgängig (U)" data-shortcut="U">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
