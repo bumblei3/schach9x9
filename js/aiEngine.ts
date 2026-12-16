@@ -22,6 +22,7 @@ import {
   findKing as findKingInt,
   see as seeInt,
   getAllThreats,
+  getRules,
   setRules,
   type RuleState,
   type Move,
@@ -300,7 +301,12 @@ export async function getBestMoveDetailed(
     if (elo && elo < 1400) {
       const blunderChance = (1400 - elo) / 1400; // ~0.43 at 800, ~0.29 at 1000
       if (Math.random() < blunderChance) {
-        const top = await getTopMoves(uiBoard, turnColor, 3, 1, undefined, undefined, rules);
+        // Absichtlich die Schnellbewertung, nicht getTopMoves: Dessen Tipps sind
+        // gut, der Patzer eines schwachen Gegners soll es nicht sein.
+        if (rules) setRules(rules);
+        const top = rankByQuickEval(board, turnColor)
+          .slice(0, 3)
+          .map(q => ({ move: convertMoveToResult(q.move) }));
         // Pick from candidates other than the best move (guaranteed suboptimal)
         const alternatives = top.filter(
           t =>
@@ -351,6 +357,45 @@ async function runJsSearch(
 
 // --- Top Moves (tutor) ---
 
+const MATE_SCORE = 100000;
+
+function isSameMove(
+  a: { from: number; to: number; promotion?: number },
+  b: { from: number; to: number; promotion?: number }
+): boolean {
+  return a.from === b.from && a.to === b.to && (a.promotion ?? 0) === (b.promotion ?? 0);
+}
+
+/** Legal moves by material and centre after the move, without any reply. */
+function rankByQuickEval(
+  board: IntBoard,
+  turnColor: Player
+): { move: Move; score: number }[] {
+  const color = turnColor === 'white' ? COLOR_WHITE : COLOR_BLACK;
+  const quickEval = (b: IntBoard): number => {
+    let s = 0;
+    for (let i = 0; i < SQUARE_COUNT; i++) {
+      const p = b[i];
+      if (p !== PIECE_NONE) {
+        const val = EVAL_VALUES[p & TYPE_MASK] || 0;
+        const row = Math.floor(i / 9),
+          col = i % 9;
+        const cb = 4 - Math.abs(row - 4) + (4 - Math.abs(col - 4));
+        s += (p & COLOR_MASK) === color ? val + cb * 5 : -(val + cb * 5);
+      }
+    }
+    return s;
+  };
+  return genLegalInt(board, turnColor)
+    .map(move => {
+      const undo = makeMoveInt(board, move);
+      const score = quickEval(board);
+      undoMoveInt(board, undo);
+      return { move, score };
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
 export async function getTopMoves(
   uiBoard: UiBoard,
   turnColor: Player,
@@ -371,59 +416,58 @@ export async function getTopMoves(
       count = Math.max(1, count - 1);
     }
   }
-  const color = turnColor === 'white' ? COLOR_WHITE : COLOR_BLACK;
   const startTime = performance.now();
   const legalMoves = genLegalInt(board, turnColor);
   if (legalMoves.length === 0) return [];
-  function quickEval(b: IntBoard): number {
-    let s = 0;
-    for (let i = 0; i < SQUARE_COUNT; i++) {
-      const p = b[i];
-      if (p !== PIECE_NONE) {
-        const type = p & TYPE_MASK,
-          pColor = p & COLOR_MASK;
-        const val = EVAL_VALUES[type] || 0;
-        const row = Math.floor(i / 9),
-          col = i % 9;
-        const cb = 4 - Math.abs(row - 4) + (4 - Math.abs(col - 4));
-        if (pColor === color) s += val + cb * 5;
-        else s -= val + cb * 5;
-      }
-    }
-    return s;
-  }
-  const quickScores: { move: Move; score: number }[] = [];
-  for (const move of legalMoves) {
-    const undo = makeMoveInt(board, move);
-    quickScores.push({ move, score: quickEval(board) });
-    undoMoveInt(board, undo);
-  }
-  quickScores.sort((a, b) => b.score - a.score);
-  const topCandidates = quickScores.slice(0, Math.min(8, quickScores.length));
+  const quickScores = rankByQuickEval(board, turnColor);
   const moveScores: { move: Move; score: number; nodes: number }[] = [];
-  // Search each candidate at (almost) the full requested tutor depth. Previously
-  // this used `searchDepth - 3`, which silently made the tutor SHALLOWER than
-  // the opponent AI (e.g. expert opponent depth 6 vs tutor 5). We keep only a
-  // 1-ply reduction because several candidates are searched in sequence, but
-  // the tutor still ends up at least as deep as the opponent (bonus is +2).
+  // One ply less than requested because several candidates are searched in
+  // sequence; the tutor still ends up at least as deep as the opponent
+  // (bonus is +2).
   const loopDepth = Math.max(2, searchDepth - 1);
-  // Share the caller's budget across candidates. The old floor of 2500ms was
-  // passed into runJsSearch as the unused elo argument, so every candidate
-  // ran until the 8s engine cap and a hint could outlive maxTimeMs.
-  const sliceMs = Math.min(maxTimeMs, Math.max(250, Math.floor(maxTimeMs / 2)));
-  for (const candidate of topCandidates) {
-    const remaining = maxTimeMs - (performance.now() - startTime);
-    if (remaining < 200) break;
-    const budget = Math.min(sliceMs, remaining);
+  const remaining = (): number => maxTimeMs - (performance.now() - startTime);
+
+  // The engine's own choice is always a candidate: the static pre-sort below
+  // only sees captures and centre squares and would miss quiet best moves.
+  let candidates = quickScores.slice(0, 8).map(q => q.move);
+  try {
+    const root = await runJsSearch(board, turnColor, loopDepth, 0, 'NORMAL', maxTimeMs / 4, rules);
+    const best = root.move && legalMoves.find(m => isSameMove(m, root.move!));
+    if (best) candidates = [best, ...candidates.filter(m => !isSameMove(m, best))].slice(0, 8);
+  } catch {
+    // Candidates from the pre-sort are enough.
+  }
+
+  const opponent: Player = turnColor === 'white' ? 'black' : 'white';
+  for (let i = 0; i < candidates.length; i++) {
+    if (remaining() < 50) break;
+    const move = candidates[i];
+    // Score the position AFTER the move. Searching the unchanged board gave
+    // every candidate the same score, so a hint could hang the queen.
+    const undo = makeMoveInt(board, move);
+    const rulesAfter = { ...getRules() };
     try {
-      const jsResult = await runJsSearch(board, turnColor, loopDepth, 0, 'NORMAL', budget, rules);
-      if (jsResult) {
-        moveScores.push({ move: candidate.move, score: jsResult.score, nodes: jsResult.nodes });
+      if (genLegalInt(board, opponent).length === 0) {
+        const mate = checkInt(board, opponent === 'white' ? COLOR_WHITE : COLOR_BLACK);
+        moveScores.push({ move, score: mate ? MATE_SCORE : 0, nodes: 1 });
       } else {
-        moveScores.push({ move: candidate.move, score: candidate.score, nodes: 0 });
+        const budget = Math.max(50, remaining() / (candidates.length - i));
+        const reply = await runJsSearch(
+          board,
+          opponent,
+          loopDepth - 1,
+          0,
+          'NORMAL',
+          budget,
+          rulesAfter
+        );
+        moveScores.push({ move, score: -reply.score, nodes: reply.nodes });
       }
     } catch {
-      moveScores.push({ move: candidate.move, score: candidate.score, nodes: 0 });
+      // No score, no hint: an unsearched move must not outrank a searched one.
+    } finally {
+      setRules(rulesAfter);
+      undoMoveInt(board, undo);
     }
   }
   moveScores.sort((a, b) => b.score - a.score);
@@ -431,10 +475,7 @@ export async function getTopMoves(
   // Guaranteed fallback: if WASM/search failed but we have legal moves,
   // return them with their quick-eval scores (at least something useful)
   if (moveScores.length === 0 && legalMoves.length > 0) {
-    for (const move of legalMoves.slice(0, count)) {
-      const undo = makeMoveInt(board, move);
-      const score = quickEval(board);
-      undoMoveInt(board, undo);
+    for (const { move, score } of quickScores.slice(0, count)) {
       moveScores.push({ move, score, nodes: 0 });
     }
     moveScores.sort((a, b) => b.score - a.score);

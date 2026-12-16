@@ -320,17 +320,19 @@ body.mode-3d #board-wrapper {
 }
 
 /* --- Corridor Selection --- */
+/* Wählbare Felder beim Aufstellen. Als Schattenfläche, damit die Feldfarbe in
+   jedem Brett-Design durchscheint. */
 .cell.selectable-corridor {
   box-shadow:
-    inset 0 0 0 100px var(--corridor-bg),
-    inset 0 0 0 1px var(--corridor-border) !important;
+    inset 0 0 0 1px rgba(134, 239, 172, 0.9),
+    inset 0 0 0 100px rgba(34, 197, 94, 0.42) !important;
   cursor: pointer;
 }
 
 .cell.selectable-corridor:hover {
   box-shadow:
-    inset 0 0 0 100px var(--corridor-bg-hover),
-    inset 0 0 0 1px var(--corridor-border-hover) !important;
+    inset 0 0 0 2px #bbf7d0,
+    inset 0 0 0 100px rgba(34, 197, 94, 0.7) !important;
 }
 
 .cell.upgradable-piece {

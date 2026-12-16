@@ -106,7 +106,10 @@ export class KeyboardManager {
     // Hint: 'h'
     if (key === 'h') {
       event.preventDefault();
-      if (this.app.tutorController) {
+      // Wie der Knopf „Tipps“, samt Prüfung, ob man am Zug ist.
+      if (this.app.gameController?.requestHint) {
+        await this.app.gameController.requestHint();
+      } else if (this.app.tutorController) {
         await this.app.tutorController.showHint();
       }
       return;

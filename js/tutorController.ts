@@ -95,7 +95,8 @@ export class TutorController implements TutorControllerLike {
   }
 
   public async showTutorSuggestions(providedHints?: TutorHint[] | null): Promise<void> {
-    if (providedHints && providedHints.length > 0) {
+    // Auch eine leere Liste ist ein Ergebnis; sonst suchte das Overlay noch einmal.
+    if (providedHints) {
       return showTutorSuggestions(this.game, providedHints);
     }
     return showTutorSuggestions(this.game);
@@ -105,9 +106,13 @@ export class TutorController implements TutorControllerLike {
     // Force calculation if no hints available. Pass the result through so the
     // overlay does not run a second full search before it can open.
     if (!this.game.bestMoves || this.game.bestMoves.length === 0) {
-      this.game.bestMoves = (await this.getTutorHints()) as Game['bestMoves'];
+      const movesBefore = this.game.moveHistory?.length;
+      const hints = (await this.getTutorHints()) as Game['bestMoves'];
+      // Inzwischen gezogen: Der Tipp gilt für eine alte Stellung.
+      if (this.game.moveHistory?.length !== movesBefore) return;
+      this.game.bestMoves = hints;
     }
-    await this.showTutorSuggestions(this.game.bestMoves as TutorHint[]);
+    await this.showTutorSuggestions((this.game.bestMoves ?? []) as TutorHint[]);
     if (this.game.bestMoves && this.game.bestMoves.length > 0) {
       soundManager.playHint();
     }
