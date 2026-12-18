@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 // Tutorial system for Schach 9x9
 import { PIECE_SVGS } from './chess-pieces.js';
+import { PIECE_VALUES } from './config.js';
 
 interface Step {
   title: string;
@@ -247,22 +248,22 @@ export class Tutorial {
         <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 10px;">
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.r}</div>
-            <p style="font-size: 0.8em;">${t('piece.r')} (5)</p>
+            <p style="font-size: 0.8em;">${t('piece.r')} (${PIECE_VALUES.r})</p>
           </div>
           <div style="font-size: 16px; color: #4ecca3;">➔</div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.c}</div>
-            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.c')} (8)</p>
+            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.c')} (${PIECE_VALUES.c})</p>
           </div>
           <div style="width: 20px;"></div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.n}</div>
-            <p style="font-size: 0.8em;">${t('piece.n')} (3)</p>
+            <p style="font-size: 0.8em;">${t('piece.n')} (${PIECE_VALUES.n})</p>
           </div>
           <div style="font-size: 16px; color: #4ecca3;">➔</div>
           <div style="text-align: center;">
             <div style="width: 40px; height: 40px; margin: 0 auto;">${PIECE_SVGS.white.j}</div>
-            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.j')} (6)</p>
+            <p style="font-size: 0.8em; color: #4ecca3;">${t('piece.j')} (${PIECE_VALUES.j})</p>
           </div>
         </div>
         <p style="text-align: center; font-size: 0.9em;"><strong>${t('tutorial.upgradeDemo.costRule')}</strong></p>
@@ -458,35 +459,35 @@ export class Tutorial {
           </tr>
           <tr>
             <td style="padding: 4px;">♟ ${t('piece.p')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>1</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.p}</strong></td>
           </tr>
           <tr style="background: rgba(255,255,255,0.03);">
             <td style="padding: 4px;">♞ ${t('piece.n')} / ♝ ${t('piece.b')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>3</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.n}</strong></td>
           </tr>
           <tr>
             <td style="padding: 4px;">♜ ${t('piece.r')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>5</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.r}</strong></td>
           </tr>
           <tr style="background: rgba(255,255,255,0.03);">
             <td style="padding: 4px;">🐎 ${t('piece.j')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>6</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.j}</strong></td>
           </tr>
           <tr>
             <td style="padding: 4px;">🏰 ${t('piece.a')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>7</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.a}</strong></td>
           </tr>
           <tr style="background: rgba(255,255,255,0.03);">
             <td style="padding: 4px;">⚖️ ${t('piece.c')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>8</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.c}</strong></td>
           </tr>
           <tr>
             <td style="padding: 4px;">♛ ${t('piece.q')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>9</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.q}</strong></td>
           </tr>
           <tr style="background: rgba(255,255,255,0.03);">
             <td style="padding: 4px;">🕊️ ${t('piece.e')}</td>
-            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>12</strong></td>
+            <td style="text-align: right; padding: 4px; color: #4ecca3;"><strong>${PIECE_VALUES.e}</strong></td>
           </tr>
         </table>
       </div>

@@ -5,11 +5,18 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.3.1] – 2026-12-18
+
+Tag „Aufgeräumt“. Changes since `v2.3.0`: das „Mehr“-Menü neben dem Brett,
+Wiederholen mit Antwort des Computers, regelkonforme Umwandlung im 8×8 und
+gemessene Preise für Engel und Nachtreiter. Die Engine bleibt eingefroren.
+
 ### Geändert
 
 - **Neue Preise:** Der Engel kostet 14 statt 12 Punkte, der Nachtreiter 4 statt 6.
   Grundlage sind rund 3400 Partien der Engine gegen sich selbst. Sieben
-  Armee-Vorlagen mit Engel sind angepasst.
+  Armee-Vorlagen mit Engel sind angepasst, und das Tutorial nennt dieselben
+  Preise wie der Shop.
 - **„Mehr“-Menü:** Öffnet sich am PC und Tablet neben dem Brett statt darüber
   und passt ohne Scrollen. Die 18 Einträge stehen in vier Gruppen: Hilfen,
   Partie, Ansicht, Teilen & Hilfe.
