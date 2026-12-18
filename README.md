@@ -2,7 +2,7 @@
 
 [![CI Status](https://github.com/bumblei3/schach9x9/actions/workflows/ci.yml/badge.svg)](https://github.com/bumblei3/schach9x9/actions/workflows/ci.yml)
 
-Ein innovatives Schachspiel auf einem 9x9 Brett mit neuen Figuren, strategischer Tiefe und modernen Features.
+Eine Schachvariante auf einem 9×9-Brett mit neuen Figuren. Läuft im Browser, mit KI-Gegner, Kampagne und Tutor. Mit KI-Hilfe entwickelt.
 
 ## 🚀 Live Demo
 
