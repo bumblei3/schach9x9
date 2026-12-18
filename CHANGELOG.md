@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.3.1] – 2026-12-18
+
+Tag „Aufgeräumt“. Changes since `v2.3.0`: das „Mehr“-Menü neben dem Brett,
+Wiederholen mit Antwort des Computers, regelkonforme Umwandlung im 8×8 und
+gemessene Preise für Engel und Nachtreiter. Die Engine bleibt eingefroren.
+
 ### Geändert
 
 - **Neue Preise:** Der Engel kostet 14 statt 12 Punkte, der Nachtreiter 4 statt 6.
