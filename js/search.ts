@@ -560,8 +560,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               // Reduced search first
               result = search(b, d - 1 - reduction, alpha, beta, !maximizing, ply + 1, childHash);
 
-              // If reduced search fails high (>= beta), re-search at full depth
-              if (result.score >= beta) {
+              // Flach geprüft und besser als bisher: genau nachrechnen, bevor es zählt.
+              if (result.score > alpha) {
                 result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
               }
             } else {
@@ -641,8 +641,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               // Reduced search first
               result = search(b, d - 1 - reduction, alpha, beta, !maximizing, ply + 1, childHash);
 
-              // If reduced search fails high (>= beta), re-search at full depth
-              if (result.score >= beta) {
+              // Ebenso für den Gegner, für ihn ist weniger besser.
+              if (result.score < beta) {
                 result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
               }
             } else {

@@ -16,6 +16,26 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Verkürzte Suche richtig nachrechnen
+
+Ab Tiefe 4 werden späte, ruhige Züge erst flacher geprüft (LMR). Genau nachgerechnet
+wurde nur bei `>= beta`. Für den Gegner war das verkehrt herum, und auf der eigenen Seite
+zählten ungenaue Werte zwischen `alpha` und `beta`. Jetzt wird jeder Zug nachgerechnet,
+der flach geprüft besser aussieht als der bisher beste.
+
+Neu gegen alt, Punkte der neuen Fassung aus zwei Messungen:
+
+| Stufe   | Erste Messung  | Zweite Messung (neue Eröffnungen) |
+| ------- | -------------- | --------------------------------- |
+| Schwer  | 65 % ± 25 (13) | 65 % ± 18 (20)                    |
+| Experte | 42 % ± 36 (6)  | 79 % ± 12 (38)                    |
+
+Die Abstände der Stufen bleiben: Einfach → Mittel 91 % ± 9 (28), Mittel → Schwer 87 % ± 13
+(26), Schwer → Experte 59 % ± 22 (17).
+
+Nur zu spiegeln (`<= alpha` für den Gegner) war schneller, spielte auf „Schwer“ aber viel
+schwächer: 23 % ± 18 (15 Partien).
+
 ## 2026-12-22 — Eigene Fehler mit Erklärung
 
 Zu jeder neuen Aufgabe wird die stärkste Antwort des Gegners gesucht und gespeichert
