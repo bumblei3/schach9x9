@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, test, expect, beforeEach } from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { getPlausibleMistake, getTopMoves } from '../js/aiEngine.js';
 import { resetRules } from '../js/ai/MoveGenerator.js';
 import {
@@ -22,7 +22,13 @@ describe('getPlausibleMistake', () => {
   beforeEach(() => {
     setBoardVariant(BOARD_VARIANTS.SCHACH9X9);
     resetRules();
+    // Uhr anhalten: Unter Last brach die Suche früher ab und bewertete anders als
+    // der Vergleichswert unten. So rechnet sie immer bis zur vollen Tiefe.
+    const now = performance.now();
+    vi.spyOn(performance, 'now').mockReturnValue(now);
   });
+
+  afterEach(() => vi.restoreAllMocks());
 
   // Die Dame kann einen freien Turm nehmen oder einen gedeckten Bauern.
   const board = place([
