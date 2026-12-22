@@ -7,7 +7,7 @@ import { logger } from '../logger.js';
 import { soundManager } from '../sounds.js';
 import { t } from '../i18n.js';
 import * as UI from '../ui.js';
-import { moveHint } from '../ui/PieceHint.js';
+import { shopSelectionHtml } from '../ui/PieceHint.js';
 
 /**
  * Manages the shop logic during the setup phase.
@@ -41,19 +41,7 @@ export class ShopManager {
     if (btn) btn.classList.add('selected');
 
     const displayEl = document.getElementById('selected-piece-display');
-    if (displayEl) {
-      // Find the piece info from SHOP_PIECES by matching the symbol
-      const pieceInfo = Object.values(SHOP_PIECES).find(p => p.symbol === pieceType);
-
-      // Get SVG for display
-      const svg = PIECE_SVGS['white'][pieceType];
-
-      const name = pieceInfo ? t(`piece.${pieceType}` as Parameters<typeof t>[0]) : pieceType;
-      // Die 9×9-Figuren kennt kaum jemand: Zugweise statt nur Name.
-      const label = moveHint(pieceType) || `${t('shop.selected')} ${name}`;
-
-      displayEl.innerHTML = `<span class="shop-status-icon">${svg}</span> ${label} (${cost})`;
-    }
+    if (displayEl) displayEl.innerHTML = shopSelectionHtml(pieceType, cost);
   }
 
   /**
