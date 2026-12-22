@@ -357,7 +357,7 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     id: 'endgame_rook',
     title: 'Endspiel 1: Turm-Matt',
     description:
-      'Lerne das grundlegende Mattmuster: König und Turm gegen König. Dränge den König an den Rand!',
+      'Sperr den König mit dem Turm auf einer Reihe ab und geh mit deinem König heran. Stehen sich die Könige genau gegenüber, gib von der Seite Schach: Dann muss er eine Reihe zurück.',
     opponentName: 'Trainer',
     opponentPersonality: 'defensive',
     difficulty: 'easy',
@@ -370,15 +370,16 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_queen'],
     goals: {
-      2: { type: 'moves', value: 20 },
-      3: { type: 'moves', value: 15 },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'moves', value: 22 },
     },
     goldReward: 20,
   },
   {
     id: 'endgame_queen',
     title: 'Endspiel 2: Damen-Matt',
-    description: 'Die Dame ist mächtig. Nutze sie, um den gegnerischen König schnell mattzusetzen.',
+    description:
+      'Dräng den König mit der Dame an den Rand und hol deinen König dazu. Lass ihm immer ein Feld, solange er nicht im Schach steht, sonst ist es Patt.',
     opponentName: 'Trainer',
     opponentPersonality: 'defensive',
     difficulty: 'easy',
@@ -391,8 +392,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_pawn'],
     goals: {
-      2: { type: 'moves', value: 12 },
-      3: { type: 'moves', value: 8 },
+      2: { type: 'moves', value: 20 },
+      3: { type: 'moves', value: 14 },
     },
     goldReward: 20,
   },
@@ -413,7 +414,7 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_bishops'],
     goals: {
-      2: { type: 'moves', value: 25 },
+      2: { type: 'moves', value: 32 },
       3: { type: 'promotion', value: 1, piece: 'q' },
     },
     goldReward: 30,
