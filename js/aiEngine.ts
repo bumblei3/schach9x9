@@ -345,8 +345,6 @@ export async function getBestMoveDetailed(
 }
 
 // --- JS Search (primary engine, no WASM) ---
-// Global node counter so getNodesEvaluated()/resetNodesEvaluated() keep working.
-let jsNodesEvaluated = 0;
 
 interface JsSearchResult {
   move: { from: number; to: number; promotion?: number } | null;
@@ -367,7 +365,7 @@ async function runJsSearch(
 ): Promise<JsSearchResult> {
   const jsSearch = createJsSearch({ personality: personality as EvalConfig['personality'] });
   const seen = positionHistory?.length ? new Set(positionHistory) : null;
-  const result = await jsSearch.run(
+  return jsSearch.run(
     board,
     turnColor,
     maxDepth,
@@ -375,8 +373,6 @@ async function runJsSearch(
     timeLimitMs,
     seen ? b => seen.has(positionKey(b)) : undefined
   );
-  jsNodesEvaluated = result.nodes;
-  return result;
 }
 
 // --- Top Moves (tutor) ---
@@ -568,10 +564,6 @@ export async function evaluatePosition(uiBoard: UiBoard, forColor: Player): Prom
   return evaluate(board, c);
 }
 
-export function extractPV(_uiBoard: UiBoard, _turnColor: Player): MoveResult[] {
-  return [];
-}
-
 // --- UI Helpers ---
 
 export function getAllLegalMoves(uiBoard: UiBoard, turnColor: Player): MoveResult[] {
@@ -624,29 +616,6 @@ export function isInCheck(uiBoard: UiBoard, color: Player): boolean {
   const c = color === 'white' ? COLOR_WHITE : COLOR_BLACK;
   return checkInt(board, c);
 }
-
-export function getNodesEvaluated(): number {
-  return jsNodesEvaluated;
-}
-export function resetNodesEvaluated(): void {
-  jsNodesEvaluated = 0;
-}
-
-// --- Legacy stubs ---
-
-export const PST: Record<string, number[]> = { p: [], n: [], b: [], r: [], q: [], k: [] };
-export function storeTT(): void {}
-export function probeTT(): void {}
-export function getTTMove(): null {
-  return null;
-}
-export function clearTT(): void {}
-export function getTTSize(): number {
-  return 0;
-}
-export function setTTMaxSize(): void {}
-export function testStoreTT(): void {}
-export function testProbeTT(): void {}
 
 export interface AIProgressData {
   depth?: number;

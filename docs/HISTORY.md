@@ -16,6 +16,17 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Ungenutzter Code und Debug-Protokolle
+
+Funktionen entfernt, die nur noch Tests aufriefen: die leeren Platzhalter aus der
+Wasm-Zeit in `aiEngine.ts` (`storeTT`, `probeTT`, `extractPV`, `PST` und weitere), der
+Knotenzähler, `isBlack`, `pieceToString`, `coordToAlgebraic` und
+`getDiscoveredAttackPotential`. Mit ihnen fallen 25 Tests weg. Die Tests für
+Abzugsangriffe prüfen jetzt `getXRayThreats`.
+
+In `bench/` sind fünf Debug-Protokolle (2,8 MB) gelöscht. Ihre Ergebnisse stehen in
+`bench/NEGATIVE_RESULTS.md`, die Dateien selbst zuletzt im Tag `v2.4.0`.
+
 ## 2026-12-22 — Verkürzte Suche richtig nachrechnen
 
 Ab Tiefe 4 werden späte, ruhige Züge erst flacher geprüft (LMR). Genau nachgerechnet

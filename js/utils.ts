@@ -13,15 +13,6 @@ export function deepCopy<T>(obj: T): T {
 }
 
 /**
- * Convert row/column coordinates to algebraic notation (e.g., 0,0 -> a9)
- */
-export function coordToAlgebraic(r: number, c: number): string {
-  const file = String.fromCharCode(97 + c); // a-i
-  const rank = 9 - r; // 9-1
-  return `${file}${rank}`;
-}
-
-/**
  * Debounce a function to limit how often it can be called
  */
 export function debounce<T extends (..._args: unknown[]) => void>( // eslint-disable-line space-before-function-paren

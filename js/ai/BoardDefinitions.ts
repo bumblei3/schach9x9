@@ -55,10 +55,6 @@ export function isWhite(piece: number): boolean {
   return (piece & COLOR_WHITE) !== 0;
 }
 
-export function isBlack(piece: number): boolean {
-  return (piece & COLOR_BLACK) !== 0;
-}
-
 // Coordinate conversions — size-aware via config (9x9 default, 8 for STANDARD_8X8)
 import { getCurrentBoardSize } from '../config.js';
 
@@ -86,27 +82,3 @@ PIECE_TYPE_INDEX[PIECE_KING] = 5;
 PIECE_TYPE_INDEX[PIECE_ARCHBISHOP] = 6;
 PIECE_TYPE_INDEX[PIECE_CHANCELLOR] = 7;
 PIECE_TYPE_INDEX[PIECE_ANGEL] = 8;
-
-// Debug / String conversions
-const TYPE_CHARS: Record<number, string> = {
-  [PIECE_NONE]: '.',
-  [PIECE_PAWN]: 'p',
-  [PIECE_KNIGHT]: 'n',
-  [PIECE_BISHOP]: 'b',
-  [PIECE_ROOK]: 'r',
-  [PIECE_QUEEN]: 'q',
-  [PIECE_KING]: 'k',
-  [PIECE_ARCHBISHOP]: 'a',
-  [PIECE_CHANCELLOR]: 'c',
-  [PIECE_ANGEL]: 'e',
-  [PIECE_NIGHTRIDER]: 'j',
-};
-
-export function pieceToString(piece: number): string {
-  if (piece === 0) return '.';
-  const type = piece & TYPE_MASK;
-  const color = piece & COLOR_MASK;
-  const char = TYPE_CHARS[type] || '?';
-  return color === COLOR_WHITE ? char.toUpperCase() : char;
-}
-

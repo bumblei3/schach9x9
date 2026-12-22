@@ -102,20 +102,6 @@ describe('AIEngine Coverage Boost', () => {
     expect(aiEngine.findKing(board, 'black')).toBeNull(); // King not found
   });
 
-  test('TT and Nodes coverage', () => {
-    aiEngine.resetNodesEvaluated();
-    expect(aiEngine.getNodesEvaluated()).toBeGreaterThanOrEqual(0);
-
-    aiEngine.storeTT();
-    aiEngine.probeTT();
-    expect(aiEngine.getTTMove()).toBeNull();
-    aiEngine.clearTT();
-    expect(aiEngine.getTTSize()).toBe(0);
-    aiEngine.setTTMaxSize();
-    aiEngine.testStoreTT();
-    aiEngine.testProbeTT();
-  });
-
   test('setProgressCallback coverage', () => {
     aiEngine.setProgressCallback(null as any);
     const cb = () => {};

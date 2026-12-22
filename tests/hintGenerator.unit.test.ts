@@ -13,14 +13,12 @@ vi.mock('../js/ui.js', () => ({
 vi.mock('../js/aiEngine.js', () => ({
   getBestMoveDetailed: vi.fn(),
   getTopMoves: vi.fn(() => []),
-  extractPV: vi.fn(() => []),
   evaluatePosition: vi.fn(() => 0),
   isSquareAttacked: vi.fn(() => false),
   see: vi.fn(() => 0),
   getAllThreats: vi.fn().mockReturnValue([]),
   getKingThreats: vi.fn().mockReturnValue([]),
   getXRayThreats: vi.fn().mockReturnValue([]),
-  getDiscoveredAttackPotential: vi.fn().mockReturnValue([]),
   // Piece constants needed by TacticsDetector
   PIECE_PAWN: 1,
   PIECE_KNIGHT: 2,

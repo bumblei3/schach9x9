@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { deepCopy, coordToAlgebraic, debounce, safeJSONParse, parseFEN } from '../js/utils.js';
+import { deepCopy, debounce, safeJSONParse, parseFEN } from '../js/utils.js';
 
 describe('Utils - Comprehensive Tests', () => {
   describe('deepCopy', () => {
@@ -26,31 +26,6 @@ describe('Utils - Comprehensive Tests', () => {
     it('should handle empty objects', () => {
       expect(deepCopy({})).toEqual({});
       expect(deepCopy([])).toEqual([]);
-    });
-  });
-
-  describe('coordToAlgebraic', () => {
-    it('should convert (0,0) to a9', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9');
-    });
-
-    it('should convert (8,8) to i1', () => {
-      expect(coordToAlgebraic(8, 8)).toBe('i1');
-    });
-
-    it('should convert (4,4) to e5', () => {
-      expect(coordToAlgebraic(4, 4)).toBe('e5');
-    });
-
-    it('should handle all corners of 9x9 board', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9'); // Top-left
-      expect(coordToAlgebraic(0, 8)).toBe('i9'); // Top-right
-      expect(coordToAlgebraic(8, 0)).toBe('a1'); // Bottom-left
-      expect(coordToAlgebraic(8, 8)).toBe('i1'); // Bottom-right
-    });
-
-    it('should convert center square', () => {
-      expect(coordToAlgebraic(4, 4)).toBe('e5');
     });
   });
 

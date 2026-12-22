@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   getKingThreats,
   getXRayThreats,
-  getDiscoveredAttackPotential,
   getAllThreats,
 } from '../../js/ai/MoveGenerator.js';
 import {
@@ -194,7 +193,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
     });
   });
 
-  describe('getDiscoveredAttackPotential', () => {
+  describe('getXRayThreats: Abzugsangriffe', () => {
     it('should find discovered attack potential (blocker can move to reveal attack)', () => {
       // White bishop at c1, white pawn at d2, black queen at e3
       place(rowCol(7, 2), PIECE_BISHOP, COLOR_WHITE);
@@ -203,7 +202,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 5), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 4), PIECE_KING, COLOR_BLACK);
 
-      const threats = getDiscoveredAttackPotential(board, COLOR_WHITE);
+      const threats = getXRayThreats(board, COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].isDirect).toBe(false);
@@ -219,7 +218,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(5, 4), PIECE_KING, COLOR_BLACK); // King behind blocker
       place(rowCol(7, 5), PIECE_KING, COLOR_WHITE);
 
-      const threats = getDiscoveredAttackPotential(board, COLOR_WHITE);
+      const threats = getXRayThreats(board, COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].blockerSquare).toBe(rowCol(6, 3));
@@ -234,7 +233,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
 
-      const threats = getDiscoveredAttackPotential(board, COLOR_WHITE);
+      const threats = getXRayThreats(board, COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].attackerType).toBe(PIECE_ROOK);
@@ -247,7 +246,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
 
-      const threats = getDiscoveredAttackPotential(board, COLOR_WHITE);
+      const threats = getXRayThreats(board, COLOR_WHITE);
 
       expect(threats).toEqual([]);
     });
@@ -269,7 +268,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       const allThreats = getAllThreats(board, COLOR_WHITE);
       const kingThreats = getKingThreats(board, COLOR_WHITE);
       const xrayThreats = getXRayThreats(board, COLOR_WHITE);
-      const discoveredThreats = getDiscoveredAttackPotential(board, COLOR_WHITE);
+      const discoveredThreats = getXRayThreats(board, COLOR_WHITE);
 
       // King should be in check from discovered attack
       expect(kingThreats.length).toBeGreaterThanOrEqual(1);

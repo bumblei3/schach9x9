@@ -10,8 +10,6 @@ describe('AI Engine Structure', () => {
 
   test('should export evaluation functions', () => {
     expect(typeof aiEngine.evaluatePosition).toBe('function');
-    expect(aiEngine.PST).toBeDefined();
-    // PST_EG not currently exported (uses combined PST with phase interpolation)
   });
 
   test('should export move generation functions', () => {
@@ -19,12 +17,6 @@ describe('AI Engine Structure', () => {
     expect(typeof aiEngine.makeMove).toBe('function');
     expect(typeof aiEngine.undoMove).toBe('function');
     expect(typeof aiEngine.isInCheck).toBe('function');
-  });
-
-  test('should export transposition table functions', () => {
-    expect(typeof aiEngine.probeTT).toBe('function');
-    expect(typeof aiEngine.storeTT).toBe('function');
-    expect(typeof aiEngine.clearTT).toBe('function');
   });
 
   test('should export opening book functions', () => {

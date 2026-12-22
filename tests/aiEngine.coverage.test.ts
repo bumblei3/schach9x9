@@ -201,44 +201,6 @@ describe('AI Engine - Coverage for Untested Paths', () => {
   });
 
   // ============================================================
-  // 5. Legacy TT Stubs (lines 409-419)
-  // ============================================================
-
-  describe('Legacy Transposition Table Stubs', () => {
-    test('storeTT should not throw', () => {
-      expect(() => AIEngine.storeTT()).not.toThrow();
-    });
-
-    test('probeTT should not throw', () => {
-      expect(() => AIEngine.probeTT()).not.toThrow();
-    });
-
-    test('getTTMove should return null', () => {
-      expect(AIEngine.getTTMove()).toBeNull();
-    });
-
-    test('clearTT should not throw', () => {
-      expect(() => AIEngine.clearTT()).not.toThrow();
-    });
-
-    test('getTTSize should return 0', () => {
-      expect(AIEngine.getTTSize()).toBe(0);
-    });
-
-    test('setTTMaxSize should not throw', () => {
-      expect(() => AIEngine.setTTMaxSize()).not.toThrow();
-    });
-
-    test('testStoreTT should not throw', () => {
-      expect(() => AIEngine.testStoreTT()).not.toThrow();
-    });
-
-    test('testProbeTT should not throw', () => {
-      expect(() => AIEngine.testProbeTT()).not.toThrow();
-    });
-  });
-
-  // ============================================================
   // 6. getTopMoves Fallback Logic (lines 274-331)
   // ============================================================
 
@@ -398,11 +360,6 @@ describe('AI Engine - Coverage for Untested Paths', () => {
       expect(() => AIEngine.undoMove(testBoard, null)).not.toThrow();
     });
 
-    test('getNodesEvaluated and resetNodesEvaluated should not throw', () => {
-      expect(() => AIEngine.getNodesEvaluated()).not.toThrow();
-      expect(() => AIEngine.resetNodesEvaluated()).not.toThrow();
-    });
-
     test('getAllLegalMoves should return MoveResult[] with correct structure', () => {
       const testBoard = createMinimalBoard();
       testBoard[4][4] = { type: 'r', color: 'white', hasMoved: false };
@@ -456,19 +413,6 @@ describe('AI Engine - Coverage for Untested Paths', () => {
       const testBoard = createMinimalBoard();
       const move = await AIEngine.getBestMove(testBoard, 'white', 1, 'expert');
       expect(move === null || typeof move === 'object').toBe(true);
-    });
-  });
-
-  // ============================================================
-  // 12. extractPV stub
-  // ============================================================
-
-  describe('extractPV', () => {
-    test('should return empty array', () => {
-      const testBoard = createMinimalBoard();
-      const pv = AIEngine.extractPV(testBoard, 'white');
-      expect(Array.isArray(pv)).toBe(true);
-      expect(pv).toEqual([]);
     });
   });
 
