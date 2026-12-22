@@ -21,6 +21,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Aktionsleiste am PC:** Größere Beschriftung, auch im „Mehr“-Menü, und neue
   Symbole.
 - **Dialoge:** Der Hintergrund ist deckend, der Text dadurch besser lesbar.
+- **Kreuz-Modus:** 21 statt 15 Punkte zum Anheuern, mit drei passenden Vorlagen.
 
 ### Behoben
 

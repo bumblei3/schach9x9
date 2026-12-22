@@ -548,6 +548,40 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
     ];
   }
 
+  // Templates for 21 points (Kreuz-Modus)
+  if (points === 21) {
+    return [
+      createTemplate(
+        {
+          id: 'balanced_21',
+          name: t('setup.balanced_21.name'),
+          description: t('setup.balanced_21.description'),
+          pieces: ['r', 'r', 'b', 'n', 'n', 'p', 'p'],
+          isRecommended: true,
+        },
+        21
+      ),
+      createTemplate(
+        {
+          id: 'royal_21',
+          name: t('setup.royal_21.name'),
+          description: t('setup.royal_21.description'),
+          pieces: ['q', 'a', 'p', 'p', 'p', 'p', 'p'],
+        },
+        21
+      ),
+      createTemplate(
+        {
+          id: 'swarm_21',
+          name: t('setup.swarm_21.name'),
+          description: t('setup.swarm_21.description'),
+          pieces: ['c', 'n', 'n', 'b', 'p', 'p', 'p', 'p'],
+        },
+        21
+      ),
+    ];
+  }
+
   // Templates for 25 points
   if (points === 25) {
     return [
@@ -662,7 +696,7 @@ export function getSetupTemplates(game: Game): SetupTemplate[] {
   }
 
   // Standard Fallback / Dynamic Generation
-  if (![12, 15, 18, 20, 25].includes(points)) {
+  if (![12, 15, 18, 20, 21, 25].includes(points)) {
     // Generate a simple dynamic template
     const dynamicPieces: string[] = [];
     let remaining = points;
