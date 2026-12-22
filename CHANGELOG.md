@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.5.0] – 2026-12-22
+
+Tag „Mit Schwarz“. Changes since `v2.4.0`: mit Schwarz spielen, erklärte Fehler,
+Zugliste neben dem Brett und eine genauere Suche.
+
 ### Neu
 
 - **Mit Schwarz spielen:** Vor „Klassisch 9×9“ und „Standard 8×8“ wählst du jetzt
@@ -13,7 +18,6 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Eigene Fehler mit Erklärung:** Die Aufgaben sagen jetzt, was am Zug schlecht
   war, zum Beispiel „Darauf schlägt e5–e4 deinen Turm.“, oder was der bessere Zug
   gewinnt.
-
 - **Neben dem Brett:** Auf breiten Bildschirmen steht rechts die Zugliste zwischen
   dir und dem Gegner, unter „Gegner“ die Spielstufe. Die Bewertung deines Zuges
   steht links und erscheint nur noch einmal statt doppelt.
@@ -22,7 +26,6 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Zugmarkierung:** Markiert ist nur noch der letzte Zug, auch der des Gegners.
   Bisher blieben alte Felder hell und der König nach einem Schach rot.
-
 - **Pfeile auf dem Brett:** „Bester Zug“, Drohungen und Tutor zeigen ihre Pfeile
   wieder. Sie lagen bisher unsichtbar hinter dem Brett.
 - **Geladene Partien:** War beim Speichern der Computer am Zug, zieht er nach dem

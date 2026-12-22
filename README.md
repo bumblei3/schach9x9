@@ -51,12 +51,12 @@ Das Spiel ist live unter folgender Adresse verfügbar:
 Die Solo-KI wird kontinuierlich über isolierte, messbare Hebel gestärkt
 (jeder Hebel ein eigener Branch + PR, gemessen durch einen Regression-Gate):
 
-| Hebel                                 | Wirkung                                              | Status    |
-| ------------------------------------- | ---------------------------------------------------- | --------- |
-| **H3** – `MAX_SEARCH_TIME` 3s→5s      | tiefere Suche pro Zug (stärker, längere UI-Blockade) | ✅ v1.4.2 |
-| **H-Q1** – Quiescence Delta-Pruning   | sound: schneidet aussichtslose QSearch-Zweige ab     | ✅ v1.5.0 |
-| **H-Q2** – Quiescence Check-Extension | reverted: bei fester Zeit messbar schwächer (8:5 im Baseline-Match) | ↩️ revertiert |
-| **H-P1** – PSQT für 9x9 zentrieren    | Center-(4,4)-PST — **schwächer** auf Taktik-FENs (5:10 vs v1.5.0) | ↩️ revertiert 2026-07-31 |
+| Hebel                                 | Wirkung                                                             | Status                   |
+| ------------------------------------- | ------------------------------------------------------------------- | ------------------------ |
+| **H3** – `MAX_SEARCH_TIME` 3s→5s      | tiefere Suche pro Zug (stärker, längere UI-Blockade)                | ✅ v1.4.2                |
+| **H-Q1** – Quiescence Delta-Pruning   | sound: schneidet aussichtslose QSearch-Zweige ab                    | ✅ v1.5.0                |
+| **H-Q2** – Quiescence Check-Extension | reverted: bei fester Zeit messbar schwächer (8:5 im Baseline-Match) | ↩️ revertiert            |
+| **H-P1** – PSQT für 9x9 zentrieren    | Center-(4,4)-PST — **schwächer** auf Taktik-FENs (5:10 vs v1.5.0)   | ↩️ revertiert 2026-07-31 |
 
 Aktueller Stand: `MAX_SEARCH_TIME` 8 s (10 s gemessen: −44 cp), die Engine ist
 seit v1.8.0 eingefroren; Messstaende und verworfene Hebel stehen in
@@ -71,7 +71,7 @@ Doku mit den exakten Aufrufen: [`bench/ABSOLUTE_STRENGTH_BASELINE.md`](bench/ABS
   `MATCH_FENS=1` spielen echte 9×9-Taktik-FENs (Forks, Skewers, Back-Rank),
   bei Zeitablauf zählt das Material-Delta zur Ausgangsstellung.
 - **Track B (absolut, 8×8):** `npm run match:stockfish -- --games=8 --depth=4
-  --sf-depth=8 --sf-elo=1400` (Stockfish 18 als Child-Prozess).
+--sf-depth=8 --sf-elo=1400` (Stockfish 18 als Child-Prozess).
 - **Statik:** `npx vitest run` (3404 Tests in 290 Dateien), `npx tsc --noEmit`,
   eslint sauber.
 
@@ -120,11 +120,11 @@ Das Projekt legt großen Wert auf Robustheit und Korrektheit. Mit **3404 Vitest-
 
 Das Projekt ist **TypeScript Strict Mode compliant** (0 Errors, ein dokumentiertes `any`).
 
-| Kennzahl         | Wert                        | Quelle                                        |
-| ---------------- | --------------------------- | --------------------------------------------- |
-| **Zeilen**       | **91,3 %** (11560/12665)    | `npx vitest run --coverage`, `main`           |
-| **Branches**     | **80,4 %** (7471/9295)      | dito                                          |
-| **Funktionen**   | 89,4 %                      | dito                                          |
+| Kennzahl       | Wert                     | Quelle                              |
+| -------------- | ------------------------ | ----------------------------------- |
+| **Zeilen**     | **91,3 %** (11560/12665) | `npx vitest run --coverage`, `main` |
+| **Branches**   | **80,4 %** (7471/9295)   | dito                                |
+| **Funktionen** | 89,4 %                   | dito                                |
 
 Die Modulaufschlüsselung (Engine, 3D, Regeln, UI) steht im CI-Step-Summary
 des `test`-Jobs, nicht hier: eine Tabelle mit fünf harten Prozentzahlen
@@ -201,7 +201,7 @@ Projektkonventionen: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 Aktuelle Planung: **[`docs/ROADMAP.md`](docs/ROADMAP.md)**.
 Mess-Ist-Stand: [`STATUS.md`](STATUS.md). Nicht wiederholen: [`bench/NEGATIVE_RESULTS.md`](bench/NEGATIVE_RESULTS.md).
 
-**Aktuell: v2.4.0** (2026-12-22; Aufgaben aus eigenen Fehlern, echte Nachspiel-Analyse, angeglichene Spielstufen, besseres Mattsetzen) — M2 und M3 sind im Release, dazu Kreuz-Modus, 8×8-Upgrade-Karte, Akt IV (Kapitel 19–25), Tagespuzzle-Zugmarker und ein gemeinsamer Partieende-Weg für Matt, Zeitüberschreitung und Remis nach Regel. Die zweisprachige UI (Deutsch/Englisch) samt Wiederholen-Button und den Restgruppen aus PR #294 ist im Release; Safe-Area-Insets wirken seit `viewport-fit=cover` (#284), Touch-Drag und Touch-Zielgrößen sind e2e-geprüft (#282/#283), die Offline-Runde gegen die ausgelieferte `dist/` ebendso (`e2e/offline-pwa.spec.ts`). NNUE ist verworfen und entfernt (−132 Elo, n=80). Die Engine ist eingefroren. Nächster Schritt ist v2.5.0.
+**Aktuell: v2.5.0** (2026-12-22; mit Schwarz spielen, erklärte eigene Fehler, Zugliste neben dem Brett, genauere Suche) — M2 und M3 sind im Release, dazu Kreuz-Modus, 8×8-Upgrade-Karte, Akt IV (Kapitel 19–25), Tagespuzzle-Zugmarker und ein gemeinsamer Partieende-Weg für Matt, Zeitüberschreitung und Remis nach Regel. Die zweisprachige UI (Deutsch/Englisch) samt Wiederholen-Button und den Restgruppen aus PR #294 ist im Release; Safe-Area-Insets wirken seit `viewport-fit=cover` (#284), Touch-Drag und Touch-Zielgrößen sind e2e-geprüft (#282/#283), die Offline-Runde gegen die ausgelieferte `dist/` ebendso (`e2e/offline-pwa.spec.ts`). NNUE ist verworfen und entfernt (−132 Elo, n=80). Die Engine ist eingefroren. Was als Nächstes kommt, richtet sich nach dem Spielen.
 
 **Bereits released (in v1.1.0–v1.3.0):**
 
