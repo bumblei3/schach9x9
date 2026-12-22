@@ -13,7 +13,6 @@ import {
   searchOpenings,
   getOpeningsByCategory,
   getTopOpenings,
-  exportDatabase,
 } from '../../js/ai/OpeningDatabase.js';
 
 describe('OpeningDatabase query API', () => {
@@ -87,12 +86,6 @@ describe('OpeningDatabase query API', () => {
 
   test('getTopOpenings defaults to 10 entries', () => {
     expect(getTopOpenings()).toHaveLength(10);
-  });
-
-  test('exportDatabase produces valid JSON containing the starting entry', () => {
-    const json = exportDatabase();
-    const parsed = JSON.parse(json) as Record<string, unknown>;
-    expect(parsed[START_HASH]).toBeDefined();
   });
 
   test('database contains the 9x9-specific openings', () => {

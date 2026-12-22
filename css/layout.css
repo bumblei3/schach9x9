@@ -543,21 +543,20 @@
   outline: none;
 }
 
-.skin-selector option {
-  font-size: 0.85rem;
-  background-color: #0f172a;
-  color: white;
-}
-
+/* Schließen-Kreuz: in Fenstern oben rechts, in eigenen Kopfzeilen im Fluss. */
 .close-icon-btn {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  padding: 4px;
   background: none;
   border: none;
-  color: var(--text-muted);
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 4px;
+  color: var(--text-dim);
+  font-size: 2rem;
   line-height: 1;
-  transition: color 0.2s;
+  cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .close-icon-btn:hover {
@@ -565,23 +564,35 @@
   transform: scale(1.1);
 }
 
+.analysis-header .close-icon-btn,
+#campaign-close-btn {
+  position: static;
+}
+
 /* --- Analysis Panel --- */
 .analysis-panel {
-  position: fixed;
+  position: absolute;
   top: 80px;
   right: 20px;
-  width: 280px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
-  z-index: var(--z-modal);
+  z-index: 100;
   display: flex;
   flex-direction: column;
+  width: 280px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
   color: var(--text-main);
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: all 0.3s ease;
+  animation: slideInRight 0.4s ease-out;
+}
+
+@media (max-width: 768px) {
+  .analysis-panel {
+    bottom: 20px;
+  }
 }
 
 .analysis-panel.hidden {
@@ -591,11 +602,12 @@
 }
 
 .analysis-header {
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .analysis-header h2 {
@@ -607,10 +619,10 @@
 }
 
 .analysis-body {
-  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+  padding: 16px;
 }
 
 .eval-section {
@@ -620,26 +632,26 @@
 }
 
 .eval-bar-container {
-  flex: 1;
-  height: 8px;
-  background: #333;
-  border-radius: 4px;
-  overflow: hidden;
   position: relative;
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  background: #334155;
+  border-radius: 6px;
 }
 
 .eval-bar {
-  height: 100%;
   width: 50%;
-  background: var(--accent-primary);
-  transition: width 0.5s ease;
+  height: 100%;
+  background: linear-gradient(90deg, #f87171, #4ade80);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .eval-score {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 700;
+  min-width: 50px;
+  font-family: 'Outfit', sans-serif;
   font-size: 1.1rem;
-  min-width: 60px;
+  font-weight: 800;
   text-align: right;
 }
 
@@ -648,13 +660,6 @@
   font-size: 0.8rem;
   color: var(--text-muted);
   text-transform: uppercase;
-}
-
-/* tutorial.css setzt das Kreuz absolut in die Ecke. In diesen Kopfzeilen lag es
-   dadurch auf der Trennlinie bzw. auf dem Shop-Knopf. */
-.analysis-header .close-icon-btn,
-#campaign-close-btn {
-  position: static;
 }
 
 .top-moves-pending {
@@ -670,23 +675,26 @@
 }
 
 .top-move-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 4px;
   width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: inherit;
   font: inherit;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
-  border: 1px solid transparent;
+  transition: all 0.2s ease;
 }
 
 .top-move-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
   border-color: var(--accent-primary);
+  transform: translateX(4px);
 }
 
 .move-notation {
@@ -700,34 +708,20 @@
 }
 
 .analysis-controls {
-  margin-top: 8px;
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  margin-top: 10px;
   font-size: 0.7rem;
   color: var(--text-muted);
 }
 
-.close-icon-btn {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 4px;
-}
-
-.close-icon-btn:hover {
-  color: #fff;
-}
-
-@media (max-width: 768px) {
-  .analysis-panel {
-    width: calc(100% - 40px);
-    right: 20px;
-    bottom: 20px;
-    top: auto;
-  }
+.analysis-info {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: center;
 }
 
 /* ===========================================

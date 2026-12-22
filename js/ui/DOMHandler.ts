@@ -365,7 +365,6 @@ export class DOMHandler {
         localStorage.setItem('chess_ai_difficulty', value);
         if (this.game) {
           this.game.difficulty = value as AIDifficulty;
-          console.log('[DOMHandler] AI Difficulty changed to:', value);
         }
         // Sync other difficulty selects
         difficultySelects.forEach(s => {

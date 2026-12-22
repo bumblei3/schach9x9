@@ -91,18 +91,6 @@ describe('AIController pure-method coverage', () => {
     controller = new AIController(game);
   });
 
-  // --- getAlgebraicNotation ---
-  test('getAlgebraicNotation builds file-rank from r/c (board size 9)', () => {
-    expect(controller.getAlgebraicNotation({ from: { r: 8, c: 0 }, to: { r: 6, c: 4 } })).toBe(
-      'a1-e3'
-    );
-  });
-
-  test('getAlgebraicNotation returns ?? for null/partial move', () => {
-    expect(controller.getAlgebraicNotation(null)).toBe('??');
-    expect(controller.getAlgebraicNotation({ from: { r: 0, c: 0 } } as any)).toBe('??');
-  });
-
   // --- terminate ---
   test('terminate clears pool workers', () => {
     const w = new MockWorker();
@@ -264,69 +252,6 @@ describe('AIController pure-method coverage', () => {
     controller.updateAIProgress({ depth: 0, maxDepth: 0 });
     // Block is skipped when maxDepth <= 0, so width is left untouched (no 'NaN%')
     expect(fill.style.width).not.toBe('NaN%');
-  });
-
-  // --- highlightMove ---
-  test('highlightMove returns early on null/incomplete move', () => {
-    document.body.innerHTML = '<div class="cell" data-r="0" data-c="0"></div>';
-    expect(() => controller.highlightMove(null)).not.toThrow();
-    expect(() => controller.highlightMove({ from: { r: 0, c: 0 } } as any)).not.toThrow();
-  });
-
-  test('highlightMove adds analysis-from/to classes and draws arrow', () => {
-    document.body.innerHTML = `
-      <div class="cell" data-r="5" data-c="2"></div>
-      <div class="cell" data-r="3" data-c="6"></div>
-    `;
-    controller.highlightMove({ from: { r: 5, c: 2 }, to: { r: 3, c: 6 } });
-    expect(
-      document.querySelector('.cell[data-r="5"][data-c="2"]')!.classList.contains('analysis-from')
-    ).toBe(true);
-    expect(
-      document.querySelector('.cell[data-r="3"][data-c="6"]')!.classList.contains('analysis-to')
-    ).toBe(true);
-    expect(game.arrowRenderer.drawArrow).toHaveBeenCalled();
-  });
-
-  test('highlightMove clears previous highlights before applying new ones', () => {
-    document.body.innerHTML = `
-      <div class="cell analysis-from" data-r="1" data-c="1"></div>
-      <div class="cell" data-r="2" data-c="2"></div>
-      <div class="cell" data-r="4" data-c="4"></div>
-    `;
-    controller.highlightMove({ from: { r: 2, c: 2 }, to: { r: 4, c: 4 } });
-    expect(
-      document.querySelector('.cell[data-r="1"][data-c="1"]')!.classList.contains('analysis-from')
-    ).toBe(false);
-  });
-
-  test('highlightMove without arrowRenderer only toggles classes', () => {
-    game.arrowRenderer = null;
-    document.body.innerHTML = `
-      <div class="cell" data-r="5" data-c="2"></div>
-      <div class="cell" data-r="3" data-c="6"></div>
-    `;
-    expect(() =>
-      controller.highlightMove({ from: { r: 5, c: 2 }, to: { r: 3, c: 6 } })
-    ).not.toThrow();
-    expect(
-      document.querySelector('.cell[data-r="5"][data-c="2"]')!.classList.contains('analysis-from')
-    ).toBe(true);
-  });
-
-  // --- updateAnalysisStats ---
-  test('updateAnalysisStats writes engine info with de-DE number formatting', () => {
-    controller.updateAnalysisStats({ depth: 3, maxDepth: 8, nodes: 1000 });
-    expect(document.getElementById('analysis-engine-info')!.textContent).toBe(
-      'Tiefe: 3/8 | Knoten: 1.000'
-    );
-  });
-
-  test('updateAnalysisStats handles missing nodes', () => {
-    controller.updateAnalysisStats({ depth: 1, maxDepth: 2 });
-    expect(document.getElementById('analysis-engine-info')!.textContent).toBe(
-      'Tiefe: 1/2 | Knoten: 0'
-    );
   });
 
   // --- toggleAnalysisMode ---

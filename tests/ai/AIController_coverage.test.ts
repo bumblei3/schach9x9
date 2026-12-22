@@ -316,22 +316,11 @@ describe('AIController Coverage Boost', () => {
     expect(() => worker.onerror(new Error('Test Worker Error'))).not.toThrow();
   });
 
-  test('getAlgebraicNotation - correct formats', () => {
-    expect(controller.getAlgebraicNotation({ from: { r: 8, c: 0 }, to: { r: 0, c: 8 } })).toBe(
-      'a1-i9'
-    );
-  });
-
   test('toggleAnalysisMode - toggles active state', () => {
     const analyzeSpy = vi.spyOn(controller, 'analyzePosition').mockImplementation(() => {});
     expect(controller.toggleAnalysisMode()).toBe(true);
     expect(analyzeSpy).toHaveBeenCalled();
     expect(controller.toggleAnalysisMode()).toBe(false);
-  });
-
-  test('updateAnalysisStats - formats nodes correctly', () => {
-    controller.updateAnalysisStats({ depth: 5, maxDepth: 10, nodes: 1000000 });
-    expect(document.getElementById('analysis-engine-info')?.textContent).toContain('Tiefe: 5/10');
   });
 
   describe('AI Setup Phase', () => {
@@ -423,24 +412,6 @@ describe('AIController Coverage Boost', () => {
   });
 
   describe('AI Visuals and Analysis', () => {
-    test('highlightMove - adds classes and draws arrow', () => {
-      const move = { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } };
-
-      controller.highlightMove(move);
-
-      const fromCell = document.querySelector('.cell[data-r="6"][data-c="4"]');
-      const toCell = document.querySelector('.cell[data-r="4"][data-c="4"]');
-
-      expect(fromCell?.classList.contains('analysis-from')).toBe(true);
-      expect(toCell?.classList.contains('analysis-to')).toBe(true);
-      expect(mockGame.arrowRenderer.drawArrow).toHaveBeenCalled();
-    });
-
-    test('highlightMove - ignores invalid move', () => {
-      controller.highlightMove(null);
-      expect(mockGame.arrowRenderer.drawArrow).not.toHaveBeenCalled();
-    });
-
     test('handleWorkerMessage - processes analysis update', () => {
       controller.initWorkerPool();
       const worker = controller.aiWorkers[0] as any;

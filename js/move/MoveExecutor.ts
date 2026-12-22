@@ -265,7 +265,6 @@ export async function executeMove(
         const isHuman = !game.isAI || piece.color === playerColorOf(game);
 
         if (isHuman) {
-          console.log('[MoveExecutor] Triggering Promotion UI');
           // Pause and show promotion UI
           UI.showPromotionUI(game, to.r, to.c, piece.color, moveRecord, () => {
             // Update moveRecord validation

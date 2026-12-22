@@ -658,11 +658,3 @@ export function getTopOpenings(n: number = 10): OpeningEntry[] {
     .sort((a, b) => b.popularity - a.popularity)
     .slice(0, n);
 }
-
-/**
- * Export to JSON for external use.
- * @returns {string} JSON string of the database
- */
-export function exportDatabase(): string {
-  return JSON.stringify(OPENING_DATABASE, null, 2);
-}

@@ -12,6 +12,7 @@ vi.mock('../../js/config.js', () => ({
 }));
 
 import * as TutorUI from '../../js/ui/TutorUI.js';
+import { t } from '../../js/i18n.js';
 
 describe('TutorUI Component', () => {
   let game: any;
@@ -196,12 +197,13 @@ describe('TutorUI Component', () => {
       );
     });
 
-    test('should log in overlay mode if no hints available', async () => {
+    test('says so in a toast if no hints are available', async () => {
       document.body.innerHTML = '';
-      const consoleSpy = vi.spyOn(console, 'log');
       game.tutorController.getTutorHints = vi.fn(async () => []);
       await TutorUI.showTutorSuggestions(game);
-      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('No hints available'));
+      expect(document.querySelector('#toast-container')?.textContent).toContain(
+        t('toast.tutorNoHints')
+      );
     });
 
     test('should close overlay when close button clicked', async () => {

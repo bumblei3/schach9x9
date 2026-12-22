@@ -31,7 +31,7 @@ export function showModal(
   const actionsEl = document.getElementById('modal-actions');
 
   if (!modal || !titleEl || !messageEl || !actionsEl) {
-    console.log('[OverlayManager] Missing elements:', {
+    console.warn('[OverlayManager] Missing elements:', {
       modal: !!modal,
       titleEl: !!titleEl,
       messageEl: !!messageEl,
@@ -39,7 +39,6 @@ export function showModal(
     });
     return;
   }
-  console.log('[OverlayManager] Showing modal:', title);
   logAction('dialog', title);
 
   titleEl.textContent = title;
@@ -62,7 +61,6 @@ export function showModal(
   modal.style.display = 'flex';
   const firstBtn = actionsEl.querySelector('button') as HTMLButtonElement | null;
   if (firstBtn) firstBtn.focus();
-  console.log('[OverlayManager] Modal visibility set to flex');
 }
 
 /**
@@ -75,7 +73,6 @@ export function closeModal(): void {
     modal.style.display = 'none';
     if (_prevFocus && typeof _prevFocus.focus === 'function') _prevFocus.focus();
     _prevFocus = null;
-    console.log('[OverlayManager] Modal closed');
   }
 }
 
