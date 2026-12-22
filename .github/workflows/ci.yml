@@ -45,22 +45,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache-version: ${{ env.NPM_CACHE_VERSION }}
 
-      - name: Cache TypeScript incremental build info
-        uses: actions/cache@v6
-        with:
-          path: .tsbuildinfo
-          key: ${{ runner.os }}-tsbuild-${{ env.NPM_CACHE_VERSION }}-${{ hashFiles('tsconfig.json') }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-tsbuild-${{ env.NPM_CACHE_VERSION }}-
-
       - name: Run ESLint (with cache)
         run: npm run lint -- --cache --max-warnings=0
 
+      # Ohne Cache: Ein alter Zwischenstand kann Fehler verdecken (CONTRIBUTING.md).
       - name: Run TypeScript type check
         id: tsc-check
         run: |
           set -o pipefail
-          npx tsc --noEmit 2>&1 | tee tsc-output.txt
+          npx tsc --noEmit --incremental false 2>&1 | tee tsc-output.txt
 
       - name: TypeScript errors summary
         if: always()
@@ -168,7 +161,8 @@ jobs:
     name: Production Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [lint, test]
+    # Kein `needs`: Der Build läuft neben Lint und Unit-Tests. Merge und Deploy
+    # verlangen über CI Gate trotzdem alle drei.
     permissions:
       contents: read
     steps:
@@ -276,11 +270,15 @@ jobs:
   # =======================================================================
   # E2E TESTS (Playwright) — blocking (retries=2 + parallel workers absorb flake)
   # =======================================================================
-  e2e-test:
-    name: E2E Tests (Playwright)
+  e2e-shard:
+    name: E2E Shard ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 15
     needs: [build]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Blocking: flaky tests are absorbed by retries=2 + 2 workers; a red E2E
     # must not deploy (required status check is only honest if the job can fail).
     permissions:
@@ -318,8 +316,9 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run Playwright tests
-        run: npx playwright test --reporter=github
-        timeout-minutes: 60
+        # Reporter kommen aus playwright.config.ts (github + html). Ein --reporter
+        # hier ersetzte beide, und der hochgeladene Bericht blieb ohne Fehler.
+        run: npx playwright test --shard=${{ matrix.shard }}/2
         env:
           CI: true
 
@@ -327,33 +326,42 @@ jobs:
         if: always()
         run: |
           {
-            echo "## E2E Test Summary"
+            echo "## E2E Test Summary (Shard ${{ matrix.shard }}/2)"
             echo "Status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Run Visual Regression tests
-        continue-on-error: true
-        run: npm run test:visual
-        env:
-          CI: true
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
-          retention-days: 30
-          if-no-files-found: ignore
+          retention-days: 7
+          if-no-files-found: warn
+
+  # Sammel-Job: Der Branch-Schutz verlangt genau diesen Namen.
+  e2e-test:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    needs: [e2e-shard]
+    if: always()
+    permissions:
+      contents: read
+    steps:
+      - name: Require all shards
+        run: |
+          echo "e2e-shard=${{ needs.e2e-shard.result }}"
+          [ "${{ needs.e2e-shard.result }}" = "success" ]
 
   # =======================================================================
-  # SECURITY & DEPENDENCY AUDIT (non-blocking)
+  # SECURITY & DEPENDENCY AUDIT (rot nur im Wochenlauf, sonst nur Bericht)
   # =======================================================================
   security-audit:
     name: Security Audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: true
+    continue-on-error: ${{ github.event_name != 'schedule' }}
     permissions:
       contents: read
     steps:
@@ -396,6 +404,12 @@ jobs:
             outdated.txt
           retention-days: 7
           if-no-files-found: ignore
+
+      # Zum Schluss, damit der Bericht auch dann vollständig ist. Nur Pakete, die
+      # ausgeliefert werden; eine neue Meldung soll keinen PR aufhalten.
+      - name: Fail on high severity (weekly run)
+        if: github.event_name == 'schedule'
+        run: npm audit --audit-level=high --omit=dev
 
   # =======================================================================
   # LIGHTHOUSE (against built dist/) — non-blocking

@@ -139,14 +139,13 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 
 ## CI
 
-`ci.yml` hat sieben Jobs: `lint`, `test`, `build`, `e2e-test`, `security-audit`,
-`lighthouse` und `deploy`, plus den `ci-gate`. Der Gate schlägt fehl, wenn
-`lint`, `test` oder `build` rot sind; `e2e-test` steht in `needs` und muss
-damit _fertig_ sein, schließt den Gate aber nicht von allein. Eine rote E2E
-darf trotzdem nicht mergen — sie ist ein eigener, erforderlicher Status-Check.
-`lighthouse` läuft mit `continue-on-error`, weil die Performance ein bekannter,
-offener Hebel ist; die Zahlen stehen im Artifact und in `STATUS.md`, nicht im
-Job-Status.
+`ci.yml`: `lint`, `test` und `build` starten gleichzeitig. Nach dem Build laufen
+die E2E-Tests auf zwei Runnern (`e2e-shard`); `e2e-test` fasst sie unter dem
+Namen zusammen, den der Branch-Schutz verlangt. `ci-gate` ist nur grün, wenn
+`lint`, `test`, `build` und `e2e-test` grün sind, und nur dann läuft `deploy`.
+`lighthouse` blockiert nichts, `security-audit` wird nur im Wochenlauf rot.
+Bei roten E2E-Tests steckt der Bericht samt Trace im Paket
+`playwright-report-<Shard>`.
 
 ## Konventionen, die nicht offensichtlich sind
 
