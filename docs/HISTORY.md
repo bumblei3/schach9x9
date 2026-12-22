@@ -9,6 +9,20 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Mit Schwarz spielen
+
+Die Farbwahl steht im Startdialog von Classic 9×9 und Standard 8×8 und wird gemerkt
+(`chess_player_color`). `colorForNewGame()` in `js/playerSide.ts` setzt sie nur gegen den
+Computer und nur in diesen beiden Modi. Gedreht wird die Reihenfolge der Felder im DOM,
+`data-r`/`data-c` bleiben gleich, deshalb funktionieren Klick, Ziehen und Hervorhebungen
+unverändert. Angepasst sind Pfeile, Pfeiltasten, Uhren, Bewertungsbalken und 3D-Kamera.
+`letAiMove()` stößt den ersten Zug an und auch den nach dem Laden. Aufgaben aus eigenen
+Fehlern zeigen das Brett aus Sicht der damaligen Farbe.
+
+Dabei gefunden und behoben: Die Pfeilebene hing am falschen Element, 57 px neben und
+hinter dem Brett. Nach dem Laden zog der Computer nicht, wenn er dran war. In 3D waren
+die Reihen verkehrt herum beschriftet.
+
 ## 2026-12-22 — Totes CSS und gekürzte Roadmap
 
 98 CSS-Regeln entfernt, deren Klassen weder in `index.html` noch in `js/` vorkommen,

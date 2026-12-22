@@ -79,6 +79,7 @@ describe('Integration Tests', () => {
       classList: { add: vi.fn(), remove: vi.fn() },
       innerHTML: '',
       parentElement: {
+        appendChild: vi.fn(),
         querySelector: vi.fn(() => ({ offsetWidth: 50 })),
       },
     }));

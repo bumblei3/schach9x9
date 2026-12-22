@@ -163,17 +163,14 @@ body.mode-3d #board-wrapper {
 }
 
 /* --- 3x3 Grid Overlay (Thick Borders) --- */
-/* Vertical dividers after Col 3 and Col 6 (9x9 mode only). Selected by
-   data-c, not :nth-child: the cells sit inside role="row" wrappers, so
-   nth-child counts within a row. */
-#board:not(.board-8x8) .cell[data-c='2'],
-#board:not(.board-8x8) .cell[data-c='5'] {
+/* Vertical dividers after Col 3 and Col 6 (9x9 mode only). BoardRenderer
+   sets the classes by screen position, so they also fit the flipped board. */
+#board:not(.board-8x8) .cell.border-right {
   border-right: 4px solid #000;
 }
 
 /* Horizontal dividers after Row 3 and Row 6 (9x9 mode only) */
-#board:not(.board-8x8) .cell[data-r='2'],
-#board:not(.board-8x8) .cell[data-r='5'] {
+#board:not(.board-8x8) .cell.border-bottom {
   border-bottom: 4px solid #000;
 }
 

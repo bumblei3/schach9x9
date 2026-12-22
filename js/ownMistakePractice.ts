@@ -60,6 +60,7 @@ export class OwnMistakePractice {
     game.capturedPieces = { white: [], black: [] };
     game.board = decodeBoard(mistake.board) as Game['board'];
     game.turn = game.board[mistake.played.from.r][mistake.played.from.c]?.color ?? 'white';
+    game.playerColor = game.turn;
     game.lastMove = mistake.lastMove as Game['lastMove'];
     game.lastMoveHighlight = null;
     game.selectedSquare = null;

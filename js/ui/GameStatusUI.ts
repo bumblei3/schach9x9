@@ -2,7 +2,7 @@
  * Modul für HUD-Elemente, Spielstatus und Statistiken.
  * @module GameStatusUI
  */
-import { playerColorOf } from '../playerSide.js';
+import { onlyAiHasMoved, playerColorOf } from '../playerSide.js';
 import { BOARD_SIZE, PHASES, PIECE_VALUES } from '../config.js';
 import { getOpeningName } from '../ai/OpeningDatabase.js';
 import { openingBookUI } from './OpeningBookUI.js';
@@ -10,7 +10,7 @@ import type { Game, MoveHistoryEntry } from '../gameEngine.js';
 import { computeMaterialSeries } from '../analyze/materialSeries.js';
 import { buildVariantTree } from '../analyze/variantTree.js';
 import { rulesFromPosition } from '../ai/ruleState.js';
-import type { Piece } from '../types/core.js';
+import type { Piece, Player } from '../types/core.js';
 import { moveToAlgebraic } from '../openingTrainer.js';
 import { t } from '../i18n.js';
 
@@ -90,7 +90,10 @@ export function updateMoveHistoryUI(game: Game): void {
     });
     historyEl.scrollTop = historyEl.scrollHeight;
     const undoBtn = document.getElementById('undo-btn') as HTMLButtonElement;
-    if (undoBtn) undoBtn.disabled = game.moveHistory.length === 0 || game.phase !== PHASES.PLAY;
+    if (undoBtn) {
+      undoBtn.disabled =
+        game.moveHistory.length === 0 || onlyAiHasMoved(game) || game.phase !== PHASES.PLAY;
+    }
   } catch (error) {
     console.error('Error updating move history:', error);
   }
@@ -244,20 +247,27 @@ export function updateOpeningUI(game: Game): void {
   }
 }
 
+/** Die `-white`-Uhren stehen beim Spieler, die `-black`-Uhren beim Gegner. */
+function clockElements(game: Game): Record<Player, (HTMLElement | null)[]> {
+  const at = (side: string) =>
+    ['clock', 'header-clock'].map(id => document.getElementById(`${id}-${side}`));
+  const [own, opponent] = [at('white'), at('black')];
+  return playerColorOf(game) === 'white'
+    ? { white: own, black: opponent }
+    : { white: opponent, black: own };
+}
+
 /**
  * Aktualisiert die Uhren-UI (aktive Farbe).
  */
 export function updateClockUI(game: Game): void {
-  const whiteClockEl = document.getElementById('clock-white');
-  const blackClockEl = document.getElementById('clock-black');
-  const headerWhite = document.getElementById('header-clock-white');
-  const headerBlack = document.getElementById('header-clock-black');
+  const clocks = clockElements(game);
   const whiteActive = game.turn === 'white';
   const blackActive = !whiteActive;
   const whiteLow = game.whiteTime < 30;
   const blackLow = game.blackTime < 30;
 
-  for (const el of [whiteClockEl, headerWhite]) {
+  for (const el of clocks.white) {
     if (!el) continue;
     el.classList.remove('active', 'low-time');
     if (whiteActive) {
@@ -265,7 +275,7 @@ export function updateClockUI(game: Game): void {
       if (whiteLow) el.classList.add('low-time');
     }
   }
-  for (const el of [blackClockEl, headerBlack]) {
+  for (const el of clocks.black) {
     if (!el) continue;
     el.classList.remove('active', 'low-time');
     if (blackActive) {
@@ -283,16 +293,9 @@ export function updateClockDisplay(game: Game): void {
     `${Math.floor(seconds / 60)}:${Math.floor(seconds % 60)
       .toString()
       .padStart(2, '0')}`;
-  const whiteEl = document.getElementById('clock-white');
-  const blackEl = document.getElementById('clock-black');
-  const headerWhite = document.getElementById('header-clock-white');
-  const headerBlack = document.getElementById('header-clock-black');
-  const w = formatTime(game.whiteTime);
-  const b = formatTime(game.blackTime);
-  if (whiteEl) whiteEl.textContent = w;
-  if (blackEl) blackEl.textContent = b;
-  if (headerWhite) headerWhite.textContent = w;
-  if (headerBlack) headerBlack.textContent = b;
+  const clocks = clockElements(game);
+  for (const el of clocks.white) if (el) el.textContent = formatTime(game.whiteTime);
+  for (const el of clocks.black) if (el) el.textContent = formatTime(game.blackTime);
 }
 
 /**

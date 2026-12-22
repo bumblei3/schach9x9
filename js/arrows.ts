@@ -45,14 +45,10 @@ export class ArrowRenderer {
     svg.style.top = '0';
     svg.style.left = '0';
     svg.style.pointerEvents = 'none'; // Don't block clicks
-    svg.style.zIndex = '5';
+    svg.style.zIndex = '11'; // über #board (10)
 
-    // Make parent relative for absolute positioning
-    const parent = this.boardElement.parentElement;
-    if (parent) {
-      parent.style.position = 'relative';
-      parent.appendChild(svg);
-    }
+    // In denselben Rahmen wie das Brett: Im Elternelement lag die Ebene neben und hinter ihm.
+    this.boardElement.appendChild(svg);
 
     return svg;
   }
@@ -97,6 +93,17 @@ export class ArrowRenderer {
     toC: number,
     colorKey: string = 'gold'
   ): void {
+    // Das Fenster kann seit dem Partiestart seine Größe geändert haben.
+    this.cellSize =
+      this.boardElement.querySelector<HTMLElement>('.cell')?.offsetWidth || this.cellSize;
+
+    // Mit Schwarz ist das Brett gedreht, die Pfeile zeigen auf Bildschirmpositionen.
+    const board = this.boardElement.querySelector('#board.flipped');
+    if (board) {
+      const last = board.childElementCount - 1;
+      [fromR, fromC, toR, toC] = [last - fromR, last - fromC, last - toR, last - toC];
+    }
+
     // Calculate center positions of cells
     const fromX = fromC * this.cellSize + this.cellSize / 2;
     const fromY = fromR * this.cellSize + this.cellSize / 2;

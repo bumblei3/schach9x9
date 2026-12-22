@@ -5,7 +5,7 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
-import { aiColorOf, isAiTurn, playerColorOf } from './playerSide.js';
+import { aiColorOf, colorForNewGame, isAiTurn, playerColorOf } from './playerSide.js';
 import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
@@ -95,6 +95,9 @@ export interface GameExtended extends Game {
   startClock?: () => void;
   stopClock?: () => void;
 }
+
+/** Ein Zeitgeber für alle Instanzen: Eine neue Partie löst den Zug der alten nicht mehr aus. */
+let aiMoveTimer: ReturnType<typeof afterDom> | undefined;
 
 export class GameController {
   game: GameExtended;
@@ -190,6 +193,8 @@ export class GameController {
     if (aiOpponent !== null) {
       this.game.isAI = aiOpponent === 'true';
     }
+    this.game.playerColor = colorForNewGame(mode, this.game.isAI);
+    clearTimeout(aiMoveTimer);
 
     // KI-Persönlichkeit aus dem Menü. Nur gesetzt, wenn explizit gespeichert —
     // die Kampagne überschreibt das später mit der Level-Vorgabe.
@@ -319,6 +324,18 @@ export class GameController {
 
     UI.renderBoard(this.game);
     this.sync3DSelection();
+  }
+
+  /** Lässt den Computer ziehen, falls er dran ist: mit Weiß zu Beginn und nach dem Laden. */
+  letAiMove(): void {
+    clearTimeout(aiMoveTimer);
+    if (!isAiTurn(this.game)) return;
+    const ply = this.game.moveHistory.length;
+    aiMoveTimer = afterDom(() => {
+      const { game } = this;
+      if (game.phase !== PHASES.PLAY || !isAiTurn(game) || game.moveHistory.length !== ply) return;
+      void game.aiController?.aiMove();
+    }, AI_DELAY_MS);
   }
 
   /** Mirror selection + legal-move hints into the 3D scene (if enabled). */
@@ -722,6 +739,8 @@ export class GameController {
       }
     }
 
+    if (this.game.phase === PHASES.PLAY) this.letAiMove();
+
     this.game.log(t('log.loadedOk'));
     soundManager.playGameStart(); // Feedback sound
   }
@@ -1045,6 +1064,8 @@ export class GameController {
         row.map(p => (p ? ({ ...p, hasMoved: false } as PieceWithMoved) : null))
       );
       this.game.turn = turn;
+      this.game.playerColor = 'white';
+      clearTimeout(aiMoveTimer);
       this.game.phase = PHASES.PLAY;
       this.game.moveHistory = [];
       this.game.redoStack = [];

@@ -13,9 +13,9 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 318 Dateien, **3779/3779**                                                                                                                                        | lokal, 2026-12-22             |
+| Unit-Tests       | `vitest`: 318 Dateien, **3792/3792**                                                                                                                                        | lokal, 2026-12-22             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22             |
-| E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
+| E2E              | Playwright **248/248**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
 | CI               | `main` `2242070` (nach #408) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51077201528, 2026-12-22   |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
@@ -42,7 +42,7 @@ meldete andere Zahlen.
 | v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
 | **v2.4.0** | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | **getaggt (2026-12-22), aktuell** |
 
-Seit v2.4.0 auf `main` (noch ohne Tag): Aufgaben aus eigenen Fehlern erklären den
+Seit v2.4.0 auf `main` (noch ohne Tag): mit Schwarz spielen, Aufgaben aus eigenen Fehlern erklären den
 Fehler, verkürzte Suche richtig nachgerechnet.
 
 ## Engine — eingefroren, nur Fehler werden behoben
@@ -83,6 +83,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
 - 2026-12-22: Totes CSS, doppelte Icons und ungenutzte Texte entfernt, Roadmap gekürzt.
 - 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
 - 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
@@ -112,7 +113,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Nächster sinnvoller Schritt
 
-„Mit Schwarz spielen“, danach v2.5.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
+v2.5.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Lizenz
 

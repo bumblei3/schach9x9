@@ -1,3 +1,4 @@
+import { isBoardFlipped, playerColorOf } from '../playerSide.js';
 /**
  * Handles global keyboard shortcuts for the game.
  * Maps key combinations to game actions.
@@ -157,10 +158,13 @@ export class KeyboardManager {
       const size = (g as { boardSize?: number }).boardSize || 9;
       let r = g.selectedSquare ? g.selectedSquare.r : Math.floor(size / 2);
       let c = g.selectedSquare ? g.selectedSquare.c : Math.floor(size / 2);
-      if (key === 'arrowup') r = Math.max(0, r - 1);
-      if (key === 'arrowdown') r = Math.min(size - 1, r + 1);
-      if (key === 'arrowleft') c = Math.max(0, c - 1);
-      if (key === 'arrowright') c = Math.min(size - 1, c + 1);
+      const step = isBoardFlipped(g) ? -1 : 1;
+      if (key === 'arrowup') r -= step;
+      if (key === 'arrowdown') r += step;
+      if (key === 'arrowleft') c -= step;
+      if (key === 'arrowright') c += step;
+      r = Math.max(0, Math.min(size - 1, r));
+      c = Math.max(0, Math.min(size - 1, c));
       const piece = g.board?.[r]?.[c];
       g.selectedSquare = { r, c };
       g.validMoves = piece ? (g.getValidMoves(r, c, piece as Piece) ?? []) : [];
@@ -244,7 +248,7 @@ export class KeyboardManager {
     if (!g) return;
 
     const previousTurn = g.turn;
-    g.turn = 'white';
+    g.turn = playerColorOf(g);
     g.isAnimating = false;
 
     const spinner = document.getElementById('spinner-overlay');

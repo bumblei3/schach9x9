@@ -115,5 +115,6 @@ export class StandardModeStrategy implements GameModeStrategy {
 
     UI.updateStatus(game);
     UI.renderBoard(game);
+    controller.letAiMove();
   }
 }

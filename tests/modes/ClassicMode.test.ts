@@ -38,6 +38,7 @@ describe('ClassicModeStrategy', () => {
     controller = {
       gameStartTime: null,
       startClock: vi.fn(),
+      letAiMove: vi.fn(),
       initArrowRenderer: vi.fn(),
     };
 

@@ -2,7 +2,7 @@
  * Modul für das Rendern des Schachbretts.
  * @module BoardRenderer
  */
-import { isAiTurn } from '../playerSide.js';
+import { isAiTurn, isBoardFlipped } from '../playerSide.js';
 import { BOARD_SIZE, PHASES, PIECE_VALUES, isBlockedCell } from '../config.js';
 import { debounce } from '../utils.js';
 import { particleSystem, floatingTextManager, shakeScreen } from '../effects.js';
@@ -163,6 +163,10 @@ export function initBoardUI(game: GameLike): void {
   const boardEl = document.getElementById('board');
   if (!boardEl) return;
   boardEl.innerHTML = '';
+  // Gedreht wird nur die Reihenfolge im DOM. Felder behalten ihr data-r/data-c.
+  const flipped = isBoardFlipped(game);
+  boardEl.classList.toggle('flipped', flipped);
+  document.getElementById('board-container')?.classList.toggle('board-flipped', flipped);
 
   const size = getBoardSize(game);
 
@@ -177,7 +181,8 @@ export function initBoardUI(game: GameLike): void {
   boardEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
   boardEl.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
 
-  for (let r = 0; r < size; r++) {
+  const order = Array.from({ length: size }, (_, i) => (flipped ? size - 1 - i : i));
+  for (const [row, r] of order.entries()) {
     // Reihen-Wrapper tragen role="row", damit die gridcells einer Reihe
     // zugeordnet sind (axe: aria-required-parent / aria-required-children).
     // display:contents lässt das CSS-Grid des Bretts unverändert — die Zellen
@@ -186,13 +191,13 @@ export function initBoardUI(game: GameLike): void {
     rowEl.className = 'board-row';
     rowEl.setAttribute('role', 'row');
     boardEl.appendChild(rowEl);
-    for (let c = 0; c < size; c++) {
+    for (const [col, c] of order.entries()) {
       const cell = document.createElement('div');
       cell.className = `cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
       // Only show corridor borders for 9x9 mode
       if (size === 9) {
-        if (c === 2 || c === 5) cell.classList.add('border-right');
-        if (r === 2 || r === 5) cell.classList.add('border-bottom');
+        if (col === 2 || col === 5) cell.classList.add('border-right');
+        if (row === 2 || row === 5) cell.classList.add('border-bottom');
       }
       cell.dataset.r = r.toString();
       cell.dataset.c = c.toString();
@@ -455,7 +460,7 @@ export function initBoardUI(game: GameLike): void {
     const colLabels = document.createElement('div');
     colLabels.className = 'col-labels';
     colLabels.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-    for (let c = 0; c < size; c++) {
+    for (const c of order) {
       const label = document.createElement('span');
       label.textContent = String.fromCharCode(97 + c);
       label.className = 'coord-label';
@@ -464,7 +469,7 @@ export function initBoardUI(game: GameLike): void {
     const rowLabels = document.createElement('div');
     rowLabels.className = 'row-labels';
     rowLabels.style.gridTemplateRows = `repeat(${size}, 1fr)`;
-    for (let r = 0; r < size; r++) {
+    for (const r of order) {
       const label = document.createElement('span');
       label.textContent = (size - r).toString();
       label.className = 'coord-label';
@@ -498,6 +503,12 @@ export function renderBoard(game: GameLike): void {
     } else {
       boardEl.classList.remove('skin-infernale', 'skin-frost', 'skin-neon');
     }
+  }
+
+  // Ein geladener Spielstand oder eine Aufgabe kann die Farbe wechseln.
+  if (boardEl?.childElementCount && boardEl.classList.contains('flipped') !== isBoardFlipped(game)) {
+    initBoardUI(game);
+    game._forceFullRender = true;
   }
 
   if (!game._previousBoardState) {
