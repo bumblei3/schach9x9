@@ -882,7 +882,7 @@ export class DOMHandler {
       .catch((err: unknown) => console.error('[DOMHandler] App init failed:', err));
   }
 
-  /** Text der Startauswahl, gegen den Computer mit Farbwahl. */
+  /** Text der Startauswahl, gegen den Computer mit Stufe und Farbwahl. */
   private startDialogBody(): string {
     const intro = `<p>${t('game.startMessage')}</p>`;
     if (localStorage.getItem('chess_ai_opponent') === 'false') return intro;
@@ -895,10 +895,23 @@ export class DOMHandler {
       ([value, label]) =>
         `<label><input type="radio" name="player-color" value="${value}"${value === current ? ' checked' : ''} /><span>${label}</span></label>`
     );
-    return `${intro}<fieldset class="color-choice"><legend>${t('game.yourColor')}</legend>${options.join('')}</fieldset><p class="color-choice-note">${t('game.upgradeIsWhite')}</p>`;
+    // Dieselben Stufen wie in den Einstellungen, in der gewählten Sprache.
+    const levels = document.getElementById('difficulty-select')?.innerHTML ?? '';
+    const level = `<div class="start-level"><label for="start-difficulty">${t('settings.difficulty')}</label><select id="start-difficulty" class="menu-select">${levels}</select></div>`;
+    return `${intro}${level}<fieldset class="color-choice"><legend>${t('game.yourColor')}</legend>${options.join('')}</fieldset><p class="color-choice-note">${t('game.upgradeIsWhite')}</p>`;
   }
 
-  private bindColorChoice(): void {
+  private bindStartChoices(): void {
+    const settings = document.querySelector<HTMLSelectElement>('#difficulty-select');
+    const level = document.querySelector<HTMLSelectElement>('#start-difficulty');
+    if (settings && level) {
+      level.value = settings.value;
+      // Über das Feld in den Einstellungen: Dort wird gespeichert.
+      level.addEventListener('change', () => {
+        settings.value = level.value;
+        settings.dispatchEvent(new Event('change'));
+      });
+    }
     document.querySelectorAll<HTMLInputElement>('input[name="player-color"]').forEach(input => {
       input.addEventListener('change', () => saveColorChoice(input.value));
     });
@@ -919,7 +932,7 @@ export class DOMHandler {
       },
       { text: t('setup.back'), class: 'btn-secondary' },
     ]);
-    this.bindColorChoice();
+    this.bindStartChoices();
   }
 
   /** One 8×8 card. The old upgrade card was the same position plus 15 points. */
@@ -937,7 +950,7 @@ export class DOMHandler {
       },
       { text: t('setup.back'), class: 'btn-secondary' },
     ]);
-    this.bindColorChoice();
+    this.bindStartChoices();
   }
 
   private menuOpenSeq = 0;
