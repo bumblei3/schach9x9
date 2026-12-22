@@ -52,7 +52,13 @@ self.addEventListener('fetch', event => {
 
   event.respondWith(
     fetch(event.request)
-      .then(response => {
+      .then(async response => {
+        // Ein Deploy löscht die gehashten Dateien des vorigen Builds. Ein noch
+        // offener Tab braucht sie aber weiter: dann die Kopie aus dem Cache.
+        if (response && response.status === 404 && event.request.url.includes('/assets/')) {
+          return (await caches.match(event.request)) || response;
+        }
+
         // Check if we received a valid response
         if (!response || response.status !== 200 || response.type !== 'basic') {
           return response;

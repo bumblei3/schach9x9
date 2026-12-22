@@ -187,6 +187,23 @@ describe('shipped service-worker.js', () => {
     expect(env.store.size).toBe(0);
   });
 
+  it('serves an old hashed asset from the cache after a deploy removed it', async () => {
+    const env = await loadWorker();
+    const url = 'https://example.test/assets/gameEngine-old.js';
+    env.store.set(url, response('cached'));
+    env.fetchMock.mockResolvedValueOnce(response('Not Found', 404));
+
+    expect((await env.load({ request: new Request(url) })).body).toBe('cached');
+  });
+
+  it('passes the 404 on when the asset is not cached either', async () => {
+    const env = await loadWorker();
+    env.fetchMock.mockResolvedValueOnce(response('Not Found', 404));
+
+    const url = 'https://example.test/assets/unknown.js';
+    expect((await env.load({ request: new Request(url) })).status).toBe(404);
+  });
+
   it('precaches the shell on install and survives a single missing file', async () => {
     const env = await loadWorker();
 

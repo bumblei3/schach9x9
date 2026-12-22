@@ -45,4 +45,9 @@ describe('Safe-Area-Voraussetzungen', () => {
     expect(html).toMatch(/rel="manifest"/);
     expect(html).toMatch(/name="theme-color"/);
   });
+
+  it('Manifest-Icons liegen neben dem Manifest', () => {
+    const { icons } = JSON.parse(lies('public/manifest.json')) as { icons: { src: string }[] };
+    expect(icons.map(icon => icon.src)).toEqual(['icon-192.png', 'icon-512.png']);
+  });
 });

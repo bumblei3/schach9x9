@@ -38,6 +38,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Offener Tab nach einem Update:** Partien starten wieder. Fehlen alte Dateien, kommen
+  sie aus dem Cache, sonst lädt sich die Seite im Menü einmal neu.
+- **App-Symbol** beim Installieren wird wieder gefunden.
 - **Fenster in der Partie:** Statistik, Spielinfo und Hilfe sind deckend und lesbar. Das
   Schließen-Kreuz sitzt bei Statistik und Eröffnungsbuch wieder am Fenster.
 - **Speichern und Laden** melden jetzt, ob es geklappt hat.
