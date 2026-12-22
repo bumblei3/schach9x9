@@ -15,6 +15,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Nachspiel-Analyse:** Sie bewertet deine Züge jetzt wirklich mit der Engine.
   Bisher stand dort immer rund 80 %, egal wie du gespielt hattest.
+- **Puzzles:** Ein gelöstes Matt-Puzzle zählt nicht mehr als gewonnene Partie.
+  Bisher landete es in Bestenliste, Statistik und Erfolgen.
+- **Kampagne:** Nach einem Sieg steht dort keine geschätzte Genauigkeit mehr.
 
 ## [2.3.1] – 2026-12-18
 

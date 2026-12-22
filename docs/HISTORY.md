@@ -29,6 +29,19 @@ normalen 9×9-Brett.
 1,7 bis 4,9 s auf 64 Kernen. Auf langsamen Geräten begrenzt die Suchzeit von 1,5 s
 je Zug die Dauer.
 
+## 2026-12-22 — Falsche Anzeigen
+
+**Puzzles:** `executeMove` lief nach einem gelösten Puzzle in `finishMove`. Das Matt
+beendete die „Partie“, mit Spielende-Fenster, Bestenliste, Statistik und Erfolg.
+`finishPuzzleMove` wechselt jetzt nur die Seite. Alte Einträge bleiben stehen, sie
+sind von echten Siegen nicht sicher zu unterscheiden.
+
+**Kampagne:** `CampaignReview` schätzte die Genauigkeit aus Partielänge und
+Schlagzügen. Klasse und Anzeige sind entfernt.
+
+**Toter Code:** `AnalysisUI.startFullAnalysis` und `showAnalysisPrompt` entfernt,
+niemand rief sie auf.
+
 ## 2026-12-22 — Aufräumen
 
 Entfernt: `js/ai/MoveOrdering.ts` (nur noch von eigenen Tests importiert, die Suche

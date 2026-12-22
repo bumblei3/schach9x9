@@ -375,7 +375,7 @@ async function completeMoveExecution(
   }
 
   // Puzzle Logic Check
-  if (game.mode === 'puzzle' || game.mode === 'daily-puzzle') {
+  if (isPuzzleMode(game)) {
     const moveRecordForPuzzle: MoveResult = {
       from: moveRecord.from,
       to: moveRecord.to,
@@ -406,7 +406,7 @@ async function completeMoveExecution(
       } else {
         UI.updatePuzzleStatus('success', t('puzzle.solved'));
       }
-    } else {
+    } else if (result === 'continue') {
       UI.updatePuzzleStatus('neutral', t('puzzle.correctContinue'));
 
       // Auto-play opponent move if available
@@ -423,6 +423,11 @@ async function completeMoveExecution(
         }, 600);
       }
     }
+  }
+
+  if (isPuzzleMode(game)) {
+    finishPuzzleMove(game);
+    return;
   }
 
   // Check for insufficient material
@@ -445,6 +450,25 @@ async function completeMoveExecution(
   }
 
   finishMove(game, moveRecord.to);
+}
+
+function isPuzzleMode(game: Game): boolean {
+  return game.mode === 'puzzle' || game.mode === 'daily-puzzle';
+}
+
+/**
+ * Zugende in einer Aufgabe: nur der Seitenwechsel. Ein Matt löst die Aufgabe, ist
+ * aber keine gewonnene Partie, und die KI antwortet nicht auf eigene Faust.
+ */
+function finishPuzzleMove(game: Game): void {
+  game.selectedSquare = null;
+  game.validMoves = null;
+  game.stats.totalMoves++;
+  game.turn = game.turn === 'white' ? 'black' : 'white';
+  game.positionHistory.push(MoveValidator.getBoardHash(game));
+  if (window.battleChess3D?.enabled) window.battleChess3D.updateFromGameState(game);
+  UI.renderBoard(game);
+  UI.updateStatus(game);
 }
 
 /**

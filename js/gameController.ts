@@ -25,7 +25,6 @@ import { campaignManager } from './campaign/CampaignManager.js';
 import { relocateGiftedPiece } from './campaign/plunderer.js';
 import { VICTORY_XP, victoryUnitTypes, victoryXpLine } from './campaign/victoryXp.js';
 import { AI_PERSONALITIES } from './ai/personalities.js';
-import { CampaignReview } from './campaign/CampaignReview.js';
 import { AnalysisUI } from './ui/AnalysisUI.js';
 import { getHeatmapUI, HeatmapUI } from './ui/HeatmapUI.js';
 import { hidePostGameStats, showPostGameStats } from './ui/PostGameAnalysisUI.js';
@@ -1366,17 +1365,6 @@ export class GameController {
       }
     }
 
-    // Show analysis prompt after a short delay (only if not campaign win)
-    /* 
-    afterDom(() => {
-      // Only show analysis if NOT in campaign mode (or at least not winning campaign step)
-      // Actually, disable for campaign entirely for now to avoid modal conflict
-      if (this.analysisUI && !this.game.campaignMode) {
-        this.analysisUI.showAnalysisPrompt();
-      }
-    }, 2000);
-    */
-
     logger.context('GameController').debug('[GameController] handleGameEnd check:', {
       campaignMode: this.game.campaignMode,
       result,
@@ -1434,11 +1422,6 @@ export class GameController {
         });
 
         afterDom(async () => {
-          // Perform Analysis
-          const review = new CampaignReview(this.game);
-          const summary = await review.runPostGameAnalysis();
-          const advice = review.getMentorAdvice(summary);
-
           UI.showCampaignVictoryModal(
             levelBefore.title,
             starsEarned,
@@ -1457,8 +1440,7 @@ export class GameController {
                   window.location.reload();
                 },
               },
-            ],
-            { accuracy: summary.whiteAccuracy, advice: advice }
+            ]
           );
         }, 1500);
       }
