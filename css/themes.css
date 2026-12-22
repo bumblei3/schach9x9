@@ -13,10 +13,8 @@ body[data-theme='green'] {
   --bg-board-light: #eeeed2;
 }
 
-body[data-theme='classic'] {
-  --bg-board-dark: #475569;
-  --bg-board-light: #e2e4e9;
-}
+/* 'classic' ist das Aussehen ohne Auswahl aus base.css. Mit eigenen Farben kam man
+   nach einem Wechsel nicht mehr dorthin zurück. */
 
 body[data-theme='wood'] {
   --bg-board-dark: #b58863;

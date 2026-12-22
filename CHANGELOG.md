@@ -43,6 +43,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Speichern und Laden** melden jetzt, ob es geklappt hat. Der eigene Spielstand hat einen
   eigenen Platz, das automatische Speichern überschreibt ihn nicht mehr.
 - **„Mehr“-Menü:** Es schließt sich nach der Wahl, statt über dem Fenster stehen zu bleiben.
+- **Einstellungen:** Das Brett-Design aus dem Hauptmenü wirkt und bleibt nach dem Neuladen
+  erhalten. Der Figuren-Skin zeigt dort den gewählten statt immer „Klassisch“.
+- **Puzzle:** Die Partie-Knöpfe liegen nicht mehr halb unter der Puzzle-Leiste.
 - **Bestenliste:** Sie öffnete sich unsichtbar hinter dem Hauptmenü.
 - **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.
   Bisher galt nur einer als richtig.
