@@ -132,7 +132,6 @@ veraltet bei jeder Änderung und sagt nichts aus, was nachprüfbar ist.
 
 Test-Suite Highlights:
 
-- 17 MoveOrdering-Tests (inkl. 5 Threat-Detection-Tests)
 - 3404 Vitest-Tests in 290 Dateien plus 50 Playwright-Specs, zuletzt 180 Faelle gruen
 - Unit-, Integrations- und E2E-Tests (Playwright, Chromium)
 
@@ -147,7 +146,6 @@ schach9x9/
 │   │   ├── timeManagement.ts   # Adaptives Zeitmanagement
 │   │   ├── OpeningBook.ts      # Eröffnungsbuch
 │   │   ├── transpositionTable.ts
-│   │   ├── MoveOrdering.ts     # Move-Ordering mit Threat-Detection
 │   │   └── ruleState.ts        # Regeln (Rochade/EP) je Stellung
 │   ├── search.ts               # JS Alpha-Beta mit LMR, NMP, ProbCut…
 │   ├── aiEngine.ts             # JS-Such-Engine (primär, kein WASM)

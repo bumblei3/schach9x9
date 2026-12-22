@@ -9,6 +9,21 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Aufräumen
+
+Entfernt: `js/ai/MoveOrdering.ts` (nur noch von eigenen Tests importiert, die Suche
+sortiert in `search.ts`) mit drei Testdateien (deshalb 3828 → 3790 Tests),
+`.eslintrc.json` (ESLint 10 liest nur `eslint.config.mjs`) und die Eröffnungsbücher
+im Hauptordner. Das 8×8-Buch dort war identisch mit `public/`, das 9×9-Buch ein
+Stummel. `npm run train` schreibt weiter in den Hauptordner, der Pfad ist jetzt in
+`.gitignore`.
+
+Umbenannt: `js/ai/AnalysisManager.ts` → `js/campaign/CampaignReview.ts`, weil es
+zwei Klassen namens `AnalysisManager` gab. Alte Pläne liegen in `docs/archiv/`.
+
+Dabei aufgefallen, nicht geändert: Die „Genauigkeit“ nach einem Kampagnensieg ist
+eine Schätzung aus Partielänge und Schlagzügen, keine Analyse.
+
 ## 2026-12-16 — Figurenpreise gemessen
 
 Selbstspiel mit zufälligen Armeen im 3×3-Feld (Tiefe 4, Farben getauscht, 3386
@@ -286,9 +301,9 @@ kein neuer Modus.
 
 **Messung** (`tools/lighthouse-local.mjs`, jetzt fest auf 12.6.1, `http-server dist -s`, je 5 Läufe):
 
-| | perf | FCP | LCP |
-|---|---|---|---|
-| `main` | 0,75 | 3,26 s | 4,92 s |
+|         | perf     | FCP    | LCP    |
+| ------- | -------- | ------ | ------ |
+| `main`  | 0,75     | 3,26 s | 4,92 s |
 | mit Fix | **0,96** | 1,97 s | 2,50 s |
 
 Die Anfragen starten jetzt 3–5 ms nach dem beobachteten ersten Paint (drei Einzelläufe). **Für echte Nutzer neutral:** Playwright mit CPU 4× ergab erstes Zeichnen 240 → 216 ms und App bedienbar 255 → 257 ms (Median aus 5). Mit langsamem 4G + CPU 4× waren es 1336 → 1332 ms und 3829 → 3831 ms. Der Gewinn liegt in der Lighthouse-Simulation, nicht in der gefühlten Ladezeit. Er kostet aber auch nichts.
@@ -480,7 +495,7 @@ zu verschärfen. `npm audit` und `npm audit --omit=dev`: je 0 Findings.
 **Track B bei SF 1600 gemessen, Gate bleibt zu (2026-11-22):**
 `bench/sf_match_m5_elo1600_n40.log` (n=40, d5 vs SF d8/1600, `lite-single`):
 2–4–34, Score 0.100, ≈ −382 Elo, Intervall ≈ −860..−249, 0 `illegal-ours`.
-Das ist *kein* Engine-Regressionsfall — die Kanonik misst gegen SF 1400
+Das ist _kein_ Engine-Regressionsfall — die Kanonik misst gegen SF 1400
 (0.575 / +52). Es bestätigt nur, dass die M5-Schwelle „SF 1600 erst bei Score
 ≥ 0.30 gegen 1400" weiterhin nicht erreicht ist. Der Lauf bleibt als Datenpunkt
 im Repo, nicht als Hebel.
@@ -541,17 +556,17 @@ Promise ohne DOM nie aufloesen). Gegenprobe: vor dem Fix 1 von 6 Laeufen mit
 
 ### Gesundheit
 
-| Gate | Befehl | Ergebnis |
-|------|--------|----------|
-| Tests | `npx vitest run`, Node 26.8.1, `3eaba47` + Rest-Sweep | 290 Dateien, **3321/3321**, 0 Errors |
-| Tests (CI) | PR-Runs #271/#272, `c6e72e5`/`12f6895` | grün, inklusive E2E |
-| A11y | axe-core über sieben Zustände der Live-Seite, `e644567` | **0 Befunde** (vorher sechs Regeln, davon zwei critical; 2026-11-18 erneut sauber) |
-| Typecheck + Lint | `15fb97a` | grün (`tsc --noEmit --incremental false`, `eslint . --ext .ts --max-warnings=0`) |
-| Build | `15fb97a` | grün |
-| E2E | lokal, `15fb97a` | **127 passed** (33 s mit `--workers=8`), darin die neue `e2e/offline-pwa.spec.ts` (SW-Precache + Offline-Partie mit KI-Antwort). `e2e/visual.spec.ts` 5/5 ohne Baseline-Bewegung. `e2e/a11y.spec.ts` (7 Zustände, axe), `e2e/undo-redo.spec.ts` (Undo→Redo), `e2e/info-panel.spec.ts`, `e2e/statistics-overlay.spec.ts` und `e2e/tutor-mode.spec.ts` sind mittendrin — der e2e-test-Job ist in der Branch-Protection required. Lighthouse-Abfrage läuft seit dem Budget-Fix echt: Performance 0,68 < 0,90 → rot; Job bleibt `continue-on-error`, siehe Eintrag unten |
-| Security | CodeQL, Run 44125184376 (`a4cb270`) | grün |
-| CI | GitHub Actions | `main` `15fb97a` grün (#284, inkl. Pages-Deploy). Seit `6a4714a` prüft der CI Gate auch `e2e-test` — vorher meldete er grün, während E2E rot war. |
-| Git | `main` `15fb97a` (2026-11-19) | Tag `v2.1.0`. Brett-Quadrat, Kreuz-Korridore, KI-Aufstellung (weiß wie schwarz), Statuspille, A11y-Grid und quadratische Zellen (`692680d`/`a4cb270`) sind auf `main`. Der Axe-Gate liegt auf `6a4714a`, der 3D-Lazy-Fix auf `8606db0`, die Reaktivierung der überdeckten Axe-Regeln auf `0e3b27a`, die KI-Persönlichkeits-Fixes auf `f514323`, die Schwierigkeits-Fixes auf `4ef6014`. |
+| Gate             | Befehl                                                  | Ergebnis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tests            | `npx vitest run`, Node 26.8.1, `3eaba47` + Rest-Sweep   | 290 Dateien, **3321/3321**, 0 Errors                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Tests (CI)       | PR-Runs #271/#272, `c6e72e5`/`12f6895`                  | grün, inklusive E2E                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| A11y             | axe-core über sieben Zustände der Live-Seite, `e644567` | **0 Befunde** (vorher sechs Regeln, davon zwei critical; 2026-11-18 erneut sauber)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Typecheck + Lint | `15fb97a`                                               | grün (`tsc --noEmit --incremental false`, `eslint . --ext .ts --max-warnings=0`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Build            | `15fb97a`                                               | grün                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| E2E              | lokal, `15fb97a`                                        | **127 passed** (33 s mit `--workers=8`), darin die neue `e2e/offline-pwa.spec.ts` (SW-Precache + Offline-Partie mit KI-Antwort). `e2e/visual.spec.ts` 5/5 ohne Baseline-Bewegung. `e2e/a11y.spec.ts` (7 Zustände, axe), `e2e/undo-redo.spec.ts` (Undo→Redo), `e2e/info-panel.spec.ts`, `e2e/statistics-overlay.spec.ts` und `e2e/tutor-mode.spec.ts` sind mittendrin — der e2e-test-Job ist in der Branch-Protection required. Lighthouse-Abfrage läuft seit dem Budget-Fix echt: Performance 0,68 < 0,90 → rot; Job bleibt `continue-on-error`, siehe Eintrag unten |
+| Security         | CodeQL, Run 44125184376 (`a4cb270`)                     | grün                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| CI               | GitHub Actions                                          | `main` `15fb97a` grün (#284, inkl. Pages-Deploy). Seit `6a4714a` prüft der CI Gate auch `e2e-test` — vorher meldete er grün, während E2E rot war.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Git              | `main` `15fb97a` (2026-11-19)                           | Tag `v2.1.0`. Brett-Quadrat, Kreuz-Korridore, KI-Aufstellung (weiß wie schwarz), Statuspille, A11y-Grid und quadratische Zellen (`692680d`/`a4cb270`) sind auf `main`. Der Axe-Gate liegt auf `6a4714a`, der 3D-Lazy-Fix auf `8606db0`, die Reaktivierung der überdeckten Axe-Regeln auf `0e3b27a`, die KI-Persönlichkeits-Fixes auf `f514323`, die Schwierigkeits-Fixes auf `4ef6014`.                                                                                                                                                                              |
 
 **Abhängigkeiten 2026-11-16:** jsdom 30.1.3 → 31.0.1 (#238), vite 8.3.6 → 8.3.8 und prettier 3.9.10 → 3.10.1 (#239) sind gemergt. jsdom 31 serialisiert `#abc` als `rgb(170, 187, 204)` und `translateY(0)` als `translateY(0px)`; drei Assertions prüften auf die Serialisierung statt auf die Wirkung und blockierten den Bump — Fix #240. #239 lag vor `8c1664a` (Header-Fix) und hatte deshalb falsche visuelle Baselines plus zehn Click-Timeouts in der CI; nach dem Rebase auf `main` war die E2E-Suite lokal grün (106 passed, 1 skipped, 3,4 min). `main` `a4eaad4` ist grün inklusive E2E und Pages-Deploy.
 
@@ -583,7 +598,7 @@ Promise ohne DOM nie aufloesen). Gegenprobe: vor dem Fix 1 von 6 Laeufen mit
 
 **3D wurde doch nicht lazy geladen (2026-11-17, `8606db0`):** `App.init3D()` trägt den Kommentar „Lazy-load battleChess3D only when 3D mode is first enabled", aber `App.init()` rief sie selbst auf — jeder Partiestart lädt also den 595-KiB-`battleChess3D`-Chunk per Dynamic Import und baut eine komplette Three.js-Szene, auch wenn der Spieler 3D nie anklickt. Gemessen über `performance.getEntriesByType('resource')`: **511 KiB nach dem Laden → 1234 KiB nach dem Partiestart** (+723 KiB, davon 582 KiB das 3D-Modul); nach dem Weglassen des Aufrufs **652 KiB**. Der Toggle in `DOMHandler` erzeugt die Engine ohnehin beim ersten Klick. Dabei fand sich: offline ist der Chunk bewusst nicht im Precache (alles über 256 KiB bleibt draußen), der Import schlug also fehl und erschien als **ungehandelte Rejection** `Failed to fetch dynamically imported module` plus einem 408-Ressourcenfehler — die Offline-Runde war damit nie fehlerfrei. Und `try { this.init3D(); } catch {…}` ohne `await` fängt grundsätzlich nichts. Jetzt: 0 Konsolenfehler offline (Reload → `app-ready` → Partie → Zug → KI-Antwort), und der Toggle meldet einen Fehlschlag als Toast. `e2e/3d_toggle.spec.ts` sperrt beide Richtungen; ohne das Fix schlägt er fehl.
 
-**Englische UI-Schale, Pilot (2026-11-17, `feat/i18n-shell`, rebasiert auf `a4cb270`):** Vorher gab es keine i18n-Infrastruktur — keine Lokalisierungsdateien, kein `t()`, keine Sprachauswahl. Neu `js/i18n.ts` mit `de`/`en`-Wörterbuch (131 Schlüssel), `t()` (mit `{param}`-Interpolation), `applyI18n()`, `setLocale()`, `initI18n()`, Persistenz über `chess_locale` und `<html lang>`. 152 `data-i18n`-Marker in `index.html` (131 Schlüssel, davon Text plus `aria-label`/`title`/`placeholder`); verifiziert, dass das Strippen der Marker das Original **byte-identisch** reproduziert, und dass jedes markierte Element im Deutschen exakt seinem Wörterbuch-Eintrag entspricht (dabei drei Fehler aufgedeckt und behoben: die Standard-8×8-Kartenbeschreibung hatte `data-i18n="classic"` erhalten und wurde im Deutschen zu „Klassisch" statt „Klassisches Schach mit Rochade und En passant…" — eigener Schlüssel `modes.classicChessDesc`; die Zeitsteuerung „Klassisch 30" trug ebenfalls `classic" und wurde zu „Klassisch" — eigener Schlüssel `timeControl.classical30`; und `Eröffnung: <span id="opening-name">` verlor sein Leerzeichen, weil der Marker am Container saß — jetzt am eigenen Span). `applyI18n` schreibt auch für `de`, sonst bliebe die Rückschaltung am überschriebenen Englischen hängen; bei gemischtem Inhalt (`<button><span>⚙️</span> Einstellungen</button>`) wird gezielt der Textknoten ersetzt, damit Icons nicht verloren gehen. Live: Deutsch unverändert, Englisch übersetzt Menüs, Karten und Einstellungen, Reload hält die Wahl. **Grenze:** dynamische Texte (Toasts, Tutor, KI-Ausgaben, Kampagnen- und Puzzleinhalte) sind noch deutsch. `e2e/i18n.spec.ts` deckt Umschaltung, Reload und Rückschaltung ab — bewusst ohne `addInitScript`, das `chess_locale` löscht: das liefe auf jeder Navigation und hätte den Reload-Test genau dann gescheitert, wenn die Persistenz funktioniert.
+**Englische UI-Schale, Pilot (2026-11-17, `feat/i18n-shell`, rebasiert auf `a4cb270`):** Vorher gab es keine i18n-Infrastruktur — keine Lokalisierungsdateien, kein `t()`, keine Sprachauswahl. Neu `js/i18n.ts` mit `de`/`en`-Wörterbuch (131 Schlüssel), `t()` (mit `{param}`-Interpolation), `applyI18n()`, `setLocale()`, `initI18n()`, Persistenz über `chess_locale` und `<html lang>`. 152 `data-i18n`-Marker in `index.html` (131 Schlüssel, davon Text plus `aria-label`/`title`/`placeholder`); verifiziert, dass das Strippen der Marker das Original **byte-identisch** reproduziert, und dass jedes markierte Element im Deutschen exakt seinem Wörterbuch-Eintrag entspricht (dabei drei Fehler aufgedeckt und behoben: die Standard-8×8-Kartenbeschreibung hatte `data-i18n="classic"` erhalten und wurde im Deutschen zu „Klassisch" statt „Klassisches Schach mit Rochade und En passant…" — eigener Schlüssel `modes.classicChessDesc`; die Zeitsteuerung „Klassisch 30" trug ebenfalls `classic" und wurde zu „Klassisch" — eigener Schlüssel `timeControl.classical30`; und `Eröffnung: <span id="opening-name">`verlor sein Leerzeichen, weil der Marker am Container saß — jetzt am eigenen Span).`applyI18n`schreibt auch für`de`, sonst bliebe die Rückschaltung am überschriebenen Englischen hängen; bei gemischtem Inhalt (`<button><span>⚙️</span> Einstellungen</button>`) wird gezielt der Textknoten ersetzt, damit Icons nicht verloren gehen. Live: Deutsch unverändert, Englisch übersetzt Menüs, Karten und Einstellungen, Reload hält die Wahl. **Grenze:** dynamische Texte (Toasts, Tutor, KI-Ausgaben, Kampagnen- und Puzzleinhalte) sind noch deutsch. `e2e/i18n.spec.ts`deckt Umschaltung, Reload und Rückschaltung ab — bewusst ohne`addInitScript`, das `chess_locale` löscht: das liefe auf jeder Navigation und hätte den Reload-Test genau dann gescheitert, wenn die Persistenz funktioniert.
 
 **Der Rebase auf `main` revertierte drei Fixes (2026-11-17):** `feat/i18n-shell` war aus `a0ceff8` gebrancht und trug die main-Fixes aus `f514323` (KI-Persönlichkeit), `4ef6014` (Schwierigkeit) und `78d0eff` (Spieluhr) nicht — der i18n-Commit löschte die drei Speicher-Blöcke in `DOMHandler.ts` und den `init3D()`-Fehlerzweig, also **wider Willen** main-Code. Ein naives „theirs" beim Rebase hätte das in `main` übernommen: Schwierigkeit und Uhr wären wieder im Menü wirkungslos gewesen, die Persönlichkeitswahl wieder verloren. Da keine Unit-Tests an diesen drei Blöcken hängen (nur `gameController.initGame` liest die Schlüssel), wäre das in der CI grün durchgefallen. Aufgelöst mit HEAD als Basis plus den i18n-Änderungen (Import, Sprachschalter, Wörterbuch, Marker). Lehre: vor einem Rebase prüfen, ob der Branch Commits aus `main` löscht — `git diff <main> <branch> -- <datei>` zeigt es als Löschung, und die Stellen gehören nicht weg.
 
@@ -619,7 +634,7 @@ Promise ohne DOM nie aufloesen). Gegenprobe: vor dem Fix 1 von 6 Laeufen mit
 
 **Replay war bis zum Betreten unbenutzbar (2026-11-17, `chore/dead-replay`):** Zwei Befunde. (1) `reconstructBoardAtMove` baut auf `game.savedGameState` auf; `AnalysisUI` setzte den Snapshot nie, also blieb das Brett bei der Navigation auf der Endstellung stehen und nur die Hervorhebung wechselte (in #261 repariert). (2) `game.replayMode` wurde von keiner lebendigen Stelle gesetzt, also schirmte er das Brett nicht ab — im Replay ließ sich auf dem Brett auswählen und ziehen. `enterReplayMode()` setzt ihn jetzt, `exitReplayMode()` löst ihn. Zugleich ist die parallele Replay-Maschinen tot: `GameStatusUI.enterReplayMode/exitReplayMode/updateReplayUI`, `GameStateManager.enterReplayMode/exitReplayMode`, `moveController.enterReplayMode/exitReplayMode/replayFirst/replayPrevious/replayNext/replayLast/updateReplayUI` und die `GP`-Wrapper hatten **keinen Aufrufer** — `AnalysisUI` ist der einzige Pfad. Zusammen mit ihren Tests entfernt (~150 Zeilen); `reconstructBoardAtMove`, `undoMoveForReplay` und `savedGameState` bleiben, sie sind über AnalysisUI und den GIF-Export lebendig.
 
-Regressionsnotiz 2026-10-20: `bf89c14` („toter Settings-Store entfernt“) löschte `js/settings.ts`, ließ aber `tests/settings.test.ts` stehen → `TS2307` im Lint-Job, `Failed to resolve import` im Unit-Test-Job, CI-Gate zu. Fix `1a3947d` (Test entfernt). Lokal grün (255/3124, `tsc`, `eslint`, `build`), CI nach dem Fix grün inkl. E2E (84 passed) und Pages-Deploy. Lehre: ein gelöschtes Modul muss zusammen mit seinen Importern *und* seinen Tests im selben Commit gehen.
+Regressionsnotiz 2026-10-20: `bf89c14` („toter Settings-Store entfernt“) löschte `js/settings.ts`, ließ aber `tests/settings.test.ts` stehen → `TS2307` im Lint-Job, `Failed to resolve import` im Unit-Test-Job, CI-Gate zu. Fix `1a3947d` (Test entfernt). Lokal grün (255/3124, `tsc`, `eslint`, `build`), CI nach dem Fix grün inkl. E2E (84 passed) und Pages-Deploy. Lehre: ein gelöschtes Modul muss zusammen mit seinen Importern _und_ seinen Tests im selben Commit gehen.
 
 Tutor-Warndialog 2026-10-20 (#220, `182c923`): Der Vorab-Dialog („Grober Fehler?") nannte denselben Grund einmal pro bedrohter Figur und behauptete danach „Kein konkretes taktisches Motiv erkannt". Fix: `uniqueReasons()` in `js/tutor/MoveAnalyzer.ts` entdoppelt `warnings`/`tacticalExplanations`/`strategicExplanations`; der „kein Motiv"-Satz greift nur noch, wenn wirklich nichts gefunden wurde; die Zusammenfassung fällt im Dialog weg. Gefunden nur durch Dogfooding der Live-Seite, kein Test deckte es ab.
 
@@ -695,32 +710,38 @@ Lehren: Mehr Daten gleicher Art bringt ~nichts (+1pp); Epochen helfen monoton (6
 v2.0.0 ist das erste Release, das die 9×9-Identität ernst nimmt — nicht nur als Dekor.
 
 #### Kampagne Akt II (M2.1, PR #185)
-- +6 Kapitel, die *eine* Feenfigur ins Zentrum stellen (Erzbischof-Gabeln, Kanzler-X-Ray, Engel vs Dame, Nachtreiter-Linien).
+
+- +6 Kapitel, die _eine_ Feenfigur ins Zentrum stellen (Erzbischof-Gabeln, Kanzler-X-Ray, Engel vs Dame, Nachtreiter-Linien).
 - Jedes Kapitel: einzigartige FEN, Persönlichkeit, 2★/3★-Ziele, E2E-Smoke.
 
 #### Fairy-Tactics-Set (M2.2, PR #186)
+
 - Handgemachte Fairy-Puzzles statt nur procedural Matt-in-1.
 - Puzzle-Menü: Filter "Feenfiguren"; Daily Puzzle darf daraus ziehen.
 - 8 handgemachte Feen-Puzzles in `js/puzzleManager.ts` (`fairy-archbishop-*`, `fairy-angel-*`, `fairy-chancellor-*`) plus 5 klassische; danach procedural via `js/puzzleGenerator.ts` / `js/puzzle/ProceduralGenerator.ts`. Kein `puzzles.json` — die frühere Notiz „155 Self-play-Puzzles in puzzles.json“ bezieht sich auf eine Datei, die es im Repo nie gab.
 
 #### Daily Puzzle (neu in v2.0.0, PR #188; `js/dailyPuzzle.ts`)
+
 - Deterministisches Tagespuzzle: FNV-1a über Datum → gleiches Puzzle für alle an einem Tag.
 - Sa/So = easy-Tier, Mo–Fr = medium.
 - Damit hat das Spiel ein tägliches "Wiederkommen"-Anker-Event (Solo-Fokus).
 
 #### Tagespuzzle als Sitzungseinstieg (PR #217/#219, `main` `a9b1e0e`)
+
 - `js/ui/dailyPuzzleMenu.ts` verschiebt die Karte: **ungelöst** → direkt hinter „Fortsetzen“ (bzw. an Position 1), **gelöst** → hinter „Klassisch 9×9“.
 - Badge „Heute gelöst ✓“ und Serien-Anzeige (`daily-puzzle-streak`) auf der Karte.
 - E2E-Assert in `e2e/daily-puzzle.spec.ts`: Reihenfolge in beiden Zuständen.
 - Der Wiederkommen-Anker ist damit nicht mehr nur ein Modus unter mehreren, sondern der Einstieg der Sitzung.
 
 #### Tutor / Coach (M3.1–M3.4, PRs #187, #189)
+
 - `TacticsDetector` um Feenmuster: Erzbischof-Gabel (Läufer+Springer), Kanzler-Spieß (Turm+Springer), Engel-Batterie.
 - Tutor-Erklärung nutzt Figurennamen (Erzbischof, nicht "Läufer/Springer").
 - M3.3: optionaler auto-Hint nach Blunder (Setting, default aus).
 - M3.4: handkuratierte 20–30 Linien als "Lehrbuch"-Modus im Opening-Trainer (getrennt vom Vielfalt-Buch, 0 unlösbar).
 
 #### Sonstiges aus M4 / vorherigen Merges
+
 - Sound-Settings persistieren (PR #184).
 - Deutsche Microcopy weitgehend geschlossen (Puzzle-Generator war der letzte große englische Rest — nach M3.4 lokalisiert).
 - CSP self-host für Three.js (jsDelivr aus Import-Map entfernt, eigenes `script-src`).
@@ -733,6 +754,7 @@ v2.0.0 ist das erste Release, das die 9×9-Identität ernst nimmt — nicht nur 
 ### Verifizierte vs. behauptete Lücken
 
 **Verifiziert (gemessen oder grün):**
+
 - Engine bis M1.1: der Symfix-Log oben. Verworfene Hebel in `bench/NEGATIVE_RESULTS.md`.
 - NNUE-Gate: n=80 Selbstmatch, −132 Elo gegen PST.
 - CI auf #214 und #215: Lint, Tests, Build, E2E, Lighthouse, CodeQL, CI-Gate grün.
@@ -740,6 +762,7 @@ v2.0.0 ist das erste Release, das die 9×9-Identität ernst nimmt — nicht nur 
 - PWA/Offline: behauptet seit v2.0.0, war aber nie aktiv — der Registrierungsaufruf in `main.ts` steckte kommentiert, `public/service-worker.js` wurde lediglich nach `dist/` kopiert. Behoben und gemergt (PR #219, `f491a2b`, `js/serviceWorkerRegistration.ts`): Guard auf Produktions-Build + `navigator.webdriver` (Playwright/Lighthouse) + `?disable-sw`. Der tote Doppelgänger `service-worker.ts` im Repo-Root ist gelöscht; `tests/serviceWorker.test.ts` testet das ausgelieferte Worker-File.
 
 **Zwei Läufe, dieselbe Aussage:**
+
 - 32-bit (Symfix) 0.575 / +52 und 64-bit (M1.3) 0.550 / +35. Beide Intervalle enthalten die 0 und schließen einen Einbruch auf 0,2 aus. „Ebenbürtig mit Stockfish 1400“ schreiben wir nicht fest. „Wieder bei −269“ ist widerlegt.
 
 ### Offene Punkte
@@ -780,6 +803,7 @@ Ab diesem Punkt kommen **ausschließlich** `turn=white`-Antworten, und es kreise
 **Repro (`tools/repro-inconsistent.ts`):** Die Boards aus dem Log in derselben Reihenfolge an den Server schicken ergibt **18 von 19 identische Antworten** — der Server ist bei gegebenem Board und `turn` also **deterministisch** und damit nicht die Ursache. Ein früherer Vergleich („Board B ist nicht Board A nach dem Zug“) ist **zurückzunehmen**: er beruhte auf `makeMove` ohne Promotion-/EP-/Rochade-Flags und ist damit nicht valide.
 
 **Mechanismus jetzt geklärt (2026-11-20, `38455b8`):** Die Transpositionstabelle liegt in Modul-Globalarrays und wird nie geleert — sie überlebt jede Suche und jede Partie im Server-Prozess. Der Root-Hash war `computeZobristHash(board, color)` ohne Rechte, während `makeMoveHash` Rechte und EP inkrementell pflegt. Zwei Stellungen, die sich nur in Rochadenrechten/EP unterscheiden, kollidierten also im Root-Slot; die gespeicherte Antwort konnte in der aktuellen Stellung illegal sein — das ist der `illegal-ours` und die 0-ms-Antworten (TT-Treffer statt echte Suche). Nun trägt der Root-Hash Rechte + EP; `tests/search.rootHash.test.ts` prüft, dass eine Rechte-Änderung keine TT-Wiederverwendung auslöst (Gegenprobe rot). Das Instrument (Board und Antwort je Anfrage) steht im Server-Log hinter `DBG_SEARCH`; das Repro liegt als Skript im Repo. Der Such-Server (`tools/search-server.ts`) bleibt als zweite, unabhängige Maßnahme erhalten: die Suche ist synchron und hätte den Event-Loop blockieren können; er macht den Lauf darüber hinaus robust. **Protokollwarnung:** `movetime 5000` ist neu — die Zahlen sind mit den alten `go depth`-Läufen (1400er) nicht direkt vergleichbar. `tsx` ist jetzt eine deklarierte DevDependency.
+
 - **M1.2 (Hash-Keys für Rochade/EP auf 8×8):** jetzt wirklich zu — `makeMoveHash` pflegte die Rechte, der Root-Hash nicht (`38455b8`).
 - **TypeScript 7:** erledigt in #214 (tsc 7, Linter bleibt auf der TS-6-API). Nicht wieder als Blocker führen.
 - **MAX_SEARCH_TIME 10s:** gemessen 2026-08-22 (−44) → 8s eingefroren.
@@ -813,7 +837,7 @@ Belegt durch `tests/tutor/premoveWarning.penalty.test.ts` (5) und `e2e/tutor-pre
 
 **Erledigt 2026-10-20 (#222, `1d6eebc`):** `detectThreatsAfterMove` korrigiert. `pos` ist jetzt das Feld der bedrohten Figur (vorher das Startfeld — nach der Simulation leer), und die Deckung kommt aus `aiEngine.isSquareAttacked` + `aiEngine.see` statt aus `countDefenders`. `countDefenders` prüft `getValidMoves` und kann eine belegte Figur grundsätzlich nicht als gedeckt melden — deshalb meldete der Detektor gedeckte Figuren als „wird ungeschützt angegriffen!", eine falsche Coach-Aussage an den Spieler. Beide Fehler waren auf `main` reproduzierbar (2 rote Tests), jetzt grün. Der Detektor teilt sich das Kriterium mit dem Drohungen-Overlay (`js/AnalysisManager.ts`).
 
-**Erledigt 2026-10-20 (#223, `eab8ad0`):** 3D-Schatten-Typ korrigiert. `SceneManager3D` wies `THREE.PCFSoftShadowMap` zu — in three.js r186 entfernt. Der Renderer wird beim Laden des 3D-Moduls aufgebaut, deshalb meldete three.js die Warnung bei *jedem* Seitenaufruf, auch ohne geöffnete 3D-Ansicht:
+**Erledigt 2026-10-20 (#223, `eab8ad0`):** 3D-Schatten-Typ korrigiert. `SceneManager3D` wies `THREE.PCFSoftShadowMap` zu — in three.js r186 entfernt. Der Renderer wird beim Laden des 3D-Moduls aufgebaut, deshalb meldete three.js die Warnung bei _jedem_ Seitenaufruf, auch ohne geöffnete 3D-Ansicht:
 
 ```
 THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
@@ -829,7 +853,7 @@ Fix: benannte Konstante `SHADOW_MAP_TYPE = THREE.PCFShadowMap` mit Begründung; 
 
 **Schwarze KI-Aufstellung 2026-11-16 (`27021a6`):** `aiSetupPieces` fiel bei voller vorderer Reihe auf einen zufälligen freien Platz zurück — inklusive der Grundreihe. Live reproduziert: zwei Schwarze Bauern auf r0/r1, während (1,3) noch frei war. Jetzt greift zuerst ein Nicht-Grundreihen-Fallback; der Zufallsfallback bleibt nur, wenn wirklich nichts mehr frei ist. Verifiziert: 6 Live-Läufe, 0 Bauern auf r0; der neue Test ist ohne den Fix rot.
 
-**Statuspille 2026-11-16 (`24eb9b0`):** `GameStatusUI` leitete den Sieger bei `GAME_OVER` aus `game.turn` ab — das ist am Ende die *bedrängte* Seite. Weiß setzt matt, `turn` ist schwarz, die Pille sagte „Schwarz hat gewonnen!", während das Overlay korrekt „Weiß gewinnt!" zeigte. Neu ist `Game.winner` (`'white' | 'black' | 'draw' | null`), gesetzt an allen neun `GAME_OVER`-Stellen (Matt, Patt, ungenügendes Material, 50-Züge, Stellungswiederholung, Zeitüberschreitung, Aufgabe, Remis) und im Save/Load mitgeführt. Verifiziert am Puzzle `mate-in-1-001`: Pille, Overlay und `winner`-Feld nennen jetzt gleich Weiß. Test gegen die Verwechslung angebunden.
+**Statuspille 2026-11-16 (`24eb9b0`):** `GameStatusUI` leitete den Sieger bei `GAME_OVER` aus `game.turn` ab — das ist am Ende die _bedrängte_ Seite. Weiß setzt matt, `turn` ist schwarz, die Pille sagte „Schwarz hat gewonnen!", während das Overlay korrekt „Weiß gewinnt!" zeigte. Neu ist `Game.winner` (`'white' | 'black' | 'draw' | null`), gesetzt an allen neun `GAME_OVER`-Stellen (Matt, Patt, ungenügendes Material, 50-Züge, Stellungswiederholung, Zeitüberschreitung, Aufgabe, Remis) und im Save/Load mitgeführt. Verifiziert am Puzzle `mate-in-1-001`: Pille, Overlay und `winner`-Feld nennen jetzt gleich Weiß. Test gegen die Verwechslung angebunden.
 
 **Feedback-Kanäle (alle vorhanden, geprüft 2026-11-16):** Der Einstieg lag in „Menü → Einstellungen → ganz unten" — niemand fand ihn. Neu ist `#feedback-btn` im Aktionsmenü („Mehr"), das mit **einem Klick** im laufenden Spiel denselben Reporter öffnet (`9ace284`). Der Reporter baut ein vorbefülltes GitHub-Issue (`labels=playtest`, Titel `[Fehler|Unklar|Vorschlag] …`, Body mit Version, Modus/Phase, Stellung, letzten Client-Fehlern und Umgebung) — live verifiziert. Dazu GitHub Issues und das Playtest-Blatt [`docs/PLAYTEST_BOBLATT.md`](PLAYTEST_BOBLATT.md), das die 30-Minuten-Sitzung in die Nordstern-Metriken von [`docs/PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md) überträgt und nach `docs/PLAYTEST_ERGEBNISSE.md` aggregiert wird.
 

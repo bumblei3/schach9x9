@@ -1,5 +1,5 @@
 /**
- * Focused coverage tests for js/ai/AnalysisManager.ts — the post-game
+ * Focused coverage tests for js/campaign/CampaignReview.ts — the post-game
  * analysis path (calculateAccuracy branches, getMentorAdvice tiers,
  * toggleBestMove / updateArrows guards). These branches were previously
  * below the file's coverage threshold.
@@ -13,14 +13,14 @@ vi.mock('../../js/ui/ArrowRenderer.js', () => ({
   drawArrow: vi.fn(() => document.createElementNS('http://www.w3.org/2000/svg', 'svg')),
 }));
 
-const { AnalysisManager } = await import('../../js/ai/AnalysisManager.js');
+const { CampaignReview } = await import('../../js/campaign/CampaignReview.js');
 const { drawArrow } = await import('../../js/ui/ArrowRenderer.js');
 
 function makeManager(stats: any) {
-  return new AnalysisManager({ stats });
+  return new CampaignReview({ stats });
 }
 
-describe('AnalysisManager (post-game)', () => {
+describe('CampaignReview (post-game)', () => {
   describe('calculateAccuracy via runPostGameAnalysis', () => {
     test('captures as object uses white captures', async () => {
       const m = makeManager({ totalMoves: 40, captures: { white: 10, black: 5 } });
@@ -81,33 +81,33 @@ describe('AnalysisManager (post-game)', () => {
 
     test('>90 excellent', () => {
       expect(
-        new AnalysisManager({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(95))
+        new CampaignReview({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(95))
       ).toContain('Hervorragend');
     });
     test('80-90 strong', () => {
-      const advice = new AnalysisManager({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(85));
+      const advice = new CampaignReview({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(85));
       expect(advice).toContain('Starke Leistung');
       expect(advice).not.toContain('Hervorragend');
     });
     test('65-80 solid', () => {
       expect(
-        new AnalysisManager({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(70))
+        new CampaignReview({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(70))
       ).toContain('solider Sieg');
     });
     test('50-65 warning', () => {
       expect(
-        new AnalysisManager({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(55))
+        new CampaignReview({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(55))
       ).toContain('brenzlige Momente');
     });
     test('<=50 harsh', () => {
       expect(
-        new AnalysisManager({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(40))
+        new CampaignReview({ stats: { totalMoves: 0 } }).getMentorAdvice(summary(40))
       ).toContain('Taktik');
     });
   });
 
   describe('toggleBestMove / updateArrows guards', () => {
-    let manager: InstanceType<typeof AnalysisManager>;
+    let manager: InstanceType<typeof CampaignReview>;
     beforeEach(() => {
       manager = makeManager({ totalMoves: 10, captures: { white: 2, black: 1 } });
     });
@@ -123,7 +123,7 @@ describe('AnalysisManager (post-game)', () => {
       if (dataset.from !== undefined) item.dataset.from = dataset.from;
       if (dataset.to !== undefined) item.dataset.to = dataset.to;
       topMoves.appendChild(item);
-      return new AnalysisManager({
+      return new CampaignReview({
         stats: {},
         aiController: { analysisUI: { topMovesContainer: topMoves } },
       } as any);
@@ -145,7 +145,7 @@ describe('AnalysisManager (post-game)', () => {
     test('updateArrows early-returns when no topMovesContainer present', () => {
       manager.toggleBestMove();
       const game = { stats: {}, aiController: { analysisUI: null } };
-      const m2 = new AnalysisManager(game as any);
+      const m2 = new CampaignReview(game as any);
       m2.toggleBestMove();
       expect(() => m2.updateArrows()).not.toThrow();
     });
@@ -160,7 +160,7 @@ describe('AnalysisManager (post-game)', () => {
           },
         },
       };
-      const m2 = new AnalysisManager(game as any);
+      const m2 = new CampaignReview(game as any);
       m2.toggleBestMove();
       // No #board-container element exists -> early return.
       expect(() => m2.updateArrows()).not.toThrow();

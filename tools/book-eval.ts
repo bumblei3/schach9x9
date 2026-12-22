@@ -64,14 +64,9 @@ async function main() {
   const maxPositions = process.argv[3] ? parseInt(process.argv[3], 10) : Infinity;
 
   // The real book the engine loads at runtime is public/opening-book.json
-  // (the root opening-book.json is a small legacy/test stub with ~2 entries).
-  const candidates = [
-    path.resolve(process.cwd(), 'public/opening-book.json'),
-    path.resolve(process.cwd(), 'opening-book.json'),
-  ];
-  const bookPath = candidates.find((p) => fs.existsSync(p))!;
-  if (!bookPath) {
-    console.error('No opening-book.json found (checked public/ then root).');
+  const bookPath = path.resolve(process.cwd(), 'public/opening-book.json');
+  if (!fs.existsSync(bookPath)) {
+    console.error('No opening-book.json found in public/.');
     process.exit(1);
   }
   const raw = JSON.parse(fs.readFileSync(bookPath, 'utf-8')) as {

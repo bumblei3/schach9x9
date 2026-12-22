@@ -37,7 +37,12 @@ interface GameWithStats {
   };
 }
 
-export class AnalysisManager {
+/**
+ * Rückblick nach einem Kampagnensieg. Die Genauigkeit ist eine grobe Schätzung aus
+ * Partielänge und Schlagzügen, keine Engine-Analyse (die liegt in
+ * `js/tutor/PostGameAnalyzer.ts`).
+ */
+export class CampaignReview {
   private game: GameWithStats;
   public showBestMove: boolean = false;
   private bestMoveArrow: SVGSVGElement | null = null;
@@ -47,7 +52,7 @@ export class AnalysisManager {
   }
 
   public async runPostGameAnalysis(): Promise<AnalysisSummary> {
-    logger.info('[AnalysisManager] Starting post-game analysis...');
+    logger.info('[CampaignReview] Starting post-game analysis...');
 
     const stats = this.game.stats;
     const accuracy = this.calculateAccuracy(stats);

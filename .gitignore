@@ -38,6 +38,10 @@ build/
 .env
 .env.local
 
+# Ausgabe von `npm run train`; das ausgelieferte Buch liegt in public/
+/opening-book.json
+/opening-book-8x8.json
+
 # Playwright
 /test-results/
 /playwright-report/
