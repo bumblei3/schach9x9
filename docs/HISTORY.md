@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — NNUE entfernt
+
+Der Versuch von August war mit −132 Elo [−223..−55] gegen die normale Bewertung
+gescheitert (30 % Netz, Tiefe 3, n=80) und seitdem abgeschaltet. Entfernt: Trainingsdaten
+und Netze (`data/nnue_*`, 36 MB), sechs Skripte in `tools/`, `js/ai/nnue.ts` und der
+Schalter in `evaluate.ts`. Die Messprotokolle `bench/selfmatch_*nnue30*` bleiben. Alles
+andere liegt in der Git-Historie, letzter Stand mit NNUE: `7325dc3`.
+
 ## 2026-12-22 — Drei Engine-Fehler
 
 Aufgefallen beim Messen der Spielstufen (257 Partien): „Experte“ holte gegen

@@ -56,7 +56,7 @@ Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397), Aufräumen
 - Zeitbudget 8 s (10 s gemessen: −44). Eval-Knöpfe sind ausgereizt.
 - Track B (`npm run match:stockfish`) läuft sauber: 0 `illegal-ours`, Root-Hash
   mit Rochaden-/EP-Rechten, TT-Reset pro Partie.
-- NNUE geparkt (−132 Elo gegen PST, n=80). M1.2 zu.
+- NNUE verworfen (−132 Elo gegen PST, n=80), Code und Daten entfernt. M1.2 zu.
 
 ## Spiel
 
@@ -77,7 +77,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
   schneiden.
-- **Geparkt:** NNUE, Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
+- **Geparkt:** Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
