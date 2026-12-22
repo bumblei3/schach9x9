@@ -38,6 +38,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Bestenliste:** Sie öffnete sich unsichtbar hinter dem Hauptmenü.
 - **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.
   Bisher galt nur einer als richtig.
 - **Gewählte Figur:** Sie ist jetzt farbig markiert, Zielfelder haben gut sichtbare

@@ -617,7 +617,7 @@ describe('DOMHandler wiring invariants', () => {
       document.getElementById('leaderboard-btn')!.click();
       expect(overlay.classList.contains('hidden')).toBe(false);
       expect(list.innerHTML).toContain('12');
-      expect(list.innerHTML).toContain('medium');
+      expect(list.innerHTML).toContain('Mittel');
 
       document.getElementById('leaderboard-clear-btn')!.click();
       expect(leaderboardManager.getAll()).toEqual([]);
