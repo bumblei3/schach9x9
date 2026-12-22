@@ -58,7 +58,57 @@ balanced vs aggressive, both 2500. The five debug logs held nothing else:
 | -------------------------- | ----- | -------- | -------- |
 | d5 (`bench_d5_result.txt`) | 40    | 7–23–10  | −147     |
 | d4, LMR 2                  | 40    | 7–13–20  | −53      |
+| d4, LMR 3 (v1.7.0 release) | 40    | 1–0–39   | +9       |
 | d5, before IIR correction  | 80    | 12–15–53 | −13      |
+
+## Results from logs removed after `v2.4.0`
+
+The raw logs are gone, last present in tag `v2.4.0`. These are the results that
+stood nowhere else. Order is always first side, draws, second side.
+
+Self-play at depth 3 unless noted, first side against the baseline:
+
+| Change               | Games | W–D–L   | Elo diff |
+| -------------------- | ----- | ------- | -------- |
+| depth 4 vs depth 3   | 30    | 22–6–2  | +280     |
+| `bp50`               | 30    | 10–6–14 | −47      |
+| `pp25`               | 30    | 8–9–13  | −59      |
+| `lmr3`               | 30    | 1–8–21  | −280     |
+| `lmr5`               | 30    | 10–9–11 | −12      |
+| `nmr2`               | 30    | 10–9–11 | −12      |
+| baseline vs `nnue30` | 80    | 32–45–3 | +132     |
+
+Against Stockfish 1400 at depth 8, ours first:
+
+| Run                     | Depth | Games | W–D–L   | Score | Elo diff |
+| ----------------------- | ----- | ----- | ------- | ----- | -------- |
+| canonical Track B       | 4     | 20    | 0–3–17  | 0.075 | −436     |
+| v1.7.0 release          | 4     | 20    | 0–1–19  | 0.025 | −636     |
+| v1.7.0                  | 4     | 40    | 4–3–33  | 0.138 | −319     |
+| `bishop50`              | 4     | 40    | 0–5–35  | 0.063 | −470     |
+| eg passed-pawn 2.5×     | 4     | 40    | 2–2–36  | 0.075 | −436     |
+| `egpasspawn25`          | 4     | 40    | 1–4–35  | 0.075 | −436     |
+| v1.8.0 `nmpfix`         | 5     | 40    | 6–9–25  | 0.263 | −180     |
+| v1.8.0 `nmpfix_bugfix`  | 5     | 40    | 7–8–25  | 0.275 | −168     |
+| v1.8.0 `fullfix`        | 5     | 40    | 12–8–20 | 0.400 | −70      |
+| v1.8.0 `fullfix`, debug | 5     | 20    | 4–5–11  | 0.325 | −127     |
+| `m1_fixed`              | 5     | 40    | 7–6–27  | 0.250 | −191     |
+| `mst10`                 | 5     | 40    | 13–9–18 | 0.438 | −44      |
+
+White against black in `balanced` self-play:
+
+| Run                                    | Games | W–D–B   |
+| -------------------------------------- | ----- | ------- |
+| balanced d8 vs aggressive d8           | 40    | 6–31–3  |
+| balanced d8 vs balanced d4             | 40    | 1–31–8  |
+| elo 1200 vs elo 2500                   | 40    | 19–3–18 |
+| elo 2500, depth 3 vs depth 7           | 24    | 17–0–7  |
+| elo 2500, depth 8 vs depth 8, after H3 | 40    | 38–0–2  |
+| depth 7 at 5 s vs depth 8 at 8 s       | 40    | 0–0–40  |
+| depth 7 at 5 s vs depth 9 at 10 s      | 40    | 0–0–40  |
+
+Tactical FENs, first side against v1.5.0: hand-tuned 5–12–7 (24 games), main
+2–5–5 (12 games), pre-H-P1 5–9–6 (20 games).
 
 ## Keepers (for v1.8 freeze, see docs/ROADMAP.md M0)
 
