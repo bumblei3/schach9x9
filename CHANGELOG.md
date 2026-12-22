@@ -17,6 +17,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Eröffnungs-Trainer:** Die Aufgabe steht neben dem größeren Brett, Gegner und
+  Partie-Knöpfe sind dort weg. Nach einem Fehler zeigt ein Pfeil den Buchzug, und die
+  Stellung bleibt stehen, bis du weitergehst.
 - **Nach der Partie:** Oben steht, ob du gewonnen oder verloren hast, direkt
   darunter „Neues Spiel“ und „Fehler ansehen“. Die Auswertung erscheint im selben
   Fenster. Diagramme öffnen sich nur noch auf Knopfdruck, die Umfrage ist
@@ -32,6 +35,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.
+  Bisher galt nur einer als richtig.
 - **Gewählte Figur:** Sie ist jetzt farbig markiert, Zielfelder haben gut sichtbare
   Punkte und schlagbare Figuren einen Ring.
 - **Analyse-Modus:** Das Fenster steht links und verdeckt weder Gegner noch

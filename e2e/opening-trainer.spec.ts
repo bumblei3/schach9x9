@@ -45,6 +45,22 @@ test.describe('Opening-Trainer Mode (browser)', () => {
     expect(boardBox!.width).toBeGreaterThan(containerBox!.width * 0.75);
   });
 
+  test('task sits beside the board, without opponent or game buttons', async ({ page }) => {
+    await helper.startGame('opening-trainer');
+    const panel = page.locator('#opening-trainer-container');
+    await expect(panel.locator('button')).toBeVisible({ timeout: 10000 });
+    const board = (await page.locator('#board').boundingBox())!;
+    expect((await panel.boundingBox())!.x).toBeGreaterThanOrEqual(board.x + board.width);
+    await expect(page.locator('.player-info.opponent')).toBeHidden();
+    await expect(page.locator('#best-move-btn')).toBeHidden();
+
+    await page.evaluate(() =>
+      (window as unknown as { app: { init: (p: number, m: string) => void } }).app.init(0, 'classic')
+    );
+    await expect(panel).toBeEmpty();
+    await expect(page.locator('#best-move-btn')).toBeVisible();
+  });
+
   test('wide screen grows the board and keeps the action labels readable', async ({ page }) => {
     await page.setViewportSize({ width: 2560, height: 1080 });
     await helper.startGame('classic');
