@@ -32,6 +32,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Puzzles:** Ein gelöstes Matt-Puzzle zählt nicht mehr als gewonnene Partie.
   Bisher landete es in Bestenliste, Statistik und Erfolgen.
 - **Kampagne:** Nach einem Sieg steht dort keine geschätzte Genauigkeit mehr.
+- **Offline-Daten der Nachbarseiten:** Beim Aktualisieren löscht das Spiel nicht
+  mehr die Offline-Daten von Trischach, Mage Knight und base3.
 
 ## [2.3.1] – 2026-12-18
 
