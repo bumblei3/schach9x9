@@ -25,7 +25,7 @@ import { campaignManager } from './campaign/CampaignManager.js';
 import { relocateGiftedPiece } from './campaign/plunderer.js';
 import { VICTORY_XP, victoryUnitTypes, victoryXpLine } from './campaign/victoryXp.js';
 import { AI_PERSONALITIES } from './ai/personalities.js';
-import { AnalysisManager } from './ai/AnalysisManager.js';
+import { CampaignReview } from './campaign/CampaignReview.js';
 import { AnalysisUI } from './ui/AnalysisUI.js';
 import { getHeatmapUI, HeatmapUI } from './ui/HeatmapUI.js';
 import { hidePostGameStats, showPostGameStats } from './ui/PostGameAnalysisUI.js';
@@ -380,11 +380,7 @@ export class GameController {
         this.game.log(t('log.plundererPawnStays'));
         return;
       }
-      this.game.log(
-        occupant.type === 'n'
-          ? t('log.sprungfederMoves')
-          : t('log.plundererMoves')
-      );
+      this.game.log(occupant.type === 'n' ? t('log.sprungfederMoves') : t('log.plundererMoves'));
     }
 
     this.game.board[kingR][kingC] = { type: 'k', color: color, hasMoved: false } as PieceWithMoved;
@@ -554,9 +550,8 @@ export class GameController {
     this.game.drawOffered = true;
     this.game.drawOfferedBy = color || this.game.turn;
 
-    const offeringColor = this.game.drawOfferedBy === 'white'
-      ? t('piece.colorWhite')
-      : t('piece.colorBlack');
+    const offeringColor =
+      this.game.drawOfferedBy === 'white' ? t('piece.colorWhite') : t('piece.colorBlack');
     this.game.log(t('draw.offerLog', { color: offeringColor }));
 
     // If AI is the opponent, let AI evaluate and respond
@@ -578,9 +573,8 @@ export class GameController {
     const overlay = document.getElementById('draw-offer-overlay');
     const message = document.getElementById('draw-offer-message');
 
-    const offeringColor = this.game.drawOfferedBy === 'white'
-      ? t('piece.colorWhite')
-      : t('piece.colorBlack');
+    const offeringColor =
+      this.game.drawOfferedBy === 'white' ? t('piece.colorWhite') : t('piece.colorBlack');
     if (message) message.textContent = t('draw.offerMessage', { color: offeringColor });
 
     if (overlay) overlay.classList.remove('hidden');
@@ -661,9 +655,7 @@ export class GameController {
         return;
       }
     } catch (e: unknown) {
-      this.game.log(
-        t('log.loadFailedMsg', { error: e instanceof Error ? e.message : String(e) })
-      );
+      this.game.log(t('log.loadFailedMsg', { error: e instanceof Error ? e.message : String(e) }));
       return;
     }
 
@@ -1422,9 +1414,9 @@ export class GameController {
 
         afterDom(async () => {
           // Perform Analysis
-          const analysisManager = new AnalysisManager(this.game);
-          const summary = await analysisManager.runPostGameAnalysis();
-          const advice = analysisManager.getMentorAdvice(summary);
+          const review = new CampaignReview(this.game);
+          const summary = await review.runPostGameAnalysis();
+          const advice = review.getMentorAdvice(summary);
 
           UI.showCampaignVictoryModal(
             levelBefore.title,
