@@ -348,7 +348,8 @@ async function completeMoveExecution(
   }
 
   // Puzzle Logic Check
-  if (isPuzzleMode(game)) {
+  const solver = game.puzzleState?.solver;
+  if (isPuzzleMode(game) && (!solver || moveRecord.piece?.color === solver)) {
     const moveRecordForPuzzle: MoveResult = {
       from: moveRecord.from,
       to: moveRecord.to,
@@ -382,19 +383,13 @@ async function completeMoveExecution(
     } else if (result === 'continue') {
       UI.updatePuzzleStatus('neutral', t('puzzle.correctContinue'));
 
-      // Auto-play opponent move if available
-      const nextIndex = game.puzzleState ? game.puzzleState.currentMoveIndex : 0;
-      const puzzle = puzzleManager.getPuzzle(game.puzzleState ? game.puzzleState.id : '');
-
-      if (puzzle && nextIndex < puzzle.solution.length) {
-        const nextMove = puzzle.solution[nextIndex];
-        afterDom(() => {
-          // Ensure we are in a state to move
-          if (game.phase === PHASES.PLAY) {
-            moveController.executeMove(nextMove.from, nextMove.to);
-          }
-        }, 600);
-      }
+      // Der Gegner antwortet, außer es wurde inzwischen ein anderes Puzzle geladen.
+      const state = game.puzzleState;
+      afterDom(() => {
+        if (game.phase !== PHASES.PLAY || game.puzzleState !== state) return;
+        const reply = puzzleManager.opponentReply(game);
+        if (reply) moveController.executeMove(reply.from, reply.to);
+      }, 600);
     }
   }
 

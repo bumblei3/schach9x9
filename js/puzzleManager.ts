@@ -1,7 +1,7 @@
 import { PuzzleGenerator } from './puzzleGenerator.js';
 import { ProceduralGenerator } from './puzzle/ProceduralGenerator.js';
-import type { MoveResult } from './aiEngine.js';
-import type { GameLike, PieceType } from './types/core.js';
+import { getAllLegalMoves, type MoveResult } from './aiEngine.js';
+import type { Board, GameLike, PieceType, Player } from './types/core.js';
 import { t, type I18nKey } from './i18n.js';
 
 export interface Puzzle {
@@ -12,6 +12,7 @@ export interface Puzzle {
   fen?: string;
   setupStr?: string;
   setup?: (_game: GameLike) => void;
+  /** Nur die eigenen Züge; ihre Zahl ist die Länge des Matts. */
   solution: MoveResult[];
   /**
    * Vom `ProceduralGenerator` erzeugte Puzzles tragen keine feste ID: Titel und
@@ -69,6 +70,19 @@ export function puzzleDifficultyText(difficulty: string): string {
   return key ? t(key) : difficulty;
 }
 
+const opponentOf = (color: Player): Player => (color === 'white' ? 'black' : 'white');
+
+/** Brett nach dem Zug. Steht die Figur schon auf dem Zielfeld, bleibt es, wie es ist. */
+function afterMove(board: Board, move: MoveResult): Board {
+  const next = board.map(row => row.slice()) as Board;
+  const piece = next[move.from.r][move.from.c];
+  if (piece) {
+    next[move.to.r][move.to.c] = piece;
+    next[move.from.r][move.from.c] = null;
+  }
+  return next;
+}
+
 export class PuzzleManager {
   public puzzles: Puzzle[];
   public currentPuzzleIndex: number = 0;
@@ -116,9 +130,19 @@ export class PuzzleManager {
         title: 'Puzzle 3: Die Kraft des Erzbischofs',
         description: 'Weiß zieht. Setze matt mit dem Erzbischof.',
         difficulty: 'Mittel',
-        setupStr: '..'.repeat(3) + 'bk' + '..'.repeat(16) + 'wawk' + '..'.repeat(81 - 22) + 'w',
+        setupStr:
+          '................bk' +
+          '..................' +
+          '..................' +
+          '........wa........' +
+          '..................' +
+          '......wk..........' +
+          '..................' +
+          '..................' +
+          '..................' +
+          'w',
         fen: '',
-        solution: [{ from: { r: 2, c: 2 }, to: { r: 1, c: 4 } }],
+        solution: [{ from: { r: 3, c: 4 }, to: { r: 2, c: 6 } }],
       },
       {
         id: 'mate-in-1-queen-001',
@@ -132,28 +156,24 @@ export class PuzzleManager {
       },
       {
         id: 'double-rook-mate',
-        title: 'Puzzle 5: Die Treppenmatt',
+        title: 'Puzzle 5: Das Treppenmatt',
         description: 'Klassisches Treppenmatt mit zwei Türmen.',
         difficulty: 'Mittel',
         setupStr:
-          '..'.repeat(4) +
-          'bk' +
-          'bp' +
-          '..'.repeat(8) +
-          'wp' +
-          '..'.repeat(3) +
-          'wr' +
-          '..'.repeat(9) +
-          'wr' +
-          '..'.repeat(8) +
-          'wk' +
-          '..'.repeat(81 - 38) +
+          '........bk........' +
+          '..................' +
+          'wr................' +
+          '..wr..............' +
+          '..wk..............' +
+          '..................' +
+          '..................' +
+          '..................' +
+          '..................' +
           'w',
         fen: '',
         solution: [
-          { from: { r: 2, c: 0 }, to: { r: 1, c: 0 } }, // White Rook 1
-          { from: { r: 0, c: 4 }, to: { r: 0, c: 3 } }, // Black King (Forced)
-          { from: { r: 3, c: 1 }, to: { r: 0, c: 1 } }, // White Rook 2 (Mate)
+          { from: { r: 2, c: 0 }, to: { r: 1, c: 0 } },
+          { from: { r: 3, c: 1 }, to: { r: 0, c: 1 } },
         ],
       },
       // =====================================================================
@@ -190,14 +210,14 @@ export class PuzzleManager {
           '..................' +
           '..............wr..' +
           '..................' +
-          '........wa........' +
+          '......wa..........' +
           '..................' +
           '..................' +
           '..................' +
           '................wk' +
           'w',
         fen: '',
-        solution: [{ from: { r: 4, c: 4 }, to: { r: 2, c: 2 } }],
+        solution: [{ from: { r: 4, c: 3 }, to: { r: 2, c: 2 } }],
       },
       {
         id: 'fairy-archbishop-end',
@@ -209,14 +229,14 @@ export class PuzzleManager {
           '..................' +
           '..................' +
           '..................' +
-          '........wa........' +
+          '..................' +
           '..................' +
           '..wr..............' +
           '..................' +
-          'wk..............bk' +
+          'wk......wa......bk' +
           'w',
         fen: '',
-        solution: [{ from: { r: 4, c: 4 }, to: { r: 6, c: 6 } }],
+        solution: [{ from: { r: 8, c: 4 }, to: { r: 6, c: 6 } }],
       },
       {
         id: 'fairy-angel-basic',
@@ -224,18 +244,18 @@ export class PuzzleManager {
         description: 'Königin plus Springer: Der Engel mattiert in einem Zug.',
         difficulty: 'Mittel',
         setupStr:
-          'bk....we..........' +
+          'bk................' +
           '..................' +
           '..................' +
           '..................' +
-          '..................' +
+          '............we....' +
           '..................' +
           '..................' +
           '..................' +
           'wk................' +
           'w',
         fen: '',
-        solution: [{ from: { r: 0, c: 3 }, to: { r: 2, c: 2 } }],
+        solution: [{ from: { r: 4, c: 6 }, to: { r: 0, c: 2 } }],
       },
       {
         id: 'fairy-angel-mirror',
@@ -243,18 +263,18 @@ export class PuzzleManager {
         description: 'Diesmal von rechts — wo landet der Mattzug?',
         difficulty: 'Mittel',
         setupStr:
-          '..........we....bk' +
+          '................bk' +
           '..................' +
           '..................' +
           '..................' +
-          '..................' +
+          '......we..........' +
           '..................' +
           '..................' +
           '..................' +
           '................wk' +
           'w',
         fen: '',
-        solution: [{ from: { r: 0, c: 5 }, to: { r: 2, c: 6 } }],
+        solution: [{ from: { r: 4, c: 3 }, to: { r: 1, c: 6 } }],
       },
       {
         id: 'fairy-angel-shield',
@@ -265,15 +285,15 @@ export class PuzzleManager {
           'wk................' +
           '..................' +
           '..................' +
-          '..................' +
+          '..............wr..' +
           '........we........' +
           '..................' +
-          '................wr' +
+          '..................' +
           '..............bp..' +
           '................bk' +
           'w',
         fen: '',
-        solution: [{ from: { r: 4, c: 4 }, to: { r: 3, c: 2 } }],
+        solution: [{ from: { r: 4, c: 4 }, to: { r: 7, c: 7 } }],
       },
       {
         id: 'fairy-chancellor-rookline',
@@ -319,27 +339,18 @@ export class PuzzleManager {
         description: 'Weiß zieht und setzt in 1 Zug matt (Grundlinienmatt).',
         difficulty: 'Einfach',
         setupStr:
-          '..'.repeat(4) +
-          'bk' +
-          '..'.repeat(4) +
-          '..'.repeat(3) +
-          'bp' +
-          'bp' +
-          'bp' +
-          '..'.repeat(3) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          'wq' +
-          '..'.repeat(8) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          '..'.repeat(4) +
-          'wr' +
-          '..'.repeat(4) +
+          '........bk........' +
+          '......bpbpbp......' +
+          '..................' +
+          '..................' +
+          'wq................' +
+          '..................' +
+          '..................' +
+          '........wr........' +
+          '................wk' +
           'w',
         fen: '',
-        solution: [{ from: { r: 7, c: 4 }, to: { r: 0, c: 4 } }],
+        solution: [{ from: { r: 4, c: 0 }, to: { r: 0, c: 0 } }],
       },
       {
         id: 'mate-in-1-backrank2',
@@ -347,24 +358,18 @@ export class PuzzleManager {
         description: 'Weiß zieht und setzt in 1 Zug matt (Grundlinienmatt mit Läufer-Deckung).',
         difficulty: 'Einfach',
         setupStr:
-          'bk' +
-          '..'.repeat(8) +
-          'bp' +
-          'bp' +
-          '..'.repeat(7) +
-          '..'.repeat(2) +
-          'wb' +
-          '..'.repeat(6) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          '..'.repeat(9) +
-          'wr' +
-          '..'.repeat(8) +
+          'bk................' +
+          'bp................' +
+          'wb................' +
+          '..................' +
+          '..................' +
+          '..................' +
+          '..................' +
+          '................wr' +
+          '........wk........' +
           'w',
         fen: '',
-        solution: [{ from: { r: 7, c: 0 }, to: { r: 0, c: 0 } }],
+        solution: [{ from: { r: 7, c: 8 }, to: { r: 0, c: 8 } }],
       },
     ];
   }
@@ -432,35 +437,68 @@ export class PuzzleManager {
     } else if (puzzle.setup) {
       puzzle.setup(game);
     }
+    game.puzzleState.solver = game.turn;
 
     return puzzle;
   }
 
+  /**
+   * Prüft den Zug des Spielers. Neben dem notierten Lösungszug zählt jeder, der das
+   * Matt in der verbleibenden Zugzahl erzwingt.
+   */
   public checkMove(game: GameLike, move: MoveResult): 'solved' | 'continue' | 'wrong' | false {
-    if (!game.puzzleState || !game.puzzleState.active) return false;
+    const state = game.puzzleState;
+    if (!state?.active) return false;
 
     const puzzle = this.puzzles[this.currentPuzzleIndex];
-    const expectedMove = puzzle.solution[game.puzzleState.currentMoveIndex];
+    const expected = state.solution[state.currentMoveIndex] ?? puzzle.solution[state.currentMoveIndex];
+    const movesLeft = puzzle.solution.length - state.currentMoveIndex - 1;
+    const isExpected =
+      !!expected &&
+      move.from.r === expected.from.r &&
+      move.from.c === expected.from.c &&
+      move.to.r === expected.to.r &&
+      move.to.c === expected.to.c;
 
-    // Simple coordinate check
-    const isCorrectParams =
-      move.from.r === expectedMove.from.r &&
-      move.from.c === expectedMove.from.c &&
-      move.to.r === expectedMove.to.r &&
-      move.to.c === expectedMove.to.c;
-
-    if (isCorrectParams) {
-      game.puzzleState.currentMoveIndex++;
-      if (game.puzzleState.currentMoveIndex >= puzzle.solution.length) {
-        game.puzzleState.solved = true;
-        game.puzzleState.active = false;
-        this.markSolved(puzzle.id);
-        return 'solved';
+    let mated = isExpected && movesLeft === 0;
+    if (!mated && game.board) {
+      const board = afterMove(game.board, move);
+      const solver = board[move.to.r][move.to.c]?.color ?? 'white';
+      mated = PuzzleGenerator.isMate(board, opponentOf(solver));
+      if (!mated && !isExpected && !PuzzleGenerator.forcesMate(board, solver, movesLeft)) {
+        return 'wrong';
       }
-      return 'continue';
-    } else {
+    } else if (!isExpected) {
       return 'wrong';
     }
+
+    state.currentMoveIndex++;
+    if (!mated) return 'continue';
+    state.solved = true;
+    state.active = false;
+    this.markSolved(puzzle.id);
+    return 'solved';
+  }
+
+  /**
+   * Antwort des Gegners nach einem richtigen Zug. Merkt sich dazu den nächsten
+   * Lösungszug, damit auch der Hinweis zur Stellung passt.
+   */
+  public opponentReply(game: GameLike): MoveResult | null {
+    const state = game.puzzleState;
+    if (!state?.active || !state.solver || !game.board) return null;
+    const reply = getAllLegalMoves(game.board, opponentOf(state.solver))[0];
+    if (!reply) return null;
+    const movesLeft = this.puzzles[this.currentPuzzleIndex].solution.length - state.currentMoveIndex;
+    const next = PuzzleGenerator.findMateSequence(
+      afterMove(game.board, reply),
+      state.solver,
+      movesLeft
+    )?.[0];
+    if (next) {
+      state.solution[state.currentMoveIndex] = { from: next.from, to: next.to, piece: next.piece ?? 'p' };
+    }
+    return reply;
   }
 
   public randomPuzzle(game: GameLike): Puzzle | boolean {
@@ -489,7 +527,7 @@ export class PuzzleManager {
       description: `Setze matt in ${depth} Zügen.`,
       difficulty: depth === 1 ? 'Einfach' : 'Mittel',
       setupStr: PuzzleGenerator.boardToString(game.board, game.turn),
-      solution: solution.filter((_, i) => i % 2 === 0), // Only our moves
+      solution,
     };
 
     this.puzzles.push(puzzle);

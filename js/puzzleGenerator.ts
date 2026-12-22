@@ -63,6 +63,24 @@ export class PuzzleGenerator {
     return this._searchMate(deepCopy(board), turn, depth * 2);
   }
 
+  /** Die Seite am Zug steht im Schach und hat keinen Zug. */
+  static isMate(board: Board, turn: Player): boolean {
+    return AIEngine.isInCheck(board, turn) && AIEngine.getAllLegalMoves(board, turn).length === 0;
+  }
+
+  /** Der Gegner ist am Zug: Setzt `solver` ihn nach jeder Antwort in höchstens `depth` Zügen matt? */
+  static forcesMate(board: Board, solver: Player, depth: number): boolean {
+    const opponent: Player = solver === 'white' ? 'black' : 'white';
+    const replies = AIEngine.getAllLegalMoves(board, opponent);
+    if (depth < 1 || replies.length === 0) return this.isMate(board, opponent);
+    return replies.every(reply => {
+      const next = deepCopy(board);
+      next[reply.to.r][reply.to.c] = next[reply.from.r][reply.from.c];
+      next[reply.from.r][reply.from.c] = null;
+      return this.findMateSequence(next, solver, depth) !== null;
+    });
+  }
+
   private static _searchMate(board: Board, turn: Player, ply: number): MoveResult[] | null {
     const moves = AIEngine.getAllLegalMoves(board, turn);
     const opponentColor: Player = turn === 'white' ? 'black' : 'white';
@@ -75,9 +93,7 @@ export class PuzzleGenerator {
       board[move.from.r][move.from.c] = null;
 
       // Check if checkmate
-      const isMate =
-        AIEngine.getAllLegalMoves(board, opponentColor).length === 0 &&
-        AIEngine.isInCheck(board, opponentColor);
+      const isMate = this.isMate(board, opponentColor);
 
       if (isMate) {
         if (ply >= 1) {
@@ -88,7 +104,8 @@ export class PuzzleGenerator {
         }
       }
 
-      if (ply > 1) {
+      // Bei zwei Halbzügen ist das der letzte eigene Zug: Antworten zählen nicht mehr.
+      if (ply > 2) {
         // Check all opponent responses
         const responses = AIEngine.getAllLegalMoves(board, opponentColor);
         let allResponsesLeadToMate = responses.length > 0;

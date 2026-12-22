@@ -9,7 +9,7 @@
  *     collision, kings never adjacent, pawns never on promotion ranks 0/8,
  *     white pieces only for q/r/b, black pawn optional but well-formed
  *   - randomSquare: always within 0..8 on both axes
- *   - isPositionLegal: total function over arbitrary boards (never throws)
+ *   - isPositionLegal: Black must not be in check with White to move
  *   - generatePuzzle('easy'): returns a valid GeneratedPuzzle or null; when
  *     non-null the solution is non-empty and setupStr is a string
  */
@@ -132,13 +132,14 @@ describe('ProceduralGenerator.randomSquare / isPositionLegal', () => {
     }
   });
 
-  test('isPositionLegal accepts arbitrary boards without throwing', () => {
-    expect(ProceduralGenerator.isPositionLegal([])).toBe(true);
-    expect(
-      ProceduralGenerator.isPositionLegal([
-        [{ type: 'k', color: 'white', hasMoved: false }],
-      ] as never)
-    ).toBe(true);
+  test('isPositionLegal lehnt Stellungen ab, in denen Schwarz schon im Schach steht', () => {
+    const board: Board = Array.from({ length: 9 }, () => Array(9).fill(null));
+    board[0][0] = { type: 'k', color: 'black', hasMoved: true };
+    board[8][8] = { type: 'k', color: 'white', hasMoved: true };
+    board[1][7] = { type: 'r', color: 'white', hasMoved: true };
+    expect(ProceduralGenerator.isPositionLegal(board as never)).toBe(true);
+    board[0][7] = board[1][7];
+    expect(ProceduralGenerator.isPositionLegal(board as never)).toBe(false);
   });
 });
 
@@ -157,7 +158,8 @@ describe('ProceduralGenerator.generatePuzzle', () => {
     expect(typeof easy!.setupStr).toBe('string');
     expect(easy!.id).toMatch(/^proc-/);
 
-    findMate.mockReturnValueOnce([
+    // Zuerst fragt der Generator nach einem Matt in 1, das es hier nicht geben darf.
+    findMate.mockReturnValueOnce(null).mockReturnValueOnce([
       { from: { r: 0, c: 0 }, to: { r: 0, c: 7 } },
       { from: { r: 0, c: 7 }, to: { r: 4, c: 4 } },
     ]);

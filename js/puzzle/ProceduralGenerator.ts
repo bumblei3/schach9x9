@@ -4,7 +4,7 @@
  */
 import { BOARD_SIZE } from '../config.js';
 import { PuzzleGenerator } from '../puzzleGenerator.js';
-import type { MoveResult } from '../aiEngine.js';
+import { isInCheck, type MoveResult } from '../aiEngine.js';
 import type { Piece } from '../types/core.js';
 
 type Board = (Piece | null)[][];
@@ -33,6 +33,8 @@ export class ProceduralGenerator {
       if (!board) continue;
 
       if (!this.isPositionLegal(board)) continue;
+      // „Matt in 2“ soll keine Stellung sein, in der schon ein Zug reicht.
+      if (depth > 1 && PuzzleGenerator.findMateSequence(board, 'white', 1)) continue;
 
       const solution = PuzzleGenerator.findMateSequence(board, 'white', depth);
 
@@ -110,8 +112,9 @@ export class ProceduralGenerator {
     return board;
   }
 
-  static isPositionLegal(_board: Board): boolean {
-    return true;
+  /** Weiß ist am Zug, also darf Schwarz nicht schon im Schach stehen. */
+  static isPositionLegal(board: Board): boolean {
+    return !isInCheck(board, 'black');
   }
 
   static randomSquare(): { r: number; c: number } {
