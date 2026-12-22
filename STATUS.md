@@ -40,10 +40,10 @@ meldete andere Zahlen.
 | v2.2.3     | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12)              |
 | v2.3.0     | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | getaggt (2026-12-16)              |
 | v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
-| **v2.4.0** | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | **getaggt (2026-12-22), aktuell** |
+| v2.4.0     | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22)              |
+| **v2.5.0** | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | **getaggt (2026-12-22), aktuell** |
 
-Seit v2.4.0 auf `main` (noch ohne Tag): mit Schwarz spielen, Aufgaben aus eigenen Fehlern erklären den
-Fehler, verkürzte Suche richtig nachgerechnet.
+Seit v2.5.0 auf `main`: noch nichts.
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -83,6 +83,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: v2.5.0 getaggt.
+- 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
 - 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
 - 2026-12-22: Totes CSS, doppelte Icons und ungenutzte Texte entfernt, Roadmap gekürzt.
 - 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.

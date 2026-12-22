@@ -1,6 +1,6 @@
 # schach9x9 — Roadmap
 
-Stand: 2026-12-22 · v2.4.0 · Live: https://bumblei3.github.io/schach9x9/
+Stand: 2026-12-22 · v2.5.0 · Live: https://bumblei3.github.io/schach9x9/
 
 Was als Nächstes kommt und was bewusst nicht. Ist-Stand und Zahlen stehen in
 [`STATUS.md`](../STATUS.md), die erledigten Meilensteine M0–M6 in
@@ -14,9 +14,8 @@ Puzzles und Kampagne erklären dieses Spiel, nicht nur 8×8-Matts.
 
 ## Als Nächstes
 
-1. **v2.5.0** mit Schwarz-Modus, Fehler-Erklärungen und stärkerer Suche.
-
-Danach richtet sich die Reihenfolge nach dem, was beim Spielen auffällt.
+Nichts fest geplant. Die Reihenfolge richtet sich nach dem, was beim Spielen
+auffällt.
 
 ## Geparkt
 
