@@ -76,5 +76,41 @@ test.describe('Move-activity heatmap (solo, post-game)', () => {
       }).length;
     });
     expect(usedCount).toBeGreaterThan(0);
+
+    // Gleiche Lage wie das Brett: e2 liegt in der zweiten Reihe von unten.
+    const heat = (row: number, col: number) =>
+      page
+        .locator('#heatmap-grid .heatmap-cell')
+        .nth(row * 9 + col)
+        .evaluate(e => parseFloat(e.style.getPropertyValue('--intensity')));
+    expect(await heat(7, 4)).toBeGreaterThan(0);
+    expect(await heat(6, 4)).toBeGreaterThan(0);
+    await expect(page.locator('#heatmap-grid .heatmap-cell').nth(7 * 9 + 4)).toHaveAttribute(
+      'title',
+      /^e2/
+    );
+  });
+
+  test('„Neues Spiel“ räumt die Anzeigen der alten Partie weg', async ({ page }) => {
+    await helper.startGame('classic');
+    await expect(page.locator('.cell[data-r="7"][data-c="4"]')).toHaveAttribute('data-piece', 'p');
+    await helper.clickCell(7, 4);
+    await helper.clickCell(5, 4);
+    await page.waitForFunction(() => (window as any).game.moveHistory.length >= 2);
+    await expect(page.locator('#tutor-feedback')).toBeVisible();
+    await page.evaluate(() => {
+      const { game, gameController } = window as any;
+      game.capturedPieces.black.push({ type: 'p', color: 'white' });
+      game.evaluationBar.update(-300);
+      gameController.resign('white');
+    });
+    await page.locator('#restart-btn-overlay').click();
+
+    await expect(page.locator('#undo-btn')).toBeDisabled();
+    await expect(page.locator('#undo-btn')).not.toContainText('(');
+    await expect(page.locator('.eval-bar-score')).toHaveText('0.0');
+    await expect(page.locator('#tutor-feedback')).toHaveCount(0);
+    await expect(page.locator('#captured-white')).toBeEmpty();
+    await expect(page.locator('#captured-black')).toBeEmpty();
   });
 });

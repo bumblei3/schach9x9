@@ -35,26 +35,26 @@ export class HeatmapUI {
   }
 
   /**
-   * Render the heatmap for a move history. Optionally mirror rows so the
-   * board reads from the human player's perspective (white at the bottom).
+   * Render the heatmap for a move history, oriented like the main board:
+   * row 0 is the top rank, `flipped` turns the board for a player with Black.
    */
-  render(history: MoveHistoryEntry[], mirrorForWhite = true): void {
+  render(history: MoveHistoryEntry[], flipped = false, size = BOARD_SIZE): void {
     if (!this.grid) return;
     const { grid, hottest, maxCount } = computeHeatmap(history);
 
     this.grid.innerHTML = '';
-    this.grid.style.setProperty('--grid-size', String(BOARD_SIZE));
+    this.grid.style.setProperty('--grid-size', String(size));
 
-    for (let r = 0; r < BOARD_SIZE; r++) {
-      // When mirrored for white, row 8 (black back rank) is drawn at the top.
-      const displayR = mirrorForWhite ? BOARD_SIZE - 1 - r : r;
+    for (let r = 0; r < size; r++) {
+      const displayR = flipped ? size - 1 - r : r;
       // Reihen-Wrapper wie auf dem Hauptbrett: role="row" + display:contents,
       // damit die gridcells der Grid-Struktur zugeordnet sind (axe aria-required-*).
       const rowEl = document.createElement('div');
       rowEl.setAttribute('role', 'row');
       rowEl.style.display = 'contents';
       this.grid.appendChild(rowEl);
-      for (let c = 0; c < BOARD_SIZE; c++) {
+      for (let col = 0; col < size; col++) {
+        const c = flipped ? size - 1 - col : col;
         const cell = grid[displayR][c];
         const intensity = cellIntensity(cell, maxCount);
         const el = document.createElement('div');
@@ -68,14 +68,14 @@ export class HeatmapUI {
           'aria-label',
           t('heatmap.cellTitle', {
             file: FILES[c],
-            rank: displayR + 1,
+            rank: size - displayR,
             from: cell.from,
             to: cell.to,
           })
         );
         el.title = t('heatmap.cellTitle', {
           file: FILES[c],
-          rank: displayR + 1,
+          rank: size - displayR,
           from: cell.from,
           to: cell.to,
         });
@@ -86,7 +86,7 @@ export class HeatmapUI {
     if (this.hottestLabel) {
       if (hottest && hottest.count > 0) {
         this.hottestLabel.textContent = t('heatmap.hottest', {
-          square: `${FILES[hottest.c]}${hottest.r + 1}`,
+          square: `${FILES[hottest.c]}${size - hottest.r}`,
           count: hottest.count,
         });
       } else {

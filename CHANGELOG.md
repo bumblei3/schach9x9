@@ -49,6 +49,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Einstellungen:** Das Brett-Design aus dem Hauptmenü wirkt und bleibt nach dem Neuladen
   erhalten. Der Figuren-Skin zeigt dort den gewählten statt immer „Klassisch“.
 - **Puzzle:** Die Partie-Knöpfe liegen nicht mehr halb unter der Puzzle-Leiste.
+- **Neues Spiel:** Geschlagene Figuren, Bewertung, Zugzähler und Kommentar der alten Partie
+  bleiben nicht mehr stehen.
+- **Feld-Hitze:** Sie stand auf dem Kopf und nannte das falsche Feld.
 - **Bestenliste:** Sie öffnete sich unsichtbar hinter dem Hauptmenü.
 - **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.
   Bisher galt nur einer als richtig.
