@@ -324,7 +324,13 @@ input:checked + .toggle-slider:before {
   text-align: center;
 }
 
-/* Above #main-menu (z-index 9000) so the form is usable while the menu is open. */
+/* Deckend, sonst scheint das Menü durch die Liste. */
+#leaderboard-overlay .menu-content {
+  background: #0f172a;
+}
+
+/* Above #main-menu (z-index 9000): both open while the menu is still showing. */
+#leaderboard-overlay,
 .issue-report-overlay {
   z-index: 9500;
 }

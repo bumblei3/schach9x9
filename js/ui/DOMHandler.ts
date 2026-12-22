@@ -574,6 +574,15 @@ export class DOMHandler {
     const clearBtn = document.getElementById('leaderboard-clear-btn');
     const listEl = document.getElementById('leaderboard-list');
 
+    const levels: Record<string, Parameters<typeof t>[0]> = {
+      beginner: 'settings.beginner',
+      easy: 'easy',
+      medium: 'medium',
+      hard: 'hard',
+      expert: 'expert',
+    };
+    const levelName = (level: string) => (levels[level] ? t(levels[level]) : level);
+
     const render = () => {
       if (!listEl) return;
       const entries = leaderboardManager.getAll();
@@ -586,7 +595,7 @@ export class DOMHandler {
           (e, i) =>
             `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1);">
               <strong>${i + 1}.</strong> ${e.result === 'win' ? t('statistics.result.win') : e.result === 'draw' ? t('statistics.result.draw') : t('statistics.result.loss')}
-              — ${e.moveCount} Züge — ${e.difficulty} — ${e.date}
+              — ${e.moveCount} ${t('statistics.moves')} — ${levelName(e.difficulty)} — ${e.date}
             </div>`
         )
         .join('');
