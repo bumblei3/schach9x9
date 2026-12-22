@@ -310,6 +310,13 @@
   display: none;
 }
 
+/* Im Puzzle gilt nur die Puzzle-Leiste. Sie lag halb über den Partie-Knöpfen,
+   und „Bester Zug“ und die Bewertung verrieten die Lösung. */
+body:has(#puzzle-overlay:not(.hidden)) .action-bar,
+body:has(#puzzle-overlay:not(.hidden)) .evaluation-bar-wrapper {
+  visibility: hidden;
+}
+
 .puzzle-content {
   max-width: 800px;
   margin: 0 auto;

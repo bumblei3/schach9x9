@@ -1136,6 +1136,10 @@ export class DOMHandler {
         const target = e.target as HTMLSelectElement;
         if (this.game && this.game.setTheme) {
           this.game.setTheme(target.value);
+        } else {
+          // Im Hauptmenü gibt es noch keine Partie.
+          document.body.setAttribute('data-theme', target.value);
+          localStorage.setItem('chess_theme', target.value);
         }
       });
       if (localStorage.getItem('chess_theme')) {
@@ -1217,6 +1221,9 @@ export class DOMHandler {
       });
     }
 
+    const skinSelectorMenu = document.getElementById(
+      'skin-selector-menu'
+    ) as HTMLSelectElement | null;
     const skinSelector = document.getElementById('skin-selector') as HTMLSelectElement | null;
     if (skinSelector) {
       skinSelector.addEventListener('change', e => {
@@ -1235,6 +1242,7 @@ export class DOMHandler {
           this.app.battleChess3D.pieceManager.updateFromGameState(this.game);
         }
         localStorage.setItem('chess_skin', newSkin);
+        if (skinSelectorMenu) skinSelectorMenu.value = newSkin;
       });
       if (localStorage.getItem('chess_skin')) {
         const savedSkin = localStorage.getItem('chess_skin')!;
@@ -1243,10 +1251,9 @@ export class DOMHandler {
       }
     }
 
-    const skinSelectorMenu = document.getElementById(
-      'skin-selector-menu'
-    ) as HTMLSelectElement | null;
     if (skinSelectorMenu) {
+      const savedSkin = localStorage.getItem('chess_skin');
+      if (savedSkin) skinSelectorMenu.value = savedSkin;
       skinSelectorMenu.addEventListener('change', () => {
         const display = document.getElementById('skin-selector') as HTMLSelectElement;
         if (display) {
