@@ -54,6 +54,7 @@ vertragen sich nicht, ohne das Flag scheitert `npm ci` an `ERESOLVE`.
 | E2E (komplett, CI-nah)            | `CI=1 npx playwright test --project=chromium --reporter=line --workers=1 --retries=0` |
 | Ein E2E-Spec                      | `npx playwright test e2e/<spec>.ts --project=chromium --workers=1 --retries=0`        |
 | E2E-Baselines neu aufnehmen       | `npm run test:visual:update`                                                          |
+| Spielstufen oder alt gegen neu    | `npm run match:levels -- medium:hard` (Optionen: `tools/level-match.ts`)              |
 | Engine gegen Stockfish            | `npm run match:stockfish`                                                             |
 | Changelog aus den Commits         | `npm run changelog`                                                                   |
 

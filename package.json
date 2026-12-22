@@ -21,6 +21,7 @@
     "test:visual:update": "npx playwright test --grep @visual --update-snapshots",
     "test:coverage": "vitest run --coverage",
     "changelog": "node scripts/changelog.mjs",
+    "match:levels": "npx tsx tools/level-match.ts",
     "match:stockfish": "npx tsx tools/stockfish-match.ts",
     "playtest:games": "node scripts/playtest-games.mjs",
     "postinstall": "npm rebuild rolldown vite || true",
