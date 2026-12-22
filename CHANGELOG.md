@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.6.0] – 2026-12-22
+
+Tag „Klare Sicht“. Changes since `v2.5.0`: übersichtlichere Oberfläche, fairere
+Kampagne, besserer Eröffnungs-Trainer und viele Korrekturen.
+
 ### Neu
 
 - **Schwierigkeit im Startdialog:** Vor „Klassisch 9×9“ und „Standard 8×8“ wählst du
@@ -25,7 +30,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Fenster. Diagramme öffnen sich nur noch auf Knopfdruck, die Umfrage ist
   eingeklappt.
 - **Hauptmenü am PC:** Drei flache Karten pro Reihe, „Klassisch 9×9“ zuerst, „Mehr
-  Modi“ ist aufgeklappt. „Fortsetzen“ hat eine eigene Zeile.
+  Modi“ ist aufgeklappt, auf Laptops passt alles ohne Scrollen. „Fortsetzen“ hat eine
+  eigene Zeile.
 - **Shop am PC:** Größere Figuren in drei Reihen. Aktionsleiste und
   Bewertungsbalken sind beim Einkaufen ausgeblendet.
 - **Aktionsleiste am PC:** Größere Beschriftung, auch im „Mehr“-Menü, und neue
@@ -34,7 +40,6 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Kreuz-Modus:** 21 statt 15 Punkte zum Anheuern, mit drei passenden Vorlagen.
 - **Kampagne:** Die Missionen sind nach Akten gruppiert, mit Fortschritt je Akt. Offen ist
   der Akt mit der nächsten Mission, und die ist markiert.
-- **Hauptmenü:** Auf Laptop-Bildschirmen passen alle Modi ohne Scrollen.
 
 ### Behoben
 
