@@ -5,7 +5,7 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
-import { aiColorOf, colorForNewGame, isAiTurn, playerColorOf } from './playerSide.js';
+import { aiColorOf, colorForNewGame, isAiTurn, isBoardFlipped, playerColorOf } from './playerSide.js';
 import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
@@ -75,6 +75,7 @@ export interface ArrowRendererType {
 export interface GameExtended extends Game {
   campaignMode?: boolean;
   currentLevelId?: string;
+  updateUndoRedoButtons?: () => void;
   handlePlayClick?: (_r: number, _c: number) => Promise<void>;
   aiSetupKing?: () => void;
   aiSetupPieces?: () => void;
@@ -253,6 +254,11 @@ export class GameController {
     UI.initBoardUI(this.game);
     UI.updateStatus(this.game);
     UI.updateMoveHistoryUI(this.game);
+    // Reste der vorigen Partie
+    UI.updateCapturedUI(this.game);
+    this.game.updateUndoRedoButtons?.();
+    this.game.evaluationBar?.update(0);
+    document.getElementById('tutor-feedback')?.remove?.();
 
     // Opening-trainer mode must render AFTER the board cells exist
     if (mode === 'opening-trainer') {
@@ -1493,7 +1499,11 @@ export class GameController {
     if (!this.game.moveHistory?.length) return;
     document.getElementById('game-over-overlay')?.classList.add('hidden');
     hidePostGameStats();
-    this.heatmapUI?.render(this.game.moveHistory, this.game.playerColor !== 'black');
+    this.heatmapUI?.render(
+      this.game.moveHistory,
+      isBoardFlipped(this.game),
+      this.game.boardSize
+    );
     this.heatmapUI?.show();
     renderMaterialGraph(this.game);
     renderMoveTimeGraph(this.game);
