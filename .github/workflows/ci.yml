@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
 
 env:
-  NODE_VERSION: '24.0.0'
+  NODE_VERSION: '24'
   NPM_CACHE_VERSION: '3'
   PLAYWRIGHT_CACHE_VERSION: '1'
 
@@ -242,7 +242,8 @@ jobs:
     name: CI Gate
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [lint, test, build, e2e-test]
+    # Direkt an den Shards statt am Sammel-Job, damit beide gleichzeitig laufen.
+    needs: [lint, test, build, e2e-shard]
     if: always()
     permissions:
       contents: read
@@ -252,15 +253,12 @@ jobs:
           echo "lint=${{ needs.lint.result }}"
           echo "test=${{ needs.test.result }}"
           echo "build=${{ needs.build.result }}"
-          echo "e2e-test=${{ needs.e2e-test.result }}"
+          echo "e2e-shard=${{ needs.e2e-shard.result }}"
           fail=0
           [ "${{ needs.lint.result }}" = "success" ] || fail=1
           [ "${{ needs.test.result }}" = "success" ] || fail=1
           [ "${{ needs.build.result }}" = "success" ] || fail=1
-          # e2e-test fehlte in dieser Liste, obwohl der Job in `needs` stand und
-          # die Branch-Protection "E2E Tests (Playwright)" als required check
-          # verlangt — der Gate meldete also grün, während E2E rot war.
-          [ "${{ needs.e2e-test.result }}" = "success" ] || fail=1
+          [ "${{ needs.e2e-shard.result }}" = "success" ] || fail=1
           if [ "$fail" -ne 0 ]; then
             echo "❌ Required jobs failed — CI gate closed"
             exit 1
@@ -271,14 +269,14 @@ jobs:
   # E2E TESTS (Playwright) — blocking (retries=2 + parallel workers absorb flake)
   # =======================================================================
   e2e-shard:
-    name: E2E Shard ${{ matrix.shard }}/2
+    name: E2E Shard ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [build]
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     # Blocking: flaky tests are absorbed by retries=2 + 2 workers; a red E2E
     # must not deploy (required status check is only honest if the job can fail).
     permissions:
@@ -318,17 +316,27 @@ jobs:
       - name: Run Playwright tests
         # Reporter kommen aus playwright.config.ts (github + html). Ein --reporter
         # hier ersetzte beide, und der hochgeladene Bericht blieb ohne Fehler.
-        run: npx playwright test --shard=${{ matrix.shard }}/2
+        run: npx playwright test --shard=${{ matrix.shard }}/3
         env:
           CI: true
+          # Wochenlauf: Wer erst im zweiten Versuch besteht, gilt als Fehler.
+          FAIL_ON_FLAKY: ${{ github.event_name == 'schedule' && '1' || '' }}
 
       - name: E2E test summary
         if: always()
         run: |
           {
-            echo "## E2E Test Summary (Shard ${{ matrix.shard }}/2)"
+            echo "## E2E Test Summary (Shard ${{ matrix.shard }}/3)"
             echo "Status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
+          # Wacklige Tests: Die Wiederholung hält den Job grün, der Fehler war trotzdem da.
+          [ -f test-results/results.json ] || exit 0
+          jq -r '.. | objects | select(has("tests") and has("title"))
+            | select(any(.tests[]; .status == "flaky")) | "\(.file):\(.line) \(.title)"' \
+            test-results/results.json | while IFS= read -r spec; do
+            echo "::warning title=Wackliger Test::$spec"
+            echo "- ⚠️ wacklig: $spec" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v7

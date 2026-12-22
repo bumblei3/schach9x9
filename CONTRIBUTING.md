@@ -22,7 +22,7 @@ Kurz das Wichtigste:
 
 ## Voraussetzungen
 
-- **Node.js 18+** (die CI pinnt `24.0.0`, siehe `.github/workflows/ci.yml`).
+- **Node.js 18+** (die CI nutzt das aktuelle `24`, siehe `.github/workflows/ci.yml`).
   Lokal darf eine andere Version läuft; wenn ein Test nur in der CI rot ist,
   ist die Version der erste Verdacht, nicht der Code.
 - **npm**
@@ -141,12 +141,13 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 ## CI
 
 `ci.yml`: `lint`, `test` und `build` starten gleichzeitig. Nach dem Build laufen
-die E2E-Tests auf zwei Runnern (`e2e-shard`); `e2e-test` fasst sie unter dem
+die E2E-Tests auf drei Runnern (`e2e-shard`); `e2e-test` fasst sie unter dem
 Namen zusammen, den der Branch-Schutz verlangt. `ci-gate` ist nur grün, wenn
 `lint`, `test`, `build` und `e2e-test` grün sind, und nur dann läuft `deploy`.
 `lighthouse` blockiert nichts, `security-audit` wird nur im Wochenlauf rot.
 Bei roten E2E-Tests steckt der Bericht samt Trace im Paket
-`playwright-report-<Shard>`.
+`playwright-report-<Shard>`. Besteht ein Test erst im zweiten Versuch, warnt der Lauf
+(„Wackliger Test“), der Wochenlauf wird dann rot.
 
 ## Konventionen, die nicht offensichtlich sind
 
