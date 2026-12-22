@@ -134,5 +134,33 @@ test.describe('Mit Schwarz spielen', () => {
     await page.locator('[data-init-mode="classic"]').click({ force: true });
     await expect(page.getByRole('button', { name: 'Sofort spielen', exact: true })).toBeVisible();
     await expect(page.locator('.color-choice')).toHaveCount(0);
+    await expect(page.locator('#start-difficulty')).toHaveCount(0);
+  });
+
+  test('Schwierigkeit im Startdialog gilt für die Partie und bleibt gespeichert', async ({
+    page,
+  }) => {
+    const helper = new E2EHelper(page);
+    await helper.goto();
+    const card = page.locator('[data-init-mode="classic"]');
+    await card.click({ force: true });
+    const level = page
+      .getByLabel('Schwierigkeit', { exact: true })
+      .and(page.locator('#start-difficulty'));
+    await expect(level).toHaveValue('beginner');
+    await level.selectOption('medium');
+    await page.getByRole('button', { name: 'Sofort spielen', exact: true }).click();
+
+    await expect(page.locator('#status-display')).toContainText('Weiß am Zug');
+    const difficulty = await page.evaluate(
+      () => (window as unknown as { game: { difficulty: string } }).game.difficulty
+    );
+    expect(difficulty).toBe('medium');
+    await expect(page.locator('.opponent-level')).toHaveText('Mittel');
+
+    await helper.goto();
+    await expect(page.locator('#difficulty-select')).toHaveValue('medium');
+    await card.click({ force: true });
+    await expect(level).toHaveValue('medium');
   });
 });

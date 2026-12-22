@@ -397,7 +397,48 @@ input:checked + .toggle-slider:before {
   }
 }
 
-/* --- Farbwahl vor der Partie --- */
+/* --- Stufe und Farbwahl vor der Partie --- */
+.start-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.start-level label {
+  font-weight: 600;
+}
+
+/* Handy quer: breiter statt höher, sonst liegen die Knöpfe außerhalb. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .modal-content:has(.start-level) {
+    max-width: 560px;
+    max-height: 100dvh;
+    padding: 0.75rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .modal-content:has(.start-level) .modal-buttons {
+    flex-direction: row;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .modal-content:has(.start-level) .modal-buttons button {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+  }
+
+  .color-choice {
+    margin-top: 8px;
+  }
+
+  .start-level {
+    margin-top: 8px;
+  }
+}
+
 .color-choice {
   display: flex;
   gap: 8px;
