@@ -269,6 +269,7 @@ describe('MoveExecutor Integration Tests', () => {
     game.board[5][0] = { type: 'p', color: 'black', hasMoved: true };
     await MoveExecutor.executeMove(game, moveController, { r: 6, c: 0 }, { r: 5, c: 0 });
     expect((window as any).battleChess3D.playBattleSequence).toHaveBeenCalled();
+    (window as any).battleChess3D = undefined;
   });
 
   test('AI Move Trigger: Verified via timeout', async () => {
@@ -293,7 +294,7 @@ describe('MoveExecutor Integration Tests', () => {
     game.mode = 'puzzle';
     game.puzzleState = { currentMoveIndex: 0, puzzleId: 'test-puzzle' } as any;
     game.board[6][4] = { type: 'p', color: 'white', hasMoved: true };
-    (puzzleManager.checkMove as Mock).mockReturnValue('correct');
+    (puzzleManager.checkMove as Mock).mockReturnValue('continue');
 
     await MoveExecutor.executeMove(game, moveController, { r: 6, c: 4 }, { r: 5, c: 4 });
 
@@ -309,6 +310,25 @@ describe('MoveExecutor Integration Tests', () => {
 
     expect(UI.updatePuzzleStatus).toHaveBeenCalledWith('success', expect.any(String));
     expect(soundManager.playSuccess).toHaveBeenCalled();
+  });
+
+  test('Puzzle Mode: Matt löst die Aufgabe, zählt aber nicht als gewonnene Partie', async () => {
+    const handleGameEnd = vi.fn();
+    (game as any).gameController = { handleGameEnd };
+    game.mode = 'puzzle';
+    game.isAI = true;
+    game.board = Array.from({ length: 9 }, () => Array(9).fill(null)) as any;
+    game.board[0][0] = { type: 'k', color: 'black', hasMoved: true };
+    game.board[1][8] = { type: 'r', color: 'white', hasMoved: true };
+    game.board[2][7] = { type: 'r', color: 'white', hasMoved: true };
+    game.board[8][8] = { type: 'k', color: 'white', hasMoved: true };
+    (puzzleManager.checkMove as Mock).mockReturnValue('solved');
+
+    await MoveExecutor.executeMove(game, moveController, { r: 2, c: 7 }, { r: 0, c: 7 });
+
+    expect(game.isCheckmate('black')).toBe(true);
+    expect(game.phase).toBe(PHASES.PLAY);
+    expect(handleGameEnd).not.toHaveBeenCalled();
   });
 
   test('Puzzle Wrong: Triggers error UI and sound', async () => {

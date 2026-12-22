@@ -331,38 +331,20 @@ describe('OverlayManager', () => {
       expect(diffEl.textContent!.length).toBeGreaterThan(0);
     });
 
-    test('showCampaignVictoryModal renders analysis and animates the stars', async () => {
+    test('showCampaignVictoryModal animates the stars, ohne erfundene Genauigkeit', async () => {
       await import('../../js/ui/ui_effects.js'); // Modul vorab laden (Cache), damit der Delay-Callback unten deterministisch feuert
-      await OverlayManager.showCampaignVictoryModal('Kapitel 7', 2, [], {
-        accuracy: 85,
-        advice: 'Stark gespielt.',
-      });
+      await OverlayManager.showCampaignVictoryModal('Kapitel 7', 2);
 
       expect(document.getElementById('modal-title')!.textContent).toBe('Sieg!');
       const message = document.getElementById('modal-message')!.innerHTML;
       expect(message).toContain('Kapitel 7');
-      expect(message).toContain('85%');
-      expect(message).toContain('Stark gespielt.');
+      expect(message).not.toContain('%');
 
       await vi.advanceTimersByTimeAsync(150);
       const stars = [...document.querySelectorAll('.victory-star-anim')].map(
         s => s.textContent
       );
       expect(stars).toEqual(['★', '★', '☆']);
-    });
-
-    test('showCampaignVictoryModal without analysis omits the summary block', async () => {
-      await OverlayManager.showCampaignVictoryModal('Kapitel 3', 1);
-
-      const message = document.getElementById('modal-message')!.innerHTML;
-      expect(message).toContain('Kapitel 3');
-      expect(message).not.toContain('Genauigkeit');
-
-      await vi.advanceTimersByTimeAsync(150);
-      const stars = [...document.querySelectorAll('.victory-star-anim')].map(
-        s => s.textContent
-      );
-      expect(stars).toEqual(['★', '☆', '☆']);
     });
   });
 });

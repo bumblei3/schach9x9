@@ -9,6 +9,19 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Falsche Anzeigen
+
+**Puzzles:** `executeMove` lief nach einem gelösten Puzzle in `finishMove`. Das Matt
+beendete die „Partie“, mit Spielende-Fenster, Bestenliste, Statistik und Erfolg.
+`finishPuzzleMove` wechselt jetzt nur die Seite. Alte Einträge bleiben stehen, sie
+sind von echten Siegen nicht sicher zu unterscheiden.
+
+**Kampagne:** `CampaignReview` schätzte die Genauigkeit aus Partielänge und
+Schlagzügen. Klasse und Anzeige sind entfernt.
+
+**Toter Code:** `AnalysisUI.startFullAnalysis` und `showAnalysisPrompt` entfernt,
+niemand rief sie auf.
+
 ## 2026-12-22 — Aufräumen
 
 Entfernt: `js/ai/MoveOrdering.ts` (nur noch von eigenen Tests importiert, die Suche

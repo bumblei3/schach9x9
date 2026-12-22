@@ -163,7 +163,7 @@ describe('MoveExecutor coverage gaps', () => {
     (game as any).mode = 'puzzle';
     game.phase = PHASES.PLAY;
     (game as any).puzzleState = { id: 'p1', currentMoveIndex: 0 };
-    (puzzleManager.checkMove as any).mockReturnValue('correct');
+    (puzzleManager.checkMove as any).mockReturnValue('continue');
     (puzzleManager.getPuzzle as any).mockReturnValue({
       solution: [{ from: { r: 1, c: 4 }, to: { r: 3, c: 4 } }],
     });

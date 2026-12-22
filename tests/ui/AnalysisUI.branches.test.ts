@@ -179,19 +179,6 @@ describe('AnalysisUI branch coverage', () => {
     ).not.toThrow();
   });
 
-  // --- showAnalysisPrompt ---
-  test('showAnalysisPrompt opens modal with callback', () => {
-    analysisUI.showAnalysisPrompt();
-    expect(ui.showModal).toHaveBeenCalled();
-    const buttons = (ui.showModal as any).mock.calls[0][2];
-    expect(buttons.some((b: any) => b.text === 'Analysieren')).toBe(true);
-    // invoke the callback -> startFullAnalysis, guarded by empty moveHistory
-    const analyzeBtn = buttons.find((b: any) => b.text === 'Analysieren');
-    analyzeBtn.callback();
-    // game has no moveHistory -> sets isAnalyzing false and returns
-    expect(analysisUI.isAnalyzing).toBe(false);
-  });
-
   // --- undoMoveOnBoard branches ---
   function emptyBoard(): any[][] {
     return Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => null));
@@ -353,65 +340,5 @@ describe('AnalysisUI branch coverage', () => {
     expect((ui.showModal as any).mock.calls.some((c: any) => c[1].includes('accuracy-low'))).toBe(
       true
     );
-  });
-
-  // --- startFullAnalysis ---
-  test('startFullAnalysis returns early on empty moveHistory', async () => {
-    analysisUI.app.game = { moveHistory: [] } as any;
-    await analysisUI.startFullAnalysis();
-    expect(analysisUI.isAnalyzing).toBe(false);
-    expect(ui.showModal).not.toHaveBeenCalled();
-  });
-
-  test('startFullAnalysis returns early when no worker available', async () => {
-    const board: any[][] = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => null));
-    analysisUI.app.game = {
-      board,
-      turn: 'white',
-      moveHistory: [
-        { from: { r: 8, c: 4 }, to: { r: 7, c: 4 }, piece: { type: 'k', color: 'white' } },
-      ],
-    } as any;
-    // no aiController -> no worker -> returns early without driving UI
-    await analysisUI.startFullAnalysis();
-    expect(ui.closeModal).not.toHaveBeenCalled();
-    expect(ui.updateMoveHistoryUI).not.toHaveBeenCalled();
-  });
-
-  test('startFullAnalysis drives worker and classifies moves', async () => {
-    const board: any[][] = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => null));
-    const move = { from: { r: 8, c: 4 }, to: { r: 7, c: 4 }, piece: { type: 'k', color: 'white' } };
-    analysisUI.app.game = { board, turn: 'white', moveHistory: [move] } as any;
-
-    const handlerRef: any = { fn: null };
-    const worker: any = {
-      // each postMessage triggers the registered analysis response
-      postMessage: () => {
-        handlerRef.fn?.({
-          data: {
-            type: 'analysis',
-            data: {
-              score: 10,
-              topMoves: [{ move: { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } }, score: 10 }],
-            },
-          },
-        });
-      },
-      addEventListener: (_type: string, fn: any) => {
-        handlerRef.fn = fn;
-      },
-      removeEventListener: vi.fn(),
-    };
-    analysisUI.app.game.aiController = { aiWorkers: [worker] };
-
-    await analysisUI.startFullAnalysis();
-
-    expect(analysisUI.isAnalyzing).toBe(false);
-    expect(ui.closeModal).toHaveBeenCalled();
-    expect(ui.updateMoveHistoryUI).toHaveBeenCalled();
-    expect(ui.renderEvalGraph).toHaveBeenCalled();
-    expect(pg.analyzeGame).toHaveBeenCalledTimes(2);
-    expect(pg.classifyMove).toHaveBeenCalled();
-    expect((move as any).classification).toBe('best');
   });
 });

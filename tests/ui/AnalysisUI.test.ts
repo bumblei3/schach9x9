@@ -98,23 +98,6 @@ describe('AnalysisUI', () => {
     vi.clearAllMocks();
   });
 
-  test('showAnalysisPrompt should call UI.showModal', async () => {
-    analysisUI.showAnalysisPrompt();
-    // Wait for dynamic import / async logic
-    await new Promise(resolve => setTimeout(resolve, 50));
-    expect(UI.showModal).toHaveBeenCalledWith(
-      expect.stringContaining('Partie analysieren?'),
-      expect.any(String),
-      expect.any(Array)
-    );
-  });
-
-  test('startFullAnalysis should handle empty move history', async () => {
-    game.moveHistory = [];
-    await analysisUI.startFullAnalysis();
-    expect((analysisUI as any).isAnalyzing).toBe(false);
-  });
-
   test('collectBoardStates should work backwards from current board', () => {
     game.board = [['final']];
     game.moveHistory = [
