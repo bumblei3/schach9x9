@@ -34,6 +34,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Puzzles:** In Puzzle 5 spielte das Programm den Mattzug selbst, Puzzle 3, 12 und
   13 waren nicht lösbar. Es zählt jetzt jeder Zug, der das Matt erzwingt. Neue
   „Matt in 2“-Puzzles laden viel schneller.
+- **Remis in der Kampagne:** Ein Remisangebot reicht nicht mehr zum Sieg, es gibt dort
+  keins mehr. Ein echtes Remis bringt in den Kapiteln 1 bis 18 noch einen Stern.
 - **Kampagne:** In den fünf Endspielen zählt nur noch das Matt, ein Remis nicht mehr.
   Endspiel 3 und 4 sind jetzt wirklich zu gewinnen, Kapitel 16 hat eine eigene
   Stellung, und die Kapitel 19 bis 25 geben einen Tipp statt der Lösung.

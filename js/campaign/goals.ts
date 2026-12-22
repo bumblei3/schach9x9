@@ -7,9 +7,12 @@ export interface GoalStats {
   materialDiff?: number;
   /** Figuren, in die der Spieler Bauern umgewandelt hat. */
   promotedTo?: string[];
+  /** Remis statt Matt: bringt höchstens den ersten Stern. */
+  draw?: boolean;
 }
 
 export function goalMet(goal: CampaignGoal, stats: GoalStats): boolean {
+  if (stats.draw) return false;
   switch (goal.type) {
     case 'moves':
       return (stats.moves ?? 0) <= goal.value;
@@ -49,7 +52,9 @@ export function goalListHtml(level: Level, stats?: GoalStats): string {
       <span aria-hidden="true" style="color: gold; min-width: 3.4em;">${'★'.repeat(stars)}</span> <span>${text}</span>${mark}
     </li>`;
   };
-  const win = level.winCondition.type === 'checkmate' ? 'checkmate' : 'defeat';
+  const { type, drawCountsAsWin } = level.winCondition;
+  const mate = drawCountsAsWin ? 'checkmateOrDraw' : 'checkmate';
+  const win = type === 'checkmate' ? mate : 'defeat';
   const rows = [row(1, t(`campaign.intro.${win}` as I18nKey), true)];
   for (const stars of [2, 3]) {
     const goal = level.goals?.[stars];
@@ -57,9 +62,13 @@ export function goalListHtml(level: Level, stats?: GoalStats): string {
   }
   const second = level.goals?.[2];
   const third = level.goals?.[3];
-  const note =
-    stats && second && third && !goalMet(second, stats) && goalMet(third, stats)
-      ? `<p class="goal-note" style="margin: 0.75rem 0 0; font-size: 0.95rem;">${t('campaign.goal.needsSecond')}</p>`
-      : '';
+  let hint: I18nKey | null = null;
+  if (stats?.draw) hint = 'campaign.goal.needsMate';
+  else if (stats && second && third && !goalMet(second, stats) && goalMet(third, stats)) {
+    hint = 'campaign.goal.needsSecond';
+  }
+  const note = hint
+    ? `<p class="goal-note" style="margin: 0.75rem 0 0; font-size: 0.95rem;">${t(hint)}</p>`
+    : '';
   return `<ul class="campaign-goal-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">${rows.join('')}</ul>${note}`;
 }

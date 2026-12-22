@@ -67,6 +67,25 @@ test.describe('Campaign Mode', () => {
     await expect(page.locator('.goal-state')).toHaveText(['✓', '✓', '✓']);
   });
 
+  test('kein Remisangebot, und ein Patt bringt nur einen Stern', async ({ page }) => {
+    await page.evaluate(() => (window as any).app.startCampaignLevel('archbishop_gabel'));
+    await page.getByRole('button', { name: 'Mission starten' }).click();
+    await expect(page.locator('#draw-offer-btn')).toHaveClass(/\bhidden\b/);
+
+    // Dame h7-b7 setzt den König auf a9 patt
+    await page.evaluate(() => {
+      const game = (window as any).game;
+      for (const row of game.board) row.fill(null);
+      game.board[0][0] = { type: 'k', color: 'black', hasMoved: true };
+      game.board[8][8] = { type: 'k', color: 'white', hasMoved: true };
+      game.board[2][7] = { type: 'q', color: 'white', hasMoved: true };
+      return game.executeMove({ r: 2, c: 7 }, { r: 2, c: 1 });
+    });
+    await expect(page.locator('.victory-stars-container')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.goal-state')).toHaveText(['✓', '✗', '✗']);
+    await expect(page.locator('.victory-star-anim:not(.empty)')).toHaveCount(1);
+  });
+
   test('pawn talent tiers ask for level 5 and 7', async ({ page }) => {
     await page.click('#campaign-start-btn');
     await page.click('#campaign-army-toggle');

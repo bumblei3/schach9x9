@@ -131,6 +131,7 @@ export class GameController {
   }
 
   startCampaignLevel(levelId: string): void {
+    document.getElementById('draw-offer-btn')?.classList.add('hidden');
     this.currentModeStrategy = new CampaignModeStrategy();
     (this.currentModeStrategy as CampaignModeStrategy).startLevel(this.game, this, levelId);
   }
@@ -141,6 +142,9 @@ export class GameController {
     menuOpenedAt?: string
   ): void {
     logGameStart(mode);
+    const drawBtn = document.getElementById('draw-offer-btn');
+    if (mode === 'campaign') drawBtn?.classList.add('hidden');
+    else drawBtn?.classList.remove('hidden');
     // Hide the menu unless the player reopened it while App.init was awaiting
     // its dynamic imports. A stamp from before those awaits keeps that click.
     const mainMenu = document.getElementById('main-menu');
@@ -557,7 +561,8 @@ export class GameController {
   }
 
   offerDraw(color?: Player): void {
-    if (this.game.phase !== PHASES.PLAY) {
+    // In der Kampagne zählt ein Remis oft als Sieg, ein Angebot wäre eine Abkürzung.
+    if (this.game.campaignMode || this.game.phase !== PHASES.PLAY) {
       return;
     }
 
@@ -1391,6 +1396,7 @@ export class GameController {
           promotedTo: (this.game.moveHistory ?? [])
             .filter(m => m.promotion && m.piece?.color === this.game.playerColor)
             .map(m => String(m.promotion)),
+          draw: result === 'draw',
         };
 
         const levelBefore = level as Level;
