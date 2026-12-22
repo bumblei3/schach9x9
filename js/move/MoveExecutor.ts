@@ -1,3 +1,4 @@
+import { isAiTurn, playerColorOf } from '../playerSide.js';
 import { logAction, squareName } from '../utils/actionLog.js';
 import { PHASES, type Game } from '../gameEngine.js';
 import type { Phase } from '../config.js';
@@ -261,7 +262,7 @@ export async function executeMove(
         );
         soundManager.playMove(from.c, to.c);
       } else {
-        const isHuman = (game.isAI && piece.color === 'white') || !game.isAI;
+        const isHuman = !game.isAI || piece.color === playerColorOf(game);
 
         if (isHuman) {
           console.log('[MoveExecutor] Triggering Promotion UI');
@@ -452,7 +453,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
   game.validMoves = null;
 
   game.stats.totalMoves++;
-  if (game.turn === 'white') game.stats.playerMoves++;
+  if (game.turn === playerColorOf(game)) game.stats.playerMoves++;
 
   // Check if a king was captured – optimized: in chess, a king can only be
   // captured by moving to its square, so we only need to check the destination.
@@ -486,7 +487,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
     if (winnerText) winnerText.textContent = t('game.endKingCaptured', { side: winner });
     if (overlay) overlay.classList.remove('hidden');
 
-    const isPlayerWin = (game.isAI && game.turn === 'black') || !game.isAI;
+    const isPlayerWin = !game.isAI || game.winner === playerColorOf(game);
     soundManager.playGameOver(isPlayerWin);
     if (isPlayerWin) confettiSystem.spawn();
 
@@ -571,7 +572,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
     if (winnerText) winnerText.textContent = t('game.endWinner', { side: winner });
     if (overlay) overlay.classList.remove('hidden');
 
-    const isPlayerWin = (game.isAI && opponentColor === 'black') || !game.isAI;
+    const isPlayerWin = !game.isAI || game.winner === playerColorOf(game);
     soundManager.playGameOver(isPlayerWin);
     if (isPlayerWin) confettiSystem.spawn();
 
@@ -630,8 +631,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
 
   // Beim Wiederholen folgt die alte Antwort der KI, sie rechnet dann nicht neu.
   if (
-    game.isAI &&
-    game.turn === 'black' &&
+    isAiTurn(game) &&
     game.phase === PHASES.PLAY &&
     !game.replayingReply
   ) {

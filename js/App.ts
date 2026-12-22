@@ -394,8 +394,8 @@ export class App {
     GP.animateCheckmate = function (color: Player) {
       UI_MODULE!.animateCheckmate(this, color);
     };
-    GP.calculateMaterialAdvantage = function () {
-      return app.moveController!.calculateMaterialAdvantage();
+    GP.calculateMaterialAdvantage = function (color?: Player) {
+      return app.moveController!.calculateMaterialAdvantage(color);
     };
     GP.getMaterialValue = function (piece: Piece) {
       return app.moveController!.getMaterialValue(piece as PieceWithMoved);

@@ -16,6 +16,14 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Spielerfarbe statt fest Weiß
+
+Vorbereitung für „Mit Schwarz spielen“. Dass der Computer Schwarz hat, stand an rund
+zwanzig Stellen fest im Code (Eingabe, Rückgängig, Wiederholen, Tipps, Remis, Aufgabe,
+Statistik, Partieende). Alle fragen jetzt `js/playerSide.ts`, Grundlage ist
+`game.playerColor`. Speicherstände merken sich die Farbe, ältere gelten als Weiß.
+Dabei behoben: Geschlagene Figuren und Materialvorteil standen beim falschen Spieler.
+
 ## 2026-12-22 — Ungenutzter Code und Debug-Protokolle
 
 Funktionen entfernt, die nur noch Tests aufriefen: die leeren Platzhalter aus der

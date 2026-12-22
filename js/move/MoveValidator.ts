@@ -188,11 +188,12 @@ export function getBoardHash(game: Game): string {
 }
 
 /**
- * Calculates the material advantage (White - Black)
+ * Calculates the material advantage of `color` over the other side
  * @param {Game} game - The game instance
+ * @param {Player} color - Whose advantage, white by default
  * @returns {number} The material advantage in centipawns or piece points
  */
-export function calculateMaterialAdvantage(game: Game): number {
+export function calculateMaterialAdvantage(game: Game, color: Player = 'white'): number {
   let whiteMaterial = 0;
   let blackMaterial = 0;
   const size = game.boardSize;
@@ -220,5 +221,5 @@ export function calculateMaterialAdvantage(game: Game): number {
     }
   }
 
-  return whiteMaterial - blackMaterial;
+  return color === 'white' ? whiteMaterial - blackMaterial : blackMaterial - whiteMaterial;
 }

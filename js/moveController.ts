@@ -1,3 +1,4 @@
+import { aiColorOf, isAiTurn, playerColorOf } from './playerSide.js';
 import {
   PHASES,
   PIECE_VALUES,
@@ -69,7 +70,7 @@ export class MoveController {
 
         const finalizeMove = async () => {
           // Track accuracy for human player
-          const isHumanMove = this.game.isAI ? this.game.turn === 'white' : true;
+          const isHumanMove = !isAiTurn(this.game);
           if (isHumanMove) {
             this.game.stats.playerMoves++;
             if (this.game.isTutorMove && this.game.isTutorMove(move)) {
@@ -170,10 +171,12 @@ export class MoveController {
     // Gegenstück zu undoMove(): Das nimmt gegen die KI Zug und Antwort zurück.
     const reply = this.redoStack[this.redoStack.length - 1];
     this.game.replayingReply =
-      this.game.isAI && move.piece?.color === 'white' && reply?.piece?.color === 'black';
+      this.game.isAI &&
+      move.piece?.color === playerColorOf(this.game) &&
+      reply?.piece?.color === aiColorOf(this.game);
     try {
       await this.replay(move);
-      if (this.game.replayingReply && this.game.turn === 'black') {
+      if (this.game.replayingReply && isAiTurn(this.game)) {
         const next = this.popRedo();
         if (next) await this.replay(next);
       }
@@ -296,8 +299,8 @@ export class MoveController {
   /**
    * Calculates the current material advantage
    */
-  public calculateMaterialAdvantage(): number {
-    return calculateMaterialAdvantage(this.game);
+  public calculateMaterialAdvantage(color?: Player): number {
+    return calculateMaterialAdvantage(this.game, color);
   }
 
   /**

@@ -2,6 +2,7 @@
  * Modul für HUD-Elemente, Spielstatus und Statistiken.
  * @module GameStatusUI
  */
+import { playerColorOf } from '../playerSide.js';
 import { BOARD_SIZE, PHASES, PIECE_VALUES } from '../config.js';
 import { getOpeningName } from '../ai/OpeningDatabase.js';
 import { openingBookUI } from './OpeningBookUI.js';
@@ -99,8 +100,11 @@ export function updateMoveHistoryUI(game: Game): void {
  * Aktualisiert die Anzeige der geschlagenen Figuren.
  */
 export function updateCapturedUI(game: Game): void {
-  const whiteContainer = document.getElementById('captured-white');
-  const blackContainer = document.getElementById('captured-black');
+  // `captured-black` steht unten beim Spieler, `captured-white` oben beim Gegner.
+  const own = document.getElementById('captured-black');
+  const opponent = document.getElementById('captured-white');
+  const [whiteContainer, blackContainer] =
+    playerColorOf(game) === 'white' ? [own, opponent] : [opponent, own];
   if (!whiteContainer || !blackContainer) return;
   whiteContainer.innerHTML = '';
   blackContainer.innerHTML = '';
@@ -518,7 +522,9 @@ export function updateStatistics(game: Game): void {
   if (bestMovesEl) bestMovesEl.textContent = String(game.stats.playerBestMoves);
 
   if (g<(_color?: string) => number>(game, 'calculateMaterialAdvantage')) {
-    const adv = g<(_color?: string) => number>(game, 'calculateMaterialAdvantage')!(game.turn);
+    const adv = g<(_color?: string) => number>(game, 'calculateMaterialAdvantage')!(
+      playerColorOf(game)
+    );
     const materialEl = document.getElementById('stat-material');
     if (materialEl) {
       materialEl.textContent = adv > 0 ? '+' + adv : String(adv);

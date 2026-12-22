@@ -1,3 +1,4 @@
+import { isAiTurn } from '../playerSide.js';
 import { logger } from '../logger.js';
 import { PHASES } from '../gameEngine.js';
 import type { Phase } from '../config.js';
@@ -137,8 +138,8 @@ export function undoMove(game: Game, moveController: MoveController): void {
 
   moveController.updateUndoRedoButtons();
 
-  // If playing against AI and we undid to AI's turn (Black), undo again to get back to Player's turn
-  if (game.isAI && game.turn === 'black' && game.moveHistory.length > 0) {
+  // If playing against AI and we undid to AI's turn, undo again to get back to Player's turn
+  if (isAiTurn(game) && game.moveHistory.length > 0) {
     undoMove(game, moveController);
   }
 }
@@ -228,6 +229,7 @@ export function saveGame(game: Game): void {
     whiteCorridor: game.whiteCorridor,
     blackCorridor: game.blackCorridor,
     isAI: game.isAI,
+    playerColor: game.playerColor,
     difficulty: game.difficulty,
     moveHistory: game.moveHistory,
     halfMoveClock: game.halfMoveClock,
@@ -264,6 +266,7 @@ export function loadGame(game: Game): boolean {
     game.whiteCorridor = state.whiteCorridor;
     game.blackCorridor = state.blackCorridor;
     game.isAI = state.isAI;
+    game.playerColor = state.playerColor ?? 'white';
     game.difficulty = state.difficulty;
     game.moveHistory = state.moveHistory;
     game.halfMoveClock = state.halfMoveClock;

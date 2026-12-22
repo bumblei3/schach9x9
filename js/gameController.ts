@@ -5,6 +5,7 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
+import { aiColorOf, isAiTurn, playerColorOf } from './playerSide.js';
 import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
@@ -288,7 +289,7 @@ export class GameController {
       this.game.isAI &&
       (this.game.phase === PHASES.SETUP_BLACK_KING ||
         this.game.phase === PHASES.SETUP_BLACK_PIECES ||
-        (this.game.phase === PHASES.PLAY && this.game.turn === 'black'))
+        (this.game.phase === PHASES.PLAY && isAiTurn(this.game)))
     ) {
       logger.context('GameController').debug('[GameController] Blocked: AI turn');
       return;
@@ -556,8 +557,7 @@ export class GameController {
 
     // If AI is the opponent, let AI evaluate and respond
     if (this.game.isAI) {
-      const aiColor = this.game.turn === 'white' ? 'black' : 'white';
-      if (this.game.turn !== aiColor) {
+      if (this.game.drawOfferedBy !== aiColorOf(this.game)) {
         // Player offered draw to AI
         afterDom(() => {
           if (this.game.aiEvaluateDrawOffer) this.game.aiEvaluateDrawOffer();
@@ -1225,8 +1225,7 @@ export class GameController {
       return;
     }
 
-    // Determine player color (assuming player is always white when playing against AI)
-    const playerColor: Player = 'white';
+    const playerColor = playerColorOf(this.game);
 
     // Determine opponent
     let opponent = 'Human';
@@ -1243,11 +1242,7 @@ export class GameController {
 
     // Determine actual result from player's perspective
     let playerResult: 'win' | 'draw' | 'loss' = result as 'win' | 'draw' | 'loss';
-    if (result === 'loss') {
-      playerResult = losingColor === 'white' ? 'loss' : 'win';
-    } else if (result === 'win') {
-      playerResult = losingColor === 'black' ? 'win' : 'loss';
-    }
+    if (result !== 'draw') playerResult = losingColor === playerColor ? 'loss' : 'win';
 
     const gameData = {
       result: playerResult,

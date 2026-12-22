@@ -2,6 +2,7 @@
  * Modul für das Rendern des Schachbretts.
  * @module BoardRenderer
  */
+import { isAiTurn } from '../playerSide.js';
 import { BOARD_SIZE, PHASES, PIECE_VALUES, isBlockedCell } from '../config.js';
 import { debounce } from '../utils.js';
 import { particleSystem, floatingTextManager, shakeScreen } from '../effects.js';
@@ -220,7 +221,7 @@ export function initBoardUI(game: GameLike): void {
           return;
         }
         const piece = game.board[r][c];
-        if (!piece || (game.isAI && game.turn === 'black') || piece.color !== game.turn) {
+        if (!piece || isAiTurn(game) || piece.color !== game.turn) {
           e.preventDefault();
           return;
         }
@@ -309,7 +310,7 @@ export function initBoardUI(game: GameLike): void {
           const touch = e.touches[0];
           const piece = game.board[r][c];
 
-          if (!piece || (game.isAI && game.turn === 'black') || piece.color !== game.turn) {
+          if (!piece || isAiTurn(game) || piece.color !== game.turn) {
             return;
           }
 

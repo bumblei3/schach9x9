@@ -1,3 +1,4 @@
+import { aiColorOf, playerColorOf } from './playerSide.js';
 import { ReviewWorkers } from './tutor/reviewWorkers.js';
 import { PHASES, type Game } from './gameEngine.js';
 import type { Player } from './types/core.js';
@@ -250,7 +251,7 @@ export class AIController {
     // Check if AI should resign
     if (await this.aiShouldResign()) {
       if (this.game.gameController) {
-        this.game.gameController.resign('black');
+        this.game.gameController.resign(aiColorOf(this.game));
       }
       return;
     }
@@ -258,13 +259,13 @@ export class AIController {
     // Check if AI should offer draw
     if (await this.aiShouldOfferDraw()) {
       if (this.game.gameController) {
-        this.game.gameController.offerDraw('black');
+        this.game.gameController.offerDraw(aiColorOf(this.game));
       }
       // Continue with move if player hasn't responded yet
     }
 
     // Check if there's a pending draw offer from player
-    if (this.game.drawOffered && this.game.drawOfferedBy === 'white') {
+    if (this.game.drawOffered && this.game.drawOfferedBy === playerColorOf(this.game)) {
       await this.aiEvaluateDrawOffer();
       // If draw was accepted, game is over, so return
       if (this.game.phase === PHASES.GAME_OVER) {
@@ -389,7 +390,7 @@ export class AIController {
           }
 
           // Make a random legal move as fallback
-          const allMoves = this.game.getAllLegalMoves('black');
+          const allMoves = this.game.getAllLegalMoves(aiColorOf(this.game));
           if (allMoves.length > 0) {
             const randomMove = allMoves[Math.floor(Math.random() * allMoves.length)];
             this.game.executeMove(randomMove.from, randomMove.to);
@@ -457,7 +458,7 @@ export class AIController {
           type: 'getBestMove',
           data: {
             board: boardInt,
-            color: 'black',
+            color: aiColorOf(this.game),
             depth: depth,
             personality: personalityConfig.id,
             difficulty: this.game.difficulty,
@@ -842,7 +843,7 @@ export class AIController {
       return;
     }
 
-    const aiColor = 'black'; // Assuming AI is always black
+    const aiColor = aiColorOf(this.game);
     let shouldAccept = false;
 
     const score = await aiEngine.evaluatePosition(this.game.board, aiColor);
@@ -891,7 +892,7 @@ export class AIController {
       return false; // Already an offer pending
     }
 
-    const aiColor = 'black';
+    const aiColor = aiColorOf(this.game);
     const score = await aiEngine.evaluatePosition(this.game.board, aiColor);
 
     // Offer draw if position is bad but not hopeless
@@ -922,7 +923,7 @@ export class AIController {
   }
 
   public async aiShouldResign(): Promise<boolean> {
-    const aiColor = 'black';
+    const aiColor = aiColorOf(this.game);
 
     // Never resign in Campaign mode - bosses fight to the end!
     if (this.game.campaignMode) {
@@ -931,7 +932,7 @@ export class AIController {
 
     const score = await aiEngine.evaluatePosition(this.game.board, aiColor);
     const materialAdvantage = this.game.calculateMaterialAdvantage
-      ? this.game.calculateMaterialAdvantage()
+      ? this.game.calculateMaterialAdvantage(playerColorOf(this.game))
       : 0;
 
     // In "Classic 9x9 + Upgrades" (mode='upgrade'), player starts with extra points (15).
@@ -954,7 +955,7 @@ export class AIController {
     }
 
     // Resign if we're down massive material (more than 15 points)
-    // materialAdvantage is white - black, so if it's > 15, white is way ahead
+    // materialAdvantage is player - AI, so if it's > 15, the player is way ahead
     if (materialAdvantage > 15) {
       this.game.log(t('log.aiResignsMaterial'));
       return true;
