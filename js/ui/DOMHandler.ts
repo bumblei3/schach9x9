@@ -632,6 +632,7 @@ export class DOMHandler {
         if (!game?.puzzleState?.active) return;
         const move = game.puzzleState.solution?.[game.puzzleState.currentMoveIndex];
         if (!move) return;
+        game.ownMistakePractice?.noteHint();
         game.selectedSquare = { r: move.from.r, c: move.from.c };
         const piece = game.board?.[move.from.r]?.[move.from.c];
         game.validMoves = piece ? (game.getValidMoves(move.from.r, move.from.c, piece) ?? []) : [];

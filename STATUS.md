@@ -41,8 +41,8 @@ meldete andere Zahlen.
 | v2.3.0     | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | getaggt (2026-12-16)              |
 | **v2.3.1** | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | **getaggt (2026-12-18), aktuell** |
 
-Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397) und
-Aufräumen ohne Änderung am Spiel.
+Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397), Aufräumen
+(#398), echte Nachspiel-Analyse und Aufgaben aus eigenen Fehlern.
 
 ## Engine — eingefroren
 
@@ -79,6 +79,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
 - 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
   entfernt, alte Pläne nach `docs/archiv/`.
 - 2026-12-18: v2.3.1 getaggt.

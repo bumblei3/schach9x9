@@ -48,13 +48,8 @@ vi.mock('../js/tutor/PostGameAnalyzer.js', () => ({
     })[q] ?? q,
 }));
 
-const { showSummaryModalSpy } = vi.hoisted(() => ({ showSummaryModalSpy: vi.fn() }));
-vi.mock('../js/ui/AnalysisUI.js', () => ({
-  AnalysisUI: class MockAnalysisUI {
-    constructor(_app: unknown) {}
-    showSummaryModal = showSummaryModalSpy;
-  },
-}));
+const { showModalSpy } = vi.hoisted(() => ({ showModalSpy: vi.fn() }));
+vi.mock('../js/ui.js', () => ({ showModal: showModalSpy, updateMoveHistoryUI: vi.fn() }));
 
 describe('PostGameAnalysisUI', () => {
   let statsEl: HTMLElement;
@@ -99,7 +94,14 @@ describe('PostGameAnalysisUI', () => {
 
     test('should display stats for both players', () => {
       const game = {
-        moveHistory: [{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }],
+        moveHistory: [
+          {
+            from: { r: 6, c: 4 },
+            to: { r: 4, c: 4 },
+            piece: { type: 'p' as const, color: 'white' as const, hasMoved: false },
+            classification: 'best',
+          },
+        ],
         playerColor: 'white' as const,
       };
 
@@ -146,27 +148,24 @@ describe('PostGameAnalysisUI', () => {
       // The filter in code: .filter(q => counts[q] > 0)
     });
 
-    test('should wire button click to showPostGameAnalysis', async () => {
+    test('ohne Analyse steht kein Prozentwert da, sondern der Hinweis auf sie', () => {
       const game = {
-        moveHistory: [],
+        moveHistory: [{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }],
         playerColor: 'white' as const,
-        gameController: { jumpToMove: vi.fn() },
       };
-
-      showSummaryModalSpy.mockClear();
       showPostGameStats(game, 'win', 'white');
+      expect(statsEl.textContent).not.toContain('%');
+      expect(statsEl.textContent).toContain('Nachspiel-Analyse');
+    });
 
-      // Re-fetch the LIVE button (showPostGameStats clones & replaces it)
-      const liveBtn = document.getElementById('postgame-analysis-btn')!;
-      liveBtn.click();
-
-      // Flush the async showPostGameAnalysis (2 dynamic imports + call)
-      await vi.waitFor(() => expect(showSummaryModalSpy).toHaveBeenCalledTimes(1));
-
-      // showSummaryModal receives white + black analysis objects
-      const [whiteStats, blackStats] = showSummaryModalSpy.mock.calls[0];
-      expect(whiteStats).toMatchObject({ accuracy: 85, totalMoves: 20 });
-      expect(blackStats).toMatchObject({ accuracy: 85, totalMoves: 20 });
+    test('Partie ohne Züge: Der Knopf meldet das, statt eine Genauigkeit zu erfinden', () => {
+      showModalSpy.mockClear();
+      showPostGameStats({ moveHistory: [], playerColor: 'white' }, 'win', 'white');
+      // showPostGameStats ersetzt den Knopf, deshalb neu holen.
+      document.getElementById('postgame-analysis-btn')!.click();
+      expect(showModalSpy).toHaveBeenCalledTimes(1);
+      expect(showModalSpy.mock.calls[0][1]).toContain('keine Züge');
+      expect(showModalSpy.mock.calls[0][1]).not.toContain('%');
     });
 
     test('should handle game without gameController', () => {
@@ -298,7 +297,6 @@ describe('PostGameAnalysisUI', () => {
       const game = {
         moveHistory: [],
         playerColor: 'white' as const,
-        gameController: { jumpToMove: vi.fn() },
       };
 
       const originalBtn = btnEl;

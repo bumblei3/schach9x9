@@ -1,4 +1,5 @@
 import { puzzleManager, puzzleTitle, puzzleDescription, puzzleDifficultyText } from '../puzzleManager.js';
+import { ownMistakes } from '../ownMistakes.js';
 import { t } from '../i18n.js';
 import type { GameControllerInterface } from '../types/core.js';
 
@@ -22,6 +23,7 @@ export class PuzzleMenu {
   }
 
   show(): void {
+    this.renderOwnMistakes();
     this.renderPuzzleList();
     if (this.overlay) {
       this.overlay.classList.remove('hidden');
@@ -31,6 +33,36 @@ export class PuzzleMenu {
   hide(): void {
     if (this.overlay) {
       this.overlay.classList.add('hidden');
+    }
+  }
+
+  /** Zeile über dem Katalog: Aufgaben aus eigenen Fehlern. */
+  renderOwnMistakes(): void {
+    const filters = document.getElementById('puzzle-menu-filters');
+    if (!filters?.parentElement) return;
+    let bar = document.getElementById('own-mistakes');
+    if (!bar) {
+      bar = document.createElement('section');
+      bar.id = 'own-mistakes';
+      bar.className = 'own-mistakes';
+      filters.parentElement.insertBefore(bar, filters);
+    }
+    const total = ownMistakes.getAll().length;
+    const title = document.createElement('h3');
+    title.textContent = t('mistakes.menuTitle');
+    const text = document.createElement('p');
+    text.textContent =
+      total === 0
+        ? t('mistakes.menuEmpty')
+        : t('mistakes.menuCount', { due: ownMistakes.countDue(), total });
+    bar.replaceChildren(title, text);
+    if (total > 0) {
+      const button = document.createElement('button');
+      button.id = 'own-mistakes-start';
+      button.className = 'btn-primary';
+      button.textContent = t('mistakes.practise');
+      button.onclick = () => this.gameController.startOwnMistakePractice?.();
+      bar.appendChild(button);
     }
   }
 

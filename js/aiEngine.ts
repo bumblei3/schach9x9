@@ -403,7 +403,9 @@ export async function getTopMoves(
   searchDepth: number = 2,
   maxTimeMs: number = 5000,
   moveNumber?: number,
-  rules?: RuleState
+  rules?: RuleState,
+  /** Wird immer bewertet, auch wenn die Vorauswahl den Zug nicht enthält. */
+  include?: { from: Square; to: Square }
 ): Promise<SearchResult[]> {
   const board = convertBoardToInt(uiBoard);
   // Install this position's castling/EP state before any move generation.
@@ -436,6 +438,17 @@ export async function getTopMoves(
     if (best) candidates = [best, ...candidates.filter(m => !isSameMove(m, best))].slice(0, 8);
   } catch {
     // Candidates from the pre-sort are enough.
+  }
+  if (include) {
+    // Second place: the time budget must not run out before this move.
+    const size = uiBoard.length;
+    const from = include.from.r * size + include.from.c;
+    const to = include.to.r * size + include.to.c;
+    // Promotions come in several variants; the quick ranking puts the best first.
+    const wanted = quickScores.find(q => q.move.from === from && q.move.to === to)?.move;
+    if (wanted && !candidates.some(m => m.from === from && m.to === to)) {
+      candidates.splice(1, 0, wanted);
+    }
   }
 
   const opponent: Player = turnColor === 'white' ? 'black' : 'white';

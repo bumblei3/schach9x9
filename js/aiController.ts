@@ -1,3 +1,4 @@
+import { ReviewWorkers } from './tutor/reviewWorkers.js';
 import { PHASES, type Game } from './gameEngine.js';
 import type { Player } from './types/core.js';
 import {
@@ -544,7 +545,7 @@ export class AIController {
   }
 
   /** Legt einen Worker an und bringt ihn auf Brett, Form und Eröffnungsbuch. */
-  private createWorker(): Worker {
+  private createWorker(withBook = true): Worker {
     const worker = new AIWorker();
     // Board geometry + castling/EP before any search
     worker.postMessage({
@@ -554,10 +555,15 @@ export class AIController {
     if (this.game.boardShape) {
       worker.postMessage({ type: 'setBoardShape', data: { shape: this.game.boardShape } });
     }
-    if (this.openingBookData) {
+    if (withBook && this.openingBookData) {
       worker.postMessage({ type: 'loadBook', data: { book: this.openingBookData } });
     }
     return worker;
+  }
+
+  /** Eigene Worker für Nachspiel-Analyse und Fehleraufgaben; der Aufrufer räumt auf. */
+  public createReviewWorkers(): ReviewWorkers {
+    return new ReviewWorkers(() => this.createWorker(false));
   }
 
   /**

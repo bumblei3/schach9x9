@@ -27,6 +27,7 @@ import { RulesEngine } from './RulesEngine.js';
 import { setRules, resetRules, CR_ALL } from './ai/MoveGenerator.js';
 import type { Player, Square, Piece, PuzzleState } from './types/core.js';
 import type { GameController } from './gameController.js';
+import type { OwnMistakePractice } from './ownMistakePractice.js';
 import type { AIController } from './aiController.ts';
 import type { AnalysisManager } from './AnalysisManager.js';
 import type { TutorController } from './tutorController.js';
@@ -158,6 +159,8 @@ export class Game {
   analysisVariations: AnalysisVariation[];
   continuousAnalysis: boolean;
   puzzleState: PuzzleState | null;
+  /** Gesetzt, solange Aufgaben aus eigenen Fehlern laufen. */
+  ownMistakePractice?: OwnMistakePractice;
   rulesEngine: RulesEngine;
   mentorLevel: string;
   kiMentorEnabled: boolean;

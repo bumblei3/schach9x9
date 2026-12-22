@@ -9,6 +9,26 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Nachspiel-Analyse und Aufgaben aus eigenen Fehlern
+
+**Befund:** Kein Zug bekam je eine `classification`. `analyzeGame` zählte jeden als
+„Gut“, deshalb zeigte das Spielende-Fenster immer 80 %. Der Code mit der
+Engine-Analyse (`AnalysisUI.startFullAnalysis`) wird nirgends aufgerufen.
+
+**Lösung:** `js/tutor/gameReview.ts` lässt jeden Zug des Spielers zusammen mit den
+besten Kandidaten suchen (`getTopMoves` mit `include`), beide Werte haben also
+dieselbe Tiefe. Dafür laufen bis zu drei eigene Worker. Ohne Analyse steht jetzt
+„–“ statt einer Prozentzahl.
+
+**Aufgaben:** ab 2 Bauern Verlust, höchstens drei gleich gute Lösungen, Stellung
+nicht schon entschieden (±10), tiefer nachgerechnet, höchstens drei je Partie.
+Unbekannte Züge prüft die Engine, bevor sie als falsch gelten. Vorerst nur auf dem
+normalen 9×9-Brett.
+
+**Gemessen** (Partien von der Grundstellung, 20 % Zufallszüge, 30 eigene Züge):
+1,7 bis 4,9 s auf 64 Kernen. Auf langsamen Geräten begrenzt die Suchzeit von 1,5 s
+je Zug die Dauer.
+
 ## 2026-12-22 — Falsche Anzeigen
 
 **Puzzles:** `executeMove` lief nach einem gelösten Puzzle in `finishMove`. Das Matt
