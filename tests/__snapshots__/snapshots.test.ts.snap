@@ -195,12 +195,16 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 </div>
                 <div>
                   <div class="player-name" id="opponent-name" data-i18n="opponent">Gegner</div>
+                  <div class="opponent-level" id="opponent-level">Anfänger</div>
                   <div class="captured-pieces" id="captured-white"></div>
                 </div>
               </div>
             </div>
             <div class="clock-display" id="clock-black">5:00</div>
           </div>
+
+          <!-- Zugliste neben dem Brett, nur auf breiten Bildschirmen sichtbar -->
+          <ol id="side-moves" class="side-moves" tabindex="0" aria-label="Züge" data-i18n-aria-label="info.moves" hidden=""></ol>
 
           <!-- Opening Name Display -->
           <div id="opening-name-container" class="hidden" data-i18n="analysis.openingLabel">

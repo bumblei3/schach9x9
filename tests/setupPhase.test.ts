@@ -14,6 +14,7 @@ vi.mock('../js/ui.js', () => ({
   showShop: vi.fn(),
   initClockUI: vi.fn(),
   updateCapturedUI: vi.fn(),
+  updateMoveHistoryUI: vi.fn(),
 }));
 
 vi.mock('../js/sounds.js', () => ({

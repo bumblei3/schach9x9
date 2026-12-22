@@ -176,7 +176,7 @@ describe('MoveExecutor — auto-save branch (every 5th move)', () => {
     warnSpy.mockRestore();
   });
 
-  test('saves the game on the 5th move and toasts success', async () => {
+  test('saves the game on the 5th move without a toast', async () => {
     const ui = await import('../js/ui.js');
     (ui as any).showToast = showToast;
 
@@ -190,7 +190,7 @@ describe('MoveExecutor — auto-save branch (every 5th move)', () => {
     await MoveExecutor.executeMove(game, moveController, { r: 4, c: 4 }, { r: 2, c: 5 });
 
     expect(saveGame).toHaveBeenCalledTimes(1);
-    expect(showToast).toHaveBeenCalledWith('Spiel automatisch gespeichert', 'success');
+    expect(showToast).not.toHaveBeenCalled();
   });
 
   test('a failing save is swallowed (logged) and never aborts the move', async () => {

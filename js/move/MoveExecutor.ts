@@ -165,6 +165,12 @@ export async function executeMove(
   game.board[from.r][from.c] = null;
   piece.hasMoved = true;
 
+  // Vor dem Zeichnen setzen, sonst bleibt der vorige Zug markiert.
+  game.lastMoveHighlight = {
+    from: { r: from.r, c: from.c },
+    to: { r: to.r, c: to.c },
+  };
+
   UI.renderBoard(game);
 
   // Sound effects
@@ -229,12 +235,6 @@ export async function executeMove(
       );
     }
   }
-
-  // Update last move highlight
-  game.lastMoveHighlight = {
-    from: { r: from.r, c: from.c },
-    to: { r: to.r, c: to.c },
-  };
 
   // Track last move for En Passant
   game.lastMove = {
@@ -616,7 +616,6 @@ export function finishMove(game: Game, lastTo?: Square): void {
     try {
       if (game.gameController && game.gameController.saveGame) {
         game.gameController.saveGame();
-        UI.showToast(t('toast.gameAutosaved'), 'success');
       }
     } catch (e) {
       console.warn('Auto-save failed:', e);

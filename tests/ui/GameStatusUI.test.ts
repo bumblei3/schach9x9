@@ -18,6 +18,7 @@ vi.mock('../../js/config.js', () => ({
 // Mock BoardRenderer
 vi.mock('../../js/ui/BoardRenderer.js', () => ({
   renderBoard: vi.fn(),
+  getPieceSymbol: vi.fn(() => '<svg></svg>'),
 }));
 
 // Mock OpeningDatabase + variantTree (defaults keep existing tests unchanged)
@@ -276,17 +277,67 @@ describe('GameStatusUI Component', () => {
     expect(() => GameStatusUI.updateCapturedUI(game)).not.toThrow();
   });
 
-  test('updateCapturedUI prefers the SVG cache when present', () => {
-    (window as any)._svgCache = { blackp: '<b>P</b>', whiteq: '<b>Q</b>' };
-    try {
-      game.capturedPieces.white = [{ type: 'p', color: 'black' }];
-      game.capturedPieces.black = [{ type: 'q', color: 'white' }];
-      GameStatusUI.updateCapturedUI(game);
-      expect(document.getElementById('captured-black')!.innerHTML).toContain('<b>P</b>');
-      expect(document.getElementById('captured-white')!.innerHTML).toContain('<b>Q</b>');
-    } finally {
-      delete (window as any)._svgCache;
+  test('updateCapturedUI draws the captured pieces instead of letters', () => {
+    game.capturedPieces.white = [{ type: 'p', color: 'black' }];
+    game.capturedPieces.black = [{ type: 'q', color: 'white' }];
+    GameStatusUI.updateCapturedUI(game);
+    for (const id of ['captured-black', 'captured-white']) {
+      expect(document.querySelectorAll(`#${id} .captured-piece svg`)).toHaveLength(1);
     }
+  });
+
+  describe('Zugliste neben dem Brett', () => {
+    const move = (type: string, color: string, r: number, c: number) => ({
+      from: { r: 0, c: 0 },
+      to: { r, c },
+      piece: { type, color },
+    });
+    const rows = () =>
+      [...document.querySelectorAll('#side-moves li')].map(li =>
+        [...li.children].map(el => el.textContent)
+      );
+
+    beforeEach(() => {
+      document.body.insertAdjacentHTML('beforeend', '<ol id="side-moves" hidden></ol>');
+    });
+
+    test('eine Zeile je Zugpaar, letzter Zug hervorgehoben', () => {
+      game.moveHistory = [
+        move('p', 'white', 5, 4),
+        move('j', 'black', 2, 3),
+        move('n', 'white', 6, 2),
+      ];
+      GameStatusUI.updateMoveHistoryUI(game);
+      expect(rows()).toEqual([['e4', 'Jd7'], ['Nc3']]);
+      expect(document.querySelector('#side-moves .is-last')!.textContent).toBe('Nc3');
+      expect(document.getElementById('side-moves')!.hidden).toBe(false);
+    });
+
+    test('Schwarz am Anfang und Reihen auf dem 8×8-Brett', () => {
+      game.boardSize = 8;
+      game.moveHistory = [move('p', 'black', 3, 4), move('p', 'white', 4, 3)];
+      GameStatusUI.updateMoveHistoryUI(game);
+      expect(rows()).toEqual([['…', 'e5'], ['d4']]);
+    });
+
+    test('ohne Züge ausgeblendet', () => {
+      GameStatusUI.updateMoveHistoryUI(game);
+      expect(document.getElementById('side-moves')!.hidden).toBe(true);
+    });
+  });
+
+  test('zeigt die Spielstufe nur gegen die KI in normalen Partien', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div id="opponent-level"></div>');
+    const level = () => {
+      GameStatusUI.updateStatus(game);
+      return document.getElementById('opponent-level')!.textContent;
+    };
+    Object.assign(game, { isAI: true, mode: 'classic', difficulty: 'hard' });
+    expect(level()).toBe('Schwer');
+    game.mode = 'campaign';
+    expect(level()).toBe('');
+    Object.assign(game, { isAI: false, mode: 'classic' });
+    expect(level()).toBe('');
   });
 
   test('updateOpeningUI shows the opening name when found', () => {

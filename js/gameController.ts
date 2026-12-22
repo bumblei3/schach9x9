@@ -239,6 +239,7 @@ export class GameController {
     // Initialize basic stuff common to all
     UI.initBoardUI(this.game);
     UI.updateStatus(this.game);
+    UI.updateMoveHistoryUI(this.game);
 
     // Opening-trainer mode must render AFTER the board cells exist
     if (mode === 'opening-trainer') {

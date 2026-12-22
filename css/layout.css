@@ -211,6 +211,20 @@
   margin-bottom: 2px;
 }
 
+.opponent-level {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.side-moves {
+  display: none;
+}
+
+.captured-piece {
+  width: 18px;
+  height: 18px;
+}
+
 .captured-pieces {
   height: 18px;
   display: flex;
@@ -879,6 +893,24 @@
   }
 }
 
+/* Handy: Die Spielstufe steht neben dem Namen, sonst schneidet die flache Leiste ihn ab. */
+@media (max-width: 768px) {
+  .player-name,
+  .opponent-level {
+    display: inline;
+  }
+
+  .opponent-level {
+    margin-left: 0.4rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .opponent-level {
+    display: none;
+  }
+}
+
 /* Landscape: board-focused two-column layout */
 @media (orientation: landscape) and (max-height: 560px) {
   #app-container {
@@ -1036,7 +1068,7 @@
   .game-area {
     display: grid;
     grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) minmax(120px, 180px);
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
     align-items: center;
     justify-items: center;
     gap: 0.5rem 1rem;
@@ -1044,33 +1076,93 @@
     width: 100%;
   }
 
-  .player-info.opponent {
-    grid-column: 1;
-    grid-row: 1;
+  /* Rechte Spalte: Gegner oben, Züge in der Mitte, Spieler unten wie am Brett.
+     Links steht die Bewertung des letzten Zuges. */
+  .player-info.opponent,
+  .player-info.self {
+    grid-column: 3;
     height: auto;
-    min-height: 120px;
+    min-height: 88px;
     flex-direction: column;
     align-items: flex-start;
     justify-self: stretch;
-    align-self: center;
+  }
+
+  .player-info.opponent {
+    grid-row: 1;
   }
 
   .player-info.self {
-    grid-column: 3;
-    grid-row: 1;
+    grid-row: 3;
+  }
+
+  .player-info .captured-pieces {
+    flex-wrap: wrap;
     height: auto;
-    min-height: 120px;
-    flex-direction: column;
-    align-items: flex-end;
+    min-height: 18px;
+    padding-left: 0;
+  }
+
+  #opening-name-container {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .game-area > .eval-graph-container {
+    grid-column: 1;
+  }
+
+  .side-moves:not([hidden]) {
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+    align-self: stretch;
     justify-self: stretch;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    overflow-y: auto;
+    list-style: none;
+    counter-reset: move;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side-moves li {
+    display: grid;
+    grid-template-columns: 2rem 1fr 1fr;
+    padding: 0.2rem 0;
+    counter-increment: move;
+  }
+
+  .side-moves li::before {
+    content: counter(move) '.';
+    color: var(--text-muted);
+  }
+
+  .side-moves .is-last {
+    font-weight: 700;
+    color: var(--accent-primary);
+  }
+
+  .game-area > .tutor-feedback {
+    position: static;
+    grid-column: 1;
+    grid-row: 2;
     align-self: center;
+    justify-self: stretch;
+    max-width: none;
+    transform: none;
+    animation: none;
   }
 
   /* The center row is a fixed leftover of the viewport. The square fills
      that row and shrinks when the trainer panel takes the row below. */
   #board-container {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / 4;
     box-sizing: border-box;
     width: auto;
     height: 100%;
@@ -1088,7 +1180,7 @@
 
   #opening-trainer-container:not(:empty) {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 4;
     justify-self: stretch;
     width: 100%;
     max-width: none;
@@ -1098,7 +1190,7 @@
 
   .action-bar {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 5;
     margin-bottom: 0;
     max-width: 100%;
     flex-wrap: wrap;

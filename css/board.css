@@ -415,7 +415,7 @@ body.mode-3d #board-wrapper {
 }
 
 .cell.quality-excellent::before {
-  content: '□';
+  content: '☆';
   background-color: #93c5fd;
 }
 

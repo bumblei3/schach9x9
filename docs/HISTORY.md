@@ -9,6 +9,18 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Ansicht in der Partie
+
+Ab 900 px Breite im Querformat hat `.game-area` drei Zeilen neben dem Brett: rechts
+Gegner, `#side-moves` und Spieler, links `#tutor-feedback`. Die Zugliste füllt
+`updateSideMoves()` in `js/ui/GameStatusUI.ts`, die Schreibweise teilt sie sich mit der
+Liste in der Spielinfo (`moveText()`, jetzt auch mit Nachtreiter und richtigen Reihen auf
+8×8). Handy-Ansichten bleiben bis auf die Spielstufe gleich.
+
+Dabei gefunden und behoben: `renderBoard` entfernte `last-move-from`, `last-move-to` und
+`in-check` nie, und `executeMove` zeichnete, bevor der neue Zug gesetzt war. Geschlagene
+Figuren kamen aus `window._svgCache`, das niemand füllte.
+
 ## 2026-12-22 — Mit Schwarz spielen
 
 Die Farbwahl steht im Startdialog von Classic 9×9 und Standard 8×8 und wird gemerkt

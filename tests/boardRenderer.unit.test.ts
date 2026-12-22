@@ -276,6 +276,26 @@ describe('BoardRenderer Full Coverage', () => {
     }
   });
 
+  test('renderBoard entfernt alte Zug- und Schachmarkierungen', () => {
+    const marked = (cls: string) =>
+      [...document.querySelectorAll<HTMLElement>(`.cell.${cls}`)].map(
+        el => `${el.dataset.r}${el.dataset.c}`
+      );
+    game.phase = 'play';
+    game.board[3][3] = { type: 'k', color: 'black' };
+    game.isInCheck = vi.fn((color: string) => color === 'black');
+    game.lastMoveHighlight = { from: { r: 0, c: 0 }, to: { r: 1, c: 0 } };
+    BoardRenderer.renderBoard(game);
+    expect(marked('in-check')).toEqual(['33']);
+
+    game.isInCheck = vi.fn(() => false);
+    game.lastMoveHighlight = { from: { r: 5, c: 5 }, to: { r: 4, c: 5 } };
+    BoardRenderer.renderBoard(game);
+    expect(marked('in-check')).toEqual([]);
+    expect(marked('last-move-from')).toEqual(['55']);
+    expect(marked('last-move-to')).toEqual(['45']);
+  });
+
   test('renderBoard highlights', () => {
     game.lastMoveHighlight = { from: { r: 0, c: 0 }, to: { r: 1, c: 0 } };
     BoardRenderer.renderBoard(game);
