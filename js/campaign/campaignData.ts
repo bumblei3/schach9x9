@@ -363,10 +363,10 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     difficulty: 'easy',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '9/9/9/9/4k4/9/9/4R4/4K4 w - - 0 1',
+    fen: '9/9/9/9/4k4/9/9/R8/4K4 w - - 0 1',
     winCondition: {
       type: 'checkmate',
-      drawCountsAsWin: true,
+      drawCountsAsWin: false,
     },
     unlocks: ['endgame_queen'],
     goals: {
@@ -384,10 +384,10 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     difficulty: 'easy',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '9/9/9/4k4/9/9/9/4Q4/4K4 w - - 0 1',
+    fen: '9/9/9/4k4/9/9/9/1Q7/4K4 w - - 0 1',
     winCondition: {
       type: 'checkmate',
-      drawCountsAsWin: true,
+      drawCountsAsWin: false,
     },
     unlocks: ['endgame_pawn'],
     goals: {
@@ -400,16 +400,16 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     id: 'endgame_pawn',
     title: 'Endspiel 3: Bauernumwandlung',
     description:
-      'Ein einzelner Bauer kann das Spiel entscheiden. Führe ihn zur Umwandlung und gewinne!',
+      'Ein einzelner Bauer kann das Spiel entscheiden. Geh mit dem König voran, dann wandelt er um.',
     opponentName: 'Trainer',
     opponentPersonality: 'defensive',
     difficulty: 'medium',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '9/9/9/9/4k4/9/4P4/9/4K4 w - - 0 1',
+    fen: '9/9/4k4/9/9/4K4/4P4/9/9 w - - 0 1',
     winCondition: {
       type: 'checkmate',
-      drawCountsAsWin: true,
+      drawCountsAsWin: false,
     },
     unlocks: ['endgame_bishops'],
     goals: {
@@ -427,15 +427,15 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     difficulty: 'hard',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '9/9/9/9/4k4/9/9/3B1B3/4K4 w - - 0 1',
+    fen: '9/9/9/9/4k4/9/9/3BB4/4K4 w - - 0 1',
     winCondition: {
       type: 'checkmate',
-      drawCountsAsWin: true,
+      drawCountsAsWin: false,
     },
     unlocks: ['endgame_exchange'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Matt in unter 30 Zügen' },
-      3: { type: 'moves', value: 20, description: 'Matt in unter 20 Zügen' },
+      2: { type: 'moves', value: 40, description: 'Matt in unter 40 Zügen' },
+      3: { type: 'moves', value: 28, description: 'Matt in unter 28 Zügen' },
     },
     goldReward: 40,
   },
@@ -452,7 +452,7 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     fen: '9/9/9/4k4/9/4b4/9/4R4/4K4 w - - 0 1',
     winCondition: {
       type: 'checkmate',
-      drawCountsAsWin: true,
+      drawCountsAsWin: false,
     },
     unlocks: [],
     goals: {
@@ -620,7 +620,7 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     difficulty: 'medium',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '4k4/ppppppppp/9/9/9/9/9/PPPPPPPPP/4K2A w - - 0 1',
+    fen: '4k4/ppppppppp/9/9/9/9/9/PPPPPPPPP/4K2A1 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -642,7 +642,7 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     difficulty: 'medium',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '4k4/9/9/9/ppppppppp/9/9/PPPPPPPPP/3K2C1 w - - 0 1',
+    fen: '4k4/9/9/9/ppppppppp/9/9/PPPPPPPPP/3K2C2 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -680,13 +680,13 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     id: 'nightrider_speed',
     title: 'Kapitel 16: Der Nachtreiter-Sprint',
     description:
-      'Der Nachtreiter überrascht durch seine Geschwindigkeit. Nutze seine Springer-Sprünge, um den Gegner zu überrumpeln.',
+      'Zwei Nachtreiter auf jeder Seite. Bring deine schneller ins Spiel und nutze die Lücken in der schwarzen Bauernreihe.',
     opponentName: 'Reitermeister Blitz',
     opponentPersonality: 'aggressive',
     difficulty: 'medium',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '4k4/9/pjppp2pp/9/9/9/9/PPPPPPPPP/2J1K4 w - - 0 1',
+    fen: '1j2k2j1/pp1ppp1pp/9/9/9/9/9/PPPPPPPPP/1J2K2J1 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -708,7 +708,7 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     difficulty: 'hard',
     setupType: 'fixed',
     playerColor: 'white',
-    fen: '4k4/ppppppppp/9/9/9/9/9/PPPPPPPPP/3AC1K3 w - - 0 1',
+    fen: '4k4/ppppppppp/9/9/9/9/9/PPPPPPPPP/3AC1K2 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -757,7 +757,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'archbishop_fork',
     title: 'Kapitel 19: Der Doppelangriff des Erzbischofs',
     description:
-      'Der Erzbischof auf e6 springt nach c7. Von dort gabelt er den König auf a9 und die Dame auf d9 — das ist Matt.',
+      'Schwarz hat noch die Dame. Der Erzbischof kann sie und den König mit einem Zug angreifen. Matt in 1.',
     opponentName: 'Erzbischof-Meister Konrad',
     opponentPersonality: 'balanced',
     difficulty: 'medium',
@@ -774,7 +774,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'chancellor_xray_2',
     title: 'Kapitel 20: Der Kanzler-Spieß',
     description:
-      'Die Kanzlerin zieht von h9 nach e9. Der König auf e8 steht im Spieß, dahinter der Springer. Die Dame hält die Fluchtfelder.',
+      'Deine Dame hält schon die Fluchtfelder. Finde die Linie, auf der die Kanzlerin den König aufspießt. Matt in 1.',
     opponentName: 'Kanzlerin Adelheid II',
     opponentPersonality: 'positional',
     difficulty: 'medium',
@@ -791,7 +791,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'angel_battery',
     title: 'Kapitel 21: Engelsbatterie',
     description:
-      'Der Engel springt von b5 nach c7, in die Linie des Turmes auf c3. Die Bauern schließen die Ecke. Nur dieser Sprung setzt matt.',
+      'Turm und Engel wirken zusammen, die Bauern schließen die Ecke. Nur ein einziger Sprung setzt matt.',
     opponentName: 'Engel-Wächter Uriel',
     opponentPersonality: 'balanced',
     difficulty: 'medium',
@@ -808,7 +808,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'nightrider_fork',
     title: 'Kapitel 22: Nachtreiter-Gabel',
     description:
-      'Der Nachtreiter springt von a5 nach b7 und gabelt den König auf a9 und die Dame auf c5. Die Dame auf c8 hält die Fluchtfelder.',
+      'Deine Dame hält die Fluchtfelder. Der Nachtreiter kann König und Dame zugleich angreifen. Matt in 1.',
     opponentName: 'Nachtreiter-Reiter Jakob',
     opponentPersonality: 'aggressive',
     difficulty: 'medium',
@@ -825,7 +825,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'archbishop_chancellor_duo',
     title: 'Kapitel 23: Erzbischof + Kanzler: Doppelwirkung',
     description:
-      'Der Erzbischof springt von c9 nach b7 und öffnet die Reihe der Kanzlerin. Beide geben Schach. Ohne eine der beiden Figuren gibt es kein Matt.',
+      'Der Erzbischof steht der Kanzlerin im Weg. Mach die Reihe frei, und zwar mit Schach. Matt in 1.',
     opponentName: 'Feen-Duo Konrad & Adelheid',
     opponentPersonality: 'balanced',
     difficulty: 'hard',
@@ -842,7 +842,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'angel_endgame',
     title: 'Kapitel 24: Der Engel im Endspiel',
     description:
-      'Schwarz hat nur König und Springer. Der Engel auf b5 springt nach a7: Schach auf der a-Linie und Gabel auf den Springer auf f7.',
+      'Schwarz hat nur König und Springer. Der Engel schafft das Matt allein. Matt in 1.',
     opponentName: 'Engel-Wächter Uriel II',
     opponentPersonality: 'defensive',
     difficulty: 'hard',
@@ -859,7 +859,7 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     id: 'fairy_sacrifice',
     title: 'Kapitel 25: Sprung und Dame',
     description:
-      'Noch kein Matt. Der Erzbischof springt von d6 nach c8 und gibt Schach. Im nächsten Zug setzt die Dame matt.',
+      'Hier geht es nicht in einem Zug. Erst gibt der Erzbischof Schach, dann setzt die Dame matt. Matt in 2.',
     opponentName: 'Feen-Netz Theobald',
     opponentPersonality: 'aggressive',
     difficulty: 'hard',
