@@ -302,7 +302,10 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         typeof timeLimitMs === 'number' && timeLimitMs > 0 ? timeLimitMs : MAX_SEARCH_TIME;
       const clock: SearchClock = { deadline: start + timeCap, ticks: 0, stopped: false };
       let nodes = 0;
+      // Werte gelten aus Sicht der Seite an der Wurzel, Matt- und Remiswerte nur für
+      // diese Suche. Reste einer früheren Suche hätten teils das falsche Vorzeichen.
       const tt = new TranspositionTable();
+      tt.clear();
 
       const killers: (Move | null)[][] = [];
       for (let i = 0; i <= maxDepth; i++) killers[i] = [null, null];
@@ -514,7 +517,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         };
         let bestMove: Move | null = null;
         let bestScore = maximizing ? -INFINITY : INFINITY;
-        let flag: 'exact' | 'lower' | 'upper' = 'upper';
+        const alphaAtEntry = alpha;
+        const betaAtEntry = beta;
 
         // Track if we're in check (for LMR condition)
         const inCheck = checkInt(b, maximizing ? color : color ^ COLOR_MASK);
@@ -571,11 +575,10 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
 
             if (result.score > bestScore) {
               bestScore = result.score;
-              bestMove = isRoot ? move : result.bestMove || move;
+              bestMove = move;
             }
             alpha = Math.max(alpha, result.score);
             if (beta <= alpha) {
-              flag = 'lower';
               if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
                 const k = killers[d];
                 if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
@@ -587,7 +590,6 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               break;
             }
           }
-          if (bestScore > alpha) flag = 'exact';
 
           // --- Singular Extension (after finding best move) ---
           if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
@@ -600,7 +602,6 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               // If extension improves score, use it
               if (!clock.stopped && extResult.score > bestScore) {
                 bestScore = extResult.score;
-                bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
               }
             }
           }
@@ -655,11 +656,10 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
 
             if (result.score < bestScore) {
               bestScore = result.score;
-              bestMove = isRoot ? move : result.bestMove || move;
+              bestMove = move;
             }
             beta = Math.min(beta, result.score);
             if (beta <= alpha) {
-              flag = 'upper';
               if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
                 const k = killers[d];
                 if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
@@ -671,7 +671,6 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               break;
             }
           }
-          if (bestScore < beta) flag = 'exact';
 
           // --- Singular Extension (after finding best move) ---
           if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
@@ -683,12 +682,14 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
               undoMoveInt(board, undo);
               if (!clock.stopped && extResult.score < bestScore) {
                 bestScore = extResult.score;
-                bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
               }
             }
           }
         }
 
+        // Alle Werte gelten aus Sicht der Wurzel, die Grenzen also für beide Seiten gleich.
+        const flag =
+          bestScore <= alphaAtEntry ? 'upper' : bestScore >= betaAtEntry ? 'lower' : 'exact';
         tt.store(hash.low, hash.high, d, bestScore, flag, bestMove);
         return { score: bestScore, bestMove };
       }
@@ -748,18 +749,14 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
           }
         }
 
-        let a = prevScore - ASPIRATION_WINDOW * aspirationMult;
-        let be = prevScore + ASPIRATION_WINDOW * aspirationMult;
+        const a = prevScore - ASPIRATION_WINDOW * aspirationMult;
+        const be = prevScore + ASPIRATION_WINDOW * aspirationMult;
         let result = search(board, d, a, be, true, 0, rootHash);
 
-        if (result.score <= a) {
-          a = prevScore - ASPIRATION_WINDOW * 10;
-          if (a < -INFINITY + 100) a = -INFINITY + 100;
-          result = search(board, d, a, be, true, 0, rootHash);
-        } else if (result.score >= be) {
-          be = prevScore + ASPIRATION_WINDOW * 10;
-          if (be > INFINITY - 100) be = INFINITY - 100;
-          result = search(board, d, a, be, true, 0, rootHash);
+        // Außerhalb des Fensters ist das Ergebnis nur eine Grenze. Dann mit offenem
+        // Fenster suchen: Ein bloß weiteres machte bei großem Vorsprung alle Züge gleich.
+        if (!clock.stopped && (result.score <= a || result.score >= be)) {
+          result = search(board, d, -INFINITY, INFINITY, true, 0, rootHash);
         }
 
         // Track scores for IIR

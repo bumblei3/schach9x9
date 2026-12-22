@@ -228,6 +228,9 @@ export function evaluate(
   c: number,
   evalConfig: EvalConfig = { personality: 'NORMAL' }
 ): number {
+  const winning = evaluateWonEndgame(b);
+  if (winning !== null) return c === COLOR_WHITE ? winning : -winning;
+
   let mgScore = 0;
   let egScore = 0;
   let phase = 0;
@@ -587,6 +590,64 @@ export function evaluate(
   }
 
   return Math.round((mgScore * phase + egScore * (maxPhase - phase)) / maxPhase);
+}
+
+// =====================================================================
+// Gewonnenes Endspiel
+// =====================================================================
+
+/** Vorsprung in Hundertstel Bauern, ab dem eine Seite auf Matt spielt. */
+const WON_LEAD = 400;
+/** So viel Figurenwert (ohne Bauern) darf der Gegner dabei noch haben. */
+const WON_MAX_DEFENDERS = 650;
+const WON_BONUS = 150;
+const EDGE_WEIGHT = 25;
+const KINGS_WEIGHT = 12;
+const PAWN_STEP = 12;
+
+/**
+ * Klar gewonnen, und der Gegner hat kaum noch Figuren: Dann zählt nur noch das Matt.
+ * Der verlierende König soll an den Rand, der gewinnende zu ihm, Bauern nach vorn.
+ * Die übrigen Terme (Beweglichkeit, Turm auf der vorletzten Reihe) halten die Figuren
+ * sonst dort fest, wo sie schön stehen. Aus Sicht von Weiß, sonst `null`.
+ */
+function evaluateWonEndgame(b: IntBoard): number | null {
+  let lead = 0;
+  let whitePieces = 0;
+  let blackPieces = 0;
+  let whiteSteps = 0;
+  let blackSteps = 0;
+  let whiteKing = -1;
+  let blackKing = -1;
+  const last = Math.sqrt(b.length) - 1;
+  for (let sq = 0; sq < b.length; sq++) {
+    if (b[sq] === PIECE_NONE) continue;
+    const type = b[sq] & TYPE_MASK;
+    const isWhite = (b[sq] & COLOR_MASK) === COLOR_WHITE;
+    if (type === PIECE_KING) {
+      if (isWhite) whiteKing = sq;
+      else blackKing = sq;
+      continue;
+    }
+    const value = EVAL_VALUES[type] || 0;
+    lead += isWhite ? value : -value;
+    if (type === PIECE_PAWN) {
+      if (isWhite) whiteSteps += last - indexToRow(sq);
+      else blackSteps += indexToRow(sq);
+    } else if (isWhite) whitePieces += value;
+    else blackPieces += value;
+  }
+  if (Math.abs(lead) < WON_LEAD || whiteKing < 0 || blackKing < 0) return null;
+  const whiteWins = lead > 0;
+  if ((whiteWins ? blackPieces : whitePieces) > WON_MAX_DEFENDERS) return null;
+
+  const loser = whiteWins ? blackKing : whiteKing;
+  const toEdge = Math.abs(indexToRow(loser) - last / 2) + Math.abs(indexToCol(loser) - last / 2);
+  const apart =
+    Math.abs(indexToRow(whiteKing) - indexToRow(blackKing)) +
+    Math.abs(indexToCol(whiteKing) - indexToCol(blackKing));
+  const bonus = WON_BONUS + toEdge * EDGE_WEIGHT - apart * KINGS_WEIGHT;
+  return Math.round(lead + (whiteSteps - blackSteps) * PAWN_STEP + (whiteWins ? bonus : -bonus));
 }
 
 // =====================================================================

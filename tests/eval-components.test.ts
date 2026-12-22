@@ -63,6 +63,8 @@ describe('Evaluation - Rook on 7th', () => {
     place(seventh, 1, 4, WHITE_ROOK);
     const third = minimalPosition();
     place(third, 3, 4, WHITE_ROOK);
+    // Gleiches Gegengewicht, sonst gilt die Stellung als gewonnenes Endspiel.
+    for (const board of [seventh, third]) place(board, 7, 0, BLACK_ROOK);
 
     // Note: PST also differs; but ROOK_7TH_BONUS(50)+fileOpen should dominate.
     expect(evaluate(seventh, COLOR_WHITE)).toBeGreaterThan(evaluate(third, COLOR_WHITE));
