@@ -37,10 +37,6 @@ export type Personality = 'NORMAL' | 'AGGRESSIVE' | 'SOLID' | 'GENTLE';
 export interface EvalConfig {
   personality: Personality;
   elo?: number;
-  /** Single-variable experiment knob: bishop pair bonus in cp (default 30). */
-  bishopPairBonus?: number;
-  /** Single-variable experiment knob: passed-pawn endgame multiplier (default 2.0). */
-  passedPawnEgMult?: number;
 }
 
 function getPersonalityWeights(personality: Personality): {
@@ -395,7 +391,7 @@ export function evaluate(
   }
 
   // --- Bishop pair bonus ---
-  const BISHOP_PAIR_BONUS = evalConfig.bishopPairBonus ?? 30;
+  const BISHOP_PAIR_BONUS = 30;
   if (whiteBishops >= 2) {
     mgScore += BISHOP_PAIR_BONUS;
     egScore += BISHOP_PAIR_BONUS;
@@ -466,7 +462,7 @@ export function evaluate(
         if (!passed) break;
       }
       if (passed) {
-        const PP_EG_MULT = evalConfig.passedPawnEgMult ?? 2.0;
+        const PP_EG_MULT = 2.0;
         mgScore += PASSED_PAWN_BONUS[row] * 0.8 * weights.pawnStructureWeight;
         egScore += PASSED_PAWN_BONUS[row] * PP_EG_MULT * weights.pawnStructureWeight;
       }
@@ -486,7 +482,7 @@ export function evaluate(
       }
       if (passed) {
         mgScore -= PASSED_PAWN_BONUS[8 - row] * 0.8 * weights.pawnStructureWeight;
-        egScore -= PASSED_PAWN_BONUS[8 - row] * (evalConfig.passedPawnEgMult ?? 2.0) * weights.pawnStructureWeight;
+        egScore -= PASSED_PAWN_BONUS[8 - row] * 2.0 * weights.pawnStructureWeight;
       }
     }
   }

@@ -16,6 +16,15 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Messwerkzeug für Spielstufen
+
+`tools/level-match.ts` (`npm run match:levels`) ersetzt `selfmatch.ts`. Dort liefen beide
+Seiten im selben Prozess mit gemeinsamem Suchspeicher, und die Stufen ließen sich nicht
+messen. Jetzt hat jede Seite einen eigenen Worker und geht denselben Weg wie im Spiel. Mit
+`--old=ORDNER` spielt ein anderer Checkout, z. B. aus `git worktree`. Versuche brauchen
+deshalb keine Schalter mehr in der Engine: `bishopPairBonus`, `passedPawnEgMult`,
+`lmrBaseDepth` und `nullMoveR` sind mit ihren bisherigen Werten fest eingetragen.
+
 ## 2026-12-22 — Spielstufen angeglichen
 
 **Vorher:** „Anfänger“ zog in 25 % der Züge zufällig, „Einfach“ rechnete in 10 % mit
