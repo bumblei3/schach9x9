@@ -255,6 +255,7 @@ describe('GameController Comprehensive Coverage', () => {
           moves: 5,
           materialDiff: 5,
           promotedTo: [],
+          draw: false,
         })
       );
 
@@ -368,6 +369,13 @@ describe('GameController Comprehensive Coverage', () => {
   });
 
   describe('offerDraw branches', () => {
+    it('gibt es in der Kampagne nicht', () => {
+      mockGame.phase = PHASES.PLAY;
+      mockGame.campaignMode = true;
+      controller.offerDraw('white');
+      expect(mockGame.drawOffered).toBeFalsy();
+    });
+
     it('does nothing outside PLAY phase', () => {
       mockGame.phase = PHASES.SETUP_WHITE_KING;
       controller.offerDraw('white');

@@ -57,6 +57,21 @@ describe('Sterne-Ziele', () => {
     expect(goalText({ type: 'promotion', value: 1, piece: 'e' })).toBe('Ein Bauer wird Engel');
   });
 
+  test('ein Remis bringt nur den ersten Stern', () => {
+    const chapter = level('archbishop_gabel');
+    const stats = { moves: 1, materialDiff: 99, draw: true };
+    expect(starsFor(chapter, stats)).toBe(1);
+    const el = list(goalListHtml(chapter, stats));
+    expect(el.querySelector('li')?.textContent).toContain('Matt oder Remis');
+    expect([...el.querySelectorAll('.goal-state')].map(s => s.textContent)).toEqual([
+      '✓',
+      '✗',
+      '✗',
+    ]);
+    expect(el.querySelector('.goal-note')?.textContent).toContain('mattsetzen');
+    expect(list(goalListHtml(level('endgame_rook'))).textContent).not.toContain('Remis');
+  });
+
   test('nach dem Sieg steht dabei, was geschafft ist und was fehlt', () => {
     const el = list(goalListHtml(level('boss_1'), { moves: 999, promotedTo: ['e'] }));
     expect([...el.querySelectorAll('.goal-state')].map(s => s.textContent)).toEqual([

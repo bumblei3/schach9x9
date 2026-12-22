@@ -888,8 +888,8 @@ export class AIController {
   }
 
   public async aiShouldOfferDraw(): Promise<boolean> {
-    if (this.game.drawOffered) {
-      return false; // Already an offer pending
+    if (this.game.campaignMode || this.game.drawOffered) {
+      return false; // Campaign has no offers, or one is already pending
     }
 
     const aiColor = aiColorOf(this.game);
