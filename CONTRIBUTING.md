@@ -141,9 +141,9 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 ## CI
 
 `ci.yml`: `lint`, `test` und `build` starten gleichzeitig. Nach dem Build laufen
-die E2E-Tests auf drei Runnern (`e2e-shard`); `e2e-test` fasst sie unter dem
-Namen zusammen, den der Branch-Schutz verlangt. `ci-gate` ist nur grün, wenn
-`lint`, `test`, `build` und `e2e-test` grün sind, und nur dann läuft `deploy`.
+die E2E-Tests auf fünf Runnern (`e2e-shard`). `ci-gate` ist nur grün, wenn
+`lint`, `test`, `build` und alle `e2e-shard` grün sind, und nur dann läuft
+`deploy`. Der Branch-Schutz verlangt nur „CI Gate“; der Name darf sich nicht ändern.
 `lighthouse` blockiert nichts, `security-audit` wird nur im Wochenlauf rot.
 Bei roten E2E-Tests steckt der Bericht samt Trace im Paket
 `playwright-report-<Shard>`. Besteht ein Test erst im zweiten Versuch, warnt der Lauf
