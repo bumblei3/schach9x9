@@ -278,3 +278,5 @@ Fehler, Unklarheiten und Ideen kannst du als [GitHub-Issue](https://github.com/b
 ## 📄 Lizenz
 
 WTFPL – Do What The F*** You Want To Public License. Siehe [LICENSE](./LICENSE).
+
+Figuren (Cburnett, Wikimedia Commons), die Schrift Outfit, three.js und gifenc haben eigene Lizenzen, siehe [THIRD-PARTY-NOTICES.txt](./public/THIRD-PARTY-NOTICES.txt).
