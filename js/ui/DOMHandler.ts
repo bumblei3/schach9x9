@@ -809,6 +809,9 @@ export class DOMHandler {
       setExpanded(!expanded);
     });
 
+    // Am PC passen alle Karten auf den Bildschirm.
+    if (window.matchMedia?.('(min-width: 769px)').matches) setExpanded(true);
+
     // Playwright/E2E: keep all mode cards reachable without an extra click.
     try {
       if (typeof navigator !== 'undefined' && navigator.webdriver) {

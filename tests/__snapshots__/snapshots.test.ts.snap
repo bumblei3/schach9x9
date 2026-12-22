@@ -269,7 +269,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
             <!-- Zugweise der angetippten 9×9-Figur (js/ui/PieceHint.ts) -->
             <div id="piece-hint" class="piece-hint" role="status"></div>
             <div class="action-bar-primary">
-              <button id="undo-btn" class="action-icon-btn" title="Rückgängig (U)" data-i18n-title="action.undoHint" aria-label="Rückgängig (U)" data-i18n-aria-label="action.undoHint" data-tooltip="Rückgängig (U)" data-shortcut="U">
+              <button id="undo-btn" class="action-icon-btn" title="Rückgängig (U)" data-i18n-title="action.undoHint" aria-label="Rückgängig (U)" data-i18n-aria-label="action.undoHint" data-shortcut="U">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                   <path d="M3 7v6h6"></path>
                   <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
@@ -281,7 +281,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                    Funktion selbst (redoStack, \`moveController.redoMove\`) existiert,
                    aber keinen Button im Markup gab es nie. Ohne ihn war der
                    \`redo-btn\`-Zweig in \`updateUndoRedoButtons\` toter Code. -->
-              <button id="redo-btn" class="action-icon-btn" title="Wiederholen (R)" data-i18n-title="action.redoHint" aria-label="Wiederholen (R)" data-i18n-aria-label="action.redoHint" data-tooltip="Wiederholen (R)" data-shortcut="R">
+              <button id="redo-btn" class="action-icon-btn" title="Wiederholen (R)" data-i18n-title="action.redoHint" aria-label="Wiederholen (R)" data-i18n-aria-label="action.redoHint" data-shortcut="R">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                   <path d="M21 7v6h-6"></path>
                   <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
@@ -289,21 +289,21 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 <span class="action-label" data-i18n="analysis.redo">Wiederholen</span>
                 <span class="action-shortcut">R</span>
               </button>
-              <button id="hint-btn" class="action-icon-btn" title="Tipps anzeigen (H)" data-i18n-title="action.hintsHint" aria-label="Tipps anzeigen (H)" data-i18n-aria-label="action.hintsHint" data-tooltip="Tipps anzeigen (H)" data-shortcut="H">
+              <button id="hint-btn" class="action-icon-btn" title="Tipps anzeigen (H)" data-i18n-title="action.hintsHint" aria-label="Tipps anzeigen (H)" data-i18n-aria-label="action.hintsHint" data-shortcut="H">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                   <path d="M9.663 17h4.673M12 3v1M6.343 4.343l-.707-.707M17.657 4.343l.707-.707M4 12h1M19 12h1M12 21a9 9 0 0 0 9-9c0-4.97-4.03-9-9-9s-9 4.03-9 9a9 9 0 0 0 9 9z"></path>
                 </svg>
                 <span class="action-label" data-i18n="action.tips">Tipps</span>
                 <span class="action-shortcut">H</span>
               </button>
-              <button id="best-move-btn" class="action-icon-btn" title="Bester Zug (B)" data-i18n-title="action.bestMoveHint" aria-label="Bester Zug (B)" data-i18n-aria-label="action.bestMoveHint" data-tooltip="Bester Zug (B)" data-shortcut="B">
+              <button id="best-move-btn" class="action-icon-btn" title="Bester Zug (B)" data-i18n-title="action.bestMoveHint" aria-label="Bester Zug (B)" data-i18n-aria-label="action.bestMoveHint" data-shortcut="B">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="#22c55e" stroke-width="2" fill="none">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
                 <span class="action-label" data-i18n="board.bestMove">Bester Zug</span>
                 <span class="action-shortcut">B</span>
               </button>
-              <button id="toggle-analysis-btn" class="action-icon-btn" title="Engine-Analyse (A)" data-i18n-title="action.analysisHint" aria-label="Analyse A" data-i18n-aria-label="action.analysisLabel" data-tooltip="Engine-Analyse (A)" data-shortcut="A">
+              <button id="toggle-analysis-btn" class="action-icon-btn" title="Engine-Analyse (A)" data-i18n-title="action.analysisHint" aria-label="Analyse A" data-i18n-aria-label="action.analysisLabel" data-shortcut="A">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--accent-primary)" stroke-width="2" fill="none">
                   <path d="M6 20v-6m6 6V4m6 16V10"></path>
                 </svg>
@@ -313,7 +313,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
             </div>
 
             <div class="action-bar-more">
-              <button id="action-more-btn" class="action-icon-btn" title="Mehr" data-i18n-title="a11y.more" aria-label="Mehr" data-i18n-aria-label="a11y.more" aria-haspopup="menu" aria-expanded="false" aria-controls="action-overflow-menu" data-tooltip="Mehr">
+              <button id="action-more-btn" class="action-icon-btn" title="Mehr" data-i18n-title="a11y.more" aria-label="Mehr" data-i18n-aria-label="a11y.more" aria-haspopup="menu" aria-expanded="false" aria-controls="action-overflow-menu">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                   <circle cx="5" cy="12" r="1.5" fill="currentColor"></circle>
                   <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
@@ -324,7 +324,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
               <div id="action-overflow-menu" class="action-overflow-menu hidden" role="menu" aria-label="Weitere Aktionen" data-i18n-aria-label="a11y.moreActions">
                 <div class="action-group" role="group" aria-labelledby="action-group-help">
                   <span id="action-group-help" class="action-group-title" data-i18n="action.groupHelp">Hilfen</span>
-                <button id="threats-btn" class="action-icon-btn" role="menuitem" title="Drohungen visualisieren (T)" data-i18n-title="action.threatsHint" aria-label="Drohungen visualisieren (T)" data-i18n-aria-label="action.threatsHint" data-tooltip="Drohungen (T)" data-shortcut="T">
+                <button id="threats-btn" class="action-icon-btn" role="menuitem" title="Drohungen visualisieren (T)" data-i18n-title="action.threatsHint" aria-label="Drohungen visualisieren (T)" data-i18n-aria-label="action.threatsHint" data-shortcut="T">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="#ef4444" stroke-width="2" fill="none">
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                     <line x1="12" y1="9" x2="12" y2="13"></line>
@@ -333,46 +333,46 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                   <span class="action-label" data-i18n="action.threats">Drohungen</span>
                   <span class="action-shortcut">T</span>
                 </button>
-                <button id="opportunities-btn" class="action-icon-btn" role="menuitem" title="Chancen anzeigen" data-i18n-title="action.opportunities" aria-label="Chancen anzeigen" data-i18n-aria-label="action.opportunities" data-tooltip="Chancen">
+                <button id="opportunities-btn" class="action-icon-btn" role="menuitem" title="Chancen anzeigen" data-i18n-title="action.opportunities" aria-label="Chancen anzeigen" data-i18n-aria-label="action.opportunities">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="#f59e0b" stroke-width="2" fill="none">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                   </svg>
                   <span class="action-label" data-i18n="action.chances">Chancen</span>
                 </button>
-                <button id="toggle-opening-book-btn" class="action-icon-btn" role="menuitem" title="Eröffnungsbuch" data-i18n-title="action.openingBook" aria-label="Eröffnung" data-i18n-aria-label="analysis.opening" data-tooltip="Eröffnungsbuch">
+                <button id="toggle-opening-book-btn" class="action-icon-btn" role="menuitem" title="Eröffnungsbuch" data-i18n-title="action.openingBook" aria-label="Eröffnung" data-i18n-aria-label="analysis.opening">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="#9f5fef" stroke-width="2" fill="none">
                     <path d="M12 6v14"></path>
                     <path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z"></path>
                   </svg>
                   <span class="action-label" data-i18n="analysis.opening">Eröffnung</span>
                 </button>
-                  <button id="analysis-mode-btn" class="action-icon-btn" role="menuitem" title="Analyse-Modus" data-i18n-title="action.analysisMode" aria-label="Analyse-Modus" data-i18n-aria-label="action.analysisMode" data-tooltip="Analyse-Modus">
+                  <button id="analysis-mode-btn" class="action-icon-btn" role="menuitem" title="Analyse-Modus" data-i18n-title="action.analysisMode" aria-label="Analyse-Modus" data-i18n-aria-label="action.analysisMode">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
                     <span class="action-label" data-i18n="analysis.analysisMode">Analyse-Modus</span>
                   </button>
                 </div>
                 <div class="action-group" role="group" aria-labelledby="action-group-game">
                   <span id="action-group-game" class="action-group-title" data-i18n="action.groupGame">Partie</span>
-                  <button id="draw-offer-btn" class="action-icon-btn" role="menuitem" title="Remis anbieten" data-i18n-title="game.offerDraw" aria-label="Remis anbieten" data-i18n-aria-label="game.offerDraw" data-tooltip="Remis anbieten">
+                  <button id="draw-offer-btn" class="action-icon-btn" role="menuitem" title="Remis anbieten" data-i18n-title="game.offerDraw" aria-label="Remis anbieten" data-i18n-aria-label="game.offerDraw">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 10h8"></path><path d="M8 14h8"></path></svg>
                     <span class="action-label" data-i18n="game.offerDraw">Remis anbieten</span>
                   </button>
-                  <button id="resign-btn" class="action-icon-btn" role="menuitem" title="Aufgeben (Esc)" data-i18n-title="action.resignHint" aria-label="Aufgeben" data-i18n-aria-label="action.resign" data-tooltip="Aufgeben" data-shortcut="Esc">
+                  <button id="resign-btn" class="action-icon-btn" role="menuitem" title="Aufgeben (Esc)" data-i18n-title="action.resignHint" aria-label="Aufgeben" data-i18n-aria-label="action.resign" data-shortcut="Esc">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"></path><path d="M5 4h14l-4 5 4 5H5"></path></svg>
                     <span class="action-label" data-i18n="action.resign">Aufgeben</span>
                   </button>
-                  <button id="save-btn" class="action-icon-btn" role="menuitem" title="Position speichern" data-i18n-title="action.savePosition" aria-label="Position speichern" data-i18n-aria-label="action.savePosition" data-tooltip="Position speichern">
+                  <button id="save-btn" class="action-icon-btn" role="menuitem" title="Position speichern" data-i18n-title="action.savePosition" aria-label="Position speichern" data-i18n-aria-label="action.savePosition">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1z"></path><path d="M7 21v-8h10v8"></path><path d="M7 3v5h8"></path></svg>
                     <span class="action-label" data-i18n="save">Speichern</span>
                   </button>
-                  <button id="load-btn" class="action-icon-btn" role="menuitem" title="Position laden" data-i18n-title="action.loadPosition" aria-label="Position laden" data-i18n-aria-label="action.loadPosition" data-tooltip="Position laden">
+                  <button id="load-btn" class="action-icon-btn" role="menuitem" title="Position laden" data-i18n-title="action.loadPosition" aria-label="Position laden" data-i18n-aria-label="action.loadPosition">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4h6l2 3h10v13z"></path></svg>
                     <span class="action-label" data-i18n="load">Laden</span>
                   </button>
                 </div>
                 <div class="action-group" role="group" aria-labelledby="action-group-view">
                   <span id="action-group-view" class="action-group-title" data-i18n="action.groupView">Ansicht</span>
-                <button id="toggle-3d-btn" class="action-icon-btn" role="menuitem" title="3D-Schlachtmodus (3)" data-i18n-title="action.battle3dHint" aria-label="3D-Schlachtmodus (3)" data-i18n-aria-label="action.battle3dHint" data-tooltip="3D (3)" data-shortcut="3">
+                <button id="toggle-3d-btn" class="action-icon-btn" role="menuitem" title="3D-Schlachtmodus (3)" data-i18n-title="action.battle3dHint" aria-label="3D-Schlachtmodus (3)" data-i18n-aria-label="action.battle3dHint" data-shortcut="3">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -381,7 +381,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                   <span class="action-label">3D</span>
                   <span class="action-shortcut">3</span>
                 </button>
-                <div id="skin-selector-wrapper" class="action-icon-btn skin-selector-wrapper" role="menuitem" title="Figuren-Skin auswählen" data-i18n-title="settings.chooseSkin" aria-label="Figuren-Skin auswählen" data-i18n-aria-label="settings.chooseSkin" data-tooltip="Figuren-Skin">
+                <div id="skin-selector-wrapper" class="action-icon-btn skin-selector-wrapper" role="menuitem" title="Figuren-Skin auswählen" data-i18n-title="settings.chooseSkin" aria-label="Figuren-Skin auswählen" data-i18n-aria-label="settings.chooseSkin">
                   <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="13.5" cy="6.5" r="2.5"></circle>
                     <circle cx="17.5" cy="10.5" r="2.5"></circle>
@@ -401,7 +401,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                     <option value="frost" data-i18n="skin.frost">Frost</option>
                   </select>
                 </div>
-                <button id="stats-btn" class="action-icon-btn" role="menuitem" title="Statistiken anzeigen" data-i18n-title="action.statistics" aria-label="Statistiken anzeigen" data-i18n-aria-label="action.statistics" data-tooltip="Statistiken">
+                <button id="stats-btn" class="action-icon-btn" role="menuitem" title="Statistiken anzeigen" data-i18n-title="action.statistics" aria-label="Statistiken anzeigen" data-i18n-aria-label="action.statistics">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                     <rect x="4" y="12" width="4" height="8"></rect>
                     <rect x="10" y="7" width="4" height="13"></rect>
@@ -409,7 +409,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                   </svg>
                   <span class="action-label" data-i18n="game.statistics">Statistiken</span>
                 </button>
-                <button id="info-toggle-btn" class="action-icon-btn" role="menuitem" title="Info / Zugprotokoll" data-i18n-title="action.moveLog" aria-label="Info / Zugprotokoll" data-i18n-aria-label="action.moveLog" data-tooltip="Info">
+                <button id="info-toggle-btn" class="action-icon-btn" role="menuitem" title="Info / Zugprotokoll" data-i18n-title="action.moveLog" aria-label="Info / Zugprotokoll" data-i18n-aria-label="action.moveLog">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="16" x2="12" y2="12"></line>
@@ -417,7 +417,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                   </svg>
                   <span class="action-label">Info</span>
                 </button>
-                <button id="fullscreen-btn" class="action-icon-btn" role="menuitem" title="Vollbild (F)" data-i18n-title="action.fullscreenHint" aria-label="Vollbild (F)" data-i18n-aria-label="action.fullscreenHint" data-tooltip="Vollbild (F)" data-shortcut="F">
+                <button id="fullscreen-btn" class="action-icon-btn" role="menuitem" title="Vollbild (F)" data-i18n-title="action.fullscreenHint" aria-label="Vollbild (F)" data-i18n-aria-label="action.fullscreenHint" data-shortcut="F">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
                     <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
                     <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
@@ -429,23 +429,23 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 </div>
                 <div class="action-group" role="group" aria-labelledby="action-group-share">
                   <span id="action-group-share" class="action-group-title" data-i18n="action.groupShare">Teilen &amp; Hilfe</span>
-                  <button id="share-position-btn" class="action-icon-btn" role="menuitem" title="Position teilen (Link)" data-i18n-title="action.sharePositionLink" aria-label="Position teilen" data-i18n-aria-label="action.sharePosition" data-tooltip="Position mit Link teilen">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><line x1="8.59" y1="13.41" x2="15.42" y2="18.42"></line><line x1="15.41" y1="6.59" x2="8.59" y2="11.41"></line></svg>
+                  <button id="share-position-btn" class="action-icon-btn" role="menuitem" title="Position teilen (Link)" data-i18n-title="action.sharePositionLink" aria-label="Position teilen" data-i18n-aria-label="action.sharePosition">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.59" x2="8.59" y2="11.41"></line></svg>
                     <span class="action-label" data-i18n="action.sharePosition">Position teilen</span>
                   </button>
-                  <button id="export-pgn-btn" class="action-icon-btn" role="menuitem" title="PGN exportieren" data-i18n-title="action.exportPgn" aria-label="PGN exportieren" data-i18n-aria-label="action.exportPgn" data-tooltip="PGN exportieren">
+                  <button id="export-pgn-btn" class="action-icon-btn" role="menuitem" title="PGN exportieren" data-i18n-title="action.exportPgn" aria-label="PGN exportieren" data-i18n-aria-label="action.exportPgn">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
                     <span class="action-label">PGN</span>
                   </button>
-                  <button id="export-gif-btn" class="action-icon-btn" role="menuitem" title="Replay als GIF exportieren" data-i18n-title="action.exportGif" aria-label="Replay als GIF exportieren" data-i18n-aria-label="action.exportGif" data-tooltip="Replay als GIF exportieren">
+                  <button id="export-gif-btn" class="action-icon-btn" role="menuitem" title="Replay als GIF exportieren" data-i18n-title="action.exportGif" aria-label="Replay als GIF exportieren" data-i18n-aria-label="action.exportGif">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                     <span class="action-label">GIF</span>
                   </button>
-                  <button id="help-btn" class="action-icon-btn" role="menuitem" title="Hilfe / Tutorial" data-i18n-title="action.help" aria-label="Hilfe / Tutorial" data-i18n-aria-label="action.help" data-tooltip="Hilfe / Tutorial">
+                  <button id="help-btn" class="action-icon-btn" role="menuitem" title="Hilfe / Tutorial" data-i18n-title="action.help" aria-label="Hilfe / Tutorial" data-i18n-aria-label="action.help">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     <span class="action-label" data-i18n="action.help">Hilfe / Tutorial</span>
                   </button>
-                  <button id="feedback-btn" class="action-icon-btn" role="menuitem" title="Fehler melden" data-i18n-title="action.feedback" aria-label="Fehler melden" data-i18n-aria-label="action.feedback" data-tooltip="Fehler melden" data-report-issue="">
+                  <button id="feedback-btn" class="action-icon-btn" role="menuitem" title="Fehler melden" data-i18n-title="action.feedback" aria-label="Fehler melden" data-i18n-aria-label="action.feedback" data-report-issue="">
                     <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <span class="action-label" data-i18n="action.feedback">Fehler melden</span>
                   </button>
