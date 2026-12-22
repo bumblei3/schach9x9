@@ -218,6 +218,15 @@ export function campaignOpponentName(level: Level): string {
   return key ? t(key) : (level.opponentName ?? '');
 }
 
+/** Abschnitte der Kampagne. Jeder reicht von `firstLevel` bis zum nächsten Abschnitt. */
+export const CAMPAIGN_ACTS: { title: Parameters<typeof t>[0]; firstLevel: string }[] = [
+  { title: 'campaign.act1', firstLevel: 'peasant_revolt' },
+  { title: 'campaign.actEndgames', firstLevel: 'endgame_rook' },
+  { title: 'campaign.act2', firstLevel: 'archbishop_gabel' },
+  { title: 'campaign.act3', firstLevel: 'archbishop_solo' },
+  { title: 'campaign.act4', firstLevel: 'archbishop_fork' },
+];
+
 const CAMPAIGN_LEVELS_BASE: Level[] = [
   {
     id: 'peasant_revolt',

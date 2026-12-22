@@ -208,11 +208,6 @@
   letter-spacing: 0.5px;
 }
 
-.tag-new {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
-}
-
 .tag-pro {
   background: rgba(168, 85, 247, 0.2);
   color: #c084fc;
@@ -610,4 +605,182 @@ button.gamemode-card:focus-visible {
   .daily-streak-row {
     min-height: 0;
   }
+}
+
+/* --- PC mit wenig Höhe (Laptop): Symbol neben den Text, damit alles ohne Scrollen passt --- */
+@media (min-width: 769px) and (max-height: 820px) {
+  .menu-container {
+    padding: 0.75rem 2rem;
+  }
+
+  .menu-content-area {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.6rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .section-subtitle {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  #view-play .menu-section {
+    margin-top: 0.6rem;
+  }
+
+  #view-play .menu-section-label {
+    margin-bottom: 0.4rem;
+  }
+
+  #view-play .menu-more-toggle {
+    margin-bottom: 0.4rem;
+  }
+
+  #view-play .gamemode-grid {
+    gap: 0.75rem;
+  }
+
+  #view-play .gamemode-card:not(.hidden) {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    align-content: center;
+    gap: 0.2rem 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  #view-play .gamemode-card > * {
+    grid-column: 2;
+  }
+
+  #view-play .gamemode-card > .card-icon {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  /* Wiederholt nur den Titel und läge hier über ihm. */
+  #view-play .card-tag {
+    display: none;
+  }
+}
+
+/* --- Kampagne: Akte zum Aufklappen, Missionen als Karten --- */
+.campaign-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.campaign-act {
+  grid-column: 1 / -1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.campaign-act-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  color: var(--text-main);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.campaign-act-header:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.campaign-act-header:focus-visible,
+.campaign-level-card:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.campaign-act-header::before {
+  content: '▸';
+  transition: transform 0.2s ease;
+}
+
+.campaign-act[open] > .campaign-act-header::before {
+  transform: rotate(90deg);
+}
+
+.campaign-act-progress {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-act > .campaign-levels {
+  padding: 0.25rem 1rem 1rem;
+}
+
+.campaign-level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.campaign-level-card:hover:enabled,
+.campaign-level-card.is-next {
+  border-color: var(--accent-primary);
+}
+
+.campaign-level-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.level-chapter {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.level-next {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 700;
+}
+
+.level-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.level-difficulty {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.level-done {
+  display: flex;
+  justify-content: space-between;
+  color: #4ade80;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.level-stars {
+  color: #ffd700;
 }

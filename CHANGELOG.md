@@ -29,6 +29,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Symbole.
 - **Dialoge:** Der Hintergrund ist deckend, der Text dadurch besser lesbar.
 - **Kreuz-Modus:** 21 statt 15 Punkte zum Anheuern, mit drei passenden Vorlagen.
+- **Kampagne:** Die Missionen sind nach Akten gruppiert, mit Fortschritt je Akt. Offen ist
+  der Akt mit der nächsten Mission, und die ist markiert.
+- **Hauptmenü:** Auf Laptop-Bildschirmen passen alle Modi ohne Scrollen.
 
 ### Behoben
 

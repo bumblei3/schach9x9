@@ -276,6 +276,28 @@ describe('CampaignUI', () => {
     expect(card.textContent).toContain('Budget 35 (30 + 5 Taktiker)');
   });
 
+  it('groups the real levels by act and opens the one with the next mission', async () => {
+    const { CAMPAIGN_LEVELS } = await import('../../js/campaign/campaignData.js');
+    const done = CAMPAIGN_LEVELS.slice(0, 7).map(l => l.id);
+    (campaignManager.getAllLevels as any).mockReturnValue(CAMPAIGN_LEVELS);
+    (campaignManager.isLevelCompleted as any).mockImplementation((id: string) => done.includes(id));
+    (campaignManager.isLevelUnlocked as any).mockImplementation(
+      (id: string) => done.includes(id) || id === CAMPAIGN_LEVELS[7].id
+    );
+
+    campaignUI.show();
+
+    const acts = [...document.querySelectorAll<HTMLDetailsElement>('.campaign-act')];
+    expect(acts.map(a => a.querySelectorAll('.campaign-level-card').length)).toEqual([
+      6, 5, 6, 6, 7,
+    ]);
+    expect(acts.map(a => a.open)).toEqual([false, true, false, false, false]);
+    expect(acts[1].querySelector('.campaign-act-progress')!.textContent).toBe('1 / 5');
+    const next = document.querySelectorAll('.is-next');
+    expect(next).toHaveLength(1);
+    expect(next[0].querySelector('.level-name')!.textContent).toBe('Damen-Matt');
+  });
+
   it('should switch to army view', () => {
     campaignUI.show();
     campaignUI.switchView('army');
