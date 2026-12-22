@@ -5,10 +5,10 @@
 import { shopPieceCost } from '../campaign/pfeilschnell.js';
 import { PIECE_VALUES } from '../config.js';
 import { PIECE_SVGS } from '../chess-pieces.js';
-import { getPieceText } from './BoardRenderer.js';
+import { shopSelectionHtml } from './PieceHint.js';
 import { t } from '../i18n.js';
 import { updateTutorRecommendations } from './TutorUI.js';
-import type { GameLike, PieceType } from '../types/core.js';
+import type { GameLike } from '../types/core.js';
 import type { Game } from '../gameEngine.js';
 
 /**
@@ -114,11 +114,10 @@ export function updateShopUI(game: GameLike): void {
 
     if (statusDisplay) {
       if (game.selectedShopPiece) {
-        const pieceType = game.selectedShopPiece as Exclude<PieceType, null>;
-        statusDisplay.textContent = t('shop.placePiece', {
-          piece: getPieceText({ type: pieceType, color: game.turn }),
-          cost: shopPieceCost(pieceType, game),
-        });
+        statusDisplay.innerHTML = shopSelectionHtml(
+          game.selectedShopPiece,
+          shopPieceCost(game.selectedShopPiece, game)
+        );
       } else {
         statusDisplay.textContent = t('shop.pickPiece');
       }
