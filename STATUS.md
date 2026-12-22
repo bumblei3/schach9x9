@@ -13,7 +13,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                             |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Unit-Tests       | `vitest`: 315 Dateien, **3784/3784**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
+| Unit-Tests       | `vitest`: 314 Dateien, **3767/3767**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22                    |
 | E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22                    |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11        |
@@ -58,7 +58,7 @@ angeglichene Spielstufen.
 - Zeitbudget 8 s (10 s gemessen: −44). Eval-Knöpfe sind ausgereizt.
 - Track B (`npm run match:stockfish`) läuft sauber: 0 `illegal-ours`, Root-Hash
   mit Rochaden-/EP-Rechten, TT-Reset pro Partie.
-- NNUE geparkt (−132 Elo gegen PST, n=80). M1.2 zu.
+- NNUE verworfen (−132 Elo gegen PST, n=80), Code und Daten entfernt. M1.2 zu.
 
 ## Spiel
 
@@ -79,7 +79,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
   schneiden.
-- **Geparkt:** NNUE, Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
+- **Geparkt:** Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)

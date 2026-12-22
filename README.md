@@ -244,7 +244,7 @@ Mess-Ist-Stand: [`STATUS.md`](STATUS.md). Nicht wiederholen: [`bench/NEGATIVE_RE
 
 **Nächste Schritte — Details in [`docs/ROADMAP.md`](docs/ROADMAP.md) und [`STATUS.md`](STATUS.md):**
 
-- **Engine:** eingefroren. M0 (v1.8.0) und M1.1 (v1.9.0, inkrementeller Zobrist) sind released. Kanonische Stärke ist der Symfix-Lauf, +52 Elo, nicht die v1.8-Zeile −269. M1.3 ist neutral (+35). **NNUE** ist seit dem 23. August 2026 geparkt (−132 Elo, n=80). Mobility-Lever abgelehnt (chore #151).
+- **Engine:** eingefroren. M0 (v1.8.0) und M1.1 (v1.9.0, inkrementeller Zobrist) sind released. Kanonische Stärke ist der Symfix-Lauf, +52 Elo, nicht die v1.8-Zeile −269. M1.3 ist neutral (+35). **NNUE** ist verworfen (−132 Elo, n=80), Code und Daten sind entfernt. Mobility-Lever abgelehnt (chore #151).
 - **H-P1 — PSQT für 9x9 zentrieren:** ↩️ **reverted 2026-07-31.**
   `buildCenteredPST` blieb als Experiment-Helper, Produktion nutzt wieder
   handgetunte Tabellen. Gate: `bench/ABSOLUTE_STRENGTH_BASELINE.md`

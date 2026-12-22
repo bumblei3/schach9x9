@@ -17,7 +17,6 @@
 
 import { setBoardVariant, BOARD_VARIANTS, getCurrentBoardSize } from '../js/config.js';
 import { createJsSearch } from '../js/search.js';
-import { preloadNnueWeights } from '../js/evaluate.js';
 import {
   getAllLegalMoves,
   makeMove,
@@ -43,8 +42,6 @@ interface SideConfig {
   eval?: { bishopPairBonus?: number; passedPawnEgMult?: number };
   /** optional search knobs (single-variable experiments) */
   search?: { lmrBaseDepth?: number; nullMoveR?: number };
-  /** optional NNUE blend (gate experiment) */
-  nnue?: { weight: number; weightsPath?: string };
 }
 
 const CONFIGS: Record<string, SideConfig> = {
@@ -63,10 +60,6 @@ const CONFIGS: Record<string, SideConfig> = {
   'lmr3': { personality: 'NORMAL', search: { lmrBaseDepth: 3 } },
   'lmr5': { personality: 'NORMAL', search: { lmrBaseDepth: 5 } },
   'nmr2': { personality: 'NORMAL', search: { nullMoveR: 2 } },
-  /** N1: NNUE blend gate — 30% nnue + 70% PST */
-  'nnue30': { personality: 'NORMAL', nnue: { weight: 0.3 } },
-  /** N2: NNUE blend gate — 50/50 */
-  'nnue50': { personality: 'NORMAL', nnue: { weight: 0.5 } },
 };
 
 function getConfig(name: string): SideConfig {
@@ -127,12 +120,10 @@ async function playGame(
   const whiteSearch = createJsSearch({
     personality: whiteCfg.personality as never,
     ...whiteCfg.eval,
-    ...(whiteCfg.nnue ? { nnueWeight: whiteCfg.nnue.weight, nnueWeightsPath: whiteCfg.nnue.weightsPath ?? 'data/nnue_weights.json' } : {}),
   }, whiteCfg.search);
   const blackSearch = createJsSearch({
     personality: blackCfg.personality as never,
     ...blackCfg.eval,
-    ...(blackCfg.nnue ? { nnueWeight: blackCfg.nnue.weight, nnueWeightsPath: blackCfg.nnue.weightsPath ?? 'data/nnue_weights.json' } : {}),
   }, blackCfg.search);
 
   while (plies < maxPlies) {
@@ -207,12 +198,6 @@ async function main(): Promise<void> {
 
   setBoardVariant(BOARD_VARIANTS.SCHACH9X9);
   if (getCurrentBoardSize() !== 9) throw new Error(`expected size 9, got ${getCurrentBoardSize()}`);
-
-  // Preload NNUE weights if either side uses them
-  const nnuePath = whiteCfg.nnue?.weightsPath ?? blackCfg.nnue?.weightsPath;
-  if (whiteCfg.nnue || blackCfg.nnue) {
-    preloadNnueWeights(nnuePath ?? 'data/nnue_weights.json');
-  }
 
   console.log('=== schach9x9 self-match (native 9×9) ===');
   console.log(`white=${whiteName}(d${whiteCfg.depth ?? depth}) black=${blackName}(d${blackCfg.depth ?? depth}) games=${games} maxPlies=${maxPlies}`);
