@@ -244,46 +244,10 @@ export function buildTutorSummary(
 }
 
 /**
- * Toast + optional panel: quality label + one-line "why".
+ * Feedback panel: quality label + one-line "why".
  */
 export function showTutorMoveFeedback(analysis: MoveExplanation): void {
   const summary = analysis.summary || buildTutorSummary(analysis);
-  const emoji: Record<string, string> = {
-    brilliant: '💎',
-    best: '⭐',
-    excellent: '✨',
-    good: '✅',
-    inaccuracy: '⁉️',
-    mistake: '❓',
-    blunder: '💥',
-    normal: '♟️',
-  };
-  const shortLabel: Record<string, string> = {
-    brilliant: t('tutor.shortLabel.brilliant'),
-    best: t('tutor.shortLabel.best'),
-    excellent: t('tutor.shortLabel.excellent'),
-    good: t('tutor.shortLabel.good'),
-    inaccuracy: t('tutor.shortLabel.inaccuracy'),
-    mistake: t('tutor.shortLabel.mistake'),
-    blunder: t('tutor.shortLabel.blunder'),
-    normal: t('tutor.shortLabel.normal'),
-  };
-  const cat = analysis.category || 'normal';
-  const toastType =
-    cat === 'blunder' || cat === 'mistake'
-      ? 'error'
-      : cat === 'inaccuracy'
-        ? 'warning'
-        : cat === 'best' || cat === 'brilliant' || cat === 'excellent' || cat === 'good'
-          ? 'success'
-          : 'neutral';
-
-  const head = `${emoji[cat] || '♟️'} ${shortLabel[cat] || t('tutor.shortLabel.normal')}`;
-  const better = analysis.betterMove;
-  const toastBody = better
-    ? `${head}: ${summary} · ${t('tutor.better', { move: better.notation })}`
-    : `${head}: ${summary}`;
-  showToast(toastBody, toastType);
   renderTutorFeedbackPanel(analysis, summary);
 }
 
@@ -349,10 +313,10 @@ function renderTutorFeedbackPanel(analysis: MoveExplanation, summary?: string): 
     panel.className = 'tutor-feedback';
     panel.setAttribute('role', 'status');
     panel.setAttribute('aria-live', 'polite');
-    // Prefer next to board / action area
+    // Auf breiten Bildschirmen steht es in der Spalte links vom Brett.
     const host =
-      document.getElementById('board-container') ||
       document.querySelector('.game-area') ||
+      document.getElementById('board-container') ||
       document.body;
     host.appendChild(panel);
   }
@@ -375,7 +339,7 @@ function renderTutorFeedbackPanel(analysis: MoveExplanation, summary?: string): 
 
   panel.innerHTML = `
     <div class="tutor-feedback-head">
-      <span class="tutor-feedback-badge">${escapeHtml(analysis.qualityLabel.split(/[.!]/)[0] || cat)}</span>
+      <span class="tutor-feedback-badge">${escapeHtml(t(`tutor.shortLabel.${cat}` as Parameters<typeof t>[0]))}</span>
       ${notation}
     </div>
     <div class="tutor-feedback-body">${escapeHtml(text)}</div>

@@ -4,6 +4,7 @@
  */
 import { onlyAiHasMoved, playerColorOf } from '../playerSide.js';
 import { BOARD_SIZE, PHASES, PIECE_VALUES } from '../config.js';
+import { getPieceSymbol } from './BoardRenderer.js';
 import { getOpeningName } from '../ai/OpeningDatabase.js';
 import { openingBookUI } from './OpeningBookUI.js';
 import type { Game, MoveHistoryEntry } from '../gameEngine.js';
@@ -18,30 +19,94 @@ import { t } from '../i18n.js';
 const g = <T>(game: Game, key: string): T | undefined =>
   (game as unknown as Record<string, T>)[key];
 
+const MOVE_LETTERS: Record<string, string> = {
+  p: '',
+  n: 'N',
+  b: 'B',
+  r: 'R',
+  q: 'Q',
+  k: 'K',
+  a: 'A',
+  c: 'C',
+  e: 'E',
+  j: 'J',
+};
+
+function moveText(move: MoveHistoryEntry, boardSize: number = BOARD_SIZE): string {
+  const sm = move.specialMove;
+  if (sm?.type === 'castling') return sm.isKingside ? 'O-O' : 'O-O-O';
+  const type = move.piece!.type;
+  let text = MOVE_LETTERS[type] ?? '';
+  if (type === 'p' && move.captured) text += String.fromCharCode(97 + move.from.c);
+  if (move.captured || sm?.type === 'enPassant') text += 'x';
+  text += String.fromCharCode(97 + move.to.c) + (boardSize - move.to.r);
+  if (sm?.type === 'promotion') text += `=${MOVE_LETTERS[sm.promotedTo || ''] || ''}`;
+  return text;
+}
+
+/** Zugliste neben dem Brett: eine Zeile je Zugpaar, der letzte Zug ist hervorgehoben. */
+function updateSideMoves(game: Game): void {
+  const list = document.getElementById('side-moves');
+  if (!list) return;
+  const rows: string[][] = [];
+  for (const move of game.moveHistory) {
+    if (move.piece?.color === 'black' && rows.length > 0 && rows[rows.length - 1].length === 1) {
+      rows[rows.length - 1].push(moveText(move, game.boardSize));
+    } else {
+      rows.push(
+        move.piece?.color === 'black'
+          ? ['…', moveText(move, game.boardSize)]
+          : [moveText(move, game.boardSize)]
+      );
+    }
+  }
+  list.replaceChildren(
+    ...rows.map(moves => {
+      const row = document.createElement('li');
+      for (const text of moves) {
+        const cell = document.createElement('span');
+        cell.textContent = text;
+        row.appendChild(cell);
+      }
+      return row;
+    })
+  );
+  list.lastElementChild?.lastElementChild?.classList.add('is-last');
+  list.hidden = rows.length === 0;
+  list.scrollTop = list.scrollHeight;
+}
+
+/** Spielstufe unter „Gegner“. Kampagne und Aufgaben geben ihre Schwierigkeit selbst an. */
+function updateOpponentLevel(game: Game): void {
+  const el = document.getElementById('opponent-level');
+  if (!el) return;
+  const labels: Record<string, Parameters<typeof t>[0]> = {
+    beginner: 'settings.beginner',
+    easy: 'easy',
+    medium: 'medium',
+    hard: 'hard',
+    expert: 'expert',
+  };
+  const shown =
+    game.isAI && !['campaign', 'puzzle', 'daily-puzzle', 'opening-trainer'].includes(game.mode);
+  const label = labels[game.difficulty];
+  el.textContent = shown && label ? t(label) : '';
+}
+
 /**
  * Aktualisiert die Zughistorie im UI.
  */
 export function updateMoveHistoryUI(game: Game): void {
+  updateSideMoves(game);
   const historyEl = document.getElementById('move-history');
   if (!historyEl) return;
   try {
     historyEl.innerHTML = '';
-    const pieceSymbols: Record<string, string> = {
-      p: '',
-      n: 'N',
-      b: 'B',
-      r: 'R',
-      q: 'Q',
-      k: 'K',
-      a: 'A',
-      c: 'C',
-      e: 'E',
-    };
     const qualityMeta: Record<string, { symbol: string; color: string }> = {
       brilliant: { symbol: '!!', color: '#31c48d' },
       great: { symbol: '!', color: '#31c48d' },
       best: { symbol: '★', color: '#9f5fef' },
-      excellent: { symbol: '□', color: '#93c5fd' },
+      excellent: { symbol: '☆', color: '#93c5fd' },
       good: { symbol: '✔', color: '#d1d5db' },
       inaccuracy: { symbol: '?!', color: '#facc15' },
       mistake: { symbol: '?', color: '#f97316' },
@@ -50,19 +115,7 @@ export function updateMoveHistoryUI(game: Game): void {
     game.moveHistory.forEach((move, index) => {
       const moveEl = document.createElement('div');
       moveEl.className = 'move-entry';
-      let moveText = '';
-      const sm = move.specialMove;
-      if (sm?.type === 'castling') {
-        moveText = sm.isKingside ? 'O-O' : 'O-O-O';
-      } else {
-        moveText += pieceSymbols[move.piece!.type];
-        if (move.piece!.type === 'p' && move.captured)
-          moveText += String.fromCharCode(97 + move.from.c);
-        if (move.captured || sm?.type === 'enPassant') moveText += 'x';
-        moveText += String.fromCharCode(97 + move.to.c) + (BOARD_SIZE - move.to.r);
-        if (sm?.type === 'promotion') moveText += `=${pieceSymbols[sm.promotedTo || ''] || ''}`;
-      }
-      moveEl.textContent = `${index + 1}. ${moveText}`;
+      moveEl.textContent = `${index + 1}. ${moveText(move, game.boardSize)}`;
 
       // Add per-move time if recorded
       if (move.timeUsed !== undefined) {
@@ -124,17 +177,10 @@ export function updateCapturedUI(game: Game): void {
     }
   }
   const materialDiff = whiteMaterial - blackMaterial;
-  const getSymbol = (p: { color: string; type: string }) => {
-    if ((window as unknown as Record<string, Record<string, string>>)._svgCache)
-      return (window as unknown as Record<string, Record<string, string>>)._svgCache[
-        p.color + p.type
-      ];
-    return p.type;
-  };
   game.capturedPieces.white.forEach(p => {
     const el = document.createElement('div');
     el.className = 'captured-piece';
-    el.innerHTML = getSymbol(p);
+    el.innerHTML = getPieceSymbol(p);
     whiteContainer.appendChild(el);
   });
   if (materialDiff > 0) {
@@ -146,7 +192,7 @@ export function updateCapturedUI(game: Game): void {
   game.capturedPieces.black.forEach(p => {
     const el = document.createElement('div');
     el.className = 'captured-piece';
-    el.innerHTML = getSymbol(p);
+    el.innerHTML = getPieceSymbol(p);
     blackContainer.appendChild(el);
   });
   if (materialDiff < 0) {
@@ -161,6 +207,7 @@ export function updateCapturedUI(game: Game): void {
  * Aktualisiert die Statusanzeige.
  */
 export function updateStatus(game: Game): void {
+  updateOpponentLevel(game);
   const statusEl = document.getElementById('status-display');
   if (!statusEl) return;
   const side = game.turn === 'white' ? t('game.sideWhite') : t('game.sideBlack');
@@ -407,10 +454,13 @@ export function renderMaterialGraph(game: Game): void {
   points.forEach((p, i) => {
     const skip = Math.ceil(points.length / 50);
     if (i % skip === 0 || i === points.length - 1)
-      svgContent += `<circle cx="${p.x}" cy="${p.y}" r="3" class="eval-point" data-index="${p.index}"><title>${t('statistics.moveTooltip', {
-            i,
-            score: `${p.score > 0 ? '+' : ''}${(p.score / 100).toFixed(2)} (${t('statistics.evalWhite')})`,
-          })}</title></circle>`;
+      svgContent += `<circle cx="${p.x}" cy="${p.y}" r="3" class="eval-point" data-index="${p.index}"><title>${t(
+        'statistics.moveTooltip',
+        {
+          i,
+          score: `${p.score > 0 ? '+' : ''}${(p.score / 100).toFixed(2)} (${t('statistics.evalWhite')})`,
+        }
+      )}</title></circle>`;
   });
   svg.innerHTML = svgContent;
 }
@@ -444,7 +494,8 @@ export function renderMoveTimeGraph(game: Game): void {
     const h = (timeVal / maxTime) * (height - 4);
     const x = i * barW;
     const y = height - h;
-    const color = timeVal > maxTime * 0.66 ? '#f87171' : timeVal > maxTime * 0.33 ? '#fbbf24' : '#4ade80';
+    const color =
+      timeVal > maxTime * 0.66 ? '#f87171' : timeVal > maxTime * 0.33 ? '#fbbf24' : '#4ade80';
     svgContent += `<rect x="${x + 1}" y="${y}" width="${Math.max(0.5, barW - 2)}" height="${Math.max(0.5, h)}" fill="${color}" class="time-bar" data-index="${i}"><title>${t('chart.moveTooltip', { index: i + 1, value: `${timeVal.toFixed(2)}s` })}</title></rect>`;
   });
   svg.innerHTML = svgContent;

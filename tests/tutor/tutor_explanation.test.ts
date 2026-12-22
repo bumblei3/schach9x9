@@ -118,7 +118,7 @@ describe('Tutor explanations', () => {
     expect(analysis.tacticalExplanations.length).toBeGreaterThan(0);
   });
 
-  it('showTutorMoveFeedback shows toast and panel', () => {
+  it('showTutorMoveFeedback shows the panel, no toast', () => {
     const analysis = analyzeMoveWithExplanation(
       {
         board: Array.from({ length: 9 }, () => Array(9).fill(null)),
@@ -129,7 +129,7 @@ describe('Tutor explanations', () => {
       0
     );
     showTutorMoveFeedback(analysis);
-    expect(showToast).toHaveBeenCalled();
+    expect(showToast).not.toHaveBeenCalled();
     const panel = document.getElementById('tutor-feedback');
     expect(panel).toBeTruthy();
     expect(panel?.hidden).toBe(false);
@@ -160,7 +160,7 @@ describe('Tutor explanations', () => {
     });
 
     expect(showMoveQuality).toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalled();
+    expect(document.getElementById('tutor-feedback')?.hidden).toBe(false);
     expect(game.stats.accuracies.length).toBe(1);
     expect(tutorController.showBlunderWarning).not.toHaveBeenCalled(); // mentor off / drop < 300
   });
@@ -180,7 +180,7 @@ describe('Tutor explanations', () => {
       piece: { type: 'p', color: 'black' },
       evalScore: 0,
     });
-    expect(showToast).not.toHaveBeenCalled();
+    expect(showMoveQuality).not.toHaveBeenCalled();
   });
 
   it('findBetterAlternative reverses board, searches, restores', async () => {
@@ -232,10 +232,7 @@ describe('Tutor explanations', () => {
       captured: null,
     });
 
-    expect(showToast).toHaveBeenCalled();
-    const toastArg = vi.mocked(showToast).mock.calls[0][0] as string;
-    // better move suggestion may appear in toast
-    expect(toastArg.length).toBeGreaterThan(5);
+    expect(document.querySelector('.tutor-feedback-better')).toBeTruthy();
     expect(document.querySelector('.cell.better-move-from, .cell.better-move-to')).toBeTruthy();
   });
 });

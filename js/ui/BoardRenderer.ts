@@ -573,6 +573,8 @@ export function renderBoard(game: GameLike): void {
       'corridor',
       'valid-move',
       'last-move',
+      'last-move-from',
+      'last-move-to',
       'tutor-move',
       'threatened',
       'selectable-corridor',
@@ -639,6 +641,8 @@ export function renderBoard(game: GameLike): void {
         'valid-move',
         'tutor-move',
         'last-move',
+        'last-move-from',
+        'last-move-to',
         'threatened',
         'upgradable-piece'
       );
@@ -680,11 +684,10 @@ export function renderBoard(game: GameLike): void {
       }
 
       // Check highlight (cell + persistent king pulse while in check)
-      if (game.phase === PHASES.PLAY && p && p.type === 'k' && game.isInCheck) {
-        if (game.isInCheck(p.color)) {
-          cell.classList.add('in-check');
-        }
-      }
+      cell.classList.toggle(
+        'in-check',
+        game.phase === PHASES.PLAY && p?.type === 'k' && !!game.isInCheck?.(p.color)
+      );
 
       if (game.phase === PHASES.PLAY && p) {
         const opponent = p.color === 'white' ? 'black' : 'white';
