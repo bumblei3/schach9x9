@@ -43,7 +43,7 @@ meldete andere Zahlen.
 | **v2.4.0** | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | **getaggt (2026-12-22), aktuell** |
 
 Seit v2.4.0 auf `main` (noch ohne Tag): Aufgaben aus eigenen Fehlern erklären den
-Fehler.
+Fehler, verkürzte Suche richtig nachgerechnet.
 
 ## Engine — eingefroren, nur Fehler werden behoben
 

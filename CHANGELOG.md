@@ -13,6 +13,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Stärkere Suche:** „Schwer“ und „Experte“ übersehen seltener gute Antworten.
 - **Aufgabenfeld:** Es ist flacher und verdeckt die eigene Grundreihe nicht mehr,
   auch nicht am quer gehaltenen Handy.
 
