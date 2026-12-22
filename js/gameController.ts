@@ -1148,10 +1148,6 @@ export class GameController {
     this.analysisController.requestPositionAnalysis();
   }
 
-  toggleContinuousAnalysis(): void {
-    this.analysisController.toggleContinuousAnalysis();
-  }
-
   async requestHint(): Promise<void> {
     const isPlayerTurn = this.game.turn === this.game.playerColor;
     // Allow hints if:

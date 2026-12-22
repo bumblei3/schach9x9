@@ -305,7 +305,7 @@ describe('aiWorker protocol', () => {
     try {
       await send('analyze', { board: [], color: 'white' });
       const analysis = posted.find(m => m.type === 'analysis');
-      expect(analysis.data).toEqual({ score: 0, depth: 4, nodes: 0, topMoves: [] });
+      expect(analysis.data).toEqual({ color: 'white', score: 0, depth: 4, nodes: 0, topMoves: [] });
       expect(errSpy).toHaveBeenCalled();
     } finally {
       errSpy.mockRestore();

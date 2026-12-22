@@ -129,7 +129,7 @@ export function undoMove(game: Game, moveController: MoveController): void {
   if (game.updateBestMoves) game.updateBestMoves();
 
   // Trigger analysis update if in analysis mode
-  if (game.analysisMode && game.continuousAnalysis && game.gameController) {
+  if (game.analysisMode && game.gameController) {
     // requestPositionAnalysis is a dynamic method set by applyDelegates()
     if (game.gameController.requestPositionAnalysis) {
       game.gameController.requestPositionAnalysis();

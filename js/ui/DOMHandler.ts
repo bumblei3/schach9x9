@@ -662,7 +662,6 @@ export class DOMHandler {
   private initAnalysisHandlers(): void {
     const analysisModeBtn = document.getElementById('analysis-mode-btn');
     const closeAnalysisBtn = document.getElementById('close-analysis-btn');
-    const continuousBtn = document.getElementById('continuous-analysis-btn');
 
     if (analysisModeBtn) {
       analysisModeBtn.addEventListener('click', () => {
@@ -686,17 +685,6 @@ export class DOMHandler {
       });
     }
 
-    if (continuousBtn) {
-      continuousBtn.addEventListener('click', () => {
-        if (this.gameController) {
-          this.gameController.toggleContinuousAnalysis();
-          continuousBtn.classList.toggle('active', this.game.continuousAnalysis);
-          continuousBtn.textContent = this.game.continuousAnalysis
-            ? '⏸️ Pausieren'
-            : '🔄 Kontinuierlich';
-        }
-      });
-    }
   }
 
   private setSheetBackdrop(open: boolean): void {

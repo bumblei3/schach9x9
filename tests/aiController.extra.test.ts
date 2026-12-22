@@ -92,7 +92,6 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
       calculateMaterialAdvantage: vi.fn(() => 0),
       renderBoard: vi.fn(),
       showModal: vi.fn(),
-      continuousAnalysis: false,
       analysisMode: false,
       getAllLegalMoves: vi.fn(() => []),
       arrowRenderer: { clearArrows: vi.fn(), drawArrow: vi.fn() },

@@ -207,7 +207,7 @@ self.onmessage = async function (e: MessageEvent) {
           topMoves = await getTopMoves(board, color, topMovesCount, depth, 8000, 0, data.rules as RuleState | undefined);
         } catch (e) {
           console.error('[AI Worker] analyze getTopMoves threw:', e);
-          workerSelf.postMessage({ type: 'analysis', id, data: { score: 0, depth, nodes: 0, topMoves: [] } });
+          workerSelf.postMessage({ type: 'analysis', id, data: { color, score: 0, depth, nodes: 0, topMoves: [] } });
           break;
         }
         const best = topMoves[0];
@@ -215,6 +215,7 @@ self.onmessage = async function (e: MessageEvent) {
           type: 'analysis',
           id,
           data: {
+            color,
             score: best?.score ?? 0,
             depth: best?.depth ?? depth,
             nodes: best?.nodes ?? 0,

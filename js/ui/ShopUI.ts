@@ -61,9 +61,13 @@ export function updateShopUI(game: GameLike): void {
     if (label) label.textContent = String(cost);
   }
 
+  // Vor dem König lässt sich nichts kaufen und nichts abschließen.
+  const isKingPhase =
+    String(game.phase) === 'SETUP_WHITE_KING' || String(game.phase) === 'SETUP_BLACK_KING';
+
   document.querySelectorAll<HTMLElement>('.shop-item').forEach(btn => {
     const cost = parseInt(btn.dataset.cost || '0');
-    if (cost > game.points) {
+    if (isKingPhase || cost > game.points) {
       btn.classList.add('disabled');
       btn.style.opacity = '0.5';
       btn.style.pointerEvents = 'none';
@@ -76,7 +80,7 @@ export function updateShopUI(game: GameLike): void {
 
   const finishBtn = document.getElementById('finish-setup-btn') as HTMLButtonElement | null;
   if (finishBtn) {
-    finishBtn.disabled = false;
+    finishBtn.disabled = isKingPhase;
     // Show button during upgrade phases or piece placement
     const phase = String(game.phase);
     if (phase === 'SETUP_WHITE_UPGRADES' || phase === 'SETUP_BLACK_UPGRADES') {
@@ -113,7 +117,9 @@ export function updateShopUI(game: GameLike): void {
     if (tutorSection) tutorSection.classList.remove('hidden');
 
     if (statusDisplay) {
-      if (game.selectedShopPiece) {
+      if (isKingPhase) {
+        statusDisplay.textContent = t('shop.placeKingFirst');
+      } else if (game.selectedShopPiece) {
         statusDisplay.innerHTML = shopSelectionHtml(
           game.selectedShopPiece,
           shopPieceCost(game.selectedShopPiece, game)

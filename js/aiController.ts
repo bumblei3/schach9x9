@@ -724,10 +724,6 @@ export class AIController {
 
     if (type === 'progress') {
       if (workerIndex === 0) this.updateAIProgress(data);
-      // Also update live analysis UI
-      if (this.analysisUI) {
-        this.analysisUI.updateLiveProgress(data);
-      }
     } else if (type === 'bestMove') {
       // Handled by specific promises in aiMove, but we can store it here too
       this.game.lastBestMove = data;
@@ -749,10 +745,21 @@ export class AIController {
     depth?: number;
     maxDepth?: number;
     nodes?: number;
+    color?: Player;
   }): void {
-    this.analysisActive = true;
+    // Verspätet: Analyse schon beendet oder inzwischen ist die andere Seite dran.
+    if (!this.game.analysisMode && !this.analysisActive) return;
+    if (data.color && data.color !== this.game.turn) return;
+
+    // Die Suche wertet aus Sicht der Seite am Zug, angezeigt wird aus Sicht von Weiß.
+    const sign = this.game.turn === 'black' ? -1 : 1;
+    const whiteScore = data.score === undefined ? undefined : sign * data.score;
     if (this.analysisUI) {
-      this.analysisUI.update(data);
+      this.analysisUI.update({
+        ...data,
+        score: whiteScore,
+        topMoves: data.topMoves?.map(m => ({ ...m, score: sign * m.score })),
+      });
     }
 
     // Update global game state for best move arrows
@@ -770,8 +777,8 @@ export class AIController {
     }
 
     // Also update eval bar outside the panel
-    if (this.game.evaluationBar && data.score !== undefined) {
-      this.game.evaluationBar.update(data.score);
+    if (this.game.evaluationBar && whiteScore !== undefined) {
+      this.game.evaluationBar.update(whiteScore);
     }
   }
 
@@ -975,6 +982,8 @@ export class AIController {
     if (!this.aiWorkers || this.aiWorkers.length === 0) {
       this.initWorkerPool();
     }
+
+    this.analysisUI?.showPending?.();
 
     // Use worker 0 for analysis to avoid conflict with game search
     const worker = this.aiWorkers[0];

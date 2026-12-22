@@ -58,11 +58,6 @@ function setupDom() {
       <div id="top-moves-content"></div>
       <div id="analysis-engine-info"></div>
     </div>
-    <div id="live-depth"></div>
-    <div id="live-nodes"></div>
-    <div id="live-score"></div>
-    <div id="live-time"></div>
-    <div id="live-pv"></div>
   `;
 }
 
@@ -115,68 +110,6 @@ describe('AnalysisUI branch coverage', () => {
     analysisUI.togglePanel();
     analysisUI.engineInfo = null;
     expect(() => analysisUI.updatePanel(100, [], 1, 1)).not.toThrow();
-  });
-
-  // --- live progress branches ---
-  test('updateLiveProgress returns early when not analyzing', () => {
-    analysisUI.isAnalyzing = false;
-    analysisUI.updateLiveProgress({ depth: 5, nodes: 100, score: 30, time: 200, pv: 'e4' });
-    expect(document.getElementById('live-depth')!.textContent).toBe('');
-  });
-
-  test('updateLiveProgress updates all live fields and engine info', () => {
-    analysisUI.isAnalyzing = true;
-    analysisUI.updateLiveProgress({ depth: 5, nodes: 1234, score: 30, time: 2000, pv: 'e4 e5' });
-    expect(document.getElementById('live-depth')!.textContent).toBe('5');
-    expect(document.getElementById('live-nodes')!.textContent).toMatch(/1[.,]?234/);
-    expect(document.getElementById('live-score')!.textContent).toBe('+0.30');
-    expect(document.getElementById('live-time')!.textContent).toBe('2.0s');
-    expect(document.getElementById('live-pv')!.textContent).toBe('e4 e5');
-    expect(document.getElementById('analysis-engine-info')!.textContent).toContain('Tiefe: 5');
-    expect(document.getElementById('analysis-engine-info')!.textContent).toMatch(/1[.,]?234/);
-    expect(document.getElementById('analysis-engine-info')!.textContent).toContain('2.0s');
-  });
-
-  test('updateLiveProgress handles missing optional fields with "-"', () => {
-    analysisUI.isAnalyzing = true;
-    analysisUI.updateLiveProgress({});
-    expect(document.getElementById('live-depth')!.textContent).toBe('-');
-    expect(document.getElementById('live-nodes')!.textContent).toBe('-');
-    expect(document.getElementById('live-score')!.textContent).toBe('-');
-    expect(document.getElementById('live-time')!.textContent).toBe('-');
-    expect(document.getElementById('live-pv')!.textContent).toBe('-');
-  });
-
-  test('updateLiveProgress handles negative score sign', () => {
-    analysisUI.isAnalyzing = true;
-    analysisUI.updateLiveProgress({ score: -40 });
-    expect(document.getElementById('live-score')!.textContent).toBe('-0.40');
-  });
-
-  test('updateAnalysisStats updates live + engine info', () => {
-    analysisUI.updateAnalysisStats({ depth: 7, nodes: 555, score: 80, time: 1500 });
-    expect(document.getElementById('live-depth')!.textContent).toBe('7');
-    expect(document.getElementById('live-nodes')!.textContent).toBe('555');
-    expect(document.getElementById('live-score')!.textContent).toBe('+0.80');
-    expect(document.getElementById('live-time')!.textContent).toBe('1.5s');
-    expect(document.getElementById('analysis-engine-info')!.textContent).toContain('Tiefe: 7');
-  });
-
-  test('updateAnalysisStats handles undefined score and missing time', () => {
-    analysisUI.updateAnalysisStats({ depth: 3, nodes: 100 });
-    expect(document.getElementById('live-score')!.textContent).toBe('');
-    expect(document.getElementById('analysis-engine-info')!.textContent).toContain('0.0s');
-  });
-
-  test('updateAnalysisStats skips missing live elements', () => {
-    analysisUI.liveDepth = null;
-    analysisUI.liveNodes = null;
-    analysisUI.liveTime = null;
-    analysisUI.liveScore = null;
-    analysisUI.engineInfo = null;
-    expect(() =>
-      analysisUI.updateAnalysisStats({ depth: 1, nodes: 1, score: 1, time: 1 })
-    ).not.toThrow();
   });
 
   // --- undoMoveOnBoard branches ---
