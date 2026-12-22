@@ -11,6 +11,13 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Nachspiel-Analyse aus deinen größten Fehlern bis zu drei Aufgaben. Sie stehen
   oben im Puzzle-Modus und kommen nach 1, 3, 7 und 21 Tagen wieder.
 
+### Geändert
+
+- **Spielstufen:** Die Abstände zwischen den Stufen sind jetzt etwa gleich groß.
+  „Anfänger“ zieht nicht mehr zufällig, sondern macht naheliegende Fehler und
+  bleibt etwa gleich schwer. „Einfach“ und „Mittel“ machen auch welche und sind
+  leichter als bisher.
+
 ### Behoben
 
 - **Stufe „Experte“:** Sie spielte schwächer als „Schwer“, weil die Suche oft

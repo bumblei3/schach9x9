@@ -602,24 +602,5 @@ describe('AIController Coverage Boost', () => {
       expect(mockGame.gameController.resign).toHaveBeenCalledWith('black');
       expect(mockGame.executeMove).not.toHaveBeenCalled();
     });
-
-    test('beginner blunder plays a random legal move and returns early', async () => {
-      mockGame.mode = 'standard';
-      mockGame.drawOffered = false;
-      mockGame.difficulty = 'beginner';
-      (mockEval as any).mockResolvedValue(0); // no resign / draw
-      mockGame.getAllLegalMoves = vi
-        .fn()
-        .mockReturnValue([{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 }, promotion: undefined }]);
-      const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.1); // < 0.25 -> blunder
-      await controller.aiMove();
-      expect(mockGame.executeMove).toHaveBeenCalledWith(
-        { r: 6, c: 4 },
-        { r: 4, c: 4 },
-        false,
-        undefined
-      );
-      randomSpy.mockRestore();
-    });
   });
 });

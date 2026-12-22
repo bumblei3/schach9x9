@@ -12,7 +12,7 @@ import {
 import {
   SHOP_PIECES,
   AI_DEPTH_CONFIG,
-  AI_DIFFICULTIES,
+  AI_MISTAKES,
   AI_TIMEOUT_MS,
   AI_CLASSIC_TIMEOUT_MS,
   AI_DIFFICULTY_TIMEOUT_MS,
@@ -297,38 +297,12 @@ export class AIController {
     }
 
     // Use centralized depth mapping
-    let depth =
+    const depth =
       (AI_DEPTH_CONFIG[this.game.difficulty as keyof typeof AI_DEPTH_CONFIG] as number) || 3;
 
-    // Add "human-like" inaccuracies for lower difficulties
-    const inaccuracyRoll = Math.random();
-    const isBeginner = this.game.difficulty === AI_DIFFICULTIES.BEGINNER;
-    const isEasy = this.game.difficulty === AI_DIFFICULTIES.EASY;
-
-    if (isBeginner && inaccuracyRoll < 0.25) {
-      // 25% chance to make a completely random move (Blunder)
-      logger.info('[AI] Beginner Blunder Triggered: Making random move');
-      const allMoves = this.game.getAllLegalMoves('black');
-      if (allMoves.length > 0) {
-        const randomMove = allMoves[Math.floor(Math.random() * allMoves.length)];
-        this.game.executeMove(
-          randomMove.from,
-          randomMove.to,
-          false,
-          randomMove.promotion as string | undefined
-        );
-        if (this.game.renderBoard) this.game.renderBoard();
-        if (spinner) {
-          spinner.classList.add('hidden');
-          const status = spinner.querySelector<HTMLSpanElement>('#ai-status');
-          if (status) status.textContent = '';
-        }
-        return;
-      }
-    } else if (isEasy && inaccuracyRoll < 0.1) {
-      depth = 2; // Slight inaccuracy
-      logger.info('[AI] Easy Mistake Triggered: Reducing depth to 2');
-    }
+    // Untere Stufen machen ab und zu einen naheliegenden, aber schlechteren Zug.
+    const mistake = AI_MISTAKES[this.game.difficulty];
+    const maxLoss = mistake && Math.random() < mistake.chance ? mistake.maxLoss : undefined;
 
     logger.debug(`[AI] Difficulty ${this.game.difficulty}: using depth ${depth}`);
 
@@ -493,6 +467,7 @@ export class AIController {
             timeLimit: timeLimit,
             rules: this.positionRules(),
             positionHistory: this.game.positionHistory,
+            maxLoss,
           },
         });
       });

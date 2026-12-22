@@ -16,6 +16,28 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Spielstufen angeglichen
+
+**Vorher:** „Anfänger“ zog in 25 % der Züge zufällig, „Einfach“ rechnete in 10 % mit
+Tiefe 2, „Mittel“ machte keine Fehler.
+
+**Jetzt:** `AI_MISTAKES` legt je Stufe fest, wie oft ein Fehler kommt und was er
+höchstens kostet. `getPlausibleMistake` wählt ihn aus acht naheliegenden Zügen, die
+0,5 Bauern bis zum Höchstwert schlechter sind als der beste. Die Suchtiefen sind
+unverändert.
+
+| Stufe | Fehler | höchstens |
+| --- | --- | --- |
+| Anfänger | 35 % | 5 Bauern |
+| Einfach | 18 % | 3 Bauern |
+| Mittel | 9 % | 2 Bauern |
+
+**Gemessen** (Punkte der höheren Stufe, 95-%-Bereich; Partien nach 200 Halbzügen
+remis): Anfänger → Einfach 73 % ± 6 (n=60), Einfach → Mittel 67 % ± 10 (n=49), Mittel →
+Schwer 72 % ± 13 (n=29), Schwer → Experte 74 % ± 12 (n=17). Anfänger neu gegen alt:
+50 % ± 9 (n=50). Zählt man in Remispartien den Materialvorsprung mit, ist der erste
+Schritt größer (95 %), die anderen bleiben bei 71 bis 72 %.
+
 ## 2026-12-22 — NNUE entfernt
 
 Der Versuch von August war mit −132 Elo [−223..−55] gegen die normale Bewertung

@@ -529,6 +529,29 @@ export async function getTopMoves(
   ];
 }
 
+/** Weniger Verlust als ein halber Bauer ist kein Fehler, den jemand bemerkt. */
+const MIN_MISTAKE_LOSS = 50;
+
+/**
+ * Ein Fehler, wie ihn ein Mensch macht: ein naheliegender Zug (Schlagzug, Zentrum),
+ * der höchstens `maxLoss` schlechter ist als der beste. `null`, wenn es keinen gibt.
+ */
+export async function getPlausibleMistake(
+  uiBoard: UiBoard,
+  turnColor: Player,
+  maxLoss: number,
+  rules?: RuleState
+): Promise<SearchResult | null> {
+  const moves = await getTopMoves(uiBoard, turnColor, 8, 3, 1000, undefined, rules);
+  if (moves.length === 0) return null;
+  const best = moves[0].score;
+  const mistakes = moves.filter(m => {
+    const loss = best - m.score;
+    return loss >= MIN_MISTAKE_LOSS && loss <= maxLoss;
+  });
+  return mistakes[Math.floor(Math.random() * mistakes.length)] ?? null;
+}
+
 // --- Position Analysis ---
 
 export async function analyzePosition(
