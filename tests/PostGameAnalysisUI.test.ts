@@ -1,311 +1,169 @@
-/**
- * PostGameAnalysisUI Coverage Tests
- * Target: 80%+ coverage for js/ui/PostGameAnalysisUI.ts
- */
-
-import { describe, test, expect, beforeEach, vi, afterEach } from 'vitest';
+/** Spielende-Fenster: Zugzahl, Analyse im selben Fenster, Abbruch und Aufgaben. */
+import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { showPostGameStats, hidePostGameStats } from '../js/ui/PostGameAnalysisUI.js';
 
-// Mock dependencies at module level
-vi.mock('../js/tutor/PostGameAnalyzer.js', () => ({
-  analyzeGame: (_moveHistory: unknown[], _color: 'white' | 'black') => ({
-    accuracy: 85,
-    totalMoves: 20,
-    counts: {
-      brilliant: 1,
-      great: 2,
-      best: 3,
-      excellent: 4,
-      good: 5,
-      inaccuracy: 2,
-      mistake: 1,
-      blunder: 0,
-      book: 3,
-    },
-  }),
-  QUALITY_METADATA: {
-    brilliant: { label: 'Brilliant', symbol: '✨', color: '#fbbf24' },
-    great: { label: 'Great', symbol: '👍', color: '#4ade80' },
-    best: { label: 'Best', symbol: '🎯', color: '#60a5fa' },
-    excellent: { label: 'Excellent', symbol: '⭐', color: '#a78bfa' },
-    good: { label: 'Good', symbol: '👌', color: '#34d399' },
-    inaccuracy: { label: 'Inaccuracy', symbol: '⚠️', color: '#fb923c' },
-    mistake: { label: 'Mistake', symbol: '❌', color: '#f87171' },
-    blunder: { label: 'Blunder', symbol: '💀', color: '#ef4444' },
-    book: { label: 'Book', symbol: '📖', color: '#64748b' },
-  },
-  qualityLabel: (q: string) =>
-    ({
-      brilliant: 'Brilliant',
-      great: 'Great',
-      best: 'Best',
-      excellent: 'Excellent',
-      good: 'Good',
-      inaccuracy: 'Inaccuracy',
-      mistake: 'Mistake',
-      blunder: 'Blunder',
-      book: 'Book',
-    })[q] ?? q,
+const { reviewGame, findMistakes, addMistakes } = vi.hoisted(() => ({
+  reviewGame: vi.fn(),
+  findMistakes: vi.fn(),
+  addMistakes: vi.fn(),
 }));
+vi.mock('../js/tutor/gameReview.js', () => ({ reviewGame, findMistakes }));
+vi.mock('../js/ownMistakes.js', () => ({ ownMistakes: { add: addMistakes } }));
+vi.mock('../js/ui.js', () => ({ updateMoveHistoryUI: vi.fn() }));
 
-const { showModalSpy } = vi.hoisted(() => ({ showModalSpy: vi.fn() }));
-vi.mock('../js/ui.js', () => ({ showModal: showModalSpy, updateMoveHistoryUI: vi.fn() }));
+const byId = (id: string) => document.getElementById(id)!;
+const buttons = () => [...byId('game-over-stats').querySelectorAll('button')];
+const labels = () => buttons().map(b => b.textContent);
+
+function makeGame(over: Record<string, unknown> = {}) {
+  const move = (color: 'white' | 'black') => ({
+    from: { r: 7, c: 4 },
+    to: { r: 5, c: 4 },
+    piece: { type: 'p' as const, color, hasMoved: false },
+  });
+  const dispose = vi.fn();
+  const enterReplayMode = vi.fn();
+  const game = {
+    moveHistory: [move('white'), move('black'), move('white')],
+    playerColor: 'white' as const,
+    isAI: true,
+    boardSize: 9,
+    aiController: { createReviewWorkers: () => ({ search: vi.fn(), dispose }) },
+    gameController: {
+      analysisUI: {
+        collectBoardStates: () => [],
+        renderStatCounts: (c: Record<string, number>) => `Patzer ${c.blunder}`,
+        enterReplayMode,
+      },
+    },
+    ...over,
+  };
+  return {
+    game: game as unknown as Parameters<typeof showPostGameStats>[0],
+    dispose,
+    enterReplayMode,
+  };
+}
+
+/** Die Engine bewertet den ersten Zug als Patzer. */
+function rateFirstMove() {
+  reviewGame.mockImplementation(async ({ history }) => {
+    history[0].classification = 'blunder';
+    return [{ index: 0 }];
+  });
+}
 
 describe('PostGameAnalysisUI', () => {
-  let statsEl: HTMLElement;
-  let btnEl: HTMLElement;
-
   beforeEach(() => {
-    // Setup DOM elements
+    hidePostGameStats();
+    vi.clearAllMocks();
+    findMistakes.mockResolvedValue([]);
+    addMistakes.mockReturnValue(0);
     document.body.innerHTML = `
-      <div id="game-over-overlay" style="display: block;">
-        <div id="game-over-stats" style="display: none;"></div>
-        <button id="postgame-analysis-btn" style="display: none;">Nachspiel-Analyse</button>
-      </div>
-    `;
-
-    statsEl = document.getElementById('game-over-stats')!;
-    btnEl = document.getElementById('postgame-analysis-btn')!;
+      <div id="game-over-overlay">
+        <div id="game-over-stats" style="display: none"></div>
+        <button id="restart-btn-overlay" class="btn-primary"></button>
+        <button id="postgame-analysis-btn" style="display: none"></button>
+      </div>`;
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
+  test('ohne die Elemente passiert nichts', () => {
     document.body.innerHTML = '';
+    expect(() => showPostGameStats(makeGame().game)).not.toThrow();
+    expect(() => hidePostGameStats()).not.toThrow();
   });
 
-  // ============================================================
-  // showPostGameStats Tests
-  // ============================================================
-
-  describe('showPostGameStats', () => {
-    test('should return early if stats element not found', () => {
-      document.body.innerHTML = '';
-      expect(() =>
-        showPostGameStats({ moveHistory: [], playerColor: 'white' }, 'win', 'white')
-      ).not.toThrow();
-    });
-
-    test('should return early if button element not found', () => {
-      document.body.innerHTML = '<div id="game-over-stats"></div>';
-      expect(() =>
-        showPostGameStats({ moveHistory: [], playerColor: 'white' }, 'win', 'white')
-      ).not.toThrow();
-    });
-
-    test('should display stats for both players', () => {
-      const game = {
-        moveHistory: [
-          {
-            from: { r: 6, c: 4 },
-            to: { r: 4, c: 4 },
-            piece: { type: 'p' as const, color: 'white' as const, hasMoved: false },
-            classification: 'best',
-          },
-        ],
-        playerColor: 'white' as const,
-      };
-
-      showPostGameStats(game, 'win', 'white');
-
-      expect(statsEl.style.display).toBe('block');
-      expect(btnEl.style.display).toBe('inline-block');
-
-      // Check content structure
-      expect(statsEl.innerHTML).toContain('Weiß');
-      expect(statsEl.innerHTML).toContain('Schwarz');
-      expect(statsEl.innerHTML).toContain('85%'); // accuracy
-      expect(statsEl.innerHTML).toContain('20 Züge'); // totalMoves
-    });
-
-    test('should render quality counts for both sides', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
-
-      showPostGameStats(game, 'win', 'white');
-
-      // Check that quality labels are rendered
-      expect(statsEl.innerHTML).toContain('Brilliant');
-      expect(statsEl.innerHTML).toContain('Great');
-      // Blunder has 0 count, so it's filtered out
-      // expect(statsEl.innerHTML).toContain('Blunder');
-      expect(statsEl.innerHTML).toContain('Book');
-    });
-
-    test('should only show qualities with count > 0', () => {
-      // The module-level mock already has some zero counts
-      // For this test, we verify the filter behavior by checking
-      // that zero-count qualities are filtered out
-      // (They won't appear because our mock has great: 2, etc.)
-      // We just verify the filter logic works by checking specific ones are present
-      const game = { moveHistory: [], playerColor: 'white' as const };
-      showPostGameStats(game, 'draw', null);
-
-      // Our module-level mock has: brilliant: 1, great: 2, best: 3, excellent: 4, good: 5, inaccuracy: 2, mistake: 1, blunder: 0, book: 3
-      // Only blunder has 0, so it should be filtered out
-      expect(statsEl.innerHTML).toContain('Brilliant');
-      expect(statsEl.innerHTML).toContain('Great');
-      expect(statsEl.innerHTML).toContain('Book');
-      // We can't easily test that blunder is NOT there without regex that might fail
-      // The filter in code: .filter(q => counts[q] > 0)
-    });
-
-    test('ohne Analyse steht kein Prozentwert da, sondern der Hinweis auf sie', () => {
-      const game = {
-        moveHistory: [{ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }],
-        playerColor: 'white' as const,
-      };
-      showPostGameStats(game, 'win', 'white');
-      expect(statsEl.textContent).not.toContain('%');
-      expect(statsEl.textContent).toContain('Nachspiel-Analyse');
-    });
-
-    test('Partie ohne Züge: Der Knopf meldet das, statt eine Genauigkeit zu erfinden', () => {
-      showModalSpy.mockClear();
-      showPostGameStats({ moveHistory: [], playerColor: 'white' }, 'win', 'white');
-      // showPostGameStats ersetzt den Knopf, deshalb neu holen.
-      document.getElementById('postgame-analysis-btn')!.click();
-      expect(showModalSpy).toHaveBeenCalledTimes(1);
-      expect(showModalSpy.mock.calls[0][1]).toContain('keine Züge');
-      expect(showModalSpy.mock.calls[0][1]).not.toContain('%');
-    });
-
-    test('should handle game without gameController', () => {
-      const game = {
-        moveHistory: [],
-        playerColor: 'black' as const,
-      };
-
-      expect(() => showPostGameStats(game, 'draw', null)).not.toThrow();
-      expect(statsEl.style.display).toBe('block');
-    });
-
-    test('should use correct colors for white (green) and black (red)', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
-      showPostGameStats(game, 'win', 'white');
-
-      // White accuracy should be green (#4ade80)
-      expect(statsEl.innerHTML).toContain('#4ade80');
-      // Black accuracy should be red (#f87171)
-      expect(statsEl.innerHTML).toContain('#f87171');
-    });
-
-    test('should handle empty move history', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
-      expect(() => showPostGameStats(game, 'win', 'white')).not.toThrow();
-    });
+  test('zeigt vor der Analyse nur die Zahl der Züge', () => {
+    showPostGameStats(makeGame().game);
+    expect(byId('game-over-stats').textContent).toBe('2 Züge');
+    expect(byId('game-over-stats').style.display).toBe('block');
+    expect(byId('postgame-analysis-btn').style.display).toBe('inline-block');
+    hidePostGameStats();
+    expect(byId('game-over-stats').style.display).toBe('none');
+    expect(byId('postgame-analysis-btn').style.display).toBe('none');
   });
 
-  // ============================================================
-  // hidePostGameStats Tests
-  // ============================================================
-
-  describe('hidePostGameStats', () => {
-    test('should hide stats and button', () => {
-      statsEl.style.display = 'block';
-      btnEl.style.display = 'inline-block';
-
-      hidePostGameStats();
-
-      expect(statsEl.style.display).toBe('none');
-      expect(btnEl.style.display).toBe('none');
-    });
-
-    test('should handle missing stats element', () => {
-      document.body.innerHTML = '<button id="postgame-analysis-btn"></button>';
-      const newBtnEl = document.getElementById('postgame-analysis-btn')!;
-      newBtnEl.style.display = 'inline-block';
-
-      expect(() => hidePostGameStats()).not.toThrow();
-      expect(newBtnEl.style.display).toBe('none');
-    });
-
-    test('should handle missing button element', () => {
-      document.body.innerHTML = '<div id="game-over-stats" style="display: block;"></div>';
-      const newStatsEl = document.getElementById('game-over-stats')!;
-      newStatsEl.style.display = 'block';
-
-      expect(() => hidePostGameStats()).not.toThrow();
-      expect(newStatsEl.style.display).toBe('none');
-    });
-
-    test('should handle both elements missing', () => {
-      document.body.innerHTML = '';
-      expect(() => hidePostGameStats()).not.toThrow();
-    });
+  test('Partie ohne Züge: keine erfundene Genauigkeit', () => {
+    showPostGameStats(makeGame({ moveHistory: [] }).game);
+    byId('postgame-analysis-btn').click();
+    expect(byId('game-over-stats').textContent).toContain('keine Züge');
+    expect(byId('game-over-stats').textContent).not.toContain('%');
+    expect(reviewGame).not.toHaveBeenCalled();
   });
 
-  // ============================================================
-  // Integration with analyzeGame quality metadata
-  // ============================================================
+  test('gegen den Computer steht nur die eigene Genauigkeit da', async () => {
+    rateFirstMove();
+    const { game, dispose, enterReplayMode } = makeGame();
+    showPostGameStats(game);
+    byId('postgame-analysis-btn').click();
+    await vi.waitFor(() => expect(labels()).toEqual(['Partie durchsehen']));
 
-  describe('Quality metadata rendering', () => {
-    test('should use correct color and symbol from QUALITY_METADATA', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
-      showPostGameStats(game, 'win', 'white');
+    const text = byId('game-over-stats').textContent!;
+    expect(text).toContain('Deine Genauigkeit');
+    expect(text).toContain('Patzer 1');
+    expect(text).not.toContain('Schwarz');
+    expect(byId('postgame-analysis-btn').style.display).toBe('none');
+    expect(byId('restart-btn-overlay').className).toBe('btn-primary');
+    await vi.waitFor(() => expect(dispose).toHaveBeenCalledTimes(1));
 
-      // Check inline styles contain expected metadata properties
-      expect(statsEl.innerHTML).toContain('background:');
-      expect(statsEl.innerHTML).toContain('border:');
-      expect(statsEl.innerHTML).toContain('color:');
-      expect(statsEl.innerHTML).toContain('border-radius');
-    });
-
-    test('should order qualities by predefined order', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
-      showPostGameStats(game, 'win', 'white');
-
-      // The order array in code: brilliant, great, best, excellent, good, inaccuracy, mistake, blunder, book
-      // Our mock has: brilliant: 1, great: 2, best: 3, excellent: 4, good: 5, inaccuracy: 2, mistake: 1, blunder: 0, book: 3
-      // blunder is filtered out (count 0), so it won't appear
-      const counts = [
-        'Brilliant',
-        'Great',
-        'Best',
-        'Excellent',
-        'Good',
-        'Inaccuracy',
-        'Mistake',
-        'Book',
-      ];
-      counts.forEach(q => expect(statsEl.innerHTML).toContain(q));
-    });
+    buttons()[0].click();
+    expect(enterReplayMode).toHaveBeenCalled();
+    expect(byId('game-over-overlay').classList.contains('hidden')).toBe(true);
   });
 
-  // ============================================================
-  // Edge cases
-  // ============================================================
+  test('zu zweit stehen beide Seiten da', async () => {
+    rateFirstMove();
+    showPostGameStats(makeGame({ isAI: false }).game);
+    byId('postgame-analysis-btn').click();
+    await vi.waitFor(() => expect(labels()).toEqual(['Partie durchsehen']));
+    expect(byId('game-over-stats').textContent).toContain('Weiß');
+    expect(byId('game-over-stats').textContent).toContain('Schwarz');
+  });
 
-  describe('Edge cases', () => {
-    test('should handle campaign mode (skipped in gameController but test directly)', () => {
-      const game = {
-        moveHistory: [],
-        playerColor: 'white' as const,
-      };
-      expect(() => showPostGameStats(game, 'win', 'white')).not.toThrow();
-    });
+  test('„Fehler üben“ steht oben und ist als einzige Aktion hervorgehoben', async () => {
+    rateFirstMove();
+    addMistakes.mockReturnValue(2);
+    const { game } = makeGame();
+    showPostGameStats(game);
+    byId('postgame-analysis-btn').click();
+    await vi.waitFor(() => expect(labels()).toEqual(['Fehler üben (2)', 'Partie durchsehen']));
+    expect(document.querySelectorAll('.btn-primary')).toHaveLength(1);
+    expect(document.activeElement).toBe(buttons()[0]);
 
-    test('should handle multiple calls (stats already visible)', () => {
-      const game = { moveHistory: [], playerColor: 'white' as const };
+    // Die nächste Partie beginnt wieder mit „Neues Spiel“ als Hauptaktion.
+    showPostGameStats(game);
+    expect(byId('restart-btn-overlay').className).toBe('btn-primary');
+  });
 
-      showPostGameStats(game, 'win', 'white');
-      expect(statsEl.style.display).toBe('block');
+  test('Abbrechen und Schließen beenden die Analyse, ihr Ergebnis erscheint nicht mehr', async () => {
+    for (const stop of [() => buttons()[0].click(), hidePostGameStats]) {
+      let finish = () => {};
+      reviewGame.mockImplementation(
+        () => new Promise(resolve => (finish = () => resolve([{ index: 0 }])))
+      );
+      const { game, dispose } = makeGame();
+      showPostGameStats(game);
+      byId('postgame-analysis-btn').click();
+      expect(labels()).toEqual(['Abbrechen']);
+      stop();
+      expect(dispose).toHaveBeenCalledTimes(1);
+      finish();
+      await new Promise(resolve => setTimeout(resolve));
+      expect(addMistakes).not.toHaveBeenCalled();
+      expect(byId('game-over-stats').textContent).not.toContain('Partie durchsehen');
+    }
+  });
 
-      showPostGameStats(game, 'draw', null);
-      expect(statsEl.style.display).toBe('block');
-    });
-
-    test('should clone button to remove old event listeners', () => {
-      const game = {
-        moveHistory: [],
-        playerColor: 'white' as const,
-      };
-
-      const originalBtn = btnEl;
-      showPostGameStats(game, 'win', 'white');
-
-      // The button should have been replaced (cloned)
-      const newBtn = document.getElementById('postgame-analysis-btn');
-      expect(newBtn).not.toBe(originalBtn);
-      expect(newBtn).not.toBeNull();
-    });
+  test('nach einem Fehler ist ein neuer Versuch möglich', async () => {
+    reviewGame.mockRejectedValueOnce(new Error('kaputt'));
+    showPostGameStats(makeGame().game);
+    byId('postgame-analysis-btn').click();
+    await vi.waitFor(() =>
+      expect(byId('game-over-stats').textContent).toContain('nicht funktioniert')
+    );
+    expect(byId('postgame-analysis-btn').style.display).toBe('inline-block');
+    rateFirstMove();
+    byId('postgame-analysis-btn').click();
+    await vi.waitFor(() => expect(labels()).toEqual(['Partie durchsehen']));
   });
 });

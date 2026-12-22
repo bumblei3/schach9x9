@@ -65,7 +65,7 @@ test.describe('Console-clean @console', () => {
     });
     await expect(page.locator('#game-over-overlay')).toBeVisible({ timeout: 10000 });
     await page.locator('#postgame-analysis-btn').click();
-    await page.locator('#modal-actions button', { hasText: 'Partie durchsehen' }).click();
+    await page.locator('#game-over-stats button', { hasText: 'Partie durchsehen' }).click();
     await expect(page.locator('#replay-overlay')).toBeVisible({ timeout: 10000 });
   });
 

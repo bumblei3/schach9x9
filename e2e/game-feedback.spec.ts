@@ -21,6 +21,7 @@ test.describe('Game-over feedback', () => {
 
     const card = page.locator('#game-feedback');
     await expect(card).toBeVisible();
+    await card.locator('summary').click();
     await expect(page.locator('#game-feedback-copy')).toBeHidden();
 
     await card.locator('label', { hasText: '4 Sterne' }).click();

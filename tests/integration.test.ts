@@ -64,7 +64,9 @@ describe('Integration Tests', () => {
     (global as any).document.getElementById = vi.fn(() => ({
       textContent: '',
       innerHTML: '',
-      classList: { add: vi.fn(), remove: vi.fn() },
+      classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn() },
+      removeAttribute: vi.fn(),
+      focus: vi.fn(),
       style: {},
       disabled: false,
       appendChild: vi.fn(),
@@ -76,7 +78,9 @@ describe('Integration Tests', () => {
     }));
 
     (global as any).document.querySelector = vi.fn(() => ({
-      classList: { add: vi.fn(), remove: vi.fn() },
+      classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn() },
+      removeAttribute: vi.fn(),
+      focus: vi.fn(),
       innerHTML: '',
       parentElement: {
         appendChild: vi.fn(),
@@ -86,7 +90,9 @@ describe('Integration Tests', () => {
 
     (global as any).document.querySelectorAll = vi.fn(() => []);
     (global as any).document.createElement = vi.fn(() => ({
-      classList: { add: vi.fn(), remove: vi.fn() },
+      classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn() },
+      removeAttribute: vi.fn(),
+      focus: vi.fn(),
       dataset: {},
       addEventListener: vi.fn(),
       appendChild: vi.fn(),

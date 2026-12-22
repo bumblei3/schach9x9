@@ -78,6 +78,26 @@
   display: none;
 }
 
+/* Diagramme nach der Partie: mit Überschrift, deshalb höher als die Bewertungskurve. */
+#material-graph-container,
+#move-time-graph-container,
+#variant-tree-container {
+  height: auto;
+  font-size: 0.85rem;
+}
+
+#material-graph,
+#move-time-graph {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 6px;
+}
+
+#variant-tree {
+  margin-top: 6px;
+}
+
 #eval-graph {
   width: 100%;
   height: 100%;

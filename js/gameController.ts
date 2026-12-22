@@ -1357,30 +1357,11 @@ export class GameController {
       logger.warn('[GameController] Opening book learning failed:', e);
     }
 
-    // Show post-game stats and analysis button (unless in campaign mode)
-    if (!this.game.campaignMode) {
-      showPostGameStats(this.game, result, winnerColor);
-      // Render + show the move-activity heatmap (solo only)
-      if (this.heatmapUI && this.game.moveHistory && this.game.moveHistory.length > 0) {
-        this.heatmapUI.render(this.game.moveHistory, this.game.playerColor !== 'black');
-        this.heatmapUI.show();
-      }
-      // Render + show the material-balance chart (solo only)
-      if (this.game.moveHistory && this.game.moveHistory.length > 0) {
-        renderMaterialGraph(this.game);
-      }
-      // Render + show the move-time chart (solo only)
-      if (this.game.moveHistory && this.game.moveHistory.length > 0) {
-        renderMoveTimeGraph(this.game);
-      }
-      // Render + show the variant-tree panel (solo only). Async KI search, so
-      // fire-and-forget after resign — the panel fills in once it resolves.
-      if (this.game.moveHistory && this.game.moveHistory.length > 0) {
-        void renderVariantTree(this.game).catch(e =>
-          logger.warn('[GameController] variant-tree render failed:', e)
-        );
-      }
-    }
+    this.showGameOverResult(playerResult);
+    // Zugzahl, „Fehler ansehen“ und Diagramme gibt es in der Kampagne nicht.
+    const chartsBtn = document.getElementById('postgame-charts-btn');
+    if (chartsBtn) chartsBtn.hidden = !!this.game.campaignMode || !this.game.moveHistory?.length;
+    if (!this.game.campaignMode) showPostGameStats(this.game);
 
     logger.context('GameController').debug('[GameController] handleGameEnd check:', {
       campaignMode: this.game.campaignMode,
@@ -1463,6 +1444,30 @@ export class GameController {
       }
     }
   }
+
+  /** Überschrift im Spielende-Fenster aus Sicht des Spielers, zu zweit neutral. */
+  private showGameOverResult(result: 'win' | 'loss' | 'draw'): void {
+    const el = document.getElementById('game-over-result');
+    if (!el) return;
+    if (result === 'draw') el.textContent = t('game.resultDraw');
+    else if (!this.game.isAI) el.textContent = t('game.gameOver');
+    else el.textContent = result === 'win' ? t('game.resultWin') : t('game.resultLoss');
+  }
+
+  /** „Diagramme zeigen“: schließt das Spielende-Fenster und blendet sie neben dem Brett ein. */
+  showPostGameCharts(): void {
+    if (!this.game.moveHistory?.length) return;
+    document.getElementById('game-over-overlay')?.classList.add('hidden');
+    hidePostGameStats();
+    this.heatmapUI?.render(this.game.moveHistory, this.game.playerColor !== 'black');
+    this.heatmapUI?.show();
+    renderMaterialGraph(this.game);
+    renderMoveTimeGraph(this.game);
+    void renderVariantTree(this.game).catch(e =>
+      logger.warn('[GameController] variant-tree render failed:', e)
+    );
+  }
+
   checkCampaignObjectives(): void {
     if (!this.game.campaignMode || !this.game.currentLevelId) return;
 

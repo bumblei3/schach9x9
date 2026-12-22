@@ -44,6 +44,8 @@ test.describe('Material-balance chart (solo, post-game)', () => {
       app.gameController.resign('white');
     });
 
+    await page.locator('#postgame-charts-btn').click();
+
     // The material chart container becomes visible (Solo, non-campaign).
     const container = page.locator('#material-graph-container');
     await expect(container).toBeVisible({ timeout: 10000 });

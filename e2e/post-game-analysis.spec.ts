@@ -9,7 +9,7 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     await helper.goto();
   });
 
-  test('shows accuracy + analysis button after game ends', async ({ page }) => {
+  test('zeigt Ergebnis und „Fehler ansehen“ nach der Partie', async ({ page }) => {
     await helper.startGame('classic');
 
     // Force a game end via resign — this triggers showPostGameStats in the
@@ -35,12 +35,16 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     await expect(stats).toBeVisible({ timeout: 10000 });
     await expect(stats).not.toContainText('%');
 
-    // The "Nachspiel-Analyse" button is wired and visible.
+    await expect(page.locator('#game-over-result')).toHaveText('Du hast verloren');
+    await expect(page.locator('#winner-text')).toContainText('Weiß gibt auf');
+    // Ohne Züge gibt es nichts zu zeichnen.
+    await expect(page.locator('#postgame-charts-btn')).toBeHidden();
+
     const btn = page.locator('#postgame-analysis-btn');
     await expect(btn).toBeVisible({ timeout: 10000 });
   });
 
-  test('analysis button opens the summary modal', async ({ page }) => {
+  test('Partie ohne Züge: keine erfundene Bewertung', async ({ page }) => {
     await helper.startGame('classic');
 
     await page.waitForFunction(
@@ -56,11 +60,10 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     });
     await expect(page.locator('#postgame-analysis-btn')).toBeVisible({ timeout: 10000 });
 
-    // Click the analysis button -> opens the summary modal with move qualities.
     await page.locator('#postgame-analysis-btn').click();
 
     // No moves were played, so there is nothing to rate.
-    await expect(page.locator('#generic-modal')).toContainText('keine Züge');
+    await expect(page.locator('#game-over-stats')).toContainText('keine Züge');
   });
 
   test('Fehler aus der Partie wird zur Aufgabe und lässt sich lösen', async ({ page }) => {
@@ -93,7 +96,7 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     });
 
     await page.locator('#postgame-analysis-btn').click();
-    const modal = page.locator('#generic-modal');
+    const modal = page.locator('#game-over-overlay');
     await expect(modal.locator('.analysis-summary')).toContainText('Patzer', { timeout: 30_000 });
     await expect(modal.locator('.analysis-summary')).toContainText('0%');
     await modal.getByRole('button', { name: 'Fehler üben (1)' }).click();

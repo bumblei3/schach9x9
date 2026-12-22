@@ -46,6 +46,7 @@ test.describe('variant-tree panel after solo game end', () => {
     });
 
     // Container must be revealed.
+    await page.locator('#postgame-charts-btn').click();
     await expect(page.locator('#variant-tree-container')).toBeVisible({ timeout: 10000 });
 
     // Async KI search populates the nodes — wait for at least one.
