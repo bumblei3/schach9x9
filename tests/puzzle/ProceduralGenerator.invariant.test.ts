@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Property-style invariant suite for js/puzzle/ProceduralGenerator.ts.
  *

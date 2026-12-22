@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * 8×8 integer move-gen invariants needed for absolute Stockfish matches.
  */

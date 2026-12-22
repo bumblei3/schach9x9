@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { placePlundererPawn } from '../../js/campaign/plunderer.js';
 import { placeSprungfederKnight } from '../../js/campaign/sprungfeder.js';

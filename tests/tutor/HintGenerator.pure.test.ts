@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, vi } from 'vitest';
 
 // Mocks must be hoisted above imports. HintGenerator pulls in ui + aiEngine,

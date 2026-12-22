@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach } from 'vitest';
 import { getBestMoveDetailed } from '../../js/aiEngine.js';
 import { type Piece } from '../../js/gameEngine.js';

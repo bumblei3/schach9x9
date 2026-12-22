@@ -2,7 +2,7 @@ import { TextDecoder, TextEncoder } from 'util';
 import { vi } from 'vitest';
 
 // jsdom meldet en-US; die Tests erwarten die deutsche Oberfläche.
-Object.defineProperty(window.navigator, 'language', {
+Object.defineProperty(globalThis.navigator, 'language', {
   get: () => 'de-DE',
   configurable: true,
 });
@@ -29,7 +29,7 @@ global.confirm = vi.fn(() => true);
 // jsdom lacks window.matchMedia; UI code (ShopUI bottom-sheet, DOMHandler
 // responsive checks) calls it. Provide a no-op that reports "not matched"
 // so tests run in a desktop-like context without crashing.
-if (!window.matchMedia) {
+if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
     media: query,

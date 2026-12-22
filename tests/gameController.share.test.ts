@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Share / FEN coverage for js/gameController.ts.
  *

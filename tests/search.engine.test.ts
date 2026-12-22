@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Engine smoke tests for js/search.ts — the alpha-beta search core.
  *

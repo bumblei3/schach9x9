@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Structural + cross-reference invariant tests for js/campaign/campaignData.ts.
  *

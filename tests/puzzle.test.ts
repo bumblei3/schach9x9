@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { BOARD_SIZE } from '../js/gameEngine.js';
 

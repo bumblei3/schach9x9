@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Invariant tests for js/tutor/MoveAnalyzer.ts — fills the gaps the existing
  * moveAnalyzer*.test.ts suites did not cover (verified via coverage-final.json):

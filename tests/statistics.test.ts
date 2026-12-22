@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 // Mock logger
 vi.mock('../js/logger.js', () => ({

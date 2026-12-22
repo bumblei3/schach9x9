@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Symmetry regression test for js/search.ts — guards against the
  * null-move-pruning perspective bug (GH issue: search asymmetry at depth).

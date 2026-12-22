@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { PuzzleManager } from '../js/puzzleManager.js';
 import type { GameLike, PieceType } from '../js/types/core.js';

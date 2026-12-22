@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach } from 'vitest';
 import { evaluatePosition } from '../js/aiEngine.js';
 import { BOARD_SIZE, type Piece } from '../js/gameEngine.js';

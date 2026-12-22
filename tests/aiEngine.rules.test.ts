@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Regelzustand fuer die Integer-Engine (Rochade + en passant).
  *

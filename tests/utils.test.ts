@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest';
 import { debounce, deepCopy } from '../js/utils.js';
 

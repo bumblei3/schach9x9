@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Protocol tests for js/matchRefs.ts — the Track-A strength harness.
  *

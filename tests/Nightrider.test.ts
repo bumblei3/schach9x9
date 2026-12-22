@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach } from 'vitest';
 import { RulesEngine } from '../js/RulesEngine.js';
 

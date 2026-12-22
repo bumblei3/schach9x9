@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Game } from '../js/gameEngine.js';
 import { storageManager } from '../js/storage.js';

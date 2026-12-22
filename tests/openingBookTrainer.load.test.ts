@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for OpeningBookTrainer.loadExistingBook — the only untested
  * I/O path in js/utils/OpeningBookTrainer.ts.

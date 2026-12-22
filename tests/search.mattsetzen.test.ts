@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, test } from 'vitest';
 import { getBestMoveDetailed } from '../js/aiEngine.js';
 import { getAllLegalMoves, isInCheck, makeMove, resetRules } from '../js/ai/MoveGenerator.js';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { getBestMoveDetailed } from '../js/aiEngine.js';
 import { logger } from '../js/logger.js';

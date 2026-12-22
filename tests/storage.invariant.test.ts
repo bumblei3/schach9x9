@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Invariant tests for js/storage.ts
  *

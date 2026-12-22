@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { Game } from '../js/gameEngine.js';
 import { generatePGN } from '../js/utils/PGNGenerator.js';

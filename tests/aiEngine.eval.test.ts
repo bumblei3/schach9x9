@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach } from 'vitest';
 // Minimal mock for dependencies if needed
 (global as any).BOARD_SIZE = 9;

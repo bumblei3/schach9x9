@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/ai/OpeningBook.ts — weighted opening-book selection,
  * merging, and result-based weight reinforcement.

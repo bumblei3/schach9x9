@@ -1,3 +1,4 @@
+// @vitest-environment node
 // gameEngine.additional.test.ts
 // Additional tests for core game engine functions beyond the basic knight tests.
 import { describe, expect, test, beforeEach } from 'vitest';

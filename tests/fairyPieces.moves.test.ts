@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused move-generation tests for the 9x9 fairy pieces.
  *

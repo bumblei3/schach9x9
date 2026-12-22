@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/campaign/CampaignManager.ts — campaign progress, gold,
  * XP/level-up, star calculation, and talent unlocking.

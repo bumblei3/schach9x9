@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/AnalysisManager.ts (root) — piece-value lookup and
  * arrow-rendering early-return guard.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach } from 'vitest';
 import { see } from '../../js/ai/MoveGenerator.js';
 import {

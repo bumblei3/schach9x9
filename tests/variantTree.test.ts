@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { buildVariantTree } from '../js/analyze/variantTree.js';
 import { BoardFactory } from '../js/campaign/BoardFactory.js';

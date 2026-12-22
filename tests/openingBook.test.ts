@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { setOpeningBook, queryOpeningBook, OpeningBook } from '../js/ai/OpeningBook.js';
 import { logger } from '../js/logger.js';

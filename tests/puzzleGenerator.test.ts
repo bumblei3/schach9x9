@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect } from 'vitest';
 import { PuzzleGenerator } from '../js/puzzleGenerator.js';
 import { createEmptyBoard } from '../js/gameEngine.js';

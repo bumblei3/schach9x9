@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Additional coverage for js/tutor/TacticsDetector.ts — the simple piece-level
  * helpers (getThreatenedPieces, getDefendedPieces) and the move-simulation

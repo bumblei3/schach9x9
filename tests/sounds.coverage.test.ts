@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Sounds.ts Additional Branch Coverage Tests
  * Target: 80%+ branch coverage for js/sounds.ts

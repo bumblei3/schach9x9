@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/utils/PGNGenerator.ts — algebraic notation + PGN export.
  *

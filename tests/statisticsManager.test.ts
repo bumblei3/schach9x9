@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { StatisticsManager } from '../js/statisticsManager.js';
 import { logger } from '../js/logger.js';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { moveToNotation, generatePGN } from '../js/utils/PGNGenerator.js';
 

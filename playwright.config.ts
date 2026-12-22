@@ -28,7 +28,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Wochenlauf: Ein Test, der erst im zweiten Versuch besteht, ist ein Fehler. */
   failOnFlakyTests: !!process.env.FAIL_ON_FLAKY,
-  /* Parallel tests on CI: 2 workers per shard (ci.yml splits into 3 shards). Shared state is
+  /* Parallel tests on CI: 2 workers per shard (ci.yml splits into 5 shards). Shared state is
      read-only (dist/ served statically, storageState is a seed), retries
      absorb flakiness. */
   workers: process.env.CI ? 2 : undefined,

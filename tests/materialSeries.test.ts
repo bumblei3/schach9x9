@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Unit tests for js/analyze/materialSeries.ts — material-balance series.
  */

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * TranspositionTable Branch Coverage Tests
  * Target: 85%+ branch coverage for js/ai/transpositionTable.ts

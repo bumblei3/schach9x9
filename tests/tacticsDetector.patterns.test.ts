@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { canPieceMove } from '../js/tutor/TacticsDetector.js';
 // `canPieceMove(type, dr, dc)` is a pure, DOM-free predicate that

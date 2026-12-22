@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Regression: `detectThreatsAfterMove` reported every threat at the square the
  * analysed move started from and counted defenders of *that* square instead of

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect } from 'vitest';
 import { getAllLegalMoves, makeMove, undoMove } from '../../js/ai/MoveGenerator.js';
 import {

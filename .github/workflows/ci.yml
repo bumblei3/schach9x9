@@ -253,14 +253,14 @@ jobs:
   # E2E TESTS (Playwright) — blocking (retries=2 + parallel workers absorb flake)
   # =======================================================================
   e2e-shard:
-    name: E2E Shard ${{ matrix.shard }}/3
+    name: E2E Shard ${{ matrix.shard }}/5
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [build]
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     # Blocking: flaky tests are absorbed by retries=2 + 2 workers; a red E2E
     # must not deploy (required status check is only honest if the job can fail).
     permissions:
@@ -304,7 +304,7 @@ jobs:
       - name: Run Playwright tests
         # Reporter kommen aus playwright.config.ts (github + html). Ein --reporter
         # hier ersetzte beide, und der hochgeladene Bericht blieb ohne Fehler.
-        run: npx playwright test --shard=${{ matrix.shard }}/3
+        run: npx playwright test --shard=${{ matrix.shard }}/5
         env:
           CI: true
           # Wochenlauf: Wer erst im zweiten Versuch besteht, gilt als Fehler.
@@ -314,7 +314,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## E2E Test Summary (Shard ${{ matrix.shard }}/3)"
+            echo "## E2E Test Summary (Shard ${{ matrix.shard }}/5)"
             echo "Status: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
           # Wacklige Tests: Die Wiederholung hält den Job grün, der Fehler war trotzdem da.

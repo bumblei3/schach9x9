@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { OpeningTrainerManager } from '../js/openingTrainer.js';
 import { OpeningBook } from '../js/ai/OpeningBook.js';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused unit tests for js/RulesEngine.ts — the core move-legality and
  * check/checkmate/stalemate engine.

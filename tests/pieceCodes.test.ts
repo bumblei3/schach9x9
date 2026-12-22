@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { PIECE_TYPE_CODE, pieceToCode, codeToPiece } from '../js/pieceCodes.js';
 

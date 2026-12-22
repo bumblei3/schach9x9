@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/ai/aiWorker.ts — the AI Web Worker message protocol.
  *
