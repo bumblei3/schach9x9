@@ -16,7 +16,8 @@ const SHELL_PRECACHE = [
 ];
 const BUILD_PRECACHE = [];
 
-const CACHE_NAME = 'schach9x9-v9';
+const CACHE_PREFIX = 'schach9x9-';
+const CACHE_NAME = `${CACHE_PREFIX}v9`;
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -82,13 +83,15 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Activate event: Clean up old caches
+// Activate event: Clean up our own old caches. CacheStorage is per origin and
+// bumblei3.github.io also hosts Trischach, Mage Knight and base3, so foreign
+// caches must be left alone.
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith(CACHE_PREFIX) && cacheName !== CACHE_NAME) {
             console.log('Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }

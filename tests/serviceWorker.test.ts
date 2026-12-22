@@ -77,7 +77,10 @@ async function loadWorker(): Promise<SwEnv> {
   const caches = {
     open: vi.fn(() => Promise.resolve(cache)),
     match: vi.fn((request: Request) => Promise.resolve(store.get(request.url))),
-    keys: vi.fn(() => Promise.resolve(['schach9x9-v9', 'schach9x9-v8'])),
+    // Fremde Caches liegen auf derselben Origin (GitHub Pages) und müssen bleiben.
+    keys: vi.fn(() =>
+      Promise.resolve(['schach9x9-v9', 'schach9x9-v8', 'trischach-static-v22', 'base3-v100'])
+    ),
     delete: vi.fn((_name: string) => Promise.resolve(true)),
   };
 
@@ -204,7 +207,7 @@ describe('shipped service-worker.js', () => {
     expect(env.added.length).toBeGreaterThan(4);
   });
 
-  it('deletes stale caches on activate', async () => {
+  it('deletes only its own stale caches on activate', async () => {
     const env = await loadWorker();
 
     let finished = false;
