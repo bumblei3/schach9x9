@@ -13,6 +13,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Stufe „Experte“:** Sie spielte schwächer als „Schwer“, weil die Suche oft
+  einen Gewinn meldete, den es nicht gab. Jetzt ist sie die stärkste Stufe.
+- **Remis durch Wiederholung:** Steht der Computer besser, weicht er Stellungen
+  aus, die schon auf dem Brett waren.
+- **Lange Wartezeiten:** Ein Zug dauert höchstens rund 8 Sekunden. Bisher waren
+  es vereinzelt über 30, danach zog der Computer zufällig.
 - **Nachspiel-Analyse:** Sie bewertet deine Züge jetzt wirklich mit der Engine.
   Bisher stand dort immer rund 80 %, egal wie du gespielt hattest.
 - **Puzzles:** Ein gelöstes Matt-Puzzle zählt nicht mehr als gewonnene Partie.

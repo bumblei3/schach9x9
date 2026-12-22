@@ -9,6 +9,31 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Drei Engine-Fehler
+
+Aufgefallen beim Messen der Spielstufen (257 Partien): „Experte“ holte gegen
+„Schwer“ 1 Sieg, 6 Remis und 32 Niederlagen.
+
+**ProbCut (ab Tiefe 6, also nur „Experte“):** Nach einem Abbruch gab der Knoten den
+Startwert ±30000 zurück, in 9 von 12 Stellungen meldete die Wurzel sofort Gewinn.
+Außerdem lag die Schwelle unter Beta statt darüber und galt für beide Seiten
+gleich. Entfernt. Die alte Messung „PROBCUT_REDUCTION=3 besser als 2“ betraf Tiefe 5,
+wo ProbCut an der Wurzel gesperrt ist und nie lief. Die Singular-Suche nutzte für alle
+Alternativen denselben TT-Schlüssel (0,0), jetzt den der Stellung.
+
+**Zeitlimit:** Nach Ablauf kehrte nur jeder 256. Knoten zurück, kleine Schlagfolgen
+zählten gar nicht mit. Einzelne Züge dauerten bis zu 100 s. `SearchClock` gilt für
+die ganze Suche und beendet sie sofort. Die Sortierung der Schlagzüge verglich nur
+einen der beiden Züge, jetzt ist es MVV-LVA.
+
+**Wiederholung:** Der Worker bekommt `positionHistory`. Eine Stellung der Partie zählt
+in den ersten zwei Halbzügen als Remis.
+
+**Alt gegen neu** (gleiche Eröffnungen, Farben getauscht, je Stufe; nicht alle Partien
+wurden im Zeitfenster fertig): Experte 18/2/0, Schwer 7/8/3, Mittel 4/9/4, Einfach 4/21/3
+(Siege/Remis/Niederlagen der neuen Fassung). „Experte“ gegen „Schwer“, beide neu:
+8/9/0. Längster Zug 8,2 s statt 99,6 s.
+
 ## 2026-12-22 — Nachspiel-Analyse und Aufgaben aus eigenen Fehlern
 
 **Befund:** Kein Zug bekam je eine `classification`. `analyzeGame` zählte jeden als

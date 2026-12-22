@@ -42,7 +42,7 @@ interface SideConfig {
   /** optional eval knobs (single-variable experiments) */
   eval?: { bishopPairBonus?: number; passedPawnEgMult?: number };
   /** optional search knobs (single-variable experiments) */
-  search?: { lmrBaseDepth?: number; nullMoveR?: number; probcutReduction?: number };
+  search?: { lmrBaseDepth?: number; nullMoveR?: number };
   /** optional NNUE blend (gate experiment) */
   nnue?: { weight: number; weightsPath?: string };
 }

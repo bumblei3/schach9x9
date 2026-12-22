@@ -492,6 +492,7 @@ export class AIController {
             lastMove: lastMove,
             timeLimit: timeLimit,
             rules: this.positionRules(),
+            positionHistory: this.game.positionHistory,
           },
         });
       });

@@ -61,6 +61,24 @@ const MATE_SCORE = 20000;
 const INFINITY = 30000;
 const MAX_SEARCH_TIME = 8000; // 8 seconds max per search (measured default, unchanged from v1.7.0)
 
+/**
+ * Zeitlimit eines Suchlaufs, geteilt von Hauptsuche und Quiescence. Ist es einmal
+ * abgelaufen, bleibt `stopped` gesetzt und jeder Knoten kehrt sofort zurück. Das
+ * Ergebnis der angefangenen Iteration ist dann wertlos und wird verworfen.
+ */
+interface SearchClock {
+  deadline: number;
+  ticks: number;
+  stopped: boolean;
+}
+
+function isTimeUp(clock: SearchClock): boolean {
+  if (!clock.stopped && ++clock.ticks % 256 === 0 && performance.now() > clock.deadline) {
+    clock.stopped = true;
+  }
+  return clock.stopped;
+}
+
 // =====================================================================
 // Quiescence search — resolve captures to avoid horizon effect
 // =====================================================================
@@ -70,15 +88,10 @@ function quiesce(
   alpha: number,
   beta: number,
   c: number,
-  start: number,
-  nodes: { count: number },
+  clock: SearchClock,
   evalConfig: EvalConfig
 ): number {
-  nodes.count++;
-
-  if (nodes.count % 256 === 0 && performance.now() - start > MAX_SEARCH_TIME) {
-    return evaluate(b, c, evalConfig);
-  }
+  if (isTimeUp(clock)) return alpha;
 
   const standPat = evaluate(b, c, evalConfig);
   if (standPat >= beta) return beta;
@@ -102,17 +115,16 @@ function quiesce(
   const moves = getAllCaptureMoves(b, activeColorStr);
 
   if (!inCheck) {
-    moves.sort((_, mv) => {
-      const victim = b[mv.to] & TYPE_MASK;
-      const attacker = b[mv.from] & TYPE_MASK;
-      return (EVAL_VALUES[victim] || 0) - (EVAL_VALUES[attacker] || 0);
-    });
+    // MVV-LVA: wertvollstes Opfer zuerst, bei Gleichstand der billigste Angreifer.
+    const valueAt = (sq: number): number => EVAL_VALUES[b[sq] & TYPE_MASK] || 0;
+    moves.sort((m1, m2) => valueAt(m2.to) - valueAt(m1.to) || valueAt(m1.from) - valueAt(m2.from));
   }
 
   for (const move of moves) {
     const undo = makeMoveInt(b, move);
-    const score = -quiesce(b, -beta, -alpha, c ^ COLOR_MASK, start, nodes, evalConfig);
+    const score = -quiesce(b, -beta, -alpha, c ^ COLOR_MASK, clock, evalConfig);
     undoMoveInt(b, undo);
+    if (clock.stopped) return alpha;
 
     if (score >= beta) return beta;
     if (score > alpha) alpha = score;
@@ -194,92 +206,6 @@ const EVAL_VALUES: Record<number, number> = {
 };
 
 // =====================================================================
-// Probcut (Probabilistic Cut-off) - ~15-20% node reduction
-// =====================================================================
-// Probcut tries a shallow search with a reduced beta bound to prove
-// the current move fails high before doing a full-depth search.
-// Only applied when depth >= PROBCUT_DEPTH and score is near beta.
-
-const PROBCUT_DEPTH = 5;
-let PROBCUT_REDUCTION = 3; // Default (winner at d5: Score 0.1625 vs 0.150 for PROBCUT_RED=2); frozen for v1.8.0; knob-able via createJsSearch
-const PROBCUT_BETA_MARGIN = 150; // Beta margin for probcut (beta - margin)
-
-function probcut(
-  board: IntBoard,
-  d: number,
-  beta: number,
-  maximizing: boolean,
-  start: number,
-  nodes: { count: number },
-  color: number,
-  searchFn: (
-    _b: IntBoard,
-    _d: number,
-    _alpha: number,
-    _beta: number,
-    _maximizing: boolean
-  ) => { score: number; bestMove: Move | null }
-): boolean {
-  // Only apply probcut at sufficient depth
-  if (d < PROBCUT_DEPTH) return false;
-
-  // Don't probcut if in check (forced moves need full search)
-  const activeColor = maximizing ? color : color ^ COLOR_MASK;
-  if (checkInt(board, activeColor)) return false;
-
-  // Probcut beta is stricter than normal beta
-  const probcutBeta = beta - PROBCUT_BETA_MARGIN;
-  if (probcutBeta < -INFINITY) return false;
-
-  // Generate captures and promotions only for probcut
-  const activeColorStr = activeColor === COLOR_WHITE ? 'white' : 'black';
-  const legalMoves = genLegalInt(board, activeColorStr);
-
-  // Filter: only captures, promotions, and TT-move likely to cause cutoffs
-  const probcutMoves = legalMoves.filter(
-    m => board[m.to] !== PIECE_NONE || m.promotion !== undefined
-  );
-
-  if (probcutMoves.length === 0) return false;
-
-  // Order by capture value (MVV-LVA)
-  probcutMoves.sort((m1, m2) => {
-    const victimA = board[m1.to] & TYPE_MASK;
-    const victimB = board[m2.to] & TYPE_MASK;
-    const valA = EVAL_VALUES[victimA] || 0;
-    const valB = EVAL_VALUES[victimB] || 0;
-    return valB - valA;
-  });
-
-  // Try probcut on top few moves
-  const maxTries = Math.min(probcutMoves.length, 3);
-  for (let i = 0; i < maxTries; i++) {
-    const move = probcutMoves[i];
-    const undo = makeMoveInt(board, move);
-    nodes.count++;
-    if (nodes.count % 256 === 0 && performance.now() - start > MAX_SEARCH_TIME) {
-      undoMoveInt(board, undo);
-      return false;
-    }
-
-    // Reduced depth search with null window
-    const result = searchFn(
-      board,
-      d - 1 - PROBCUT_REDUCTION,
-      probcutBeta - 1,
-      probcutBeta,
-      !maximizing
-    );
-    undoMoveInt(board, undo);
-
-    // If reduced search returns >= probcutBeta, we cut off
-    if (result.score >= probcutBeta) return true;
-  }
-
-  return false;
-}
-
-// =====================================================================
 // Singular Extensions - Extend search for forced/singular moves
 // =====================================================================
 // A singular move is one where all alternatives fail significantly
@@ -288,24 +214,21 @@ function probcut(
 const SINGULAR_DEPTH = 6; // Minimum depth for singular extensions
 const SINGULAR_MARGIN = 100; // Margin to consider move singular
 
+/** So viele Halbzüge ab der Wurzel prüft die Suche auf Stellungen der Partie. */
+const REPETITION_PLIES = 2;
+/** `ply` für Nebensuchen (Null-Move, Singular), die nicht auf der Zuglinie liegen. */
+const OFF_LINE = 99;
+
 function isSingularMove(
   board: IntBoard,
   d: number,
   bestMove: Move,
   bestScore: number,
-  _alpha: number,
-  _beta: number,
   maximizing: boolean,
-  start: number,
-  nodes: { count: number },
   color: number,
-  searchFn: (
-    _b: IntBoard,
-    _d: number,
-    _alpha: number,
-    _beta: number,
-    _maximizing: boolean
-  ) => { score: number; bestMove: Move | null }
+  clock: SearchClock,
+  /** Führt den Zug aus, sucht mit dem Hash der neuen Stellung und nimmt ihn zurück. */
+  scoreMove: (_move: Move, _d: number, _alpha: number, _beta: number) => number
 ): boolean {
   if (d < SINGULAR_DEPTH) return false;
   if (!bestMove) return false;
@@ -323,26 +246,19 @@ function isSingularMove(
     // Skip the best move
     if (move.from === bestMove.from && move.to === bestMove.to) continue;
 
-    const undo = makeMoveInt(board, move);
-    nodes.count++;
-    if (nodes.count % 256 === 0 && performance.now() - start > MAX_SEARCH_TIME) {
-      undoMoveInt(board, undo);
-      return false;
-    }
-
     // Search with reduced depth and tight window
     const margin = SINGULAR_MARGIN;
     const singularAlpha = bestScore - margin;
     const singularBeta = bestScore + margin;
 
-    const result = searchFn(board, d - 1 - 2, singularAlpha, singularBeta, !maximizing);
-    undoMoveInt(board, undo);
+    const score = scoreMove(move, d - 1 - 2, singularAlpha, singularBeta);
+    if (clock.stopped) return false;
 
     // If any alternative is within margin, the move is NOT singular
     if (maximizing) {
-      if (result.score >= singularAlpha) return false;
+      if (score >= singularAlpha) return false;
     } else {
-      if (result.score <= singularBeta) return false;
+      if (score <= singularBeta) return false;
     }
   }
 
@@ -365,12 +281,9 @@ export interface SearchKnobs {
   lmrBaseDepth?: number;
   /** Null-move reduction R (default 1). */
   nullMoveR?: number;
-  /** ProbCut reduction ply (default 3). */
-  probcutReduction?: number;
 }
 
 export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' }, knobs: SearchKnobs = {}) {
-  if (knobs.probcutReduction != null) PROBCUT_REDUCTION = knobs.probcutReduction;
   return {
     /**
      * @param rules Optional castling/EP state. When omitted, uses the current
@@ -382,7 +295,9 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
       turnColor: 'white' | 'black',
       maxDepth: number,
       rules?: RuleState,
-      timeLimitMs?: number
+      timeLimitMs?: number,
+      /** Kam diese Stellung in der Partie schon vor? Dann zählt sie als Remis. */
+      isRepeated?: (_board: IntBoard) => boolean
     ): Promise<JsSearchResult> {
       if (rules) setRules(rules);
       // Snapshot so a mid-search abort cannot leak partial rights (defensive).
@@ -392,6 +307,7 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
       // Caller budget (tutor hints). Omitted keeps the measured 8s engine cap.
       const timeCap =
         typeof timeLimitMs === 'number' && timeLimitMs > 0 ? timeLimitMs : MAX_SEARCH_TIME;
+      const clock: SearchClock = { deadline: start + timeCap, ticks: 0, stopped: false };
       let nodes = 0;
       const tt = new TranspositionTable();
 
@@ -502,13 +418,14 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         alpha: number,
         beta: number,
         maximizing: boolean,
-        isRoot: boolean = false,
-        hash: Hash64 = { low: 0, high: 0 }
+        ply: number,
+        hash: Hash64
       ): { score: number; bestMove: Move | null } {
+        const isRoot = ply === 0;
         nodes++;
-        if (nodes % 256 === 0 && performance.now() - start > timeCap) {
-          return { score: evaluate(b, color, evalConfig), bestMove: null };
-        }
+        if (isTimeUp(clock)) return { score: 0, bestMove: null };
+        // Vor der TT: Die Bewertung gilt nur für diese Partie, nicht für die Stellung.
+        if (ply > 0 && ply <= REPETITION_PLIES && isRepeated?.(b)) return { score: 0, bestMove: null };
 
         const ttEntry = tt.probe(hash.low, hash.high, d);
         let ttBest: Move | null = null;
@@ -525,8 +442,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         if (d === 0) {
           const activeColor = maximizing ? color : color ^ COLOR_MASK;
           const qScore = maximizing
-            ? quiesce(b, alpha, beta, activeColor, start, { count: 0 }, evalConfig)
-            : -quiesce(b, -beta, -alpha, activeColor, start, { count: 0 }, evalConfig);
+            ? quiesce(b, alpha, beta, activeColor, clock, evalConfig)
+            : -quiesce(b, -beta, -alpha, activeColor, clock, evalConfig);
           // quiesce returns the score from the side-to-move's perspective; the caller
           // expects the ROOT color's perspective. For minimizing nodes: negamax-style
           // negation WITH a flipped window (-beta, -alpha).
@@ -553,10 +470,10 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
           if (hasMaterial) {
             const nullHash: Hash64 = { low: hash.low ^ sideToMoveValue[0], high: hash.high ^ sideToMoveValue[1] };
             if (maximizing) {
-              const nullScore = search(b, d - 1 - NULL_MOVE_R, beta - 1, beta, !maximizing, false, nullHash);
+              const nullScore = search(b, d - 1 - NULL_MOVE_R, beta - 1, beta, !maximizing, OFF_LINE, nullHash);
               if (nullScore.score >= beta) return { score: beta, bestMove: null };
             } else {
-              const nullScore = search(b, d - 1 - NULL_MOVE_R, alpha, alpha + 1, !maximizing, false, nullHash);
+              const nullScore = search(b, d - 1 - NULL_MOVE_R, alpha, alpha + 1, !maximizing, OFF_LINE, nullHash);
               if (nullScore.score <= alpha) return { score: alpha, bestMove: null };
             }
           }
@@ -571,12 +488,12 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
           const margin = d === 2 ? RAZOR_MARGIN : FUTILITY_MARGIN;
           if (maximizing) {
             if (standPat + margin < alpha) {
-              const qScore = quiesce(b, alpha, beta, activeColor, start, { count: 0 }, evalConfig);
+              const qScore = quiesce(b, alpha, beta, activeColor, clock, evalConfig);
               return { score: qScore, bestMove: null };
             }
           } else {
             if (standPat - margin > beta) {
-              const qScore = -quiesce(b, -beta, -alpha, activeColor, start, { count: 0 }, evalConfig);
+              const qScore = -quiesce(b, -beta, -alpha, activeColor, clock, evalConfig);
               return { score: qScore, bestMove: null };
             }
           }
@@ -595,6 +512,13 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         }
 
         const ordered = orderMoves(legalMoves, b, ttBest, killers[d] || [null, null], history);
+        const scoreMove = (move: Move, depth: number, lo: number, hi: number): number => {
+          const childHash = makeMoveHash(b, move, hash);
+          const undo = makeMoveInt(b, move);
+          const { score } = search(b, depth, lo, hi, !maximizing, OFF_LINE, childHash);
+          undoMoveInt(b, undo);
+          return score;
+        };
         let bestMove: Move | null = null;
         let bestScore = maximizing ? -INFINITY : INFINITY;
         let flag: 'exact' | 'lower' | 'upper' = 'upper';
@@ -602,213 +526,175 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         // Track if we're in check (for LMR condition)
         const inCheck = checkInt(b, maximizing ? color : color ^ COLOR_MASK);
 
-        // --- Probcut (before move loop, for both sides) ---
-        // Probcut must NOT run at the root: a root cutoff would skip the move
-        // loop entirely and leave bestMove === null, which the root is required
-        // to return. This caused the AI to emit no move (score: -30000) at
-        // depths >= PROBCUT_DEPTH for positions where probcut pruned.
-        let probcutCutoff = false;
-        if (d >= PROBCUT_DEPTH && !inCheck && !isRoot) {
-          if (probcut(board, d, beta, maximizing, start, { count: nodes }, color, search)) {
-            probcutCutoff = true;
+        if (maximizing) {
+          let movesSearched = 0;
+          for (const move of ordered) {
+            movesSearched++;
+
+            // --- Late Move Reductions (LMR) ---
+            let reduction = 0;
+            const isCapture = b[move.to] !== PIECE_NONE || move.flags === 'ep';
+            const isPromotion = move.promotion !== undefined;
+            const isTTMove = ttBest && move.from === ttBest.from && move.to === ttBest.to;
+            const isCastle = move.flags === 'castle-k' || move.flags === 'castle-q';
+
+            // Conditions for LMR: depth >= 3, not first few moves, not capture, not promotion, not TT move, not in check
+            if (
+              d >= LMR_BASE_DEPTH &&
+              movesSearched > LMR_MOVE_COUNT &&
+              !isCapture &&
+              !isPromotion &&
+              !isCastle &&
+              !isTTMove &&
+              !inCheck
+            ) {
+              // Standard LMR formula: reduction = log(depth) * log(movesSearched) / scale
+              const depthLog = Math.log(d);
+              const moveLog = Math.log(movesSearched);
+              reduction = Math.min(LMR_MAX_REDUCTION, Math.floor((depthLog * moveLog) / 2.0));
+              reduction = Math.max(1, reduction); // At least 1 ply reduction
+            }
+
+            const childHash = makeMoveHash(b, move, hash);
+            const undo = makeMoveInt(b, move);
+            let result: { score: number; bestMove: Move | null };
+
+            if (reduction > 0) {
+              // Reduced search first
+              result = search(b, d - 1 - reduction, alpha, beta, !maximizing, ply + 1, childHash);
+
+              // If reduced search fails high (>= beta), re-search at full depth
+              if (result.score >= beta) {
+                result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
+              }
+            } else {
+              // Full depth search
+              result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
+            }
+
+            undoMoveInt(board, undo);
+
+            if (clock.stopped) return { score: 0, bestMove };
+
+            if (result.score > bestScore) {
+              bestScore = result.score;
+              bestMove = isRoot ? move : result.bestMove || move;
+            }
+            alpha = Math.max(alpha, result.score);
+            if (beta <= alpha) {
+              flag = 'lower';
+              if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
+                const k = killers[d];
+                if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
+                  k[1] = k[0];
+                  k[0] = move;
+                }
+                history[move.from * 81 + move.to] += d * d;
+              }
+              break;
+            }
           }
-        }
+          if (bestScore > alpha) flag = 'exact';
 
-        if (!probcutCutoff) {
-          if (maximizing) {
-            let movesSearched = 0;
-            for (const move of ordered) {
-              movesSearched++;
-
-              // --- Late Move Reductions (LMR) ---
-              let reduction = 0;
-              const isCapture = b[move.to] !== PIECE_NONE || move.flags === 'ep';
-              const isPromotion = move.promotion !== undefined;
-              const isTTMove = ttBest && move.from === ttBest.from && move.to === ttBest.to;
-              const isCastle = move.flags === 'castle-k' || move.flags === 'castle-q';
-
-              // Conditions for LMR: depth >= 3, not first few moves, not capture, not promotion, not TT move, not in check
-              if (
-                d >= LMR_BASE_DEPTH &&
-                movesSearched > LMR_MOVE_COUNT &&
-                !isCapture &&
-                !isPromotion &&
-                !isCastle &&
-                !isTTMove &&
-                !inCheck
-              ) {
-                // Standard LMR formula: reduction = log(depth) * log(movesSearched) / scale
-                const depthLog = Math.log(d);
-                const moveLog = Math.log(movesSearched);
-                reduction = Math.min(LMR_MAX_REDUCTION, Math.floor((depthLog * moveLog) / 2.0));
-                reduction = Math.max(1, reduction); // At least 1 ply reduction
-              }
-
-              const childHash = makeMoveHash(b, move, hash);
-              const undo = makeMoveInt(b, move);
-              let result: { score: number; bestMove: Move | null };
-
-              if (reduction > 0) {
-                // Reduced search first
-                result = search(b, d - 1 - reduction, alpha, beta, !maximizing, false, childHash);
-
-                // If reduced search fails high (>= beta), re-search at full depth
-                if (result.score >= beta) {
-                  result = search(b, d - 1, alpha, beta, !maximizing, false, childHash);
-                }
-              } else {
-                // Full depth search
-                result = search(b, d - 1, alpha, beta, !maximizing, false, childHash);
-              }
-
+          // --- Singular Extension (after finding best move) ---
+          if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
+            if (isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)) {
+              // Re-search best move with depth + 1
+              const childHash = makeMoveHash(board, bestMove, hash);
+              const undo = makeMoveInt(board, bestMove);
+              const extResult = search(board, d, alpha, beta, !maximizing, ply + 1, childHash);
               undoMoveInt(board, undo);
-
-              if (result.score > bestScore) {
-                bestScore = result.score;
-                bestMove = isRoot ? move : result.bestMove || move;
-              }
-              alpha = Math.max(alpha, result.score);
-              if (beta <= alpha) {
-                flag = 'lower';
-                if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
-                  const k = killers[d];
-                  if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
-                    k[1] = k[0];
-                    k[0] = move;
-                  }
-                  history[move.from * 81 + move.to] += d * d;
-                }
-                break;
+              // If extension improves score, use it
+              if (!clock.stopped && extResult.score > bestScore) {
+                bestScore = extResult.score;
+                bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
               }
             }
-            if (bestScore > alpha) flag = 'exact';
+          }
+        } else {
+          let movesSearched = 0;
+          for (const move of ordered) {
+            movesSearched++;
 
-            // --- Singular Extension (after finding best move) ---
-            if (d >= SINGULAR_DEPTH && bestMove && !inCheck) {
-              if (
-                isSingularMove(
-                  board,
-                  d,
-                  bestMove,
-                  bestScore,
-                  alpha,
-                  beta,
-                  maximizing,
-                  start,
-                  { count: nodes },
-                  color,
-                  search
-                )
-              ) {
-                // Re-search best move with depth + 1
-                const childHash = makeMoveHash(board, bestMove, hash);
-                const undo = makeMoveInt(board, bestMove);
-                const extResult = search(board, d, alpha, beta, !maximizing, false, childHash);
-                undoMoveInt(board, undo);
-                // If extension improves score, use it
-                if (extResult.score > bestScore) {
-                  bestScore = extResult.score;
-                  bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
-                }
-              }
+            // --- Late Move Reductions (LMR) ---
+            let reduction = 0;
+            const isCapture = b[move.to] !== PIECE_NONE || move.flags === 'ep';
+            const isPromotion = move.promotion !== undefined;
+            const isTTMove = ttBest && move.from === ttBest.from && move.to === ttBest.to;
+            const isCastle = move.flags === 'castle-k' || move.flags === 'castle-q';
+
+            // Conditions for LMR: depth >= 3, not first few moves, not capture, not promotion, not TT move, not in check
+            if (
+              d >= LMR_BASE_DEPTH &&
+              movesSearched > LMR_MOVE_COUNT &&
+              !isCapture &&
+              !isPromotion &&
+              !isCastle &&
+              !isTTMove &&
+              !inCheck
+            ) {
+              const depthLog = Math.log(d);
+              const moveLog = Math.log(movesSearched);
+              reduction = Math.min(LMR_MAX_REDUCTION, Math.floor((depthLog * moveLog) / 2.0));
+              reduction = Math.max(1, reduction);
             }
-          } else {
-            let movesSearched = 0;
-            for (const move of ordered) {
-              movesSearched++;
 
-              // --- Late Move Reductions (LMR) ---
-              let reduction = 0;
-              const isCapture = b[move.to] !== PIECE_NONE || move.flags === 'ep';
-              const isPromotion = move.promotion !== undefined;
-              const isTTMove = ttBest && move.from === ttBest.from && move.to === ttBest.to;
-              const isCastle = move.flags === 'castle-k' || move.flags === 'castle-q';
+            const childHash = makeMoveHash(b, move, hash);
+            const undo = makeMoveInt(b, move);
+            let result: { score: number; bestMove: Move | null };
 
-              // Conditions for LMR: depth >= 3, not first few moves, not capture, not promotion, not TT move, not in check
-              if (
-                d >= LMR_BASE_DEPTH &&
-                movesSearched > LMR_MOVE_COUNT &&
-                !isCapture &&
-                !isPromotion &&
-                !isCastle &&
-                !isTTMove &&
-                !inCheck
-              ) {
-                const depthLog = Math.log(d);
-                const moveLog = Math.log(movesSearched);
-                reduction = Math.min(LMR_MAX_REDUCTION, Math.floor((depthLog * moveLog) / 2.0));
-                reduction = Math.max(1, reduction);
+            if (reduction > 0) {
+              // Reduced search first
+              result = search(b, d - 1 - reduction, alpha, beta, !maximizing, ply + 1, childHash);
+
+              // If reduced search fails high (>= beta), re-search at full depth
+              if (result.score >= beta) {
+                result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
               }
+            } else {
+              // Full depth search
+              result = search(b, d - 1, alpha, beta, !maximizing, ply + 1, childHash);
+            }
 
-              const childHash = makeMoveHash(b, move, hash);
-              const undo = makeMoveInt(b, move);
-              let result: { score: number; bestMove: Move | null };
+            undoMoveInt(board, undo);
 
-              if (reduction > 0) {
-                // Reduced search first
-                result = search(b, d - 1 - reduction, alpha, beta, !maximizing, false, childHash);
+            if (clock.stopped) return { score: 0, bestMove };
 
-                // If reduced search fails high (>= beta), re-search at full depth
-                if (result.score >= beta) {
-                  result = search(b, d - 1, alpha, beta, !maximizing, false, childHash);
+            if (result.score < bestScore) {
+              bestScore = result.score;
+              bestMove = isRoot ? move : result.bestMove || move;
+            }
+            beta = Math.min(beta, result.score);
+            if (beta <= alpha) {
+              flag = 'upper';
+              if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
+                const k = killers[d];
+                if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
+                  k[1] = k[0];
+                  k[0] = move;
                 }
-              } else {
-                // Full depth search
-                result = search(b, d - 1, alpha, beta, !maximizing, false, childHash);
+                history[move.from * 81 + move.to] += d * d;
               }
+              break;
+            }
+          }
+          if (bestScore < beta) flag = 'exact';
 
+          // --- Singular Extension (after finding best move) ---
+          if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
+            if (isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)) {
+              // Re-search best move with depth + 1
+              const childHash = makeMoveHash(board, bestMove, hash);
+              const undo = makeMoveInt(board, bestMove);
+              const extResult = search(board, d, alpha, beta, !maximizing, ply + 1, childHash);
               undoMoveInt(board, undo);
-
-              if (result.score < bestScore) {
-                bestScore = result.score;
-                bestMove = isRoot ? move : result.bestMove || move;
-              }
-              beta = Math.min(beta, result.score);
-              if (beta <= alpha) {
-                flag = 'upper';
-                if (b[move.to] === PIECE_NONE && move.flags !== 'ep') {
-                  const k = killers[d];
-                  if (k && !(k[0] && k[0].from === move.from && k[0].to === move.to)) {
-                    k[1] = k[0];
-                    k[0] = move;
-                  }
-                  history[move.from * 81 + move.to] += d * d;
-                }
-                break;
-              }
-            }
-            if (bestScore < beta) flag = 'exact';
-
-            // --- Singular Extension (after finding best move) ---
-            if (d >= SINGULAR_DEPTH && bestMove && !inCheck) {
-              if (
-                isSingularMove(
-                  board,
-                  d,
-                  bestMove,
-                  bestScore,
-                  alpha,
-                  beta,
-                  maximizing,
-                  start,
-                  { count: nodes },
-                  color,
-                  search
-                )
-              ) {
-                // Re-search best move with depth + 1
-                const childHash = makeMoveHash(board, bestMove, hash);
-                const undo = makeMoveInt(board, bestMove);
-                const extResult = search(board, d, alpha, beta, !maximizing, false, childHash);
-                undoMoveInt(board, undo);
-                if (extResult.score < bestScore) {
-                  bestScore = extResult.score;
-                  bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
-                }
+              if (!clock.stopped && extResult.score < bestScore) {
+                bestScore = extResult.score;
+                bestMove = isRoot ? bestMove : extResult.bestMove || bestMove;
               }
             }
           }
-        } // end of move loop
+        }
 
         tt.store(hash.low, hash.high, d, bestScore, flag, bestMove);
         return { score: bestScore, bestMove };
@@ -871,16 +757,16 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
 
         let a = prevScore - ASPIRATION_WINDOW * aspirationMult;
         let be = prevScore + ASPIRATION_WINDOW * aspirationMult;
-        let result = search(board, d, a, be, true, true, rootHash);
+        let result = search(board, d, a, be, true, 0, rootHash);
 
         if (result.score <= a) {
           a = prevScore - ASPIRATION_WINDOW * 10;
           if (a < -INFINITY + 100) a = -INFINITY + 100;
-          result = search(board, d, a, be, true, true, rootHash);
+          result = search(board, d, a, be, true, 0, rootHash);
         } else if (result.score >= be) {
           be = prevScore + ASPIRATION_WINDOW * 10;
           if (be > INFINITY - 100) be = INFINITY - 100;
-          result = search(board, d, a, be, true, true, rootHash);
+          result = search(board, d, a, be, true, 0, rootHash);
         }
 
         // Track scores for IIR
@@ -899,9 +785,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         // Only promote a result that actually carries a move. A null-move or
         // time-abort cutoff at the root can return bestMove === null; never let
         // that clobber a previously good (move-bearing) iteration.
-        if (result.bestMove && performance.now() - start <= timeCap) {
-          bestResult = result;
-        }
+        if (result.bestMove && (!clock.stopped || !bestResult.bestMove)) bestResult = result;
+        if (clock.stopped) break;
 
         // Report progress at each depth iteration
         if (progressCallback) {
@@ -924,6 +809,11 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
           d++;
           continue;
         }
+      }
+
+      // Selbst wenn die Zeit vor dem ersten bewerteten Zug ablief: einen Zug gibt es.
+      if (!bestResult.bestMove) {
+        bestResult.bestMove = genLegalInt(board, turnColor)[0] ?? null;
       }
 
       // Restore entry rights (make/undo should already have; defensive).

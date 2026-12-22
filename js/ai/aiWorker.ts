@@ -105,7 +105,8 @@ self.onmessage = async function (e: MessageEvent) {
       }
 
       case 'getBestMove': {
-        const { board, color, depth, config, personality, moveNumber, rules } = (data ?? {}) as {
+        const { board, color, depth, config, personality, moveNumber, rules, positionHistory } = (data ??
+          {}) as {
           board: Parameters<typeof getBestMoveDetailed>[0];
           color: Parameters<typeof getBestMoveDetailed>[1];
           depth: number;
@@ -113,6 +114,7 @@ self.onmessage = async function (e: MessageEvent) {
           personality?: string;
           moveNumber?: number;
           rules?: RuleState;
+          positionHistory?: string[];
         };
 
         touchHeartbeat(id);
@@ -138,7 +140,7 @@ self.onmessage = async function (e: MessageEvent) {
             personality: personality || config?.personality,
             maxDepth: depth,
           };
-          const result = await getBestMoveDetailed(board, color, depth, timeParams, moveNumber, rules);
+          const result = await getBestMoveDetailed(board, color, depth, timeParams, moveNumber, rules, positionHistory);
           workerSelf.postMessage({ type: 'bestMove', id, data: result });
         } catch (error) {
           logger.error('[AI Worker] getBestMove failed:', error);
