@@ -39,6 +39,7 @@ vi.mock('../js/ui.js', () => ({
 
 vi.mock('../js/puzzleManager.js', () => ({
   puzzleManager: {
+    opponentReply: vi.fn(),
     checkMove: vi.fn(),
     getPuzzle: vi.fn(() => null),
   },
@@ -159,13 +160,14 @@ describe('MoveExecutor coverage gaps', () => {
     );
   });
 
-  test('puzzle correct move: auto-plays the opponent solution move after the delay', async () => {
+  test('puzzle correct move: der Gegner antwortet nach der Pause', async () => {
     (game as any).mode = 'puzzle';
     game.phase = PHASES.PLAY;
     (game as any).puzzleState = { id: 'p1', currentMoveIndex: 0 };
     (puzzleManager.checkMove as any).mockReturnValue('continue');
-    (puzzleManager.getPuzzle as any).mockReturnValue({
-      solution: [{ from: { r: 1, c: 4 }, to: { r: 3, c: 4 } }],
+    (puzzleManager.opponentReply as any).mockReturnValue({
+      from: { r: 1, c: 4 },
+      to: { r: 3, c: 4 },
     });
     game.board[6][4] = { type: 'p', color: 'white', hasMoved: false };
 

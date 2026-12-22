@@ -96,7 +96,7 @@ describe('PuzzleMode', () => {
   test('should load Puzzle 3 (Archbishop)', () => {
     const puzzle = puzzleManager.loadPuzzle(game, 2);
     expect(puzzle.id).toBe('mate-in-1-arch');
-    expect(game.board[2][2].type).toBe('a');
+    expect(game.board[3][4].type).toBe('a');
   });
 
   test('should navigate to next puzzle', () => {

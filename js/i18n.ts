@@ -744,7 +744,7 @@ export const de = {
   'puzzle.mate-in-1-arch.description': 'Weiß zieht. Setze matt mit dem Erzbischof.',
   'puzzle.mate-in-1-queen-001.title': 'Puzzle 4: Damenmatt',
   'puzzle.mate-in-1-queen-001.description': 'Setze matt mit der Dame.',
-  'puzzle.double-rook-mate.title': 'Puzzle 5: Die Treppenmatt',
+  'puzzle.double-rook-mate.title': 'Puzzle 5: Das Treppenmatt',
   'puzzle.double-rook-mate.description': 'Klassisches Treppenmatt mit zwei Türmen.',
   'puzzle.fairy-archbishop-corner.title': 'Feenpuzzle 1: Erzbischof am Rand',
   'puzzle.fairy-archbishop-corner.description': 'Der Erzbischof greift diagonal und per Springersprung an. Setze matt!',

@@ -111,6 +111,8 @@ export interface PuzzleState {
   failed: boolean;
   active: boolean;
   puzzleId?: string;
+  /** Seite, die das Puzzle löst; die andere spielt das Programm. */
+  solver?: Player;
 }
 
 export interface Statistics {

@@ -28,6 +28,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Puzzles:** In Puzzle 5 spielte das Programm den Mattzug selbst, Puzzle 3, 12 und
+  13 waren nicht lösbar. Es zählt jetzt jeder Zug, der das Matt erzwingt. Neue
+  „Matt in 2“-Puzzles laden viel schneller.
 - **Zugbewertung:** Auf 9×9 zählt jetzt mit, was der Gegner nach deinem Zug
   schlagen kann.
 - **Pfeil des letzten Zuges:** Er liegt auf dem Brett statt dahinter und passt sich

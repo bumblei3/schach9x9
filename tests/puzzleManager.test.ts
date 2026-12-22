@@ -115,18 +115,43 @@ describe('PuzzleManager.checkMove — state machine', () => {
     expect(game.puzzleState.currentMoveIndex).toBe(0);
   });
 
-  test('returns "continue" then "solved" across a multi-move solution', () => {
-    const g2 = makeGame();
-    pm.loadPuzzle(g2, 4); // double-rook-mate: 3 moves (W, B, W)
-    // Move 1 (white rook): correct -> continue
-    expect(pm.checkMove(g2, { from: { r: 2, c: 0 }, to: { r: 1, c: 0 } })).toBe('continue');
-    expect(g2.puzzleState.currentMoveIndex).toBe(1);
-    // Move 2 (black king, forced): correct -> continue
-    expect(pm.checkMove(g2, { from: { r: 0, c: 4 }, to: { r: 0, c: 3 } })).toBe('continue');
-    expect(g2.puzzleState.currentMoveIndex).toBe(2);
-    // Move 3 (white rook, mate): correct -> solved
-    expect(pm.checkMove(g2, { from: { r: 3, c: 1 }, to: { r: 0, c: 1 } })).toBe('solved');
-    expect(g2.puzzleState.solved).toBe(true);
+  /** Spielt einen Zug auf dem Brett, wie es der MoveExecutor vor der Prüfung tut. */
+  const play = (g: any, r: number, c: number, R: number, C: number) => {
+    g.board[R][C] = g.board[r][c];
+    g.board[r][c] = null;
+    return { from: { r, c }, to: { r: R, c: C } } as any;
+  };
+
+  test.each([
+    ['notierte Lösung', [2, 0, 1, 0]],
+    ['anderer Turm zuerst', [3, 1, 1, 1]],
+  ])('Treppenmatt, %s: Schwarz antwortet, den Mattzug spielt der Spieler', (_name, first) => {
+    const g = makeGame();
+    pm.loadPuzzle(g, 4);
+    const [r, c, R, C] = first;
+    expect(pm.checkMove(g, play(g, r, c, R, C))).toBe('continue');
+
+    const reply = pm.opponentReply(g);
+    expect(g.board[reply.from.r][reply.from.c]).toMatchObject({ type: 'k', color: 'black' });
+    play(g, reply.from.r, reply.from.c, reply.to.r, reply.to.c);
+    expect(g.puzzleState.solved).toBe(false);
+
+    // Der Hinweis zeigt auf den Zug, der jetzt matt setzt.
+    const hint = g.puzzleState.solution[1];
+    expect(pm.checkMove(g, play(g, hint.from.r, hint.from.c, hint.to.r, hint.to.c))).toBe('solved');
+  });
+
+  test('Treppenmatt: ein Zug, der nichts erzwingt, ist falsch', () => {
+    const g = makeGame();
+    pm.loadPuzzle(g, 4);
+    expect(pm.checkMove(g, play(g, 4, 1, 5, 1))).toBe('wrong');
+    expect(g.puzzleState.currentMoveIndex).toBe(0);
+  });
+
+  test('Damenmatt: jedes Matt zählt', () => {
+    const g = makeGame();
+    pm.loadPuzzle(g, 3);
+    expect(pm.checkMove(g, play(g, 1, 5, 0, 5))).toBe('solved');
   });
 
   test('returns false when no puzzle is active', () => {

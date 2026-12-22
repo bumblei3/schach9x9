@@ -111,4 +111,29 @@ test.describe('Puzzle Mode @puzzle', () => {
     await expect(statusEl).not.toHaveClass(/success/);
     // Depending on impl, might be error class or just different text
   });
+
+  test('Puzzle 5: nach der Antwort von Schwarz spielt der Spieler das Matt selbst', async ({
+    page,
+  }) => {
+    await page.locator('.gamemode-card[data-mode="puzzle"]').click();
+    await page.locator('.puzzle-card').nth(4).click();
+    await expect(page.locator('#puzzle-title')).toContainText('Treppenmatt');
+    const cell = (r: number, c: number) => page.locator(`.cell[data-r="${r}"][data-c="${c}"]`);
+    const status = page.locator('#puzzle-status');
+    const plies = () => page.evaluate(() => (window as any).game.moveHistory.length);
+
+    // Mit dem anderen Turm anzufangen ist genauso richtig.
+    await cell(3, 1).click();
+    await cell(1, 1).click();
+    await expect.poll(plies).toBe(2);
+    await expect.poll(() => page.evaluate(() => (window as any).game.turn)).toBe('white');
+    // Früher spielte das Programm hier auch den Mattzug.
+    await page.waitForTimeout(1200);
+    expect(await plies()).toBe(2);
+    await expect(status).not.toHaveClass(/success/);
+
+    await cell(2, 0).click();
+    await cell(0, 0).click();
+    await expect(status).toHaveClass(/success/);
+  });
 });
