@@ -45,17 +45,17 @@ export function drawArrow(
 
   if (!fromCell || !toCell) return null;
 
-  // Calculate positions relative to board container
-  const containerRect = boardContainer.getBoundingClientRect();
+  // Calculate positions relative to the board
+  const boardRect = boardEl.getBoundingClientRect();
 
   const fromRect = fromCell.getBoundingClientRect();
   const toRect = toCell.getBoundingClientRect();
 
-  // Center points of squares (relative to board container)
-  const fromX = fromRect.left + fromRect.width / 2 - containerRect.left;
-  const fromY = fromRect.top + fromRect.height / 2 - containerRect.top;
-  const toX = toRect.left + toRect.width / 2 - containerRect.left;
-  const toY = toRect.top + toRect.height / 2 - containerRect.top;
+  // Center points of squares (relative to the board)
+  const fromX = fromRect.left + fromRect.width / 2 - boardRect.left;
+  const fromY = fromRect.top + fromRect.height / 2 - boardRect.top;
+  const toX = toRect.left + toRect.width / 2 - boardRect.left;
+  const toY = toRect.top + toRect.height / 2 - boardRect.top;
 
   // Create SVG overlay
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -68,6 +68,10 @@ export function drawArrow(
   svg.style.pointerEvents = 'none';
   svg.style.zIndex = '10';
   svg.style.overflow = 'visible';
+  // Mit viewBox wächst und schrumpft der Pfeil mit dem Brett, wenn sich das Fenster ändert.
+  if (boardRect.width > 0 && boardRect.height > 0) {
+    svg.setAttribute('viewBox', `0 0 ${boardRect.width} ${boardRect.height}`);
+  }
 
   // Calculate angle and distance
   const dx = toX - fromX;
@@ -130,7 +134,8 @@ export function drawArrow(
     });
   }
 
-  boardContainer.appendChild(svg);
+  // In den Rahmen des Bretts: Neben ihm lag der Pfeil unsichtbar dahinter.
+  (boardEl.parentElement ?? boardContainer).appendChild(svg);
   return svg;
 }
 

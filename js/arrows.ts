@@ -97,9 +97,14 @@ export class ArrowRenderer {
     this.cellSize =
       this.boardElement.querySelector<HTMLElement>('.cell')?.offsetWidth || this.cellSize;
 
+    const board = this.boardElement.querySelector('#board');
+    // Mit viewBox passen sich gezeichnete Pfeile an, wenn sich das Fenster ändert.
+    if (board?.childElementCount) {
+      const side = board.childElementCount * this.cellSize;
+      this.svgLayer.setAttribute('viewBox', `0 0 ${side} ${side}`);
+    }
     // Mit Schwarz ist das Brett gedreht, die Pfeile zeigen auf Bildschirmpositionen.
-    const board = this.boardElement.querySelector('#board.flipped');
-    if (board) {
+    if (board?.classList.contains('flipped')) {
       const last = board.childElementCount - 1;
       [fromR, fromC, toR, toC] = [last - fromR, last - fromC, last - toR, last - toC];
     }

@@ -314,9 +314,8 @@ input:checked + .toggle-slider:before {
 }
 
 .modal-content {
-  background: var(--bg-panel);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* Deckend: Durch --bg-panel schien der Text des Menüs dahinter durch. */
+  background: #0f172a;
   border: var(--glass-border);
   padding: 2rem;
   border-radius: 20px;
@@ -646,9 +645,7 @@ input:checked + .toggle-slider:before {
 }
 
 #achievements-modal .modal-content {
-  background: var(--bg-panel);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #0f172a;
   border: var(--glass-border);
   border-radius: var(--radius-xl);
   padding: 2rem;
