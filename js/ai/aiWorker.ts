@@ -13,6 +13,7 @@ import {
 } from '../config.js';
 import {
   getBestMoveDetailed,
+  getPlausibleMistake,
   getTopMoves,
   evaluatePosition,
   setOpeningBook,
@@ -105,7 +106,7 @@ self.onmessage = async function (e: MessageEvent) {
       }
 
       case 'getBestMove': {
-        const { board, color, depth, config, personality, moveNumber, rules, positionHistory } = (data ??
+        const { board, color, depth, config, personality, moveNumber, rules, positionHistory, maxLoss } = (data ??
           {}) as {
           board: Parameters<typeof getBestMoveDetailed>[0];
           color: Parameters<typeof getBestMoveDetailed>[1];
@@ -115,6 +116,7 @@ self.onmessage = async function (e: MessageEvent) {
           moveNumber?: number;
           rules?: RuleState;
           positionHistory?: string[];
+          maxLoss?: number;
         };
 
         touchHeartbeat(id);
@@ -140,7 +142,9 @@ self.onmessage = async function (e: MessageEvent) {
             personality: personality || config?.personality,
             maxDepth: depth,
           };
-          const result = await getBestMoveDetailed(board, color, depth, timeParams, moveNumber, rules, positionHistory);
+          const mistake =
+            maxLoss === undefined ? null : await getPlausibleMistake(board, color, maxLoss, rules);
+          const result = mistake ?? await getBestMoveDetailed(board, color, depth, timeParams, moveNumber, rules, positionHistory);
           workerSelf.postMessage({ type: 'bestMove', id, data: result });
         } catch (error) {
           logger.error('[AI Worker] getBestMove failed:', error);
