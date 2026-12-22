@@ -19,7 +19,7 @@ installActionLog();
 applyPlayerProfile();
 
 // Stylesheets für Ansichten, die auf der Startseite nicht vorkommen (Shop,
-// Analyse, Promotion, Debug Console) liegen in css/views.css. Als eigener Chunk
+// Analyse, Promotion) liegen in css/views.css. Als eigener Chunk
 // nachladen, statt sie in das render-blockierende Haupt-Stylesheet zu legen —
 // das hat den ersten Paint um 0,26 s beschleunigt (Median aus 5 Läufen,
 // tools/lighthouse-local.mjs). Seit 2026-12-10 erst nach dem ersten Paint

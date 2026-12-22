@@ -15,7 +15,7 @@
 /* Components: Buttons, Modals, Overlays */
 @import './css/components.css';
 
-/* Shop, Analyse, Debug, Premium, Board und Animations liegen in css/views.css — die wird aus
+/* Shop, Analyse, Premium, Board und Animations liegen in css/views.css — die wird aus
    js/main.ts nachgeladen und blockiert den ersten Paint deshalb nicht. */
 
 /* ===========================================
@@ -51,132 +51,6 @@
 /* Hide 2D board when 3D is active */
 #board-wrapper {
   transition: opacity 0.3s ease;
-}
-
-/* --- Debug Panel --- */
-.debug-panel {
-  position: fixed;
-  right: 20px;
-  top: 80px;
-  width: 350px;
-  max-height: 80vh;
-  background: var(--bg-panel);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-  z-index: 500;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.debug-panel.hidden {
-  display: none;
-}
-
-.debug-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  background: rgba(99, 102, 241, 0.1);
-  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
-}
-
-.debug-header h3 {
-  font-size: 1rem;
-  margin: 0;
-  color: var(--accent-primary);
-}
-
-.debug-close {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-size: 1.2rem;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-
-.debug-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-main);
-}
-
-.debug-content {
-  padding: 1rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.debug-section {
-  margin-bottom: 1.5rem;
-}
-
-.debug-section h4 {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
-}
-
-.debug-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.debug-buttons button {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--text-main);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  flex: 1;
-  min-width: fit-content;
-}
-
-.debug-buttons button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--accent-primary);
-  transform: translateY(-1px);
-}
-
-.debug-logs {
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 8px;
-  padding: 0.75rem;
-  max-height: 200px;
-  overflow-y: auto;
-  font-family: 'Courier New', monospace;
-  font-size: 0.75rem;
-}
-
-.debug-log-entry {
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.debug-log-info {
-  color: var(--text-muted);
-}
-
-.debug-log-success {
-  color: var(--success);
-}
-
-.debug-log-warning {
-  color: var(--warning);
-}
-
-.debug-log-error {
-  color: var(--danger);
 }
 
 /* --- Evaluation Graph --- */
@@ -352,12 +226,6 @@
   gap: 4px;
 }
 
-.top-move-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
 .top-move-item:hover {
   background: rgba(255, 255, 255, 0.08);
   transform: translateX(4px);
@@ -366,28 +234,6 @@
 .top-move-item.best {
   border-left: 3px solid #4ade80;
   background: rgba(74, 222, 128, 0.05);
-}
-
-.top-move-notation {
-  font-family: 'Outfit', sans-serif;
-  font-weight: 600;
-  color: #f1f5f9;
-}
-
-.top-move-score {
-  font-size: 0.9rem;
-  color: #94a3b8;
-}
-
-.top-move-pv {
-  font-size: 0.75rem;
-  color: #64748b;
-  font-style: italic;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding-top: 4px;
 }
 
 .analysis-controls {
@@ -474,18 +320,6 @@
   border-radius: 3px;
 }
 
-/* --- Mobile Debug Panel --- */
-@media (max-width: 640px) {
-  .debug-panel {
-    right: 0;
-    top: 0;
-    width: 100%;
-    height: 100vh;
-    max-height: 100vh;
-    border-radius: 0;
-  }
-}
-
 /* === Move-activity heatmap panel === */
 .heatmap-body {
   padding: 16px;
@@ -515,12 +349,7 @@
 
 .heatmap-cell {
   border-radius: 2px;
-  background: hsla(
-    var(--heat-hue, 20),
-    85%,
-    50%,
-    calc(0.08 + var(--intensity, 0) * 0.85)
-  );
+  background: hsla(var(--heat-hue, 20), 85%, 50%, calc(0.08 + var(--intensity, 0) * 0.85));
   transition: background 0.3s ease;
 }
 
@@ -536,11 +365,7 @@
   flex: 1;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(
-    to right,
-    hsla(20, 85%, 50%, 0.1),
-    hsla(20, 85%, 50%, 0.95)
-  );
+  background: linear-gradient(to right, hsla(20, 85%, 50%, 0.1), hsla(20, 85%, 50%, 0.95));
 }
 
 .heatmap-hottest {
@@ -737,11 +562,4 @@
   color: rgba(255, 255, 255, 0.4);
   text-align: center;
   margin-top: 4px;
-}
-
-.status-line {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.8rem;
-  padding: 12px;
 }

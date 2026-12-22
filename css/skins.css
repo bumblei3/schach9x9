@@ -53,17 +53,6 @@
   animation: neon-flicker 4s infinite alternate;
 }
 
-/* White Pieces (Neon Green/Cyan) */
-/* Note: The SVGs themselves have a 'fill' color, but we can enhance the glow relative to their content or force it */
-.skin-neon .piece-white .piece-svg {
-  filter: drop-shadow(0 0 5px #00ff88) drop-shadow(0 0 10px #00ffff);
-}
-
-/* Black Pieces (Neon Pink/Purple) */
-.skin-neon .piece-black .piece-svg {
-  filter: drop-shadow(0 0 5px #ff00ff) drop-shadow(0 0 10px #ff0088);
-}
-
 @keyframes neon-flicker {
   0%,
   19%,

@@ -74,10 +74,6 @@
   width: 100%;
 }
 
-.mb-2 {
-  margin-bottom: 1rem;
-}
-
 .small-btn {
   padding: 8px 16px;
   font-size: 0.85rem;
@@ -152,43 +148,6 @@
   color: var(--text-muted);
   margin-bottom: 1rem;
   font-weight: 700;
-}
-
-/* --- Menu Items --- */
-.menu-item {
-  width: 100%;
-  text-align: left;
-  padding: 1.25rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid transparent;
-  border-radius: var(--radius-lg);
-  color: var(--text-main);
-  margin-bottom: 0.75rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 1.05rem;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.menu-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateX(4px);
-}
-
-.menu-item.danger {
-  color: var(--danger);
-}
-
-.menu-item.danger:hover {
-  background: rgba(251, 113, 133, 0.1);
-  border-color: rgba(251, 113, 133, 0.2);
-}
-
-.menu-item.warning {
-  color: var(--warning);
 }
 
 /* --- Settings --- */
@@ -439,13 +398,6 @@ input:checked + .toggle-slider:before {
   }
 }
 
-.points-grid {
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-  margin-top: 1rem;
-}
-
 /* --- Statistics --- */
 .stats-grid {
   display: grid;
@@ -481,33 +433,6 @@ input:checked + .toggle-slider:before {
 
 .stat-value.negative {
   color: var(--danger);
-}
-
-/* --- Divider --- */
-.divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 1.5rem 0;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.divider span {
-  padding: 0 10px;
-}
-
-/* --- Utilities --- */
-.small-text {
-  font-size: 0.85rem;
-  color: var(--text-muted);
 }
 
 /* --- Global Tooltip --- */

@@ -9,6 +9,14 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Totes CSS und gekürzte Roadmap
+
+98 CSS-Regeln entfernt, deren Klassen weder in `index.html` noch in `js/` vorkommen,
+darunter `css/debug.css` komplett (das Debug-Panel gibt es nicht mehr). Icons und
+Manifest lagen doppelt im Wurzelordner, ausgeliefert wird nur `public/`. Dazu fielen
+ein alter Snapshot und sechs ungenutzte Texte weg.
+Die Meilensteine M0–M6 stehen jetzt in `docs/archiv/ROADMAP-bis-v2.4.md`.
+
 ## 2026-12-22 — Deutscher Text beim englischen Start
 
 Ein E2E-Test fiel in einem von rund 60 Läufen aus: `main.ts` setzt `i18n-pending` als Modul,

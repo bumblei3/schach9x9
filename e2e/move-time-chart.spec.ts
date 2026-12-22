@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { E2EHelper } from './helpers/E2EHelper.js';
 
 /**
- * Move-time chart (verbesserungsvorschlaege.md #6): after a solo game ends
+ * Move-time chart: after a solo game ends
  * with moves, the move-time graph (#move-time-graph) must be visible and
  * contain bars derived from each move's `timeUsed`.
  *

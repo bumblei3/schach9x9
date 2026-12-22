@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { E2EHelper } from './helpers/E2EHelper.js';
 
 /**
- * Heatmap feature (verbesserungsvorschlaege.md #6): after a solo game ends
+ * Heatmap feature: after a solo game ends
  * with at least one move played, the move-activity heatmap panel must be
  * visible and render a 9x9 grid of cells tinted by usage.
  *
