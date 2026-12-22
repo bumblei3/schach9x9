@@ -254,7 +254,7 @@ describe('GameController Comprehensive Coverage', () => {
         expect.objectContaining({
           moves: 5,
           materialDiff: 5,
-          promotedCount: 1,
+          promotedTo: [],
         })
       );
 

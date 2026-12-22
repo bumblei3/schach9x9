@@ -1,3 +1,4 @@
+import { goalListHtml } from '../../campaign/goals.js';
 import type { GameModeStrategy } from '../GameModeStrategy.js';
 import type { GameExtended, GameController } from '../../gameController.js';
 import type { Player } from '../../types/core.js';
@@ -179,11 +180,7 @@ export class CampaignModeStrategy implements GameModeStrategy {
           <h4 style="margin-top: 0; color: var(--accent-success); display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 1.2rem;">🎯</span> ${t('campaign.intro.goals')}
           </h4>
-          <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
-            <li style="display: flex; align-items: center; gap: 10px;">
-              <span style="color: gold; font-size: 1.2rem;">⭐</span> <span>${t(level.winCondition.type === 'checkmate' ? 'campaign.intro.checkmate' : 'campaign.intro.defeat')}</span>
-            </li>
-          </ul>
+          ${goalListHtml(level)}
         </div>
       </div>
     `;

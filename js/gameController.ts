@@ -23,6 +23,7 @@ import { ShopManager } from './shop/ShopManager.js';
 import { AnalysisController } from './AnalysisController.js';
 import type { AIController } from './aiController.js';
 import { campaignManager } from './campaign/CampaignManager.js';
+import { goalListHtml } from './campaign/goals.js';
 import { relocateGiftedPiece } from './campaign/plunderer.js';
 import { VICTORY_XP, victoryUnitTypes, victoryXpLine } from './campaign/victoryXp.js';
 import { AI_PERSONALITIES } from './ai/personalities.js';
@@ -1387,7 +1388,9 @@ export class GameController {
           materialDiff: this.game.calculateMaterialAdvantage
             ? this.game.calculateMaterialAdvantage(this.game.playerColor!)
             : 0,
-          promotedCount: this.game.stats.promotions || 0,
+          promotedTo: (this.game.moveHistory ?? [])
+            .filter(m => m.promotion && m.piece?.color === this.game.playerColor)
+            .map(m => String(m.promotion)),
         };
 
         const levelBefore = level as Level;
@@ -1438,7 +1441,8 @@ export class GameController {
                   window.location.reload();
                 },
               },
-            ]
+            ],
+            goalListHtml(levelBefore, stats)
           );
         }, 1500);
       }
