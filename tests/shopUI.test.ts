@@ -5,11 +5,6 @@ vi.mock('../js/config.js', () => ({
   PIECE_VALUES: { p: 100, n: 300, b: 300, r: 500, q: 900, k: 0, a: 800, c: 800, e: 1000 },
 }));
 
-// Mock BoardRenderer
-vi.mock('../js/ui/BoardRenderer.js', () => ({
-  getPieceText: (piece: any) => `Piece(${piece.type}, ${piece.color})`,
-}));
-
 // Mock TutorUI
 vi.mock('../js/ui/TutorUI.js', () => ({
   updateTutorRecommendations: vi.fn(),
@@ -87,9 +82,12 @@ describe('ShopUI', () => {
   test('updateShopUI reflects selected piece', () => {
     game.selectedShopPiece = 'p';
     ShopUI.updateShopUI(game);
-    expect(document.getElementById('selected-piece-display')?.textContent).toContain(
-      'Piece(p, white)'
-    );
+    expect(document.getElementById('selected-piece-display')?.textContent).toContain('Ausgewählt: Bauer (100)');
+
+    // 9×9-Figur: Name und Zugweise, kein Kürzel, auch wenn der Shop neu zeichnet.
+    game.selectedShopPiece = 'j';
+    ShopUI.updateShopUI(game);
+    expect(document.getElementById('selected-piece-display')?.textContent).toContain('Nachtreiter:');
 
     game.selectedShopPiece = null;
     ShopUI.updateShopUI(game);

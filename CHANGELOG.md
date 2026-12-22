@@ -46,6 +46,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Kampagne:** In den fünf Endspielen zählt nur noch das Matt, ein Remis nicht mehr.
   Endspiel 3 und 4 sind jetzt wirklich zu gewinnen, Kapitel 16 hat eine eigene
   Stellung, und die Kapitel 19 bis 25 geben einen Tipp statt der Lösung.
+- **Shop:** Nach der Auswahl steht dort immer der Figurenname, nicht mehr manchmal nur
+  ein Kürzel wie „J“.
 - **Zugbewertung:** Auf 9×9 zählt jetzt mit, was der Gegner nach deinem Zug
   schlagen kann.
 - **Pfeil des letzten Zuges:** Er liegt auf dem Brett statt dahinter und passt sich

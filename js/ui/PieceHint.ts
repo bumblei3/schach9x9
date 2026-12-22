@@ -3,8 +3,9 @@
  * Nachtreiter antippt (eigene oder gegnerische), liest über der Aktionsleiste,
  * wie die Figur zieht. Die sechs Schachfiguren bleiben ohne Text.
  */
+import { PIECE_SVGS } from '../chess-pieces.js';
 import { PHASES } from '../config.js';
-import { t } from '../i18n.js';
+import { t, type I18nKey } from '../i18n.js';
 import type { GameLike } from '../types/core.js';
 
 // Funktionen statt Schlüssel: t() braucht die Sprache zur Laufzeit, und
@@ -35,4 +36,12 @@ export function updatePieceHint(game: GameLike): void {
   // Nur bei Änderung schreiben: role="status" liest jede Änderung vor, und
   // renderBoard läuft öfter, als sich die Auswahl ändert.
   if (el.textContent !== text) el.textContent = text;
+}
+
+/** Zeile im Shop zur gewählten Figur: Bild, Zugweise oder Name, Preis. */
+export function shopSelectionHtml(type: string, cost: number): string {
+  const svg = PIECE_SVGS?.white?.[type] ?? '';
+  // Die 9×9-Figuren kennt kaum jemand: Zugweise statt nur Name.
+  const label = moveHint(type) || `${t('shop.selected')} ${t(`piece.${type}` as I18nKey)}`;
+  return `<span class="shop-status-icon">${svg}</span> ${label} (${cost})`;
 }
