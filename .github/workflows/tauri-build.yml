@@ -19,13 +19,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'npm'
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
 
       - name: Install system dependencies
         run: |
@@ -36,10 +32,8 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Build Tauri
-        run: |
-          export PATH="$HOME/.cargo/bin:$PATH"
-          cd src-tauri
-          cargo tauri build
+        # Fertige CLI aus npm; `cargo install tauri-cli` kompilierte über 6 Minuten.
+        run: npx --yes @tauri-apps/cli@^2 build
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7

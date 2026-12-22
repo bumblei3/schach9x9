@@ -23,17 +23,16 @@ runs:
       uses: actions/setup-node@v6
       with:
         node-version: ${{ inputs.node-version }}
-        cache: npm
-        cache-dependency-path: package-lock.json
 
+    # Nur node_modules, kein zusätzlicher npm-Cache: Beides zusammen sprengte
+    # das 10-GB-Limit. Ohne restore-keys, weil `npm ci` einen alten Stand
+    # ohnehin löscht.
     - name: Cache node_modules
       uses: actions/cache@v6
       id: node-modules-cache
       with:
         path: node_modules
         key: ${{ runner.os }}-node-modules-${{ inputs.cache-version }}-${{ hashFiles('package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-node-modules-${{ inputs.cache-version }}-
 
     - name: Install dependencies
       if: steps.node-modules-cache.outputs.cache-hit != 'true'
