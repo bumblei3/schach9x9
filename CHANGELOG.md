@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Puzzles:** Ein gelöstes Matt-Puzzle zählt nicht mehr als gewonnene Partie.
+  Bisher landete es in Bestenliste, Statistik und Erfolgen.
+- **Kampagne:** Nach einem Sieg steht dort keine geschätzte Genauigkeit mehr.
+
 ## [2.3.1] – 2026-12-18
 
 Tag „Aufgeräumt“. Changes since `v2.3.0`: das „Mehr“-Menü neben dem Brett,

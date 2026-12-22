@@ -78,6 +78,18 @@ test.describe('Puzzle Mode @puzzle', () => {
 
     // Verify Next Button
     await expect(page.locator('#puzzle-next-btn')).toBeVisible();
+
+    // Ein gelöstes Matt-Puzzle ist keine gewonnene Partie.
+    await expect(page.locator('#game-over-overlay')).toBeHidden();
+    const saved = await page.evaluate(() => JSON.stringify(localStorage));
+    expect(saved).not.toContain('schach9x9_leaderboard');
+
+    // Das nächste Puzzle lässt sich direkt weiterspielen.
+    await page.locator('#puzzle-next-btn').click();
+    await expect(page.locator('#puzzle-title')).toContainText('Puzzle 2');
+    await page.locator('.cell[data-r="7"][data-c="0"]').click();
+    await page.locator('.cell[data-r="0"][data-c="0"]').click();
+    await expect(statusEl).toHaveClass(/success/);
   });
 
   test('should fail puzzle 1 (wrong move)', async ({ page }) => {

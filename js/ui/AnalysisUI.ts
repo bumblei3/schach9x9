@@ -1,7 +1,7 @@
 /**
  * Engine Analysis UI Component
  */
-import { showModal, closeModal, updateMoveHistoryUI, renderEvalGraph } from '../ui.js';
+import { showModal } from '../ui.js';
 import * as PostGameAnalyzer from '../tutor/PostGameAnalyzer.js';
 import type { Game, Piece } from '../gameEngine.js';
 import type { AIProgressData } from '../aiEngine';
@@ -202,104 +202,6 @@ export class AnalysisUI {
       this.panel.classList.add('hidden');
     }
     return !isHidden;
-  }
-
-  showAnalysisPrompt(): void {
-    showModal(
-      t('analysis.fullAnalysisPrompt'),
-      t('analysis.fullAnalysisBody'),
-      [
-        { text: t('tutor.cancel'), class: 'btn-secondary' },
-        {
-          text: t('analysis.analyse'),
-          class: 'btn-primary',
-          callback: () => this.startFullAnalysis(),
-        },
-      ]
-    );
-  }
-
-  async startFullAnalysis(): Promise<void> {
-    if (!this.game || !this.game.moveHistory || this.game.moveHistory.length === 0) {
-      this.isAnalyzing = false;
-      return;
-    }
-
-    const { analyzeGame, classifyMove } = PostGameAnalyzer;
-
-    this.isAnalyzing = true;
-    showModal(t('analysis.gameAnalysis'), t('analysis.analysing'), []);
-
-    const states = this.collectBoardStates();
-    const results: AnalysisResult[] = [];
-    const worker = this.game.aiController?.aiWorkers?.[0];
-    if (!worker) return;
-
-    for (let i = 0; i < states.length; i++) {
-      const boardArr = states[i];
-      const turn = i % 2 === 0 ? 'white' : 'black';
-
-      // Update progress modal
-      showModal(
-        t('analysis.gameAnalysis'),
-        t('analysis.analysingPosition', { n: i + 1, total: states.length }),
-        []
-      );
-
-      const analysis: AnalysisResult = await new Promise(resolve => {
-        const handler = (e: MessageEvent) => {
-          if (e.data.type === 'analysis') {
-            worker.removeEventListener('message', handler);
-            resolve(e.data.data);
-          }
-        };
-        worker.addEventListener('message', handler);
-        worker.postMessage({
-          data: {
-            board: boardArr,
-            color: turn,
-            depth: 4,
-            moveNumber: i,
-            isAnalysis: true,
-          },
-        });
-      });
-
-      results.push(analysis);
-
-      // Classify move if we have a previous result
-      if (i > 0) {
-        const move = this.game.moveHistory[i - 1];
-        const prevResult = results[i - 1];
-        const currentResult = results[i];
-
-        const prevScore = prevResult.score ?? 0;
-        const currentScore = currentResult.score ?? 0;
-
-        const bestEval =
-          prevResult.topMoves && prevResult.topMoves[0]
-            ? (prevResult.topMoves[0].score ?? 0)
-            : prevScore;
-
-        const prevEvalMover = turn === 'black' ? prevScore : -prevScore;
-        const currentEvalMover = turn === 'black' ? -currentScore : currentScore;
-        const bestEvalMover = turn === 'black' ? bestEval : -bestEval;
-
-        move.classification = classifyMove(prevEvalMover, currentEvalMover, bestEvalMover);
-        move.evalScore = currentResult.score;
-      }
-    }
-
-    this.isAnalyzing = false;
-    closeModal();
-
-    const whiteStats = analyzeGame(this.game.moveHistory, 'white');
-    const blackStats = analyzeGame(this.game.moveHistory, 'black');
-
-    updateMoveHistoryUI(this.game);
-    renderEvalGraph(this.game);
-
-    this.showSummaryModal(whiteStats, blackStats);
   }
 
   collectBoardStates(): unknown[][] {
