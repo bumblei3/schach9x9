@@ -11,7 +11,8 @@ export interface Perk {
 export interface CampaignGoal {
   type: 'moves' | 'material' | 'promotion';
   value: number;
-  description: string;
+  /** Nur bei 'promotion': die verlangte Figur. */
+  piece?: 'q' | 'e' | 'c' | 'a';
 }
 
 export interface Level {

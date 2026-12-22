@@ -247,11 +247,13 @@ export function showToast(message: string, type: string = 'neutral'): void {
  * @param {string} title - Level Titel
  * @param {number} stars - Anzahl der verdienten Sterne (1-3)
  * @param {ModalAction[]} actions - Button-Aktionen
+ * @param {string} goalsHtml - Sterne-Ziele mit Haken
  */
 export async function showCampaignVictoryModal(
   title: string,
   stars: number,
-  actions: ModalAction[] = []
+  actions: ModalAction[] = [],
+  goalsHtml = ''
 ): Promise<void> {
   const content = `
         <div class="campaign-victory-content" style="text-align: center;">
@@ -266,7 +268,7 @@ export async function showCampaignVictoryModal(
             </div>
  
             <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
-                <p style="margin: 0; color: var(--accent-success);">${t('campaign.excellentPerformance')}</p>
+                ${goalsHtml || `<p style="margin: 0; color: var(--accent-success);">${t('campaign.excellentPerformance')}</p>`}
             </div>
         </div>
     `;

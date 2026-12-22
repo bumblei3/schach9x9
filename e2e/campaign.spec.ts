@@ -47,6 +47,26 @@ test.describe('Campaign Mode', () => {
     await expect(levelCards.first()).toBeVisible();
   });
 
+  test('Sterne-Ziele stehen vor dem Start und nach dem Sieg da', async ({ page }) => {
+    await page.evaluate(() => (window as any).app.startCampaignLevel('archbishop_fork'));
+    const goals = page.locator('#generic-modal .campaign-goal-list li');
+    await expect(goals).toHaveCount(3);
+    await expect(goals.nth(1)).toContainText('In höchstens');
+    await expect(page.locator('.goal-state')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Mission starten' }).click();
+
+    // Matt in 1: Erzbischof e6-c7
+    for (const [r, c] of [
+      [3, 4],
+      [2, 2],
+    ]) {
+      await page.locator(`.cell[data-r="${r}"][data-c="${c}"]`).click();
+    }
+    await expect(page.locator('.victory-stars-container')).toBeVisible({ timeout: 10000 });
+    await expect(goals).toHaveCount(3);
+    await expect(page.locator('.goal-state')).toHaveText(['✓', '✓', '✓']);
+  });
+
   test('pawn talent tiers ask for level 5 and 7', async ({ page }) => {
     await page.click('#campaign-start-btn');
     await page.click('#campaign-army-toggle');

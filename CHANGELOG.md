@@ -9,6 +9,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Schwierigkeit im Startdialog:** Vor „Klassisch 9×9“ und „Standard 8×8“ wählst du
   die Stufe direkt neben der Farbe. Sie bleibt gespeichert.
+- **Sterne in der Kampagne:** Vor dem Start stehen alle drei Ziele da, nach dem Sieg
+  siehst du, welche du geschafft hast. Bei Umwandlungszielen zählt nur die genannte
+  Figur.
 - **Figuren kennenlernen:** Beim Einkaufen steht schon beim Überfahren, wie eine
   Sonderfigur zieht.
 

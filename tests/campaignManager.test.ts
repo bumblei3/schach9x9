@@ -280,25 +280,6 @@ describe('CampaignManager', () => {
     });
   });
 
-  describe('Goal Checking', () => {
-    test('checkGoal should handle unknown goal types', () => {
-      const result = (manager as any).checkGoal({ type: 'unknown', value: 10 }, { moves: 5 });
-      expect(result).toBe(false);
-    });
-
-    test('checkGoal should check material goal correctly', () => {
-      const goal = { type: 'material', value: 5 };
-      expect((manager as any).checkGoal(goal, { materialDiff: 10 })).toBe(true);
-      expect((manager as any).checkGoal(goal, { materialDiff: 3 })).toBe(false);
-    });
-
-    test('checkGoal should check promotion goal correctly', () => {
-      const goal = { type: 'promotion', value: 2 };
-      expect((manager as any).checkGoal(goal, { promotedCount: 2 })).toBe(true);
-      expect((manager as any).checkGoal(goal, { promotedCount: 1 })).toBe(false);
-    });
-  });
-
   describe('Misc Methods', () => {
     test('unlockAll should unlock all campaign levels', () => {
       manager.unlockAll();

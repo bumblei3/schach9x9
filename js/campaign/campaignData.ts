@@ -236,8 +236,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['bandit_ambush'],
     goals: {
-      2: { type: 'moves', value: 20, description: 'Sieg in unter 20 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 20 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 20,
   },
@@ -258,8 +258,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['skirmish_bridge'],
     goals: {
-      2: { type: 'moves', value: 25, description: 'Sieg in unter 25 Zügen' },
-      3: { type: 'moves', value: 16, description: 'Sieg in unter 16 Zügen' },
+      2: { type: 'moves', value: 25 },
+      3: { type: 'moves', value: 16 },
     },
     goldReward: 30,
   },
@@ -280,8 +280,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['boss_1'],
     goals: {
-      2: { type: 'moves', value: 60, description: 'Sieg in unter 60 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 60 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 40,
   },
@@ -302,8 +302,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
       drawCountsAsWin: true,
     },
     goals: {
-      2: { type: 'moves', value: 50, description: 'Sieg in unter 50 Zügen' },
-      3: { type: 'promotion', value: 1, description: 'Befördere einen Bauern zum Engel' },
+      2: { type: 'moves', value: 50 },
+      3: { type: 'promotion', value: 1, piece: 'e' },
     },
     unlocks: ['knight_mission'],
     goldReward: 60,
@@ -325,8 +325,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['final_battle'],
     goals: {
-      2: { type: 'moves', value: 20, description: 'Sieg in unter 20 Zügen' },
-      3: { type: 'material', value: 3, description: 'Gewinne mit +3 Materialvorteil' },
+      2: { type: 'moves', value: 20 },
+      3: { type: 'material', value: 3 },
     },
     goldReward: 80,
   },
@@ -348,8 +348,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_rook', 'archbishop_gabel'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'promotion', value: 1, description: 'Befördere einen Bauern zum Kanzler' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'promotion', value: 1, piece: 'c' },
     },
     goldReward: 150,
   },
@@ -370,8 +370,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_queen'],
     goals: {
-      2: { type: 'moves', value: 20, description: 'Matt in unter 20 Zügen' },
-      3: { type: 'moves', value: 15, description: 'Matt in unter 15 Zügen' },
+      2: { type: 'moves', value: 20 },
+      3: { type: 'moves', value: 15 },
     },
     goldReward: 20,
   },
@@ -391,8 +391,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_pawn'],
     goals: {
-      2: { type: 'moves', value: 12, description: 'Matt in unter 12 Zügen' },
-      3: { type: 'moves', value: 8, description: 'Matt in unter 8 Zügen' },
+      2: { type: 'moves', value: 12 },
+      3: { type: 'moves', value: 8 },
     },
     goldReward: 20,
   },
@@ -413,8 +413,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_bishops'],
     goals: {
-      2: { type: 'moves', value: 25, description: 'Gewinne in unter 25 Zügen' },
-      3: { type: 'promotion', value: 1, description: 'Bauer zur Dame umwandeln' },
+      2: { type: 'moves', value: 25 },
+      3: { type: 'promotion', value: 1, piece: 'q' },
     },
     goldReward: 30,
   },
@@ -434,8 +434,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: ['endgame_exchange'],
     goals: {
-      2: { type: 'moves', value: 40, description: 'Matt in unter 40 Zügen' },
-      3: { type: 'moves', value: 28, description: 'Matt in unter 28 Zügen' },
+      2: { type: 'moves', value: 40 },
+      3: { type: 'moves', value: 28 },
     },
     goldReward: 40,
   },
@@ -456,8 +456,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     },
     unlocks: [],
     goals: {
-      2: { type: 'moves', value: 40, description: 'Gewinne in unter 40 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 40 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 50,
   },
@@ -486,8 +486,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: ['chancellor_xray'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'material', value: 4, description: 'Gewinne mit +4 Materialvorteil' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'material', value: 4 },
     },
     goldReward: 60,
   },
@@ -508,8 +508,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: ['angel_vs_queen'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'material', value: 4, description: 'Gewinne mit +4 Materialvorteil' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'material', value: 4 },
     },
     goldReward: 70,
   },
@@ -530,8 +530,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: ['nightrider_lines'],
     goals: {
-      2: { type: 'moves', value: 35, description: 'Sieg in unter 35 Zügen' },
-      3: { type: 'material', value: 3, description: 'Gewinne mit +3 Materialvorteil' },
+      2: { type: 'moves', value: 35 },
+      3: { type: 'material', value: 3 },
     },
     goldReward: 90,
   },
@@ -552,8 +552,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: ['fairy_battle'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'material', value: 4, description: 'Gewinne mit +4 Materialvorteil' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'material', value: 4 },
     },
     goldReward: 80,
   },
@@ -574,8 +574,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: ['boss_emperor_return'],
     goals: {
-      2: { type: 'moves', value: 40, description: 'Sieg in unter 40 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 40 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 120,
   },
@@ -597,8 +597,8 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
     },
     unlocks: [],
     goals: {
-      2: { type: 'moves', value: 35, description: 'Sieg in unter 35 Zügen' },
-      3: { type: 'promotion', value: 1, description: 'Befördere einen Bauern zum Erzbischof' },
+      2: { type: 'moves', value: 35 },
+      3: { type: 'promotion', value: 1, piece: 'a' },
     },
     goldReward: 200,
   },
@@ -627,8 +627,8 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['chancellor_lines'],
     goals: {
-      2: { type: 'moves', value: 35, description: 'Sieg in unter 35 Zügen' },
-      3: { type: 'material', value: 6, description: 'Gewinne mit +6 Materialvorteil' },
+      2: { type: 'moves', value: 35 },
+      3: { type: 'material', value: 6 },
     },
     goldReward: 70,
   },
@@ -649,8 +649,8 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['angel_storm'],
     goals: {
-      2: { type: 'moves', value: 35, description: 'Sieg in unter 35 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 35 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 75,
   },
@@ -671,8 +671,8 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['nightrider_speed'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'material', value: 4, description: 'Gewinne mit +4 Materialvorteil' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'material', value: 4 },
     },
     goldReward: 85,
   },
@@ -693,8 +693,8 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['fairy_synergy'],
     goals: {
-      2: { type: 'moves', value: 30, description: 'Sieg in unter 30 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 30 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 80,
   },
@@ -715,8 +715,8 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['fairy_master'],
     goals: {
-      2: { type: 'moves', value: 35, description: 'Sieg in unter 35 Zügen' },
-      3: { type: 'material', value: 5, description: 'Gewinne mit +5 Materialvorteil' },
+      2: { type: 'moves', value: 35 },
+      3: { type: 'material', value: 5 },
     },
     goldReward: 100,
   },
@@ -738,16 +738,16 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     },
     unlocks: ['archbishop_fork'],
     goals: {
-      2: { type: 'moves', value: 40, description: 'Sieg in unter 40 Zügen' },
-      3: { type: 'material', value: 6, description: 'Gewinne mit +6 Materialvorteil' },
+      2: { type: 'moves', value: 40 },
+      3: { type: 'material', value: 6 },
     },
     goldReward: 150,
   },
 ];
 
 const mateGoals = {
-  2: { type: 'moves' as const, value: 3, description: 'Matt in höchstens 3 Zügen' },
-  3: { type: 'moves' as const, value: 1, description: 'Matt im Schlüsselzug' },
+  2: { type: 'moves' as const, value: 3 },
+  3: { type: 'moves' as const, value: 1 },
 };
 
 // Akt IV — kurze Mattaufgaben. Jede FEN ist ein eigenes Motiv, geprüft in
@@ -873,8 +873,8 @@ const CAMPAIGN_LEVELS_AKT4: Level[] = [
     winCondition: { type: 'checkmate', drawCountsAsWin: false },
     unlocks: [],
     goals: {
-      2: { type: 'moves', value: 4, description: 'Matt in höchstens 4 Zügen' },
-      3: { type: 'moves', value: 2, description: 'Matt in 2 Zügen' },
+      2: { type: 'moves', value: 4 },
+      3: { type: 'moves', value: 2 },
     },
     goldReward: 100,
   },
