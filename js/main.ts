@@ -41,6 +41,7 @@ const startLazyChunks = afterFirstPaint();
 // Fällen erst, wenn die Sprache gesetzt ist.
 const initialLocale = readInitialLocale();
 const root = document.documentElement;
+// Meist schon gesetzt: public/lang-guard.js läuft vor dem ersten Bild.
 if (initialLocale !== 'de') root.classList.add('i18n-pending');
 const i18nReady = (initialLocale === 'de' ? startLazyChunks : Promise.resolve())
   .then(() => import('./i18n.js'))

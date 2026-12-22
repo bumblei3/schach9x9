@@ -77,9 +77,9 @@ test('Englisch: nach einem Reload ist die deutsche Schale in keinem Frame sichtb
     requestAnimationFrame(sample);
   });
 
-  // Lokal ist der Chunk sonst vor dem ersten Frame da, und der Test sähe nie,
-  // was eine langsame Verbindung zeigt.
-  await page.route(/\/assets\/i18n-[^/]*\.js$/, async route => {
+  // Lokal sind Einstieg und Wörterbuch sonst vor dem ersten Frame da, und der
+  // Test sähe nie, was eine langsame Verbindung zeigt.
+  await page.route(/\/assets\/(main|i18n)-[^/]*\.js$/, async route => {
     await new Promise(r => setTimeout(r, 800));
     await route.continue();
   });

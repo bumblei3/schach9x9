@@ -9,6 +9,13 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Deutscher Text beim englischen Start
+
+Ein E2E-Test fiel in einem von rund 60 Läufen aus: `main.ts` setzt `i18n-pending` als Modul,
+und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft jetzt
+blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
+verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
+
 ## 2026-12-22 — Spielstufen angeglichen
 
 **Vorher:** „Anfänger“ zog in 25 % der Züge zufällig, „Einfach“ rechnete in 10 % mit

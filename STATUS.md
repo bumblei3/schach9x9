@@ -13,7 +13,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                             |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Unit-Tests       | `vitest`: 314 Dateien, **3767/3767**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
+| Unit-Tests       | `vitest`: 315 Dateien, **3776/3776**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22                    |
 | E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22                    |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11        |
@@ -44,7 +44,7 @@ meldete andere Zahlen.
 Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397), Aufräumen
 (#398), echte Nachspiel-Analyse und Aufgaben aus eigenen Fehlern (#399), Puzzles
 zählen nicht als Siege (#400), schnellere CI (#401), drei Engine-Fehler (#402),
-angeglichene Spielstufen.
+angeglichene Spielstufen (#403), NNUE entfernt (#404).
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
