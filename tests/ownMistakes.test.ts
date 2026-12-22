@@ -41,6 +41,7 @@ function mistake(index = 4): ReviewedMove {
     bestScore: 500,
     playedScore: -400,
     loss: 900,
+    reply: m([1, 7], [8, 7]),
   };
 }
 
@@ -121,6 +122,16 @@ describe('Übung', () => {
     expect(game.board[8][4]).not.toBeNull();
     await practice.tryMove(BEST.from, BEST.to);
     expect(stored().streak).toBe(0);
+  });
+
+  test('sagt, warum der Zug schlecht war und was der bessere bringt', async () => {
+    const { practice } = start();
+    const text = () => vi.mocked(UI.updatePuzzleStatus).mock.lastCall![1];
+    // Darauf schlägt die Dame den Turm.
+    await practice.tryMove(PLAYED.from, PLAYED.to);
+    expect(text()).toContain('Darauf schlägt h8–h1 deinen Turm.');
+    await practice.tryMove(BEST.from, BEST.to);
+    expect(text()).toContain('Das gewinnt die Dame.');
   });
 
   test('unbekannter Zug zählt, wenn die Engine ihn gleich gut findet', async () => {

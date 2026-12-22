@@ -95,12 +95,14 @@ test.describe('Touch-Zug per Drag @touch', () => {
     const von = await zentrum(page, 7, 4);
     const nach = await zentrum(page, 4, 4); // Bauer darf nicht drei Felder
     // Die Markierung verschwindet gleich wieder. Ein Beobachter merkt sie sich, sonst
-    // verpasst ein langsamer Runner sie zwischen zwei Abfragen.
+    // verpasst ein langsamer Runner sie zwischen zwei Abfragen. Er hängt an der Seite,
+    // weil ein Neuzeichnen das einzelne Feld ersetzt.
     await page.evaluate(() => {
-      const cell = document.querySelector<HTMLElement>('.cell[data-r="4"][data-c="4"]')!;
       new MutationObserver(() => {
-        if (cell.classList.contains('invalid-move')) document.body.dataset.sawInvalid = '1';
-      }).observe(cell, { attributes: true, attributeFilter: ['class'] });
+        if (document.querySelector('.cell[data-r="4"][data-c="4"].invalid-move')) {
+          document.body.dataset.sawInvalid = '1';
+        }
+      }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
     });
 
     await mitBeruehrung(page, [

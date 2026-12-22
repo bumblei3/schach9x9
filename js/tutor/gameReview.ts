@@ -16,7 +16,7 @@ export interface ReviewRequest {
   color: Player;
   rules: RuleState;
   /** Dieser Zug wird immer mitbewertet, auch wenn er kein Kandidat wäre. */
-  include: { from: Square; to: Square };
+  include?: { from: Square; to: Square };
   depth: number;
   maxTimeMs: number;
 }
@@ -37,6 +37,8 @@ export interface ReviewedMove {
   bestScore: number;
   playedScore: number;
   loss: number;
+  /** Stärkste Antwort des Gegners auf den gespielten Zug, nur bei Aufgaben. */
+  reply?: { from: Square; to: Square };
 }
 
 /** Bis zu diesem Abstand zum besten Zug (in Hundertstel Bauern) gilt ein Zug als gleich gut. */
@@ -170,6 +172,31 @@ export function isInstructive(m: ReviewedMove): boolean {
   );
 }
 
+/** Wie der Gegner den gespielten Zug am stärksten beantwortet. */
+async function findReply(
+  m: ReviewedMove,
+  color: Player,
+  search: ReviewSearch
+): Promise<{ from: Square; to: Square } | undefined> {
+  const { from, to } = m.played;
+  const piece = m.board[from.r][from.c];
+  if (!piece) return undefined;
+  const board = m.board.map(row => [...row]);
+  if (piece.type === 'p' && from.c !== to.c && !board[to.r][to.c]) board[from.r][to.c] = null;
+  const promotes = piece.type === 'p' && to.r === (color === 'white' ? 0 : board.length - 1);
+  board[to.r][to.c] = { ...piece, type: promotes ? 'q' : piece.type, hasMoved: true };
+  board[from.r][from.c] = null;
+  const isDoublePawnPush = piece.type === 'p' && Math.abs(to.r - from.r) === 2;
+  const results = await search({
+    board,
+    color: color === 'white' ? 'black' : 'white',
+    rules: rulesFromPosition(board, { piece, to, isDoublePawnPush }),
+    ...REVIEW,
+  });
+  const best = results.find(r => r.move != null)?.move;
+  return best ? { from: best.from, to: best.to } : undefined;
+}
+
 /**
  * Wählt die lehrreichsten Fehler einer Farbe. Jeder Verdacht wird tiefer
  * nachgerechnet, damit keine Aufgabe auf einem Rechenfehler beruht.
@@ -185,8 +212,12 @@ export async function findMistakes(
     .sort((a, b) => b.loss - a.loss)
     .slice(0, MAX_VERIFIED);
   const verified = await mapParallel(suspects, parallel, s => judge(s, color, search, VERIFY));
-  return verified
+  const mistakes = verified
     .filter((r): r is ReviewedMove => r !== null && isInstructive(r))
     .sort((a, b) => b.loss - a.loss)
     .slice(0, MAX_MISTAKES);
+  return mapParallel(mistakes, parallel, async m => {
+    const reply = await findReply(m, color, search);
+    return reply ? { ...m, reply } : m;
+  });
 }

@@ -115,6 +115,7 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     await cell(8, 7).click();
     await cell(1, 7).click();
     await expect(status).toHaveClass(/success/);
+    await expect(status).toContainText('Das gewinnt die Dame.');
     await expect(cell(1, 7)).toHaveAttribute('data-color', 'white');
 
     // Die Aufgabe bleibt nach dem Neuladen im Puzzle-Menü.

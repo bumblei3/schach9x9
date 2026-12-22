@@ -16,6 +16,15 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Eigene Fehler mit Erklärung
+
+Zu jeder neuen Aufgabe wird die stärkste Antwort des Gegners gesucht und gespeichert
+(`reply`). `js/tutor/mistakeReason.ts` leitet daraus einen Satz ab: Matt, Figurenverlust,
+Doppelangriff oder Schach mit Angriff. Behauptet wird nur, was auf dem Brett
+nachprüfbar ist. Gleicher Abtausch und Figuren, die auch nach dem besten Zug verloren
+gingen, zählen nicht. Ohne klaren Grund bleibt der bisherige Text. Ältere Aufgaben haben
+keine Antwort gespeichert und zeigen nur, was der bessere Zug gewinnt.
+
 ## 2026-12-22 — Mattsetzen
 
 **Befund:** Mit klarem Vorsprung gewann der Computer oft nicht. „Anfänger“ setzte mit der

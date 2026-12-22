@@ -16,6 +16,7 @@ import { notificationUI } from '../ui/NotificationUI.js';
 import { campaignManager } from '../campaign/CampaignManager.js';
 import { UNIT_TALENT_TREES, type TalentNode } from '../campaign/talents.js';
 import { t } from '../i18n.js';
+import { pieceAccusative, pieceNominative } from '../utils/pieceGrammar.js';
 import { afterDom } from '../domTimer.js';
 
 /** +10% XP talents. effectValue is the percent, applied after flat bonuses. */
@@ -25,35 +26,6 @@ function unlockedTalents(unitType: string) {
   const tree = UNIT_TALENT_TREES[unitType];
   if (!tree) return [];
   return tree.talents.filter(t => campaignManager.isTalentUnlocked(t.id));
-}
-
-const PIECE_NAMES: Record<string, { fem?: boolean }> = {
-  p: {},
-  n: {},
-  b: {},
-  r: {},
-  q: { fem: true },
-  k: {},
-  a: {},
-  c: {},
-  e: {},
-  j: {},
-};
-
-/** „Bauern“ ist die einzige Akkusativform, die vom Nominativ abweicht. */
-function pieceAccusative(type: string): string {
-  const name = PIECE_NAMES[type];
-  const piece =
-    type === 'p' ? t('piece.pawnAccusative') : t(`piece.${type}` as Parameters<typeof t>[0]);
-  if (!name) return t('xp.accMasc', { piece: type });
-  return t(name.fem ? 'xp.accFem' : 'xp.accMasc', { piece });
-}
-
-function pieceNominative(type: string): string {
-  const name = PIECE_NAMES[type];
-  const piece = t(`piece.${type}` as Parameters<typeof t>[0]);
-  if (!name) return t('xp.nomMasc', { piece: type });
-  return t(name.fem ? 'xp.nomFem' : 'xp.nomMasc', { piece });
 }
 
 function goldNotice(talents: TalentNode[]): string {
