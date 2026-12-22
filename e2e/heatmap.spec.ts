@@ -50,6 +50,9 @@ test.describe('Move-activity heatmap (solo, post-game)', () => {
       app.gameController.resign('white');
     });
 
+    await expect(page.locator('#move-heatmap-panel')).toBeHidden();
+    await page.locator('#postgame-charts-btn').click();
+
     // The heatmap panel becomes visible (Solo, non-campaign path).
     const panel = page.locator('#move-heatmap-panel');
     await expect(panel).toBeVisible({ timeout: 10000 });

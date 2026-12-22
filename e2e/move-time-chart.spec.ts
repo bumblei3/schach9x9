@@ -44,6 +44,7 @@ test.describe('Move-time chart (solo, post-game)', () => {
       (window as unknown as { app: { gameController: { resign: (c: string) => void } } }).app.gameController.resign('white');
     });
 
+    await page.locator('#postgame-charts-btn').click();
     const container = page.locator('#move-time-graph-container');
     await expect(container).toBeVisible({ timeout: 10000 });
 

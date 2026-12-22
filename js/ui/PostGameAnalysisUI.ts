@@ -1,7 +1,6 @@
 /**
  * Post-Game Analysis UI - Shows game stats and analysis button in game-over overlay
  */
-import * as PostGameAnalyzerModule from '../tutor/PostGameAnalyzer.js';
 import { analyzeGame } from '../tutor/PostGameAnalyzer.js';
 import type { MoveHistoryEntry } from '../gameEngine.js';
 import type { AnalysisUI } from './AnalysisUI.js';
@@ -12,7 +11,7 @@ import { ReviewWorkers } from '../tutor/reviewWorkers.js';
 import { ownMistakes } from '../ownMistakes.js';
 import { BOARD_SHAPES } from '../config.js';
 import { logger } from '../logger.js';
-import { showModal, updateMoveHistoryUI } from '../ui.js';
+import { updateMoveHistoryUI } from '../ui.js';
 import { t } from '../i18n.js';
 
 function moveCount(n: number): string {
@@ -34,117 +33,54 @@ interface PostGame {
   } | null;
 }
 
-/**
- * Displays game stats and shows the "Nachspiel-Analyse" button
- */
-export function showPostGameStats(
-  game: PostGame,
-  _result: 'win' | 'draw',
-  _winnerColor: Player | null
-): void {
-  const btnEl = document.getElementById('postgame-analysis-btn');
-  if (!btnEl || !renderStats(game)) return;
-  btnEl.style.display = 'inline-block';
+/** Läuft gerade eine Analyse, bricht dieser Aufruf sie ab. */
+let cancelRunning: (() => void) | null = null;
 
-  // Wire button click
-  const newBtn = btnEl.cloneNode?.(true) as HTMLButtonElement | null;
-  if (newBtn && btnEl.parentNode) {
-    btnEl.parentNode.replaceChild(newBtn, btnEl);
-    newBtn.addEventListener('click', () => {
-      void showPostGameAnalysis(game);
-    });
-  }
-}
-
-/** Zeichnet die Übersicht; Prozentwerte nur für Seiten, die die Engine bewertet hat. */
-function renderStats(game: PostGame): boolean {
+/** Zeigt im Spielende-Fenster die Zugzahl und den Knopf „Fehler ansehen“. */
+export function showPostGameStats(game: PostGame): void {
+  cancelRunning?.();
   const statsEl = document.getElementById('game-over-stats');
-  if (!statsEl) return false;
-  const rated = (color: Player): boolean =>
-    game.moveHistory.some(m => m.piece?.color === color && m.classification);
-  const accuracy = (color: Player, value: number): string => (rated(color) ? `${value}%` : '–');
-
-  // Analyze both sides
-  const whiteAnalysis = analyzeGame(game.moveHistory, 'white');
-  const blackAnalysis = analyzeGame(game.moveHistory, 'black');
-
-  // Build stats HTML
-  const renderCounts = (counts: Record<string, number>): string => {
-    const order: string[] = [
-      'brilliant',
-      'great',
-      'best',
-      'excellent',
-      'good',
-      'inaccuracy',
-      'mistake',
-      'blunder',
-      'book',
-    ];
-    return order
-      .filter(q => counts[q] > 0)
-      .map(q => {
-        const meta =
-          PostGameAnalyzerModule.QUALITY_METADATA[
-            q as keyof typeof PostGameAnalyzerModule.QUALITY_METADATA
-          ];
-        if (!meta) return '';
-        return `<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px;padding:2px 8px;border-radius:4px;background:${meta.color}22;border:1px solid ${meta.color}44;color:${meta.color};font-size:0.75rem;font-weight:600;">
-          ${meta.symbol} ${PostGameAnalyzerModule.qualityLabel(q as keyof typeof PostGameAnalyzerModule.QUALITY_METADATA)}: ${counts[q]}
-        </span>`;
-      })
-      .join('');
-  };
-
-  statsEl.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-bottom:0.5rem;">
-      <div style="flex:1;min-width:140px;text-align:center;">
-        <div style="font-weight:bold;color:#4ade80;margin-bottom:4px;">${t('analysis.white')}</div>
-        <div style="font-size:1.5rem;font-weight:bold;color:#4ade80;">${accuracy('white', whiteAnalysis.accuracy)}</div>
-        <div style="font-size:0.7rem;color:#94a3b8;margin-top:2px;">
-          ${moveCount(whiteAnalysis.totalMoves)}
-        </div>
-      </div>
-      <div style="flex:1;min-width:140px;text-align:center;">
-        <div style="font-weight:bold;color:#f87171;margin-bottom:4px;">${t('analysis.black')}</div>
-        <div style="font-size:1.5rem;font-weight:bold;color:#f87171;">${accuracy('black', blackAnalysis.accuracy)}</div>
-        <div style="font-size:0.7rem;color:#94a3b8;margin-top:2px;">
-          ${moveCount(blackAnalysis.totalMoves)}
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:120px;overflow-y:auto;">
-      <div style="flex:1;min-width:160px;">
-        <div style="font-size:0.7rem;color:#94a3b8;margin-bottom:4px;text-align:center;">
-          ${t('analysis.white')}
-        </div>
-        <div style="text-align:center;">${renderCounts(whiteAnalysis.counts)}</div>
-      </div>
-      <div style="flex:1;min-width:160px;">
-        <div style="font-size:0.7rem;color:#94a3b8;margin-bottom:4px;text-align:center;">
-          ${t('analysis.black')}
-        </div>
-        <div style="text-align:center;">${renderCounts(blackAnalysis.counts)}</div>
-      </div>
-    </div>
-  `;
-
-  if (!rated('white') && !rated('black')) {
-    const hint = document.createElement('p');
-    hint.style.cssText = 'margin:0.5rem 0 0;font-size:0.85rem;color:#94a3b8;text-align:center;';
-    hint.textContent = t('review.runHint');
-    statsEl.appendChild(hint);
-  }
+  const btnEl = document.getElementById('postgame-analysis-btn');
+  if (!statsEl || !btnEl) return;
+  setRestartPrimary(true);
+  statsEl.innerHTML = `<p class="game-over-moves">${moveCount(Math.ceil(game.moveHistory.length / 2))}</p>`;
   statsEl.style.display = 'block';
-  return true;
+  btnEl.style.display = 'inline-block';
+  btnEl.onclick = () => void showPostGameAnalysis(game);
 }
 
-/** Läuft gerade eine Analyse, startet ein zweiter Klick keine weitere. */
-let running = false;
+/** Nur eine Aktion im Fenster ist hervorgehoben. */
+function setRestartPrimary(primary: boolean): void {
+  const restart = document.getElementById('restart-btn-overlay');
+  restart?.classList.toggle('btn-primary', primary);
+  restart?.classList.toggle('btn-secondary', !primary);
+}
+
+interface Action {
+  text: string;
+  class: string;
+  callback: () => void;
+}
+
+/** Ersetzt den Inhalt des Ergebnisbereichs und setzt den Fokus auf die erste Aktion. */
+function renderPanel(html: string, actions: Action[]): void {
+  const statsEl = document.getElementById('game-over-stats');
+  if (!statsEl) return;
+  statsEl.innerHTML = `${html}<div class="modal-buttons"></div>`;
+  const row = statsEl.querySelector('.modal-buttons')!;
+  for (const action of actions) {
+    const btn = document.createElement('button');
+    btn.textContent = action.text;
+    btn.className = action.class;
+    btn.onclick = action.callback;
+    row.appendChild(btn);
+  }
+  (row.querySelector('button') ?? document.getElementById('restart-btn-overlay'))?.focus();
+}
 
 /** Bewertet die Partie mit der Engine und legt Aufgaben aus den Fehlern an. */
 async function showPostGameAnalysis(game: PostGame): Promise<void> {
-  if (running) return;
+  if (cancelRunning) return;
   const { analysisUI } = game.gameController ?? {};
   const { aiController } = game;
   // Gegen den Computer zählen nur die eigenen Züge, zu zweit beide Seiten.
@@ -154,18 +90,22 @@ async function showPostGameAnalysis(game: PostGame): Promise<void> {
     return;
   }
 
-  running = true;
   let cancelled = false;
   const workers = aiController.createReviewWorkers();
   const parallel = ReviewWorkers.parallelism();
-  showModal(t('analysis.gameAnalysis'), '<p id="review-progress" role="status"></p>', [
+  const cancel = (): void => {
+    cancelled = true;
+    cancelRunning = null;
+    workers.dispose();
+  };
+  cancelRunning = cancel;
+  const btnEl = document.getElementById('postgame-analysis-btn');
+  if (btnEl) btnEl.style.display = 'none';
+  renderPanel('<p id="review-progress" role="status"></p>', [
     {
       text: t('tutor.cancel'),
       class: 'btn-secondary',
-      callback: () => {
-        cancelled = true;
-        workers.dispose();
-      },
+      callback: () => showPostGameStats(game),
     },
   ]);
   const progress = (text: string): void => {
@@ -185,7 +125,7 @@ async function showPostGameAnalysis(game: PostGame): Promise<void> {
     });
     if (cancelled) return;
     if (reviewed.length === 0) {
-      showSummary(game, colors, t('review.failed'), 0);
+      showFailure();
       return;
     }
 
@@ -201,15 +141,21 @@ async function showPostGameAnalysis(game: PostGame): Promise<void> {
       note = added > 0 ? t('review.newMistakes', { count: added }) : t('review.noMistakes');
     }
     updateMoveHistoryUI(game as unknown as Parameters<typeof updateMoveHistoryUI>[0]);
-    renderStats(game);
     showSummary(game, colors, note, added);
   } catch (e) {
     logger.error('[PostGameAnalysis] failed:', e);
-    if (!cancelled) showSummary(game, colors, t('review.failed'), 0);
+    if (!cancelled) showFailure();
   } finally {
-    running = false;
-    workers.dispose();
+    // Nach einem Abbruch kann schon die nächste Analyse laufen.
+    if (!cancelled) cancel();
   }
+}
+
+/** Meldet den Fehler und lässt „Fehler ansehen“ für einen neuen Versuch stehen. */
+function showFailure(): void {
+  renderPanel(`<p role="status">${t('review.failed')}</p>`, []);
+  const btnEl = document.getElementById('postgame-analysis-btn');
+  if (btnEl) btnEl.style.display = 'inline-block';
 }
 
 function showSummary(game: PostGame, colors: Player[], note: string, added: number): void {
@@ -225,17 +171,26 @@ function showSummary(game: PostGame, colors: Player[], note: string, added: numb
               : stats.accuracy >= 60
                 ? 'accuracy-mid'
                 : 'accuracy-low';
+          // Gegen den Computer steht nur die eigene Seite da, dann ohne Farbe.
+          const title =
+            colors.length === 1
+              ? t('review.accuracy')
+              : t(color === 'white' ? 'piece.colorWhite' : 'piece.colorBlack');
           return `<div class="player-stats">
-            <h3>${t(color === 'white' ? 'piece.colorWhite' : 'piece.colorBlack')}</h3>
-            <div class="accuracy ${level}">${stats.accuracy}%</div>
-            ${ui?.renderStatCounts(stats.counts) ?? ''}
+            <h3>${title} <span class="accuracy ${level}">${stats.accuracy}%</span></h3>
+            <div class="stat-rows">${ui?.renderStatCounts(stats.counts) ?? ''}</div>
           </div>`;
         })
         .join('')
     : '';
-  const actions: Parameters<typeof showModal>[2] = [
-    { text: t('analysis.close'), class: 'btn-secondary' },
-  ];
+  const actions: Action[] = [];
+  if (added > 0) {
+    actions.push({
+      text: t('mistakes.practiseCount', { count: added }),
+      class: 'btn-primary',
+      callback: () => void startPractice(),
+    });
+  }
   if (analysed && ui) {
     actions.push({
       text: t('analysis.reviewGame'),
@@ -246,19 +201,11 @@ function showSummary(game: PostGame, colors: Player[], note: string, added: numb
       },
     });
   }
-  if (added > 0) {
-    actions.push({
-      text: t('mistakes.practiseCount', { count: added }),
-      class: 'btn-primary',
-      callback: () => void startPractice(),
-    });
-  }
+  const btnEl = document.getElementById('postgame-analysis-btn');
+  if (btnEl) btnEl.style.display = 'none';
+  setRestartPrimary(added === 0);
   const summary = columns ? `<div class="analysis-summary">${columns}</div>` : '';
-  showModal(
-    t('analysis.modalTitle'),
-    `${summary}${note ? `<p style="margin-top:0.75rem">${note}</p>` : ''}`,
-    actions
-  );
+  renderPanel(`${summary}${note ? `<p>${note}</p>` : ''}`, actions);
 }
 
 async function startPractice(): Promise<void> {
@@ -276,6 +223,7 @@ async function startPractice(): Promise<void> {
  * Hides the post-game stats and analysis button
  */
 export function hidePostGameStats(): void {
+  cancelRunning?.();
   const statsEl = document.getElementById('game-over-stats');
   const btnEl = document.getElementById('postgame-analysis-btn');
   if (statsEl) statsEl.style.display = 'none';

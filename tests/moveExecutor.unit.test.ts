@@ -254,7 +254,7 @@ describe('MoveExecutor Integration Tests', () => {
     await MoveExecutor.executeMove(game, moveController, { r: 8, c: 4 }, { r: 7, c: 4 });
 
     expect(game.phase).toBe(PHASES.GAME_OVER); // Draw by insufficient material
-    expect(winnerText.textContent).toMatch(/Unentschieden/);
+    expect(winnerText.textContent).toMatch(/Mattsetzen/);
   });
 
   test('3D Battle: Integration with window.battleChess3D', async () => {

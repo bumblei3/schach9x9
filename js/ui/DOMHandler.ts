@@ -460,6 +460,10 @@ export class DOMHandler {
       });
     }
 
+    document.getElementById('postgame-charts-btn')?.addEventListener('click', () => {
+      this.gameController?.showPostGameCharts();
+    });
+
     // Critical error overlay "Neustarten" (was inline onclick="location.reload()").
     const criticalRestartBtn = document.getElementById('critical-restart-btn');
     if (criticalRestartBtn) {

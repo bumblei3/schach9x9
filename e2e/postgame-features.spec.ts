@@ -203,9 +203,9 @@ test.describe('Post-game replay overlay', () => {
 
     await page.locator('#postgame-analysis-btn').click();
     await expect(
-      page.locator('#modal-actions button', { hasText: 'Partie durchsehen' })
+      page.locator('#game-over-stats button', { hasText: 'Partie durchsehen' })
     ).toBeVisible();
-    await page.locator('#modal-actions button', { hasText: 'Partie durchsehen' }).click();
+    await page.locator('#game-over-stats button', { hasText: 'Partie durchsehen' }).click();
 
     const overlay = page.locator('#replay-overlay');
     await expect(overlay).toBeVisible();

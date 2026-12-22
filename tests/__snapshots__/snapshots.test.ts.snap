@@ -3,19 +3,17 @@
 exports[`Visual DOM Snapshot Tests > Game over overlay snapshot 1`] = `
 "
             <div class="modal-content">
-              <h2 id="winner-text" data-i18n="game.gameOver">Weiß gewinnt!</h2>
-              <div id="game-over-stats" class="game-over-stats" style="
-                  margin: 1rem 0;
-                  padding: 1rem;
-                  background: rgba(255, 255, 255, 0.05);
-                  border-radius: 8px;
-                  display: none;
-                "></div>
-              <button id="postgame-analysis-btn" class="btn-primary" style="margin-top: 0.5rem; display: none" data-i18n="analysis.postGameAnalysis">
-                📊 Nachspiel-Analyse
-              </button>
-              <section id="game-feedback" class="game-feedback" aria-labelledby="game-feedback-title" hidden="">
-                <h3 id="game-feedback-title" class="game-feedback-title" data-i18n="playtest.title">Wie hat dir die Partie gefallen?</h3>
+              <h2 id="game-over-result" data-i18n="game.gameOver">Spiel beendet</h2>
+              <p id="winner-text" class="game-over-reason">Weiß gewinnt!</p>
+              <div id="game-over-stats" class="game-over-stats" style="display: none"></div>
+              <div class="modal-buttons">
+                <button id="restart-btn-overlay" class="btn-primary" data-i18n="menu.newGame">Neues Spiel</button>
+                <button id="postgame-analysis-btn" class="btn-secondary" style="display: none" data-i18n="analysis.postGameAnalysis">Fehler ansehen</button>
+                <button id="close-game-over-btn" class="btn-secondary" data-i18n="board.close">Schließen</button>
+              </div>
+              <button type="button" id="postgame-charts-btn" class="game-over-link" data-i18n="analysis.showCharts" hidden="">Diagramme zeigen</button>
+              <details id="game-feedback" class="game-feedback" hidden="">
+                <summary class="game-feedback-title" data-i18n="playtest.title">Wie hat dir die Partie gefallen?</summary>
                 <fieldset class="game-feedback-stars">
                   <legend class="sr-only" data-i18n="playtest.ratingLegend">Bewertung, 1 bis 5 Sterne</legend>
                   <label><input type="radio" name="game-feedback-rating" value="1"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star1">1 Stern</span></label>
@@ -28,9 +26,7 @@ exports[`Visual DOM Snapshot Tests > Game over overlay snapshot 1`] = `
                 <textarea id="game-feedback-note" class="issue-report-input" rows="2" maxlength="500"></textarea>
                 <p id="game-feedback-status" class="game-feedback-status" role="status"></p>
                 <button type="button" id="game-feedback-copy" class="btn-secondary" data-i18n="playtest.copy" hidden="">Rückmeldungen kopieren</button>
-              </section>
-              <button id="restart-btn-overlay" class="btn-primary" data-i18n="menu.newGame">Neues Spiel</button>
-              <button id="close-game-over-btn" class="btn-secondary" data-i18n="board.close">Schließen</button>
+              </details>
             </div>
           "
 `;
@@ -231,17 +227,19 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
 
           <!-- Material Balance Graph -->
           <div id="material-graph-container" class="eval-graph-container hidden">
+            <strong data-i18n="statistics.material">Material</strong>
             <svg id="material-graph" preserveAspectRatio="none" viewBox="0 0 1000 100"></svg>
           </div>
 
           <!-- Move Time Graph -->
           <div id="move-time-graph-container" class="eval-graph-container hidden">
+            <strong data-i18n="statistics.moveTime">Zeit pro Zug</strong>
             <svg id="move-time-graph" preserveAspectRatio="none" viewBox="0 0 1000 100"></svg>
           </div>
 
           <!-- Variant Tree (Top candidate moves & best replies) -->
           <div id="variant-tree-container" class="eval-graph-container hidden">
-            <strong data-i18n="analysis.variantsTreeLabel">Varianten-Baum (Top-Züge &amp; beste Antworten):</strong>
+            <strong data-i18n="analysis.variantsTreeLabel">Beste Züge und Antworten</strong>
             <div id="variant-tree"></div>
           </div>
 
@@ -670,21 +668,19 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
           </div>
 
           <!-- Overlays (Game Over, Promotion, etc.) -->
-          <div id="game-over-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="winner-text">
+          <div id="game-over-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="game-over-result winner-text">
             <div class="modal-content">
-              <h2 id="winner-text" data-i18n="game.gameOver">Spiel beendet</h2>
-              <div id="game-over-stats" class="game-over-stats" style="
-                  margin: 1rem 0;
-                  padding: 1rem;
-                  background: rgba(255, 255, 255, 0.05);
-                  border-radius: 8px;
-                  display: none;
-                "></div>
-              <button id="postgame-analysis-btn" class="btn-primary" style="margin-top: 0.5rem; display: none" data-i18n="analysis.postGameAnalysis">
-                📊 Nachspiel-Analyse
-              </button>
-              <section id="game-feedback" class="game-feedback" aria-labelledby="game-feedback-title" hidden="">
-                <h3 id="game-feedback-title" class="game-feedback-title" data-i18n="playtest.title">Wie hat dir die Partie gefallen?</h3>
+              <h2 id="game-over-result" data-i18n="game.gameOver">Spiel beendet</h2>
+              <p id="winner-text" class="game-over-reason"></p>
+              <div id="game-over-stats" class="game-over-stats" style="display: none"></div>
+              <div class="modal-buttons">
+                <button id="restart-btn-overlay" class="btn-primary" data-i18n="menu.newGame">Neues Spiel</button>
+                <button id="postgame-analysis-btn" class="btn-secondary" style="display: none" data-i18n="analysis.postGameAnalysis">Fehler ansehen</button>
+                <button id="close-game-over-btn" class="btn-secondary" data-i18n="board.close">Schließen</button>
+              </div>
+              <button type="button" id="postgame-charts-btn" class="game-over-link" data-i18n="analysis.showCharts" hidden="">Diagramme zeigen</button>
+              <details id="game-feedback" class="game-feedback" hidden="">
+                <summary class="game-feedback-title" data-i18n="playtest.title">Wie hat dir die Partie gefallen?</summary>
                 <fieldset class="game-feedback-stars">
                   <legend class="sr-only" data-i18n="playtest.ratingLegend">Bewertung, 1 bis 5 Sterne</legend>
                   <label><input type="radio" name="game-feedback-rating" value="1"><span aria-hidden="true">★</span><span class="sr-only" data-i18n="playtest.star1">1 Stern</span></label>
@@ -697,9 +693,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 <textarea id="game-feedback-note" class="issue-report-input" rows="2" maxlength="500"></textarea>
                 <p id="game-feedback-status" class="game-feedback-status" role="status"></p>
                 <button type="button" id="game-feedback-copy" class="btn-secondary" data-i18n="playtest.copy" hidden="">Rückmeldungen kopieren</button>
-              </section>
-              <button id="restart-btn-overlay" class="btn-primary" data-i18n="menu.newGame">Neues Spiel</button>
-              <button id="close-game-over-btn" class="btn-secondary" data-i18n="board.close">Schließen</button>
+              </details>
             </div>
           </div>
 

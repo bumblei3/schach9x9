@@ -412,20 +412,23 @@ input:checked + .toggle-slider:before {
 
 /* Handy quer: breiter statt höher, sonst liegen die Knöpfe außerhalb. */
 @media (orientation: landscape) and (max-height: 560px) {
-  .modal-content:has(.start-level) {
+  :is(#generic-modal .modal-content:has(.start-level), #game-over-overlay .modal-content) {
     max-width: 560px;
     max-height: 100dvh;
     padding: 0.75rem 1.25rem;
     overflow-y: auto;
   }
 
-  .modal-content:has(.start-level) .modal-buttons {
+  :is(#generic-modal .modal-content:has(.start-level), #game-over-overlay .modal-content)
+    .modal-buttons {
     flex-direction: row;
     gap: 0.5rem;
     margin-top: 0.75rem;
   }
 
-  .modal-content:has(.start-level) .modal-buttons button {
+  :is(#generic-modal .modal-content:has(.start-level), #game-over-overlay .modal-content)
+    .modal-buttons
+    button {
     flex: 1 1 auto;
     padding-inline: 10px;
   }
@@ -847,6 +850,66 @@ input:checked + .toggle-slider:before {
   color: var(--text-muted);
 }
 
+/* Spielende-Fenster: Ergebnis, Grund, Zugzahl oder Analyse, Aktionen */
+.game-over-reason {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+}
+
+.game-over-moves {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+}
+
+.game-over-stats .analysis-summary {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 1rem 0 0.75rem;
+}
+
+.game-over-stats .player-stats {
+  flex: 1;
+}
+
+.game-over-stats h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.game-over-stats .stat-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.game-over-stats .modal-buttons {
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.game-over-stats .modal-buttons:empty {
+  display: none;
+}
+
+.game-over-stats:has(.modal-buttons button) + .modal-buttons {
+  margin-top: 0.75rem;
+}
+
+.game-over-link {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Playtest-Rückmeldung im Spielende-Fenster */
 .game-feedback {
   margin: 1rem 0;
@@ -857,8 +920,13 @@ input:checked + .toggle-slider:before {
 }
 
 .game-feedback-title {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.game-feedback[open] .game-feedback-title {
+  margin-bottom: 0.4rem;
 }
 
 .game-feedback-stars {

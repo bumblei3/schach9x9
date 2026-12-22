@@ -403,6 +403,6 @@ test.describe('Deep Game Logic @logic', () => {
 
     // Verify Overlay
     await expect(page.locator('#game-over-overlay')).toBeVisible();
-    await expect(page.locator('#winner-text')).toContainText('Unentschieden');
+    await expect(page.locator('#game-over-result')).toHaveText('Unentschieden');
   });
 });

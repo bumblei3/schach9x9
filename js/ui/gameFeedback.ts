@@ -154,6 +154,7 @@ export function prepareGameFeedback(context: FeedbackContext): void {
   radios.forEach(r => (r.checked = false));
   if (note) note.value = '';
   card.hidden = false;
+  card.removeAttribute('open');
   renderStatus(loadFeedback().length);
 }
 

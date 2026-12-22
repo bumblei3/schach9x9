@@ -14,6 +14,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Nach der Partie:** Oben steht, ob du gewonnen oder verloren hast, direkt
+  darunter „Neues Spiel“ und „Fehler ansehen“. Die Auswertung erscheint im selben
+  Fenster. Diagramme öffnen sich nur noch auf Knopfdruck, die Umfrage ist
+  eingeklappt.
 - **Hauptmenü am PC:** Drei flache Karten pro Reihe, „Klassisch 9×9“ zuerst, „Mehr
   Modi“ ist aufgeklappt. „Fortsetzen“ hat eine eigene Zeile.
 - **Shop am PC:** Größere Figuren in drei Reihen. Aktionsleiste und

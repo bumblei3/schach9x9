@@ -46,7 +46,9 @@ test.describe('handleGameEnd wiring: solo charts vs campaign victory', () => {
       app.app.gameController.resign('white');
     });
 
-    // Solo-only panels must appear.
+    // Solo-only panels appear on request and close the dialog.
+    await page.locator('#postgame-charts-btn').click();
+    await expect(page.locator('#game-over-overlay')).toBeHidden();
     await expect(page.locator('#move-heatmap-panel')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#material-graph')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#move-time-graph')).toBeVisible({ timeout: 10000 });
