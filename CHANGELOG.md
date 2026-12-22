@@ -5,6 +5,30 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Schwierigkeit im Startdialog:** Vor „Klassisch 9×9“ und „Standard 8×8“ wählst du
+  die Stufe direkt neben der Farbe. Sie bleibt gespeichert.
+- **Figuren kennenlernen:** Beim Einkaufen steht schon beim Überfahren, wie eine
+  Sonderfigur zieht.
+
+### Geändert
+
+- **Hauptmenü am PC:** Drei flache Karten pro Reihe, „Klassisch 9×9“ zuerst, „Mehr
+  Modi“ ist aufgeklappt. „Fortsetzen“ hat eine eigene Zeile.
+- **Shop am PC:** Größere Figuren in drei Reihen. Aktionsleiste und
+  Bewertungsbalken sind beim Einkaufen ausgeblendet.
+- **Aktionsleiste am PC:** Größere Beschriftung, auch im „Mehr“-Menü, und neue
+  Symbole.
+- **Dialoge:** Der Hintergrund ist deckend, der Text dadurch besser lesbar.
+
+### Behoben
+
+- **Zugbewertung:** Auf 9×9 zählt jetzt mit, was der Gegner nach deinem Zug
+  schlagen kann.
+- **Pfeil des letzten Zuges:** Er liegt auf dem Brett statt dahinter und passt sich
+  der Fenstergröße an.
+
 ## [2.5.0] – 2026-12-22
 
 Tag „Mit Schwarz“. Changes since `v2.4.0`: mit Schwarz spielen, erklärte Fehler,

@@ -9,6 +9,22 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-22 — Oberfläche nach v2.5.0
+
+Vier PRs (#425–#428). Der Pfeil des letzten Zuges hing außerhalb von `#board-wrapper`
+und lag dadurch hinter dem Brett. Er nutzt jetzt eine `viewBox` und skaliert mit. Das
+Menü zeigt ab 769 px drei Karten pro Reihe, der Shop die Figuren in 3×3.
+
+`checkBlunder` in `js/tutor/MoveAnalyzer.ts` zieht auf 9×9 `staticExchangePenalty` ab,
+sonst galt ein Zug als gut, der eine Figur einstellt. Der Warndialog und die
+Genauigkeit in der Statistik rechnen unverändert.
+
+`#start-difficulty` im Startdialog übernimmt die Stufen aus `#difficulty-select` in den
+Einstellungen und löst dort `change` aus. Gespeichert wird also nur an einer Stelle.
+
+Entfernt: `TooltipManager`, der seit #307 nirgends mehr erzeugt wurde. Die Knöpfe haben
+`title`-Hinweise.
+
 ## 2026-12-22 — Ansicht in der Partie
 
 Ab 900 px Breite im Querformat hat `.game-area` drei Zeilen neben dem Brett: rechts

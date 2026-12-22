@@ -13,11 +13,11 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 318 Dateien, **3797/3797**                                                                                                                                        | lokal, 2026-12-22             |
+| Unit-Tests       | `vitest`: 316 Dateien, **3786/3786**                                                                                                                                        | lokal, 2026-12-22             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22             |
-| E2E              | Playwright **254/254**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
+| E2E              | Playwright **257/257**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
-| CI               | `main` `2242070` (nach #408) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51077201528, 2026-12-22   |
+| CI               | `main` `03c7947` (nach #427) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51147837931, 2026-12-22   |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
@@ -43,7 +43,8 @@ meldete andere Zahlen.
 | v2.4.0     | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22)              |
 | **v2.5.0** | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | **getaggt (2026-12-22), aktuell** |
 
-Seit v2.5.0 auf `main`: noch nichts.
+Seit v2.5.0 auf `main`: überarbeitete Oberfläche (#425–#428), siehe
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -83,6 +84,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
 - 2026-12-22: v2.5.0 getaggt.
 - 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
 - 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
@@ -115,7 +117,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Nächster sinnvoller Schritt
 
-v2.5.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Ein paar Partien spielen, danach v2.6.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Lizenz
 
