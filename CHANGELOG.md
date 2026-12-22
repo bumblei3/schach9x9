@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.4.0] – 2026-12-22
+
+Tag „Aus Fehlern lernen“. Changes since `v2.3.1`: Aufgaben aus eigenen Fehlern,
+eine Nachspiel-Analyse, die wirklich rechnet, angeglichene Spielstufen und ein
+Computer, der gewonnene Partien auch gewinnt.
+
 ### Neu
 
 - **Aufgaben aus eigenen Fehlern:** Nach einer 9×9-Partie macht die
