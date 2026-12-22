@@ -543,10 +543,10 @@ export const de = {
     'Der Imperator stellt sich dir im Thronsaal entgegen. Das Schicksal des Reiches liegt in deinen Händen!',
   'campaign.level.endgame_rook.title': 'Endspiel 1: Turm-Matt',
   'campaign.level.endgame_rook.description':
-    'Lerne das grundlegende Mattmuster: König und Turm gegen König. Dränge den König an den Rand!',
+    'Sperr den König mit dem Turm auf einer Reihe ab und geh mit deinem König heran. Stehen sich die Könige genau gegenüber, gib von der Seite Schach: Dann muss er eine Reihe zurück.',
   'campaign.level.endgame_queen.title': 'Endspiel 2: Damen-Matt',
   'campaign.level.endgame_queen.description':
-    'Die Dame ist mächtig. Nutze sie, um den gegnerischen König schnell mattzusetzen.',
+    'Dräng den König mit der Dame an den Rand und hol deinen König dazu. Lass ihm immer ein Feld, solange er nicht im Schach steht, sonst ist es Patt.',
   'campaign.level.endgame_pawn.title': 'Endspiel 3: Bauernumwandlung',
   'campaign.level.endgame_pawn.description':
     'Ein einzelner Bauer kann das Spiel entscheiden. Geh mit dem König voran, dann wandelt er um.',
@@ -1808,10 +1808,10 @@ export const en: Record<keyof typeof de, string> = {
     'The emperor faces you in the throne room. The fate of the realm is in your hands!',
   'campaign.level.endgame_rook.title': 'Endgame 1: Rook Mate',
   'campaign.level.endgame_rook.description':
-    'Learn the basic mate pattern: king and rook against king. Drive the king to the edge!',
+    'Cut the king off along a rank with your rook and bring your own king closer. When the kings face each other directly, check from the side: he has to step back a rank.',
   'campaign.level.endgame_queen.title': 'Endgame 2: Queen Mate',
   'campaign.level.endgame_queen.description':
-    'The queen is powerful. Use her to mate the enemy king quickly.',
+    'Drive the king to the edge with your queen and bring your own king to help. Unless he is in check, always leave him a square, or it is stalemate.',
   'campaign.level.endgame_pawn.title': 'Endgame 3: Pawn Promotion',
   'campaign.level.endgame_pawn.description':
     'A single pawn can decide the game. Lead with your king, then it will promote.',
