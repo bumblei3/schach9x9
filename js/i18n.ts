@@ -549,7 +549,7 @@ export const de = {
     'Die Dame ist mächtig. Nutze sie, um den gegnerischen König schnell mattzusetzen.',
   'campaign.level.endgame_pawn.title': 'Endspiel 3: Bauernumwandlung',
   'campaign.level.endgame_pawn.description':
-    'Ein einzelner Bauer kann das Spiel entscheiden. Führe ihn zur Umwandlung und gewinne!',
+    'Ein einzelner Bauer kann das Spiel entscheiden. Geh mit dem König voran, dann wandelt er um.',
   'campaign.level.endgame_bishops.title': 'Endspiel 4: Zwei Läufer',
   'campaign.level.endgame_bishops.description':
     'Zwei Läufer können den König mattsetzen. Koordiniere sie geschickt!',
@@ -585,7 +585,7 @@ export const de = {
     'Der Engel ist die stärkste Feenfigur. Führe ihn an die Front und zerreiße die feindlichen Linien!',
   'campaign.level.nightrider_speed.title': 'Kapitel 16: Der Nachtreiter-Sprint',
   'campaign.level.nightrider_speed.description':
-    'Der Nachtreiter überrascht durch seine Geschwindigkeit. Nutze seine Springer-Sprünge, um den Gegner zu überrumpeln.',
+    'Zwei Nachtreiter auf jeder Seite. Bring deine schneller ins Spiel und nutze die Lücken in der schwarzen Bauernreihe.',
   'campaign.level.fairy_synergy.title': 'Kapitel 17: Feen-Synergie',
   'campaign.level.fairy_synergy.description':
     'Erzbischof und Kanzlerin arbeiten zusammen. Läufer + Springer + Turm = unaufhaltbare Gabeln!',
@@ -594,26 +594,26 @@ export const de = {
     'Alle vier Feenfiguren auf einmal gegen eine Elite-Armee. Der ultimative Test deiner 9x9-Kunst!',
   'campaign.level.archbishop_fork.title': 'Kapitel 19: Der Doppelangriff des Erzbischofs',
   'campaign.level.archbishop_fork.description':
-    'Der Erzbischof auf e6 springt nach c7. Von dort gabelt er den König auf a9 und die Dame auf d9 — das ist Matt.',
+    'Schwarz hat noch die Dame. Der Erzbischof kann sie und den König mit einem Zug angreifen. Matt in 1.',
   'campaign.level.chancellor_xray_2.title': 'Kapitel 20: Der Kanzler-Spieß',
   'campaign.level.chancellor_xray_2.description':
-    'Die Kanzlerin zieht von h9 nach e9. Der König auf e8 steht im Spieß, dahinter der Springer. Die Dame hält die Fluchtfelder.',
+    'Deine Dame hält schon die Fluchtfelder. Finde die Linie, auf der die Kanzlerin den König aufspießt. Matt in 1.',
   'campaign.level.angel_battery.title': 'Kapitel 21: Engelsbatterie',
   'campaign.level.angel_battery.description':
-    'Der Engel springt von b5 nach c7, in die Linie des Turmes auf c3. Die Bauern schließen die Ecke. Nur dieser Sprung setzt matt.',
+    'Turm und Engel wirken zusammen, die Bauern schließen die Ecke. Nur ein einziger Sprung setzt matt.',
   'campaign.level.nightrider_fork.title': 'Kapitel 22: Nachtreiter-Gabel',
   'campaign.level.nightrider_fork.description':
-    'Der Nachtreiter springt von a5 nach b7 und gabelt den König auf a9 und die Dame auf c5. Die Dame auf c8 hält die Fluchtfelder.',
+    'Deine Dame hält die Fluchtfelder. Der Nachtreiter kann König und Dame zugleich angreifen. Matt in 1.',
   'campaign.level.archbishop_chancellor_duo.title':
     'Kapitel 23: Erzbischof + Kanzler: Doppelwirkung',
   'campaign.level.archbishop_chancellor_duo.description':
-    'Der Erzbischof springt von c9 nach b7 und öffnet die Reihe der Kanzlerin. Beide geben Schach. Ohne eine der beiden Figuren gibt es kein Matt.',
+    'Der Erzbischof steht der Kanzlerin im Weg. Mach die Reihe frei, und zwar mit Schach. Matt in 1.',
   'campaign.level.angel_endgame.title': 'Kapitel 24: Der Engel im Endspiel',
   'campaign.level.angel_endgame.description':
-    'Schwarz hat nur König und Springer. Der Engel auf b5 springt nach a7: Schach auf der a-Linie und Gabel auf den Springer auf f7.',
+    'Schwarz hat nur König und Springer. Der Engel schafft das Matt allein. Matt in 1.',
   'campaign.level.fairy_sacrifice.title': 'Kapitel 25: Sprung und Dame',
   'campaign.level.fairy_sacrifice.description':
-    'Noch kein Matt. Der Erzbischof springt von d6 nach c8 und gibt Schach. Im nächsten Zug setzt die Dame matt.',
+    'Hier geht es nicht in einem Zug. Erst gibt der Erzbischof Schach, dann setzt die Dame matt. Matt in 2.',
   hard: 'Schwer',
   load: 'Laden',
   medium: 'Mittel',
@@ -1810,7 +1810,7 @@ export const en: Record<keyof typeof de, string> = {
     'The queen is powerful. Use her to mate the enemy king quickly.',
   'campaign.level.endgame_pawn.title': 'Endgame 3: Pawn Promotion',
   'campaign.level.endgame_pawn.description':
-    'A single pawn can decide the game. Lead him to promotion and win!',
+    'A single pawn can decide the game. Lead with your king, then it will promote.',
   'campaign.level.endgame_bishops.title': 'Endgame 4: Two Bishops',
   'campaign.level.endgame_bishops.description':
     'Two bishops can mate the king. Coordinate them skilfully!',
@@ -1846,7 +1846,7 @@ export const en: Record<keyof typeof de, string> = {
     'The angel is the strongest fairy piece. Lead him to the front and tear apart the enemy lines!',
   'campaign.level.nightrider_speed.title': 'Chapter 16: The Nightrider Sprint',
   'campaign.level.nightrider_speed.description':
-    'The nightrider surprises with his speed. Use his knight jumps to overwhelm the opponent.',
+    "Two nightriders on each side. Get yours into play faster and use the gaps in Black's pawn line.",
   'campaign.level.fairy_synergy.title': 'Chapter 17: Fairy Synergy',
   'campaign.level.fairy_synergy.description':
     'Archbishop and chancellor work together. Bishop + knight + rook = unstoppable forks!',
@@ -1855,26 +1855,26 @@ export const en: Record<keyof typeof de, string> = {
     'All four fairy pieces at once against an elite army. The ultimate test of your 9x9 skill!',
   'campaign.level.archbishop_fork.title': "Chapter 19: The Archbishop's Double Attack",
   'campaign.level.archbishop_fork.description':
-    'The archbishop on e6 jumps to c7. From there he forks the king on a9 and the queen on d9 — that is mate.',
+    'Black still has the queen. The archbishop can attack her and the king with one move. Mate in 1.',
   'campaign.level.chancellor_xray_2.title': "Chapter 20: The Chancellor's Skewer",
   'campaign.level.chancellor_xray_2.description':
-    'The chancellor moves from h9 to e9. The king on e8 is skewered, with the knight behind it. The queen covers the escape squares.',
+    'Your queen already covers the escape squares. Find the line on which the chancellor skewers the king. Mate in 1.',
   'campaign.level.angel_battery.title': 'Chapter 21: Angel Battery',
   'campaign.level.angel_battery.description':
-    'The angel jumps from b5 to c7, into the line of the rook on c3. The pawns close the corner. Only this jump mates.',
+    'Rook and angel work together, and the pawns close the corner. Only one single jump mates.',
   'campaign.level.nightrider_fork.title': 'Chapter 22: Nightrider Fork',
   'campaign.level.nightrider_fork.description':
-    'The nightrider jumps from a5 to b7 and forks the king on a9 and the queen on c5. The queen on c8 covers the escape squares.',
+    'Your queen covers the escape squares. The nightrider can attack king and queen at once. Mate in 1.',
   'campaign.level.archbishop_chancellor_duo.title':
     'Chapter 23: Archbishop + Chancellor: Double Effect',
   'campaign.level.archbishop_chancellor_duo.description':
-    "The archbishop jumps from c9 to b7 and opens the chancellor's rank. Both give check. Without one of the two pieces there is no mate.",
+    "The archbishop is in the chancellor's way. Clear the rank, and do it with check. Mate in 1.",
   'campaign.level.angel_endgame.title': 'Chapter 24: The Angel in the Endgame',
   'campaign.level.angel_endgame.description':
-    'Black has only a king and a knight. The angel on b5 jumps to a7: check along the a-file and a fork on the knight at f7.',
+    'Black has only a king and a knight. The angel can mate on his own. Mate in 1.',
   'campaign.level.fairy_sacrifice.title': 'Chapter 25: Leap and Queen',
   'campaign.level.fairy_sacrifice.description':
-    'Not yet mate. The archbishop jumps from d6 to c8 and gives check. On the next move the queen mates.',
+    'This one takes more than a single move. First the archbishop gives check, then the queen mates. Mate in 2.',
   hard: 'Hard',
   load: 'Load',
   medium: 'Medium',
