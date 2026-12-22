@@ -192,41 +192,6 @@ describe('AnalysisUI-Replay: Navigation per Button und Tastatur', () => {
   });
 });
 
-describe('AnalysisUI: top-move click', () => {
-  test('clicking a top-move item logs its dataset', () => {
-    document.body.innerHTML = `
-      <div id="analysis-panel">
-        <div id="top-moves-content"></div>
-      </div>`;
-    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    try {
-      const ui = new AnalysisUI({ game: makeGame() } as never);
-      ui.updatePanel(
-        120,
-        [
-          {
-            move: { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } },
-            notation: 'e4',
-            score: 30,
-          } as never,
-        ],
-        5,
-        100
-      );
-
-      const item = document.querySelector<HTMLElement>('.top-move-item')!;
-      expect(item).not.toBeNull();
-      item.click();
-      expect(logSpy).toHaveBeenCalledWith(
-        'Top move clicked:',
-        expect.objectContaining({ from: '6,4', to: '4,4' })
-      );
-    } finally {
-      logSpy.mockRestore();
-    }
-  });
-});
-
 describe('AnalysisUI-Replay: close button, cache hit and existing board', () => {
   beforeEach(() => {
     document.body.innerHTML = '';

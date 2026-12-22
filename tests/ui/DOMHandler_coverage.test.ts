@@ -45,7 +45,6 @@ vi.mock('../../js/ui/AnalysisUI.js', () => ({
   AnalysisUI: class {
     panel = document.createElement('div');
     update = vi.fn();
-    updateLiveProgress = vi.fn();
     togglePanel = vi.fn();
   },
 }));
@@ -101,7 +100,6 @@ describe('DOMHandler Comprehensive Coverage', () => {
       gameController: {
         enterAnalysisMode: vi.fn(),
         exitAnalysisMode: vi.fn(),
-        toggleContinuousAnalysis: vi.fn(),
         loadGame: vi.fn(),
         offerDraw: vi.fn(),
         restartCurrentMode: vi.fn(),
@@ -136,7 +134,6 @@ describe('DOMHandler Comprehensive Coverage', () => {
       <input type="checkbox" id="sound-toggle" checked />
       <input type="range" id="volume-slider" min="0" max="100" value="50" />
       <span id="volume-value">50%</span>
-      <button id="continuous-analysis-btn"></button>
       <button id="puzzle-exit-btn"></button>
       <button id="puzzle-next-btn"></button>
       <button id="standard-8x8-btn"></button>
@@ -282,13 +279,6 @@ describe('DOMHandler Comprehensive Coverage', () => {
     domHandler.init();
     document.getElementById('puzzle-next-btn')!.click();
     expect(app.gameController.nextPuzzle).toHaveBeenCalled();
-  });
-
-  it('Analysis Handlers: should toggle continuous analysis', () => {
-    app.game.aiController.toggleAnalysisMode = vi.fn();
-    domHandler.init();
-    document.getElementById('continuous-analysis-btn')!.click();
-    expect(app.gameController.toggleContinuousAnalysis).toHaveBeenCalled();
   });
 
   it('Sound Handlers: should toggle sound and disable volume slider', () => {

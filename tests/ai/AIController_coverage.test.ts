@@ -446,6 +446,7 @@ describe('AIController Coverage Boost', () => {
       const worker = controller.aiWorkers[0] as any;
 
       controller.setAnalysisUI({ update: vi.fn() } as any);
+      controller.analysisActive = true;
 
       // Trigger analysis message
       worker.emit('message', {

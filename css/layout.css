@@ -321,7 +321,7 @@
   gap: 0.5rem;
   width: min(92vw, 360px);
   padding: 0.65rem;
-  background: rgba(15, 23, 42, 0.96);
+  background: #0f172a;
   border: var(--glass-border-bright);
   border-radius: 18px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
@@ -650,6 +650,19 @@
   text-transform: uppercase;
 }
 
+/* tutorial.css setzt das Kreuz absolut in die Ecke. In diesen Kopfzeilen lag es
+   dadurch auf der Trennlinie bzw. auf dem Shop-Knopf. */
+.analysis-header .close-icon-btn,
+#campaign-close-btn {
+  position: static;
+}
+
+.top-moves-pending {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
 .top-moves-list {
   display: flex;
   flex-direction: column;
@@ -657,6 +670,9 @@
 }
 
 .top-move-item {
+  width: 100%;
+  color: inherit;
+  font: inherit;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1213,6 +1229,27 @@
     max-width: none;
     overflow: visible;
     text-overflow: clip;
+  }
+}
+
+/* Analyse links neben dem Brett: Rechts verdeckte sie Gegner und Zugliste.
+   Breite ist der Platz bis zum Bewertungsbalken. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 561px) {
+  #analysis-panel {
+    position: fixed;
+    top: 160px;
+    right: auto;
+    left: calc(max(0px, (100vw - 1480px) / 2) + 16px);
+    width: clamp(180px, calc((min(100vw, 1480px) - 100vh + 246px) / 2 - 43px), 280px);
+  }
+
+  #analysis-panel .top-move-item {
+    flex-direction: row;
+  }
+
+  body:has(#analysis-panel:not(.hidden)) .game-area > .tutor-feedback {
+    grid-row: 2 / 4;
+    align-self: end;
   }
 }
 

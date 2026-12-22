@@ -157,7 +157,6 @@ export class Game {
   analysisMode: boolean;
   analysisBasePosition: unknown;
   analysisVariations: AnalysisVariation[];
-  continuousAnalysis: boolean;
   puzzleState: PuzzleState | null;
   /** Gesetzt, solange Aufgaben aus eigenen Fehlern laufen. */
   ownMistakePractice?: OwnMistakePractice;
@@ -329,7 +328,6 @@ export class Game {
     this.analysisMode = false;
     this.analysisBasePosition = null;
     this.analysisVariations = [];
-    this.continuousAnalysis = false;
     this.puzzleState = null;
 
     this.rulesEngine = new RulesEngine(this);

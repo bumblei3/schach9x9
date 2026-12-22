@@ -71,6 +71,19 @@ describe('ShopUI', () => {
     expect(updateTutorRecommendations).toHaveBeenCalledWith(game);
   });
 
+  test('before the king is placed nothing can be bought or finished', () => {
+    const finish = document.getElementById('finish-setup-btn') as HTMLButtonElement;
+    game.phase = 'SETUP_WHITE_KING';
+    ShopUI.updateShopUI(game);
+    expect(finish.disabled).toBe(true);
+    expect(document.querySelectorAll('.shop-item:not(.disabled)')).toHaveLength(0);
+
+    game.phase = 'SETUP_WHITE_PIECES';
+    ShopUI.updateShopUI(game);
+    expect(finish.disabled).toBe(false);
+    expect(document.querySelectorAll('.shop-item:not(.disabled)')).toHaveLength(1);
+  });
+
   test('updateShopUI reflects selected piece', () => {
     game.selectedShopPiece = 'p';
     ShopUI.updateShopUI(game);

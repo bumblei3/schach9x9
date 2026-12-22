@@ -3,7 +3,6 @@ import { PHASES } from '../js/config.js';
 // Change to proper imports if possible, or keep dynamic if needed.
 // Given previous issues, standard import is safer if modules are aligned.
 import { AnalysisController } from '../js/AnalysisController.js';
-import { setLocale } from '../js/i18n.js';
 import * as UI from '../js/ui.js';
 
 // Mock dependencies
@@ -29,7 +28,6 @@ interface MockGame {
   };
   analysisMode: boolean;
   analysisBasePosition?: any;
-  continuousAnalysis?: boolean;
   moveController?: any;
   replayPosition?: number;
   clockEnabled?: boolean;
@@ -135,41 +133,9 @@ describe('AnalysisController', () => {
     });
   });
 
-  describe('Continuous Analysis', () => {
-    test('should trigger analysis if continuous mode is enabled', () => {
-      game.continuousAnalysis = true;
-      analysisController.enterAnalysisMode();
-      expect(game.aiController!.analyzePosition).toHaveBeenCalled();
-    });
-
-    test('should toggle continuous analysis', () => {
-      game.continuousAnalysis = false;
-      game.analysisMode = true;
-
-      analysisController.toggleContinuousAnalysis();
-
-      expect(game.continuousAnalysis).toBe(true);
-      expect(game.aiController!.analyzePosition).toHaveBeenCalled();
-
-      analysisController.toggleContinuousAnalysis();
-      expect(game.continuousAnalysis).toBe(false);
-    });
-
-    test('toggle logs follow the locale (en)', () => {
-      setLocale('en');
-      try {
-        game.continuousAnalysis = false;
-        game.analysisMode = true;
-
-        analysisController.toggleContinuousAnalysis();
-        expect(game.log).toHaveBeenCalledWith('🔄 Continuous analysis enabled.');
-
-        analysisController.toggleContinuousAnalysis();
-        expect(game.log).toHaveBeenCalledWith('⏸️ Continuous analysis disabled.');
-      } finally {
-        setLocale('de');
-      }
-    });
+  test('entering analysis mode asks the engine right away', () => {
+    analysisController.enterAnalysisMode();
+    expect(game.aiController!.analyzePosition).toHaveBeenCalled();
   });
 
   describe('Navigation', () => {
@@ -194,8 +160,7 @@ describe('AnalysisController', () => {
       expect(UI.renderBoard).toHaveBeenCalled();
     });
 
-    test('should trigger analysis after jump if continuous analysis is on', () => {
-      game.continuousAnalysis = true;
+    test('should trigger analysis after jump', () => {
       analysisController.jumpToMove(3);
       expect(game.aiController!.analyzePosition).toHaveBeenCalled();
     });

@@ -6,7 +6,6 @@
  *   - updateBar: clamp to ±1000, percentage mapping, +prefix, hidden removal
  *   - updatePanel: lazy DOM re-acquisition, score formatting, top-moves HTML,
  *     engine-info text, no-op when panel hidden
- *   - updateLiveProgress/updateAnalysisStats: isAnalyzing gate, field formats
  *   - togglePanel: show/hide state machine + return value
  *   - collectBoardStates/undoMoveOnBoard: board reconstruction invariants for
  *     normal moves, captures, castling and en passant (round-trip identity)
@@ -21,7 +20,10 @@ vi.mock('../../js/ui.js', () => ({
   updateMoveHistoryUI: vi.fn(),
   renderEvalGraph: vi.fn(),
 }));
-vi.mock('../../js/ui/BoardRenderer.js', () => ({ renderBoard: vi.fn() }));
+vi.mock('../../js/ui/BoardRenderer.js', () => ({
+  renderBoard: vi.fn(),
+  getPieceText: () => '♘',
+}));
 vi.mock('../../js/ui/GameStatusUI.js', () => ({ updateStatus: vi.fn() }));
 vi.mock('../../js/tutor/PostGameAnalyzer.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../js/tutor/PostGameAnalyzer.js')>();
@@ -67,11 +69,6 @@ function makeUI() {
     'eval-bar',
     'eval-score',
     'analysis-engine-info',
-    'live-depth',
-    'live-nodes',
-    'live-score',
-    'live-time',
-    'live-pv',
   ].forEach((id) => el(id));
 
   const ui = new AnalysisUI(makeApp());
@@ -118,29 +115,31 @@ describe('AnalysisUI.updatePanel', () => {
   });
 });
 
-describe('AnalysisUI live progress', () => {
-  test('updateLiveProgress is gated on isAnalyzing', () => {
-    const ui = makeUI();
-    ui.liveScore!.textContent = 'idle';
-    ui.updateLiveProgress({ depth: 5, nodes: 99, score: 120, time: 1500, pv: 'e2e4' });
-    expect(ui.liveScore!.textContent).toBe('idle');
+describe('AnalysisUI top moves', () => {
+  const topMove = { move: { from: { r: 8, c: 1 }, to: { r: 6, c: 2 } }, score: 40, notation: '8,1->6,2' };
 
-    ui.isAnalyzing = true;
-    ui.updateLiveProgress({ depth: 5, nodes: 99, score: 120, time: 1500, pv: 'e2e4' });
-    expect(ui.liveDepth!.textContent).toBe('5');
-    expect(ui.liveNodes!.textContent).toBe('99');
-    expect(ui.liveScore!.textContent).toBe('+1.20');
-    expect(ui.liveTime!.textContent).toBe('1.5s');
-    expect(ui.livePV!.textContent).toBe('e2e4');
-    expect(ui.engineInfo!.textContent).toContain('Tiefe: 5');
+  test('shows piece and squares instead of the raw worker notation', () => {
+    const ui = makeUI();
+    const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+    board[8][1] = { type: 'n', color: 'white' };
+    const highlightMoves = vi.fn();
+    Object.assign(ui.game, { board, boardSize: 9, arrowRenderer: { highlightMoves } });
+    ui.updatePanel(40, [topMove], 5, 1);
+
+    const item = ui.topMovesContainer!.querySelector('button')!;
+    expect(item.textContent).toBe('♘ b1–c3+0.4');
+    item.click();
+    expect(highlightMoves).toHaveBeenCalledWith([
+      { fromR: 8, fromC: 1, toR: 6, toC: 2, colorKey: 'green' },
+    ]);
   });
 
-  test('updateAnalysisStats formats missing values as dashes', () => {
+  test('showPending replaces the moves of the previous position', () => {
     const ui = makeUI();
-    ui.updateAnalysisStats({});
-    expect(ui.liveDepth!.textContent).toBe('-');
-    expect(ui.engineInfo!.textContent).toContain('Tiefe: -');
-    expect(ui.engineInfo!.textContent).toContain('Knoten: -');
+    ui.updatePanel(40, [topMove], 5, 1);
+    ui.showPending();
+    expect(ui.topMovesContainer!.querySelector('.top-move-item')).toBeNull();
+    expect(ui.topMovesContainer!.textContent).not.toBe('');
   });
 });
 

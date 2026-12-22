@@ -396,7 +396,6 @@ describe('Coverage Boost Tests', () => {
 
     test('Analysis mode jumps', () => {
       game.moveController = { reconstructBoardAtMove: vi.fn() };
-      game.continuousAnalysis = true;
       game.aiController = { analyzePosition: vi.fn() };
 
       controller.jumpToMove(5);
@@ -405,16 +404,6 @@ describe('Coverage Boost Tests', () => {
 
       controller.jumpToStart();
       expect(game.moveController.reconstructBoardAtMove).toHaveBeenCalledWith(0);
-    });
-
-    test('toggleContinuousAnalysis', () => {
-      game.continuousAnalysis = false;
-      game.analysisMode = true;
-      game.aiController = { analyzePosition: vi.fn() };
-
-      controller.toggleContinuousAnalysis();
-      expect(game.continuousAnalysis).toBe(true);
-      expect(game.aiController.analyzePosition).toHaveBeenCalled();
     });
 
     test('saveGameToStatistics outcomes', () => {

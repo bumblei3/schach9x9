@@ -89,10 +89,7 @@ export class AnalysisController {
 
     this.game.log(t('log.analysisOn'));
 
-    // Start continuous analysis if enabled
-    if (this.game.continuousAnalysis && this.game.aiController) {
-      this.requestPositionAnalysis();
-    }
+    this.requestPositionAnalysis();
 
     return true;
   }
@@ -142,6 +139,8 @@ export class AnalysisController {
     UI.updateStatus(this.game);
     UI.renderBoard(this.game);
     UI.renderEvalGraph(this.game);
+    // Der Pfeil für den besten Zug gehört zur Analyse, nicht zur Partie.
+    this.game.analysisManager?.updateArrows();
 
     const message = t(restore ? 'log.analysisModeEndedRestored' : 'log.analysisModeEndedKept');
     this.game.log(message);
@@ -156,17 +155,6 @@ export class AnalysisController {
     }
 
     this.game.aiController.analyzePosition();
-  }
-
-  public toggleContinuousAnalysis(): void {
-    this.game.continuousAnalysis = !this.game.continuousAnalysis;
-
-    if (this.game.continuousAnalysis && this.game.analysisMode) {
-      this.requestPositionAnalysis();
-      this.game.log(t('log.continuousAnalysisOn'));
-    } else {
-      this.game.log(t('log.continuousAnalysisOff'));
-    }
   }
 
   /**
@@ -184,9 +172,7 @@ export class AnalysisController {
     UI.renderBoard(this.game);
     UI.updateStatus(this.game);
 
-    if (this.game.continuousAnalysis) {
-      this.requestPositionAnalysis();
-    }
+    this.requestPositionAnalysis();
   }
 
   /**

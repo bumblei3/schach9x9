@@ -7,7 +7,7 @@ import { domClick } from './helpers/E2EHelper.js';
  * Verified end to end against the built app:
  *   - start a classic game (app.init), reaching PHASES.PLAY
  *   - click #analysis-mode-btn (enterAnalysisMode) -> panel visible, analysisMode=true
- *   - click #continuous-analysis-btn (requestPositionAnalysis) -> worker returns
+ *   - entering requests the analysis (requestPositionAnalysis) -> worker returns
  *     topMoves -> #top-moves-content filled + a board arrow (.tutor-arrow) drawn
  *
  * The pipeline was broken by several bugs (stale game ref in
@@ -45,9 +45,6 @@ test.describe('Live engine analysis mode', () => {
     const panel = page.locator('#analysis-panel');
     await expect(panel).not.toHaveClass(/hidden/, { timeout: 10000 });
 
-    // Request continuous analysis (triggers the worker).
-    await domClick(page, '#continuous-analysis-btn');
-
     // Engine top moves must render in the panel.
     const topMoves = page.locator('#top-moves-content');
     await expect(async () => {
@@ -56,7 +53,7 @@ test.describe('Live engine analysis mode', () => {
     }).toPass({ timeout: 30000 });
 
     // The engine's best move is drawn as a board arrow (.tutor-arrow SVG
-    // path). Continuous analysis re-draws it each tick, so retry. We assert
+    // path). It is drawn once the worker answers, so retry. We assert
     // on the arrow's geometry (a non-degenerate <path d="...">) instead of
     // toBeVisible(): a vertical/horizontal best-move arrow has a zero-width
     // bounding box, which Playwright's visibility heuristic can flag as

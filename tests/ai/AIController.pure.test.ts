@@ -150,24 +150,21 @@ describe('AIController pure-method coverage', () => {
   });
 
   // --- handleWorkerMessage dispatch ---
-  test('handleWorkerMessage progress updates analysisUI live progress', () => {
-    const analysisUI: any = { updateLiveProgress: vi.fn() };
-    controller.analysisUI = analysisUI;
-    (controller as any).handleWorkerMessage(
-      { data: { type: 'progress', data: { depth: 3, maxDepth: 9 } } } as any,
-      0
-    );
-    expect(analysisUI.updateLiveProgress).toHaveBeenCalledWith({ depth: 3, maxDepth: 9 });
-  });
-
-  test('handleWorkerMessage progress updates analysisUI for any worker index', () => {
-    const analysisUI: any = { updateLiveProgress: vi.fn() };
-    controller.analysisUI = analysisUI;
-    (controller as any).handleWorkerMessage(
-      { data: { type: 'progress', data: { depth: 1 } } } as any,
-      1
-    );
-    expect(analysisUI.updateLiveProgress).toHaveBeenCalled();
+  test('analysis results are shown from White’s point of view', () => {
+    const update = vi.fn();
+    const bar = { update: vi.fn(), show: vi.fn() };
+    controller.analysisUI = { update } as any;
+    Object.assign(controller.game, { turn: 'black', analysisMode: true, evaluationBar: bar });
+    const send = (color: string) =>
+      (controller as any).handleWorkerMessage(
+        { data: { type: 'analysis', data: { color, score: 300, topMoves: [] } } } as any,
+        0
+      );
+    send('white'); // alte Stellung, wird verworfen
+    expect(update).not.toHaveBeenCalled();
+    send('black');
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ score: -300 }));
+    expect(bar.update).toHaveBeenCalledWith(-300);
   });
 
   test('handleWorkerMessage bestMove stores lastBestMove', () => {
@@ -180,6 +177,8 @@ describe('AIController pure-method coverage', () => {
     const analysisUI: any = { update: vi.fn() };
     controller.analysisUI = analysisUI;
     const payload = { score: 12, topMoves: [] };
+    game.turn = 'white';
+    controller.analysisActive = true;
     (controller as any).handleWorkerMessage(
       { data: { type: 'analysis', data: payload } } as any,
       0
@@ -190,6 +189,8 @@ describe('AIController pure-method coverage', () => {
   // --- handleAnalysisResult ---
   test('handleAnalysisResult updates bestMoves + eval bar when topMoves present', () => {
     const evalUpdate = vi.fn();
+    game.turn = 'white';
+    controller.analysisActive = true;
     game.evaluationBar = { update: evalUpdate };
     game.analysisManager = { updateArrows: vi.fn() };
     const topMoves = [
@@ -203,11 +204,19 @@ describe('AIController pure-method coverage', () => {
 
   test('handleAnalysisResult without analysisUI still updates bestMoves', () => {
     controller.analysisUI = null;
+    controller.analysisActive = true;
     const topMoves = [
       { move: { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } }, score: 5, notation: 'a1' },
     ];
     (controller as any).handleAnalysisResult({ score: 5, topMoves });
     expect(game.bestMoves.length).toBe(1);
+  });
+
+  test('a result that arrives after the analysis was closed is ignored', () => {
+    game.evaluationBar = { update: vi.fn() };
+    (controller as any).handleAnalysisResult({ score: 50, topMoves: [] });
+    expect(game.evaluationBar.update).not.toHaveBeenCalled();
+    expect(controller.analysisActive).toBe(false);
   });
 
   test('handleAnalysisResult without topMoves does not set bestMoves', () => {

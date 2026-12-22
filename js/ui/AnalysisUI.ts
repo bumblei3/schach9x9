@@ -4,19 +4,20 @@
 import { showModal } from '../ui.js';
 import * as PostGameAnalyzer from '../tutor/PostGameAnalyzer.js';
 import type { Game, Piece } from '../gameEngine.js';
-import type { AIProgressData } from '../aiEngine';
 import type { MoveHistoryEntry } from '../gameEngine.js';
-import { renderBoard } from './BoardRenderer.js';
+import { getPieceText, renderBoard } from './BoardRenderer.js';
 import { updateStatus } from './GameStatusUI.js';
 import { t } from '../i18n.js';
 
+interface TopMove {
+  move: { from: { r: number; c: number }; to: { r: number; c: number } };
+  score: number;
+  notation?: string;
+}
+
 interface AnalysisResult {
   score?: number;
-  topMoves?: Array<{
-    move: { from: { r: number; c: number }; to: { r: number; c: number } };
-    score: number;
-    notation?: string;
-  }>;
+  topMoves?: TopMove[];
   depth?: number;
   nodes?: number;
 }
@@ -37,13 +38,6 @@ export class AnalysisUI {
   panelBarValue: HTMLElement | null;
   evalScoreValue: HTMLElement | null;
   engineInfo: HTMLElement | null;
-  // Live search elements
-  liveDepth: HTMLElement | null;
-  liveNodes: HTMLElement | null;
-  liveScore: HTMLElement | null;
-  liveTime: HTMLElement | null;
-  livePV: HTMLElement | null;
-  isAnalyzing: boolean = false;
 
   constructor(app: AppWithGame) {
     this.app = app;
@@ -53,12 +47,6 @@ export class AnalysisUI {
     this.evalScoreValue = document.getElementById('eval-score');
 
     this.engineInfo = document.getElementById('analysis-engine-info');
-    // Live search elements
-    this.liveDepth = document.getElementById('live-depth');
-    this.liveNodes = document.getElementById('live-nodes');
-    this.liveScore = document.getElementById('live-score');
-    this.liveTime = document.getElementById('live-time');
-    this.livePV = document.getElementById('live-pv');
   }
 
   get game(): Game {
@@ -110,87 +98,62 @@ export class AnalysisUI {
 
     // Update Top Moves
     if (this.topMovesContainer && topMoves) {
-      this.topMovesContainer.innerHTML = topMoves
-        .map(
-          m => `
-        <div class="top-move-item" data-from="${m.move.from.r},${m.move.from.c}" data-to="${m.move.to.r},${m.move.to.c}">
-          <span class="move-notation">${m.notation || '??'}</span>
-          <span class="move-eval">${(m.score / 100).toFixed(1)}</span>
-        </div>
-      `
-        )
-        .join('');
-
-      this.topMovesContainer.querySelectorAll('.top-move-item').forEach(item => {
-        item.addEventListener('click', () => {
-          console.log('Top move clicked:', (item as HTMLElement).dataset);
-        });
-      });
+      this.renderTopMoves(topMoves);
     }
 
     // Update engine info
     if (this.engineInfo) {
-      this.engineInfo.textContent = `Tiefe: ${depth || '-'} | Knoten: ${nodes || '-'}`;
+      this.engineInfo.textContent = `${t('analysis.depthLabel')} ${depth || '-'} | ${t('analysis.nodesLabel')} ${nodes || '-'}`;
     }
   }
 
-  // Live progress update during search
-  updateLiveProgress(progress: AIProgressData): void {
-    if (!this.isAnalyzing) return;
-
-    if (this.liveDepth) {
-      this.liveDepth.textContent = progress.depth?.toString() || '-';
-    }
-    if (this.liveNodes) {
-      this.liveNodes.textContent = progress.nodes ? progress.nodes.toLocaleString() : '-';
-    }
-    if (this.liveScore) {
-      const score = progress.score !== undefined ? (progress.score / 100).toFixed(2) : '-';
-      const prefix = progress.score !== undefined && progress.score > 0 ? '+' : '';
-      this.liveScore.textContent = `${prefix}${score}`;
-    }
-    if (this.liveTime) {
-      this.liveTime.textContent = progress.time ? `${(progress.time / 1000).toFixed(1)}s` : '-';
-    }
-    if (this.livePV) {
-      this.livePV.textContent = progress.pv || '-';
-    }
-
-    // Also update the engine info with live data
-    if (this.engineInfo && progress.depth !== undefined) {
-      const secs = progress.time ? `${(progress.time / 1000).toFixed(1)}s` : '-';
-      const nodesStr = progress.nodes?.toLocaleString() || '-';
-      this.engineInfo.textContent =
-        'Tiefe: ' + progress.depth + ' | Knoten: ' + nodesStr + ' | ' + secs;
-    }
+  /** Bis die Engine antwortet, stehen keine Züge der alten Stellung mehr da. */
+  showPending(): void {
+    const list = document.getElementById('top-moves-content');
+    if (!list) return;
+    const note = document.createElement('p');
+    note.className = 'top-moves-pending';
+    note.textContent = t('game.aiThinking');
+    list.replaceChildren(note);
   }
 
-  // Update engine info with live data (compat method)
-  updateAnalysisStats(data: {
-    depth?: number;
-    maxDepth?: number;
-    nodes?: number;
-    score?: number;
-    time?: number;
-  }): void {
-    if (this.liveDepth) this.liveDepth.textContent = data.depth?.toString() || '-';
-    if (this.liveNodes) this.liveNodes.textContent = data.nodes?.toLocaleString() || '-';
-    if (this.liveTime && data.time) this.liveTime.textContent = `${(data.time / 1000).toFixed(1)}s`;
-    if (this.liveScore && data.score !== undefined) {
-      const prefix = data.score > 0 ? '+' : '';
-      this.liveScore.textContent = `${prefix}${(data.score / 100).toFixed(2)}`;
-    }
-    if (this.engineInfo) {
-      const secs = (data.time ?? 0) / 1000;
-      this.engineInfo.textContent =
-        'Tiefe: ' +
-        (data.depth ?? '-') +
-        ' | Knoten: ' +
-        (data.nodes?.toLocaleString() ?? '-') +
-        ' | ' +
-        secs.toFixed(1) +
-        's';
-    }
+  private renderTopMoves(topMoves: TopMove[]): void {
+    this.topMovesContainer?.replaceChildren(
+      ...topMoves.map(m => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'top-move-item';
+
+        const notation = document.createElement('span');
+        notation.className = 'move-notation';
+        notation.textContent = this.moveLabel(m);
+        const score = document.createElement('span');
+        score.className = 'move-eval';
+        score.textContent = `${m.score > 0 ? '+' : ''}${(m.score / 100).toFixed(1)}`;
+        item.append(notation, score);
+
+        const show = () => this.showMoveArrow(m);
+        item.addEventListener('mouseenter', show);
+        item.addEventListener('focus', show);
+        item.addEventListener('click', show);
+        return item;
+      })
+    );
+  }
+
+  /** „♘ b1–c3“ statt der Feldnummern, die der Worker schickt. */
+  private moveLabel({ move: { from, to }, notation }: TopMove): string {
+    const piece = this.game?.board?.[from.r]?.[from.c] as Piece | null | undefined;
+    if (!piece) return notation || '??';
+    const size = this.game.boardSize;
+    const square = (s: { r: number; c: number }) => `${String.fromCharCode(97 + s.c)}${size - s.r}`;
+    return `${getPieceText(piece)} ${square(from)}–${square(to)}`;
+  }
+
+  private showMoveArrow({ move: { from, to } }: TopMove): void {
+    this.game?.arrowRenderer?.highlightMoves?.([
+      { fromR: from.r, fromC: from.c, toR: to.r, toC: to.c, colorKey: 'green' },
+    ]);
   }
 
   togglePanel(): boolean {

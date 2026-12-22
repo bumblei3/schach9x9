@@ -31,6 +31,13 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Gewählte Figur:** Sie ist jetzt farbig markiert, Zielfelder haben gut sichtbare
+  Punkte und schlagbare Figuren einen Ring.
+- **Analyse-Modus:** Das Fenster steht links und verdeckt weder Gegner noch
+  Zugliste. Es rechnet sofort los und zeigt Züge als „♘ b1–c3“, beim Überfahren mit
+  Pfeil. Die Bewertung zählt immer aus Sicht von Weiß.
+- **Aufstellen:** Solange der König fehlt, sind Einkauf und „Fertig“ gesperrt.
+- **Kampagne:** Das Schließen-Kreuz liegt nicht mehr auf dem Shop-Knopf.
 - **Puzzles:** In Puzzle 5 spielte das Programm den Mattzug selbst, Puzzle 3, 12 und
   13 waren nicht lösbar. Es zählt jetzt jeder Zug, der das Matt erzwingt. Neue
   „Matt in 2“-Puzzles laden viel schneller.

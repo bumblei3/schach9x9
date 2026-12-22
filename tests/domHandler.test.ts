@@ -97,7 +97,6 @@ describe('DOMHandler', () => {
         moveHistory: [],
         personality: 'balanced',
         analysisMode: false,
-        continuousAnalysis: false,
         tutorMode: 'standard',
         difficulty: 'medium',
       },
@@ -110,7 +109,6 @@ describe('DOMHandler', () => {
         startPuzzleMode: vi.fn(),
         enterAnalysisMode: vi.fn(),
         exitAnalysisMode: vi.fn(),
-        toggleContinuousAnalysis: vi.fn(),
         finishSetupPhase: vi.fn(),
         selectShopPiece: vi.fn(),
         requestHint: vi.fn(),
@@ -176,7 +174,6 @@ describe('DOMHandler', () => {
             <div id="battle-chess-3d-container"></div>
             <div id="board-wrapper"></div>
             <button id="close-analysis-btn"></button>
-            <button id="continuous-analysis-btn"></button>
             <button id="analysis-mode-btn"></button>
             <select id="ai-personality-select">
                 <option value="balanced">Balanced</option>
@@ -450,14 +447,6 @@ describe('DOMHandler', () => {
 
     closeBtn.click();
     expect(app.game.aiController.toggleAnalysisMode).toHaveBeenCalled();
-  });
-
-  test('should handle continuous analysis button', () => {
-    const continuousBtn = document.getElementById('continuous-analysis-btn')!;
-    app.game.continuousAnalysis = false;
-
-    continuousBtn.click();
-    expect(app.gameController.toggleContinuousAnalysis).toHaveBeenCalled();
   });
 
   test('should handle analysis mode button toggle (enter and exit)', () => {

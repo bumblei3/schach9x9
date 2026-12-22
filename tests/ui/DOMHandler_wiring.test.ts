@@ -77,7 +77,6 @@ vi.mock('../../js/ui/AnalysisUI.js', () => ({
   AnalysisUI: class {
     panel = document.createElement('div');
     update = vi.fn();
-    updateLiveProgress = vi.fn();
     togglePanel = vi.fn();
   },
 }));
@@ -139,13 +138,11 @@ describe('DOMHandler wiring invariants', () => {
           setAnalysisUI: vi.fn(),
         },
         analysisMode: false,
-        continuousAnalysis: false,
         setTheme: vi.fn(),
       },
       gameController: {
         enterAnalysisMode: vi.fn(),
         exitAnalysisMode: vi.fn(),
-        toggleContinuousAnalysis: vi.fn(),
         loadGame: vi.fn(),
         offerDraw: vi.fn(),
         showShop: vi.fn(),

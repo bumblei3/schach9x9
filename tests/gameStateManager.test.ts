@@ -284,7 +284,6 @@ describe('GameStateManager', () => {
       ];
       game.board![1][1] = { type: 'p', color: 'white' } as any;
       game.analysisMode = true;
-      game.continuousAnalysis = true;
       game.gameController = { requestPositionAnalysis: vi.fn() } as any;
 
       GameStateManager.undoMove(game as Game, moveController);
