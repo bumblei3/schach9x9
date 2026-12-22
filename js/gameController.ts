@@ -669,12 +669,14 @@ export class GameController {
     }
   }
 
-  saveGame(_fromAutoSave?: boolean): void {
+  saveGame(fromAutoSave = false): void {
     if (storageManager.saveGame(this.game as unknown as import('./storage.js').GameLike)) {
       this.game.log(t('log.gameSavedOk'));
+      if (!fromAutoSave) notificationUI.show(t('log.gameSaved'), 'success');
       soundManager.playMove(); // Feedback sound
     } else {
       this.game.log(t('log.saveFailed'));
+      if (!fromAutoSave) notificationUI.show(t('log.saveFailed'), 'error');
     }
   }
 
@@ -684,6 +686,7 @@ export class GameController {
       state = storageManager.loadGame();
       if (!state) {
         this.game.log(t('log.noSaveFound'));
+        notificationUI.show(t('log.noSavedGame'), 'info');
         return;
       }
     } catch (e: unknown) {
@@ -702,8 +705,10 @@ export class GameController {
       )
     ) {
       this.game.log(t('log.loadedFromFile'));
+      notificationUI.show(t('log.gameLoaded'), 'success');
     } else {
       this.game.log(t('log.loadFailed'));
+      notificationUI.show(t('log.loadFailed'), 'error');
       return;
     }
 

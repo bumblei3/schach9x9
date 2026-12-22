@@ -761,6 +761,13 @@ export class DOMHandler {
     });
     backdrop?.addEventListener('click', () => setOpen(false));
 
+    // Nach der Wahl zu. Schalter fürs Brett bleiben offen, um sie auszuprobieren.
+    const STAYS_OPEN = '#threats-btn, #opportunities-btn, #toggle-3d-btn';
+    menu.addEventListener('click', e => {
+      const button = (e.target as Element).closest('button');
+      if (button && !button.matches(STAYS_OPEN)) setOpen(false);
+    });
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
         setOpen(false);

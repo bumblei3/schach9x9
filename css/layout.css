@@ -565,6 +565,7 @@
 }
 
 .analysis-header .close-icon-btn,
+.opening-book-header .close-icon-btn,
 #campaign-close-btn {
   position: static;
 }

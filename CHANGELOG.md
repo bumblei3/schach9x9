@@ -38,6 +38,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Fenster in der Partie:** Statistik, Spielinfo und Hilfe sind deckend und lesbar. Das
+  Schließen-Kreuz sitzt bei Statistik und Eröffnungsbuch wieder am Fenster.
+- **Speichern und Laden** melden jetzt, ob es geklappt hat.
+- **„Mehr“-Menü:** Es schließt sich nach der Wahl, statt über dem Fenster stehen zu bleiben.
 - **Bestenliste:** Sie öffnete sich unsichtbar hinter dem Hauptmenü.
 - **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.
   Bisher galt nur einer als richtig.
