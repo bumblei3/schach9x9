@@ -465,6 +465,7 @@
 
 /* Action label + keyboard shortcut hint (desktop) */
 .action-label {
+  word-spacing: 0.15em;
   font-size: 0.56rem;
   font-weight: 600;
   line-height: 1;

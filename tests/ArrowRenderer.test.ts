@@ -367,6 +367,23 @@ describe('ArrowRenderer', () => {
       expect(head?.style.filter).toContain('drop-shadow');
     });
 
+    test('liegt im Rahmen des Bretts und skaliert mit ihm', () => {
+      const board = boardContainer.querySelector('#board')!;
+      const wrapper = document.createElement('div');
+      board.replaceWith(wrapper);
+      wrapper.appendChild(board);
+
+      const svg = drawArrow(boardContainer, {
+        from: { r: 0, c: 0 },
+        to: { r: 0, c: 4 },
+        color: '#ef4444',
+        animate: false,
+      });
+
+      expect(svg!.parentElement).toBe(wrapper);
+      expect(svg!.getAttribute('viewBox')).toBe('0 0 450 450');
+    });
+
     test('should append SVG to boardContainer', () => {
       const svg = drawArrow(boardContainer, {
         from: { r: 0, c: 0 },

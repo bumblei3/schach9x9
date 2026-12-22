@@ -145,6 +145,14 @@ html.i18n-pending body {
   visibility: hidden;
 }
 
+/* Browser geben Bedienelementen sonst ihre eigene Schrift. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* --- Body --- */
 body {
   font-family: var(--font-main);

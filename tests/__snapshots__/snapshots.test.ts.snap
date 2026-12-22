@@ -305,7 +305,7 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
               </button>
               <button id="toggle-analysis-btn" class="action-icon-btn" title="Engine-Analyse (A)" data-i18n-title="action.analysisHint" aria-label="Analyse A" data-i18n-aria-label="action.analysisLabel" data-tooltip="Engine-Analyse (A)" data-shortcut="A">
                 <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--accent-primary)" stroke-width="2" fill="none">
-                  <path d="M12 20v-8m-4 8v-4m8 4v-6m-12 6h16"></path>
+                  <path d="M6 20v-6m6 6V4m6 16V10"></path>
                 </svg>
                 <span class="action-label" data-i18n="analysis.analysis">Analyse</span>
                 <span class="action-shortcut">A</span>
@@ -341,11 +341,8 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 </button>
                 <button id="toggle-opening-book-btn" class="action-icon-btn" role="menuitem" title="Eröffnungsbuch" data-i18n-title="action.openingBook" aria-label="Eröffnung" data-i18n-aria-label="analysis.opening" data-tooltip="Eröffnungsbuch">
                   <svg viewBox="0 0 24 24" width="24" height="24" stroke="#9f5fef" stroke-width="2" fill="none">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 17H20"></path>
-                    <path d="M12.5 17V10.5"></path>
-                    <path d="M9 13h7"></path>
-                    <path d="M9 17h7"></path>
+                    <path d="M12 6v14"></path>
+                    <path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1z"></path>
                   </svg>
                   <span class="action-label" data-i18n="analysis.opening">Eröffnung</span>
                 </button>
@@ -357,19 +354,19 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                 <div class="action-group" role="group" aria-labelledby="action-group-game">
                   <span id="action-group-game" class="action-group-title" data-i18n="action.groupGame">Partie</span>
                   <button id="draw-offer-btn" class="action-icon-btn" role="menuitem" title="Remis anbieten" data-i18n-title="game.offerDraw" aria-label="Remis anbieten" data-i18n-aria-label="game.offerDraw" data-tooltip="Remis anbieten">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16"></path><path d="M12 9v4"></path><path d="M9 20L15 4"></path></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 10h8"></path><path d="M8 14h8"></path></svg>
                     <span class="action-label" data-i18n="game.offerDraw">Remis anbieten</span>
                   </button>
                   <button id="resign-btn" class="action-icon-btn" role="menuitem" title="Aufgeben (Esc)" data-i18n-title="action.resignHint" aria-label="Aufgeben" data-i18n-aria-label="action.resign" data-tooltip="Aufgeben" data-shortcut="Esc">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17L5 12l5-5"></path><path d="M15 12l-5-5 5-5"></path></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"></path><path d="M5 4h14l-4 5 4 5H5"></path></svg>
                     <span class="action-label" data-i18n="action.resign">Aufgeben</span>
                   </button>
                   <button id="save-btn" class="action-icon-btn" role="menuitem" title="Position speichern" data-i18n-title="action.savePosition" aria-label="Position speichern" data-i18n-aria-label="action.savePosition" data-tooltip="Position speichern">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="12" x2="12" y2="21"></line><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="12" y2="6"></line></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1z"></path><path d="M7 21v-8h10v8"></path><path d="M7 3v5h8"></path></svg>
                     <span class="action-label" data-i18n="save">Speichern</span>
                   </button>
                   <button id="load-btn" class="action-icon-btn" role="menuitem" title="Position laden" data-i18n-title="action.loadPosition" aria-label="Position laden" data-i18n-aria-label="action.loadPosition" data-tooltip="Position laden">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"></path><path d="M6 12l1.41 1.41"></path><path d="M12 6l8.29 13.7"></path><path d="M12 22v-4"></path><path d="M6 12l1.41-1.41"></path><path d="M12 18l8.29-13.7"></path></svg>
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4h6l2 3h10v13z"></path></svg>
                     <span class="action-label" data-i18n="load">Laden</span>
                   </button>
                 </div>
@@ -1173,10 +1170,10 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                   <div class="setting-group">
                     <h3 data-i18n="settings.aiAndHelp">KI &amp; Hilfe</h3>
                     <div class="setting-row">
-                      <label data-i18n="settings.aiOpponent">AI-Gegner</label>
+                      <label data-i18n="settings.aiOpponent">KI-Gegner</label>
                       <div class="volume-control">
                         <label class="toggle-switch">
-                          <input type="checkbox" id="ai-opponent-toggle" checked="" aria-label="AI-Gegner an/aus" data-i18n-aria-label="a11y.aiOpponentToggle">
+                          <input type="checkbox" id="ai-opponent-toggle" checked="" aria-label="KI-Gegner an/aus" data-i18n-aria-label="a11y.aiOpponentToggle">
                           <span class="toggle-slider"></span>
                         </label>
                       </div>
