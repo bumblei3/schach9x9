@@ -551,3 +551,63 @@ button.gamemode-card:focus-visible {
     min-height: 0;
   }
 }
+
+/* --- PC: flache Karten, drei pro Reihe, damit alle Modi ohne Scrollen passen --- */
+@media (min-width: 769px) {
+  .gamemode-grid {
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .gamemode-card {
+    padding: 1.1rem 1.25rem;
+    gap: 0.35rem;
+    border-radius: 16px;
+  }
+
+  .gamemode-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .gamemode-grid-featured .gamemode-card {
+    min-height: 0;
+  }
+
+  .card-icon {
+    font-size: 1.9rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .card-tag {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    font-size: 0.68rem;
+  }
+
+  /* „Fortsetzen“ als eigene Zeile, damit die drei Karten darunter zusammenbleiben. */
+  #main-menu-continue-btn:not(.hidden) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .section-subtitle {
+    margin-bottom: 1rem;
+  }
+
+  .daily-streak-row {
+    min-height: 0;
+  }
+}

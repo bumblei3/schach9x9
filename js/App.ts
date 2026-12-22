@@ -215,7 +215,7 @@ export class App {
     // so importing it above is enough to wire up [data-tooltip] hints.
   }
 
-  /** Badge, streak, and featured-card order for today's daily puzzle. */
+  /** Badge and streak for today's daily puzzle. */
   private refreshDailyPuzzleBadge(): void {
     syncDailyPuzzleMenu();
   }

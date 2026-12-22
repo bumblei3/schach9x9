@@ -724,3 +724,30 @@
     display: none;
   }
 }
+
+/* Vor der Partie gibt es nichts zu bewerten, zurückzunehmen oder zu analysieren.
+   Nur unsichtbar, damit das Brett beim Start nicht springt. */
+body.setup-mode .action-bar,
+body.setup-mode .evaluation-bar-wrapper {
+  visibility: hidden;
+}
+
+/* PC: Shop als Seitenleiste, neun große Figuren in drei Reihen. */
+@media (min-width: 769px) and (min-height: 700px) and (orientation: landscape) {
+  .shop-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .shop-icon {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .shop-name {
+    font-size: 0.9rem;
+  }
+
+  .shop-cost {
+    font-size: 0.9rem;
+  }
+}

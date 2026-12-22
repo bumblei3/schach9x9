@@ -37,3 +37,27 @@ for (const [name, width, height] of [
     await expect(archbishop.locator('svg')).toBeVisible();
   });
 }
+
+test('PC: Shop erklärt Sonderfiguren beim Überfahren und blendet Partie-Knöpfe aus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?disable-sw');
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+  await page.locator('.gamemode-card[data-mode="setup"]').click();
+  await page.locator('.cell[data-r="7"][data-c="4"]').click();
+  const status = page.locator('#selected-piece-display');
+  await expect(status).toHaveText('Wähle eine Figur zum Kaufen');
+  await expect(page.locator('.action-bar')).toBeHidden();
+  await expect(page.locator('#evaluation-bar-wrapper')).toBeHidden();
+
+  const nightrider = page.locator('.shop-item[data-piece="j"]');
+  await nightrider.hover();
+  await expect(status).toHaveText('Nachtreiter: mehrere Springerzüge in einer Linie');
+  await page.locator('#shop-panel .shop-header').hover();
+  await expect(status).toHaveText('Wähle eine Figur zum Kaufen');
+
+  await nightrider.click();
+  await page.locator('#shop-panel .shop-header').hover();
+  await expect(status).toContainText('Nachtreiter: mehrere Springerzüge in einer Linie (4)');
+});
