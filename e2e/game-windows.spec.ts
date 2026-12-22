@@ -41,4 +41,34 @@ test.describe('Fenster und Rückmeldungen in der Partie', () => {
     await chooseFromMore(page, 'load-btn');
     await expect(page.getByText('Spiel geladen!').first()).toBeVisible();
   });
+
+  test('Automatisches Speichern überschreibt den eigenen Spielstand nicht', async ({ page }) => {
+    const play = (from: number[], to: number[]) =>
+      page.evaluate(
+        async ([a, b]) => {
+          const game = (window as any).game;
+          game.isAI = false;
+          await game.handlePlayClick(a[0], a[1]);
+          await game.handlePlayClick(b[0], b[1]);
+        },
+        [from, to]
+      );
+    const moves = () => page.evaluate(() => (window as any).game?.moveHistory.length);
+
+    await play([7, 4], [6, 4]);
+    await expect.poll(moves).toBe(1);
+    await chooseFromMore(page, 'save-btn');
+    await play([1, 4], [2, 4]);
+    await expect.poll(moves).toBe(2);
+    await page.evaluate(() => (window as any).gameController.saveGame(true));
+
+    await chooseFromMore(page, 'load-btn');
+    await expect.poll(moves).toBe(1);
+
+    // „Fortsetzen“ holt weiterhin den neuesten Stand.
+    await page.reload();
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+    await page.locator('#main-menu-continue-btn').click();
+    await expect.poll(moves).toBe(2);
+  });
 });

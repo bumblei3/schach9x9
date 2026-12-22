@@ -562,7 +562,7 @@ export class DOMHandler {
       }
 
       if (this.app.gameController) {
-        this.app.gameController.loadGame();
+        this.app.gameController.loadGame(true);
       }
     });
   }

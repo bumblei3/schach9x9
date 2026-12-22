@@ -43,7 +43,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **App-Symbol** beim Installieren wird wieder gefunden.
 - **Fenster in der Partie:** Statistik, Spielinfo und Hilfe sind deckend und lesbar. Das
   Schließen-Kreuz sitzt bei Statistik und Eröffnungsbuch wieder am Fenster.
-- **Speichern und Laden** melden jetzt, ob es geklappt hat.
+- **Speichern und Laden** melden jetzt, ob es geklappt hat. Der eigene Spielstand hat einen
+  eigenen Platz, das automatische Speichern überschreibt ihn nicht mehr.
 - **„Mehr“-Menü:** Es schließt sich nach der Wahl, statt über dem Fenster stehen zu bleiben.
 - **Bestenliste:** Sie öffnete sich unsichtbar hinter dem Hauptmenü.
 - **Eröffnungs-Trainer:** Stehen mehrere gleich gute Züge im Buch, zählt jeder davon.

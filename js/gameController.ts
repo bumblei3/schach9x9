@@ -669,8 +669,14 @@ export class GameController {
     }
   }
 
+  /**
+   * Von Hand gespeichert wird in einen eigenen Platz, den das automatische
+   * Speichern nicht überschreibt. „Fortsetzen“ nimmt immer den neuesten Stand.
+   */
   saveGame(fromAutoSave = false): void {
-    if (storageManager.saveGame(this.game as unknown as import('./storage.js').GameLike)) {
+    const game = this.game as unknown as import('./storage.js').GameLike;
+    const saved = storageManager.saveGame(game);
+    if (saved && (fromAutoSave || storageManager.saveGame(game, 'manual'))) {
       this.game.log(t('log.gameSavedOk'));
       if (!fromAutoSave) notificationUI.show(t('log.gameSaved'), 'success');
       soundManager.playMove(); // Feedback sound
@@ -680,10 +686,12 @@ export class GameController {
     }
   }
 
-  loadGame(): void {
+  /** „Laden“ holt den eigenen Spielstand, ohne einen solchen den automatischen. */
+  loadGame(fromAutoSave = false): void {
     let state: import('./storage.js').SavedGameState | null;
     try {
-      state = storageManager.loadGame();
+      state = fromAutoSave ? null : storageManager.loadGame('manual');
+      state ??= storageManager.loadGame();
       if (!state) {
         this.game.log(t('log.noSaveFound'));
         notificationUI.show(t('log.noSavedGame'), 'info');
