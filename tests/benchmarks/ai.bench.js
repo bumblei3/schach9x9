@@ -1,4 +1,4 @@
-import { getBestMove, getNodesEvaluated } from '../../js/aiEngine.js';
+import { getBestMoveDetailed } from '../../js/aiEngine.js';
 import { createEmptyBoard } from '../../js/gameEngine.js';
 
 async function runBenchmark() {
@@ -19,11 +19,11 @@ async function runBenchmark() {
     console.log(`\nTesting Depth ${depth}...`);
     const start = Date.now();
 
-    await getBestMove(board, 'white', depth, 'expert');
+    const result = await getBestMoveDetailed(board, 'white', depth, {});
 
     const end = Date.now();
     const duration = (end - start) / 1000;
-    const totalNodes = getNodesEvaluated();
+    const totalNodes = result?.nodes ?? 0;
     const nps = duration > 0 ? Math.round(totalNodes / duration) : totalNodes * 1000;
 
     console.log(`Duration: ${duration.toFixed(3)}s`);

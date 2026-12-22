@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeEach, afterEach, vi } from 'vitest';
-import { debounce, deepCopy, coordToAlgebraic } from '../js/utils.js';
+import { debounce, deepCopy } from '../js/utils.js';
 
 describe('Utils', () => {
   describe('debounce', () => {
@@ -183,56 +183,6 @@ describe('Utils', () => {
       copy[0].name = 'modified';
       expect(arr[0].name).toBe('one');
       expect(copy[0].name).toBe('modified');
-    });
-  });
-
-  describe('coordToAlgebraic', () => {
-    test('should convert coordinates to algebraic notation', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9');
-      expect(coordToAlgebraic(8, 8)).toBe('i1');
-      expect(coordToAlgebraic(4, 4)).toBe('e5');
-    });
-
-    test('should handle all files (columns a-i)', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9');
-      expect(coordToAlgebraic(0, 1)).toBe('b9');
-      expect(coordToAlgebraic(0, 2)).toBe('c9');
-      expect(coordToAlgebraic(0, 3)).toBe('d9');
-      expect(coordToAlgebraic(0, 4)).toBe('e9');
-      expect(coordToAlgebraic(0, 5)).toBe('f9');
-      expect(coordToAlgebraic(0, 6)).toBe('g9');
-      expect(coordToAlgebraic(0, 7)).toBe('h9');
-      expect(coordToAlgebraic(0, 8)).toBe('i9');
-    });
-
-    test('should handle all ranks (rows 1-9)', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9');
-      expect(coordToAlgebraic(1, 0)).toBe('a8');
-      expect(coordToAlgebraic(2, 0)).toBe('a7');
-      expect(coordToAlgebraic(3, 0)).toBe('a6');
-      expect(coordToAlgebraic(4, 0)).toBe('a5');
-      expect(coordToAlgebraic(5, 0)).toBe('a4');
-      expect(coordToAlgebraic(6, 0)).toBe('a3');
-      expect(coordToAlgebraic(7, 0)).toBe('a2');
-      expect(coordToAlgebraic(8, 0)).toBe('a1');
-    });
-
-    test('should handle corner coordinates', () => {
-      expect(coordToAlgebraic(0, 0)).toBe('a9'); // top-left
-      expect(coordToAlgebraic(0, 8)).toBe('i9'); // top-right
-      expect(coordToAlgebraic(8, 0)).toBe('a1'); // bottom-left
-      expect(coordToAlgebraic(8, 8)).toBe('i1'); // bottom-right
-    });
-
-    test('should handle center coordinates', () => {
-      expect(coordToAlgebraic(4, 4)).toBe('e5');
-    });
-
-    test('should convert various middle positions', () => {
-      expect(coordToAlgebraic(2, 3)).toBe('d7');
-      expect(coordToAlgebraic(6, 7)).toBe('h3');
-      expect(coordToAlgebraic(5, 2)).toBe('c4');
-      expect(coordToAlgebraic(1, 6)).toBe('g8');
     });
   });
 });

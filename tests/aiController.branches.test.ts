@@ -47,7 +47,6 @@ const AI_ENGINE_MOCK = {
   getAllThreats: vi.fn().mockReturnValue([]),
   getKingThreats: vi.fn().mockReturnValue([]),
   getXRayThreats: vi.fn().mockReturnValue([]),
-  getDiscoveredAttackPotential: vi.fn().mockReturnValue([]),
   PIECE_PAWN: 1, PIECE_KNIGHT: 2, PIECE_BISHOP: 3, PIECE_ROOK: 4,
   PIECE_QUEEN: 5, PIECE_KING: 6, PIECE_ARCHBISHOP: 7, PIECE_CHANCELLOR: 8,
   PIECE_ANGEL: 9, PIECE_NIGHTRIDER: 10, PIECE_NONE: 0,

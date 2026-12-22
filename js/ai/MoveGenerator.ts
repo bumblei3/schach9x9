@@ -1428,11 +1428,3 @@ export function getXRayThreats(board: BoardStorage, color: number): ThreatInfo[]
   const allThreats = getAllThreats(board, color);
   return allThreats.filter(t => !t.isDirect);
 }
-
-/**
- * Get discovered attack potential: moving blocker would reveal attack
- */
-export function getDiscoveredAttackPotential(board: BoardStorage, color: number): ThreatInfo[] {
-  const allThreats = getAllThreats(board, color);
-  return allThreats.filter(t => !t.isDirect && t.blockerSquare !== undefined);
-}

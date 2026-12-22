@@ -51,7 +51,6 @@ vi.mock('../js/aiEngine.js', () => ({
   getAllThreats: vi.fn().mockReturnValue([]),
   getKingThreats: vi.fn().mockReturnValue([]),
   getXRayThreats: vi.fn().mockReturnValue([]),
-  getDiscoveredAttackPotential: vi.fn().mockReturnValue([]),
   // Piece constants needed by TacticsDetector
   PIECE_PAWN: 1,
   PIECE_KNIGHT: 2,

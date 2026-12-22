@@ -32,10 +32,4 @@ describe('AIEngine Integration', () => {
     const score = await AIEngine.evaluatePosition(game.board, 'white');
     expect(typeof score).toBe('number');
   });
-
-  test('extractPV re-export functionality', async () => {
-    // extractPV is currently a stub returning [] in Wasm port
-    const pv = AIEngine.extractPV(game.board, 'white');
-    expect(Array.isArray(pv)).toBe(true);
-  });
 });
