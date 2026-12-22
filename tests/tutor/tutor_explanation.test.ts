@@ -11,7 +11,11 @@ import { setupJSDOM } from '../test-utils.js';
 
 vi.mock('../../js/tutor/TacticsDetector.js', () => ({
   detectThreatsAfterMove: vi.fn().mockReturnValue([
-    { piece: { type: 'n', color: 'white' }, pos: { r: 4, c: 4 }, warning: 'Springer hängt ungedeckt!' },
+    {
+      piece: { type: 'n', color: 'white' },
+      pos: { r: 4, c: 4 },
+      warning: 'Springer hängt ungedeckt!',
+    },
   ]),
   isTactical: vi.fn().mockReturnValue(false),
   detectFairyPatterns: vi.fn().mockReturnValue([]),
@@ -33,7 +37,8 @@ vi.mock('../../js/ui.js', () => ({
   showMoveQuality: vi.fn(),
 }));
 
-vi.mock('../../js/aiEngine.js', () => ({
+vi.mock('../../js/aiEngine.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../js/aiEngine.js')>()),
   evaluatePosition: vi.fn().mockResolvedValue(0),
   getTopMoves: vi.fn().mockResolvedValue([
     {
@@ -165,6 +170,42 @@ describe('Tutor explanations', () => {
     expect(tutorController.showBlunderWarning).not.toHaveBeenCalled(); // mentor off / drop < 300
   });
 
+  it.each([
+    ['gedeckt', true, 'excellent'],
+    ['hängend', false, 'mistake'],
+  ])('bewertet einen Zug mit %s stehendem Springer', async (_name, defended, expected) => {
+    const board = Array.from({ length: 9 }, () => Array(9).fill(null));
+    board[8][4] = { type: 'k', color: 'white' };
+    board[0][4] = { type: 'k', color: 'black' };
+    board[5][3] = { type: 'n', color: 'white' };
+    board[1][3] = { type: 'r', color: 'black' };
+    if (defended) board[6][2] = { type: 'p', color: 'white' };
+    const game = {
+      board,
+      phase: PHASES.PLAY,
+      mode: 'classic',
+      isAI: true,
+      lastEval: 0,
+      stats: { accuracies: [] },
+      bestMoves: [],
+      kiMentorEnabled: false,
+      isInCheck: () => false,
+    } as any;
+
+    await checkBlunder(
+      game,
+      { showBlunderWarning: vi.fn() },
+      {
+        from: { r: 7, c: 4 },
+        to: { r: 5, c: 3 },
+        piece: { type: 'n', color: 'white' },
+        evalScore: -10,
+      }
+    );
+
+    expect((showMoveQuality as any).mock.calls.at(-1)[2]).toBe(expected);
+  });
+
   it('checkBlunder skips AI black moves in solo', async () => {
     const game = {
       board: Array.from({ length: 9 }, () => Array(9).fill(null)),
@@ -174,12 +215,16 @@ describe('Tutor explanations', () => {
       stats: { accuracies: [] },
       isInCheck: () => false,
     } as any;
-    await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
-      from: { r: 1, c: 0 },
-      to: { r: 2, c: 0 },
-      piece: { type: 'p', color: 'black' },
-      evalScore: 0,
-    });
+    await checkBlunder(
+      game,
+      { showBlunderWarning: vi.fn() },
+      {
+        from: { r: 1, c: 0 },
+        to: { r: 2, c: 0 },
+        piece: { type: 'p', color: 'black' },
+        evalScore: 0,
+      }
+    );
     expect(showMoveQuality).not.toHaveBeenCalled();
   });
 
@@ -224,17 +269,19 @@ describe('Tutor explanations', () => {
       isInCheck: () => false,
     } as any;
 
-    await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
-      from: { r: 4, c: 3 },
-      to: { r: 3, c: 3 },
-      piece: { type: 'p', color: 'white' },
-      evalScore: -100, // big drop from 200
-      captured: null,
-    });
+    await checkBlunder(
+      game,
+      { showBlunderWarning: vi.fn() },
+      {
+        from: { r: 4, c: 3 },
+        to: { r: 3, c: 3 },
+        piece: { type: 'p', color: 'white' },
+        evalScore: -100, // big drop from 200
+        captured: null,
+      }
+    );
 
     expect(document.querySelector('.tutor-feedback-better')).toBeTruthy();
     expect(document.querySelector('.cell.better-move-from, .cell.better-move-to')).toBeTruthy();
   });
 });
-
-

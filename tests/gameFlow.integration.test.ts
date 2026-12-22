@@ -47,6 +47,10 @@ vi.mock('../js/sounds.js', () => ({
 }));
 
 vi.mock('../js/aiEngine.js', () => ({
+  COLOR_WHITE: 16,
+  COLOR_BLACK: 32,
+  convertBoardToInt: vi.fn(() => []),
+  getAllThreats: vi.fn(() => []),
   evaluatePosition: vi.fn(() => 0),
   findKing: vi.fn(() => ({ r: 0, c: 0 })),
   getBestMove: vi.fn().mockResolvedValue(null),

@@ -1215,3 +1215,40 @@
     text-overflow: clip;
   }
 }
+
+/* PC: lesbare Beschriftung in Leiste und „Mehr“-Menü (vorher 9 px). */
+@media (min-width: 769px) and (min-height: 561px) and (pointer: fine) {
+  .action-bar .action-icon-btn {
+    width: auto;
+    min-width: 68px;
+    height: 52px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .action-label {
+    max-width: none;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    opacity: 1;
+  }
+
+  .action-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .action-group .action-icon-btn {
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    padding: 2px;
+  }
+
+  .action-group .action-label {
+    font-size: 0.72rem;
+  }
+
+  .action-group-title {
+    font-size: 0.75rem;
+  }
+}

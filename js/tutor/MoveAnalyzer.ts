@@ -295,7 +295,7 @@ function clearBetterMoveHighlights(): void {
   // Der Fade-Timer aus `renderTutorFeedbackPanel` überlebt den Test-Aufbau: ist
   // jsdom bereits abgerissen, ist `document` weg und der Aufruf würde als
   // Uncaught Exception den vitest-Lauf rot machen — alle Tests grün, aber
-  // `Errors 1 error`. Gleiches Muster wie in `TooltipManager.ts`.
+  // `Errors 1 error`.
   if (typeof document === 'undefined') return;
   document
     .querySelectorAll('.cell.better-move-from, .cell.better-move-to')
@@ -855,7 +855,14 @@ export async function checkBlunder(
 
   // For white, higher eval is better; for black invert comparison baseline
   const playerBest = turn === 'white' ? (bestScore ?? prevEval) : -(bestScore ?? prevEval);
-  const playerScore = turn === 'white' ? currentEvalNum : -currentEvalNum;
+  // Was der Gegner jetzt schlagen kann, sieht die reine Stellungsbewertung nicht:
+  // Ein Zug, der eine Figur hängen lässt, hieß sonst „Exzellent“. Wie bei der
+  // Warnung vor dem Zug nur auf 9×9.
+  const hanging =
+    game.mode === 'standard8x8' || game.mode === 'upgrade8x8' || !game.board
+      ? 0
+      : staticExchangePenalty(game, turn);
+  const playerScore = (turn === 'white' ? currentEvalNum : -currentEvalNum) - hanging;
 
   const analysis = analyzeMoveWithExplanation(
     game,
