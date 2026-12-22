@@ -25,12 +25,6 @@ function featuredMenu(): void {
   `;
 }
 
-function visibleModes(): string[] {
-  return [...document.querySelectorAll('.gamemode-grid-featured > .gamemode-card')]
-    .filter(el => !el.classList.contains('hidden'))
-    .map(el => el.getAttribute('data-mode') || el.id);
-}
-
 describe('syncDailyPuzzleMenu', () => {
   beforeEach(() => {
     featuredMenu();
@@ -40,40 +34,16 @@ describe('syncDailyPuzzleMenu', () => {
     dailyMock.formatStreakLabel.mockReturnValue('');
   });
 
-  it('puts an unsolved daily card after Fortsetzen and ahead of Kampagne', () => {
+  it('zeigt ohne Lösung und Serie keine Abzeichen', () => {
     syncDailyPuzzleMenu();
-    expect(visibleModes()).toEqual(['daily-puzzle', 'campaign-start-btn', 'classic']);
     expect(document.getElementById('daily-puzzle-badge')!.style.display).toBe('none');
+    expect(document.getElementById('daily-puzzle-streak')!.style.display).toBe('none');
   });
 
-  it('keeps Fortsetzen first when a saved game is showing it', () => {
-    document.getElementById('main-menu-continue-btn')!.classList.remove('hidden');
-    syncDailyPuzzleMenu();
-    const order = [...document.querySelectorAll('.gamemode-grid-featured > .gamemode-card')].map(
-      el => el.getAttribute('data-mode') || el.id
-    );
-    expect(order).toEqual([
-      'main-menu-continue-btn',
-      'daily-puzzle',
-      'campaign-start-btn',
-      'classic',
-    ]);
-  });
-
-  it('puts a solved daily card directly behind Klassisch', () => {
+  it('zeigt „Heute gelöst“ und die Serie', () => {
     dailyMock.isSolvedToday.mockReturnValue(true);
     dailyMock.formatStreakLabel.mockReturnValue('🔥 2 Tage · Best 2');
-    document.getElementById('main-menu-continue-btn')!.classList.remove('hidden');
     syncDailyPuzzleMenu();
-    const order = [...document.querySelectorAll('.gamemode-grid-featured > .gamemode-card')].map(
-      el => el.getAttribute('data-mode') || el.id
-    );
-    expect(order).toEqual([
-      'main-menu-continue-btn',
-      'campaign-start-btn',
-      'classic',
-      'daily-puzzle',
-    ]);
     expect(document.getElementById('daily-puzzle-badge')!.style.display).toBe('inline-block');
     expect(document.getElementById('daily-puzzle-streak')!.textContent).toBe('🔥 2 Tage · Best 2');
   });
@@ -85,7 +55,7 @@ describe('syncDailyPuzzleMenu', () => {
 
   // A DOM move re-inserts the card and repaints it after the JS arrived:
   // that made its icon the late LCP element (Lighthouse LCP 4.8 s in half
-  // of the runs). So: no mutation when the card already stands right.
+  // of the runs). So: the card never moves.
   async function childListMutations(run: () => void): Promise<number> {
     const grid = document.querySelector('.gamemode-grid-featured')!;
     const seen: MutationRecord[] = [];
@@ -98,29 +68,25 @@ describe('syncDailyPuzzleMenu', () => {
     return seen.length;
   }
 
-  it('does not move an unsolved card that already sits after Fortsetzen', async () => {
-    syncDailyPuzzleMenu(); // now in the unsolved spot
+  it.each([false, true])('verschiebt die Karte nie (gelöst: %s)', async solved => {
+    dailyMock.isSolvedToday.mockReturnValue(solved);
     expect(await childListMutations(() => syncDailyPuzzleMenu())).toBe(0);
   });
 
-  it('does not move a solved card that already sits behind Klassisch', async () => {
-    dailyMock.isSolvedToday.mockReturnValue(true);
-    expect(await childListMutations(() => syncDailyPuzzleMenu())).toBe(0);
-  });
-
-  it('index.html already places the daily card for the unsolved case', () => {
+  it('index.html: Fortsetzen, Klassisch, Tagespuzzle, Kampagne', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
     const featured = html.slice(
       html.indexOf('gamemode-grid-featured'),
       html.indexOf('menu-section-more')
     );
-    const continueAt = featured.indexOf('id="main-menu-continue-btn"');
-    const dailyAt = featured.indexOf('data-mode="daily-puzzle"');
-    const otherAts = [
-      ...featured.matchAll(/data-mode="(?!daily-puzzle)[^"]+"|id="campaign-start-btn"/g),
-    ].map(m => m.index!);
-    expect(continueAt).toBeGreaterThanOrEqual(0);
-    expect(dailyAt).toBeGreaterThan(continueAt);
-    for (const at of otherAts) expect(dailyAt).toBeLessThan(at);
+    const order = [
+      ...featured.matchAll(/data-mode="([^"]+)"|id="(main-menu-continue-btn|campaign-start-btn)"/g),
+    ].map(m => m[1] ?? m[2]);
+    expect(order).toEqual([
+      'main-menu-continue-btn',
+      'classic',
+      'daily-puzzle',
+      'campaign-start-btn',
+    ]);
   });
 });

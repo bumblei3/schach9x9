@@ -9,14 +9,14 @@ test.describe('Daily Puzzle Mode (browser)', () => {
     await helper.goto();
   });
 
-  test('unsolved daily card leads the featured modes', async ({ page }) => {
+  test('Klassisch steht vorn, danach Tagespuzzle und Kampagne', async ({ page }) => {
     const modes = page.locator('.gamemode-grid-featured > .gamemode-card:not(.hidden)');
-    await expect(modes.nth(0)).toHaveAttribute('data-mode', 'daily-puzzle');
-    await expect(modes.nth(1)).toHaveAttribute('id', 'campaign-start-btn');
-    await expect(modes.nth(2)).toHaveAttribute('data-mode', 'classic');
+    await expect(modes.nth(0)).toHaveAttribute('data-mode', 'classic');
+    await expect(modes.nth(1)).toHaveAttribute('data-mode', 'daily-puzzle');
+    await expect(modes.nth(2)).toHaveAttribute('id', 'campaign-start-btn');
   });
 
-  test('solved daily card sits behind Klassisch', async ({ page }) => {
+  test('gelöstes Tagespuzzle bleibt an seinem Platz und zeigt das Abzeichen', async ({ page }) => {
     await page.addInitScript(() => {
       const now = new Date();
       const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -26,9 +26,7 @@ test.describe('Daily Puzzle Mode (browser)', () => {
     await helper.goto();
 
     const modes = page.locator('.gamemode-grid-featured > .gamemode-card:not(.hidden)');
-    await expect(modes.nth(0)).toHaveAttribute('id', 'campaign-start-btn');
-    await expect(modes.nth(1)).toHaveAttribute('data-mode', 'classic');
-    await expect(modes.nth(2)).toHaveAttribute('data-mode', 'daily-puzzle');
+    await expect(modes.nth(1)).toHaveAttribute('data-mode', 'daily-puzzle');
     await expect(page.locator('#daily-puzzle-badge')).toBeVisible();
   });
 

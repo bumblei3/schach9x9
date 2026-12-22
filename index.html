@@ -1371,10 +1371,20 @@
                       <div class="card-desc" data-i18n="modes.continueDesc">Setze dein zuletzt gespeichertes Spiel fort.</div>
                     </div>
 
-                    <!-- Daily puzzle: placed for "unsolved today" (every first visit), so the
-                         menu is painted final; syncDailyPuzzleMenu() only moves it behind
-                         Klassisch once it is solved. Moving it on load repainted the card
-                         after the JS arrived and made it the late LCP element. -->
+                    <button
+                      type="button"
+                      class="gamemode-card"
+                      data-init-mode="classic"
+                      data-init-points="0"
+                      data-mode="classic"
+                    >
+                      <div class="card-icon">🏰</div>
+                      <div class="card-title" data-i18n="modes.classic9x9">Klassisch 9×9</div>
+                      <div class="card-desc" data-i18n="modes.fixedSetupDesc">
+                        Feste Aufstellung mit Erzbischof und Kanzler. Sofort spielen oder mit 15 Punkten verbessern.
+                      </div>
+                    </button>
+
                     <button
                       type="button"
                       class="gamemode-card gamemode-card-daily"
@@ -1408,20 +1418,6 @@
                         Erlebe eine epische Geschichte und kämpfe gegen immer stärkere Gegner.
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      class="gamemode-card"
-                      data-init-mode="classic"
-                      data-init-points="0"
-                      data-mode="classic"
-                    >
-                      <div class="card-icon">🏰</div>
-                      <div class="card-title" data-i18n="modes.classic9x9">Klassisch 9×9</div>
-                      <div class="card-desc" data-i18n="modes.fixedSetupDesc">
-                        Feste Aufstellung mit Erzbischof und Kanzler. Sofort spielen oder mit 15 Punkten verbessern.
-                      </div>
-                    </button>
 
                   </div>
                 </section>

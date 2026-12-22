@@ -21,6 +21,7 @@ import { AnalysisUI } from './AnalysisUI.js';
 import { OpeningBookUI } from './OpeningBookUI.js';
 import { hidePostGameStats } from './PostGameAnalysisUI.js';
 import { syncDailyPuzzleMenu } from './dailyPuzzleMenu.js';
+import { moveHint } from './PieceHint.js';
 import { bindIssueReporter } from './issueReporter.js';
 import { bindGameFeedback } from './gameFeedback.js';
 import { AI_PERSONALITIES } from '../ai/personalities.js';
@@ -137,6 +138,7 @@ export class DOMHandler {
           btn.classList.add('selected');
         }
       });
+      this.previewMoveHint(btn);
     });
 
     // Analysis Toggle Buttons
@@ -326,7 +328,9 @@ export class DOMHandler {
     }
 
     // AI Opponent Toggle (Hotseat mode when off)
-    const aiOpponentToggle = document.getElementById('ai-opponent-toggle') as HTMLInputElement | null;
+    const aiOpponentToggle = document.getElementById(
+      'ai-opponent-toggle'
+    ) as HTMLInputElement | null;
     if (aiOpponentToggle) {
       // Restore from localStorage
       const saved = localStorage.getItem('chess_ai_opponent');
@@ -701,6 +705,25 @@ export class DOMHandler {
     backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
 
+  /** Zeigt beim Überfahren, wie eine 9×9-Figur zieht, noch vor dem Kauf. */
+  private previewMoveHint(btn: HTMLElement): void {
+    let shown = '';
+    let before = '';
+    btn.addEventListener('mouseenter', () => {
+      const status = document.getElementById('selected-piece-display');
+      const hint = moveHint(btn.dataset.piece);
+      if (!status || !hint) return;
+      before = status.innerHTML;
+      status.textContent = shown = hint;
+    });
+    btn.addEventListener('mouseleave', () => {
+      const status = document.getElementById('selected-piece-display');
+      // Nach einem Klick steht dort schon die Auswahl, die bleibt.
+      if (status && shown && status.textContent === shown) status.innerHTML = before;
+      shown = '';
+    });
+  }
+
   /** Primary/overflow action bar: keep core actions visible, rest in "Mehr". */
   private initActionOverflow(): void {
     const moreBtn = document.getElementById('action-more-btn');
@@ -880,45 +903,37 @@ export class DOMHandler {
 
   /** One Klassisch card. The old upgrade card was the same position plus 15 points. */
   private offerClassicStart(): void {
-    UI.showModal(
-      t('modes.classic9x9'),
-      this.startDialogBody(),
-      [
-        {
-          text: t('game.playNow'),
-          class: 'btn-primary',
-          callback: () => this.startMode('classic', 0),
-        },
-        {
-          text: t('game.upgrade15'),
-          class: 'btn-secondary',
-          callback: () => this.startMode('upgrade', 15),
-        },
-        { text: t('setup.back'), class: 'btn-secondary' },
-      ]
-    );
+    UI.showModal(t('modes.classic9x9'), this.startDialogBody(), [
+      {
+        text: t('game.playNow'),
+        class: 'btn-primary',
+        callback: () => this.startMode('classic', 0),
+      },
+      {
+        text: t('game.upgrade15'),
+        class: 'btn-secondary',
+        callback: () => this.startMode('upgrade', 15),
+      },
+      { text: t('setup.back'), class: 'btn-secondary' },
+    ]);
     this.bindColorChoice();
   }
 
   /** One 8×8 card. The old upgrade card was the same position plus 15 points. */
   private offerStandard8x8Start(): void {
-    UI.showModal(
-      t('modes.standard8x8'),
-      this.startDialogBody(),
-      [
-        {
-          text: t('game.playNow'),
-          class: 'btn-primary',
-          callback: () => this.startMode('standard8x8', 0),
-        },
-        {
-          text: t('game.upgrade15'),
-          class: 'btn-secondary',
-          callback: () => this.startMode('upgrade8x8', 15),
-        },
-        { text: t('setup.back'), class: 'btn-secondary' },
-      ]
-    );
+    UI.showModal(t('modes.standard8x8'), this.startDialogBody(), [
+      {
+        text: t('game.playNow'),
+        class: 'btn-primary',
+        callback: () => this.startMode('standard8x8', 0),
+      },
+      {
+        text: t('game.upgrade15'),
+        class: 'btn-secondary',
+        callback: () => this.startMode('upgrade8x8', 15),
+      },
+      { text: t('setup.back'), class: 'btn-secondary' },
+    ]);
     this.bindColorChoice();
   }
 
@@ -1205,7 +1220,9 @@ export class DOMHandler {
       }
     }
 
-    const skinSelectorMenu = document.getElementById('skin-selector-menu') as HTMLSelectElement | null;
+    const skinSelectorMenu = document.getElementById(
+      'skin-selector-menu'
+    ) as HTMLSelectElement | null;
     if (skinSelectorMenu) {
       skinSelectorMenu.addEventListener('change', () => {
         const display = document.getElementById('skin-selector') as HTMLSelectElement;
@@ -1283,9 +1300,7 @@ export class DOMHandler {
     }
 
     // Auto-Hint after blunder (M3.3) — persisted, default off
-    const autoHintBoxes = document.querySelectorAll<HTMLInputElement>(
-      '#auto-hint-blunder'
-    );
+    const autoHintBoxes = document.querySelectorAll<HTMLInputElement>('#auto-hint-blunder');
     if (autoHintBoxes.length > 0) {
       const savedAutoHint = localStorage.getItem('auto_hint_blunder') === 'true';
       const syncBoxes = (checked: boolean) => {
