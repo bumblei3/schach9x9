@@ -8,9 +8,11 @@ import type { Game } from './gameEngine.js';
 import type { Square } from './types/core.js';
 import type { ReviewSearch } from './tutor/gameReview.js';
 import { ACCEPT_MARGIN, sameMove } from './tutor/gameReview.js';
+import { explainMistake, explainSolution } from './tutor/mistakeReason.js';
 import { decodeBoard, ownMistakes, type OwnMistake } from './ownMistakes.js';
 import { rulesFromPosition } from './ai/ruleState.js';
 import { squareName } from './utils/actionLog.js';
+import { pieceAccusative, pieceDefinite } from './utils/pieceGrammar.js';
 import { soundManager } from './sounds.js';
 import { getLocale, t } from './i18n.js';
 import * as UI from './ui.js';
@@ -106,6 +108,30 @@ export class OwnMistakePractice {
     return `${squareName(m.from, size)}–${squareName(m.to, size)}`;
   }
 
+  /** Was der Gegner auf den Fehler antwortet, leer ohne einfachen Grund. */
+  private whyBad(m: OwnMistake): string {
+    const reason = explainMistake({ ...m, board: decodeBoard(m.board) });
+    if (!reason) return '';
+    const move = this.notation(reason.reply);
+    if (reason.kind === 'fork') {
+      const [a, b] = reason.pieces;
+      return a === b
+        ? t('mistakes.why.forkSame', { move })
+        : t('mistakes.why.fork', { move, a: pieceAccusative(a), b: pieceAccusative(b) });
+    }
+    if (reason.kind === 'mate') return t('mistakes.why.mate', { move });
+    return t(`mistakes.why.${reason.kind}`, { move, piece: pieceAccusative(reason.piece) });
+  }
+
+  /** Nach der Lösung: was der Zug einbringt, sonst, was am Fehler schlecht war. */
+  private lesson(m: OwnMistake, solution: { from: Square; to: Square }): string {
+    const gain = explainSolution({ ...m, board: decodeBoard(m.board) }, solution);
+    if (gain?.kind === 'mate') return t('mistakes.gain.mate');
+    if (gain) return t('mistakes.gain.wins', { piece: pieceDefinite(gain.piece) });
+    const why = this.whyBad(m);
+    return why && t('mistakes.inGame', { move: this.notation(m.played), why });
+  }
+
   noteHint(): void {
     if (!this.solved) this.clean = false;
   }
@@ -119,7 +145,7 @@ export class OwnMistakePractice {
     this.game.validMoves = null;
 
     if (sameMove(move, mistake.played)) {
-      this.reject(t('mistakes.sameAgain'));
+      this.reject([t('mistakes.sameAgain'), this.whyBad(mistake)].filter(Boolean).join(' '));
       return;
     }
     if (mistake.accepted.some(a => sameMove(a, move))) {
@@ -186,7 +212,8 @@ export class OwnMistakePractice {
         : t(this.clean ? 'mistakes.solved' : 'mistakes.solvedLater', {
             move: this.notation(move),
           });
-    UI.updatePuzzleStatus('success', text, this.queue.length > 0);
+    const message = [text, this.lesson(this.current!, move)].filter(Boolean).join(' ');
+    UI.updatePuzzleStatus('success', message, this.queue.length > 0);
   }
 
   private render(): void {

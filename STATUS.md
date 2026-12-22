@@ -13,7 +13,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 316 Dateien, **3782/3782**                                                                                                                                        | lokal, 2026-12-22 (PR #409)   |
+| Unit-Tests       | `vitest`: 317 Dateien, **3794/3794**                                                                                                                                        | lokal, 2026-12-22             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22             |
 | E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
@@ -42,7 +42,8 @@ meldete andere Zahlen.
 | v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
 | **v2.4.0** | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | **getaggt (2026-12-22), aktuell** |
 
-Seit v2.4.0 auf `main`: noch nichts.
+Seit v2.4.0 auf `main` (noch ohne Tag): Aufgaben aus eigenen Fehlern erklären den
+Fehler.
 
 ## Engine — eingefroren, nur Fehler werden behoben
 

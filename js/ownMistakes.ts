@@ -22,6 +22,8 @@ export interface OwnMistake {
   lastMove: LastMoveInput | null;
   played: Step;
   accepted: Step[];
+  /** Stärkste Antwort des Gegners auf `played`; fehlt bei älteren Aufgaben. */
+  reply?: Step;
   loss: number;
   moveNumber: number;
   createdAt: number;
@@ -96,6 +98,7 @@ export class OwnMistakeStore {
         lastMove: m.lastMove,
         played: m.played,
         accepted: m.accepted,
+        reply: m.reply,
         loss: m.loss,
         moveNumber: Math.floor(m.index / 2) + 1,
         createdAt: now,

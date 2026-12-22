@@ -5,6 +5,17 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Eigene Fehler mit Erklärung:** Die Aufgaben sagen jetzt, was am Zug schlecht
+  war, zum Beispiel „Darauf schlägt e5–e4 deinen Turm.“, oder was der bessere Zug
+  gewinnt.
+
+### Behoben
+
+- **Aufgabenfeld:** Es ist flacher und verdeckt die eigene Grundreihe nicht mehr,
+  auch nicht am quer gehaltenen Handy.
+
 ## [2.4.0] – 2026-12-22
 
 Tag „Aus Fehlern lernen“. Changes since `v2.3.1`: Aufgaben aus eigenen Fehlern,
