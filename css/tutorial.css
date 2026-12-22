@@ -168,23 +168,6 @@
   gap: 1rem;
 }
 
-.close-icon-btn {
-  position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-size: 2rem;
-  cursor: pointer;
-  z-index: 10;
-  transition: color 0.2s ease;
-}
-
-.close-icon-btn:hover {
-  color: var(--text-main);
-}
-
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .tutorial-content {

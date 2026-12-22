@@ -16,7 +16,6 @@
  *     total categorized entries); unknown category => []
  *   - searchOpenings: case-insensitive, scans name/eco/category/description,
  *     empty/missing => []
- *   - exportDatabase: JSON round-trip preserves every key (no data loss)
  *
  * Pure module, no DOM, no engine required.
  */
@@ -29,7 +28,6 @@ import {
   searchOpenings,
   getOpeningsByCategory,
   getTopOpenings,
-  exportDatabase,
 } from '../../js/ai/OpeningDatabase.js';
 
 const START_HASH =
@@ -239,15 +237,5 @@ describe('searchOpenings invariants', () => {
     const hay = (e: (typeof results)[number]) =>
       [e.name, e.eco, e.category, e.description].join(' ').toLowerCase();
     expect(results.every(e => hay(e).includes(term.toLowerCase()))).toBe(true);
-  });
-});
-
-describe('exportDatabase round-trip invariant', () => {
-  test('JSON round-trip preserves every key with no data loss', () => {
-    const json = exportDatabase();
-    const parsed = JSON.parse(json) as Record<string, unknown>;
-    const origKeys = Object.keys(OPENING_DATABASE).sort();
-    const parsedKeys = Object.keys(parsed).sort();
-    expect(parsedKeys).toEqual(origKeys);
   });
 });

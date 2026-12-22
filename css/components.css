@@ -575,6 +575,7 @@ input:checked + .toggle-slider:before {
    (see layout.css) so it stays visually consistent with .action-icon-btn.
    Only the dropdown options keep a dark background here. */
 .skin-selector option {
+  font-size: 0.85rem;
   background-color: #0f172a;
   color: white;
   padding: 10px;

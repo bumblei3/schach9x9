@@ -36,7 +36,6 @@ export class SetupModeStrategy implements GameModeStrategy {
     c: number
   ): Promise<boolean> {
     if (game.phase === PHASES.SETUP_WHITE_KING) {
-      console.log('[SetupMode] Placing King');
       controller.placeKing(r, c, 'white');
       return true;
     } else if (game.phase === PHASES.SETUP_BLACK_KING) {

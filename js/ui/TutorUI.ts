@@ -241,9 +241,6 @@ export async function showTutorSuggestions(
   } else {
     const hints = providedHints || (await g.tutorController.getTutorHints());
     if (!hints || hints.length === 0) {
-      // Instead of an alert, we could show a toast or just a log
-      console.log('[TutorUI] No hints available yet.');
-      // Show user-friendly toast
       showToast(t('toast.tutorNoHints'), 'info');
       return;
     }
