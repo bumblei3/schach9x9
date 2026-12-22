@@ -20,6 +20,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Mattsetzen:** Liegt der Computer klar vorn, setzt er jetzt viel öfter matt.
+  Bisher sahen für ihn dann viele Züge gleich gut aus.
+- **Tipps und Analyse:** Bewertungen früherer Suchen konnten mit falschem
+  Vorzeichen einfließen.
 - **Stufe „Experte“:** Sie spielte schwächer als „Schwer“, weil die Suche oft
   einen Gewinn meldete, den es nicht gab. Jetzt ist sie die stärkste Stufe.
 - **Remis durch Wiederholung:** Steht der Computer besser, weicht er Stellungen

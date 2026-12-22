@@ -41,6 +41,12 @@ test.describe('Touch-Zug per Drag @touch', () => {
     const helper = new E2EHelper(page);
     await helper.goto();
     await helper.startGame('classic');
+    // Das Brett ist kurz vor den Figuren da. Ohne Figur nimmt touchstart nichts auf.
+    await expect(page.locator('.cell[data-r="7"][data-c="4"] .piece-svg')).toBeVisible();
+    await page.waitForFunction(() => {
+      const game = (window as unknown as { game?: { phase?: string; isAnimating?: boolean } }).game;
+      return game?.phase === 'PLAY' && !game.isAnimating;
+    });
   }
 
   test('Drag von e2 nach e4 setzt den Bauern', async ({ page }) => {
@@ -88,6 +94,14 @@ test.describe('Touch-Zug per Drag @touch', () => {
     await startePartie(page);
     const von = await zentrum(page, 7, 4);
     const nach = await zentrum(page, 4, 4); // Bauer darf nicht drei Felder
+    // Die Markierung verschwindet gleich wieder. Ein Beobachter merkt sie sich, sonst
+    // verpasst ein langsamer Runner sie zwischen zwei Abfragen.
+    await page.evaluate(() => {
+      const cell = document.querySelector<HTMLElement>('.cell[data-r="4"][data-c="4"]')!;
+      new MutationObserver(() => {
+        if (cell.classList.contains('invalid-move')) document.body.dataset.sawInvalid = '1';
+      }).observe(cell, { attributes: true, attributeFilter: ['class'] });
+    });
 
     await mitBeruehrung(page, [
       { typ: 'touchStart', x: von.x, y: von.y },
@@ -95,21 +109,9 @@ test.describe('Touch-Zug per Drag @touch', () => {
       { typ: 'touchEnd', x: nach.x, y: nach.y },
     ]);
 
-    // Erst abwarten, bis das touchend als ungültiges Ziel verarbeitet wurde
-    // (Feedback-Klasse am Zielfeld), dann die Null-Züge-Aussage treffen —
-    // statt nach fixer Zeit zu raten, ob die Geste schon verarbeitet ist.
-    await expect
-      .poll(
-        async () =>
-          page.evaluate(
-            () =>
-              document
-                .querySelector('.cell[data-r="4"][data-c="4"]')
-                ?.classList.contains('invalid-move') ?? false
-          ),
-        { timeout: 5000 }
-      )
-      .toBe(true);
+    // Erst abwarten, bis das touchend als ungültiges Ziel verarbeitet wurde,
+    // dann die Null-Züge-Aussage treffen.
+    await expect(page.locator('body')).toHaveAttribute('data-saw-invalid', '1');
     const moves = await page.evaluate(
       () =>
         (window as unknown as { game?: { moveHistory?: unknown[] } }).game?.moveHistory?.length ?? 0

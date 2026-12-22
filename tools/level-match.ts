@@ -184,7 +184,7 @@ async function main(): Promise<void> {
       def.PIECE_ROOK,
       def.PIECE_ARCHBISHOP,
     ];
-    for (;;) {
+    retry: for (;;) {
       const board = new Int8Array(81);
       back.forEach((piece, col) => {
         board[col] = def.COLOR_BLACK | piece;
@@ -196,6 +196,8 @@ async function main(): Promise<void> {
       for (let i = 0; i < OPENING_PLIES; i++) {
         setRules(NO_CASTLING);
         const quietMoves = getAllLegalMoves(board, side).filter(m => !board[m.to]);
+        // Schon matt oder nur Schlagzüge: neue Eröffnung.
+        if (quietMoves.length === 0) continue retry;
         makeMove(board, quietMoves[Math.floor(random() * quietMoves.length)]);
         side = other(side);
       }

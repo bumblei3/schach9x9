@@ -16,6 +16,43 @@ und der Browser darf davor schon ein Bild zeigen. `public/lang-guard.js` läuft 
 blockierend im `<head>` (eigene Datei, weil die CSP Inline-Skripte sperrt). Der Test
 verzögert auch das Einstiegsskript und scheitert ohne die Datei jedes Mal.
 
+## 2026-12-22 — Mattsetzen
+
+**Befund:** Mit klarem Vorsprung gewann der Computer oft nicht. „Anfänger“ setzte mit der
+Dame allein in keiner von vier Teststellungen matt, „Einfach“ auch nicht mit Dame und Turm.
+
+**Ursachen:**
+
+- **Suchfenster:** Nach einem Fehlschlag wurde es je Tiefe nur um 500 geöffnet. Bei mehr
+  Vorsprung stieß jeder Zug an diese Grenze (Bewertung immer genau 1000 oder 1500), und der
+  erstbeste wurde gespielt. Jetzt folgt eine Suche mit offenem Fenster.
+- **Suchspeicher:** Die TT überlebte zwischen den Suchen, ihre Werte gelten aber nur aus
+  Sicht der Seite an der Wurzel. `getTopMoves` (Tipps, Analyse) wechselt die Seiten ab, da
+  passte das Vorzeichen nicht. Als bester Zug war zudem der Antwortzug des Gegners
+  gespeichert, daher vereinzelt gar kein gültiger Zug. Jetzt leert jede Suche die TT (über
+  einen Generationszähler, ohne messbaren Zeitverlust), und Ober- und Untergrenzen stimmen.
+- **Bewertung:** Beweglichkeit und Turm-Bonus wogen mehr als der König am Rand.
+  `evaluateWonEndgame` zählt bei klarem Vorsprung gegen höchstens 6,5 Bauern Figurenwert nur
+  noch Material, Königsabstand und Bauernvormarsch.
+
+**Gemessen:** Klarer Vorsprung gewonnen in 98 von 98 Partien der Stufen untereinander.
+Punkte der höheren Stufe: Anfänger → Einfach 88 % ± 10 (n=40), Einfach → Mittel 86 % ± 11
+(n=38), Mittel → Schwer 83 % ± 14 (n=23). Dafür macht „Einfach“ jetzt in 26 % statt 18 %
+der Züge einen Fehler bis 3,5 Bauern.
+
+Neu gegen alt, Punkte der neuen Fassung:
+
+| Stufe    | Punkte    | Partien |
+| -------- | --------- | ------- |
+| Anfänger | 81 % ± 13 | 26      |
+| Einfach  | 75 % ± 14 | 24      |
+| Mittel   | 62 % ± 15 | 21      |
+| Schwer   | 67 % ± 27 | 9       |
+| Experte  | 54 % ± 21 | 12      |
+
+Anfänger bis Mittel sind vor der Korrektur des Suchspeichers und mit den alten
+Fehlerquoten gemessen. Bei „Experte“ ist kein Unterschied belegt.
+
 ## 2026-12-22 — Messwerkzeug für Spielstufen
 
 `tools/level-match.ts` (`npm run match:levels`) ersetzt `selfmatch.ts`. Dort liefen beide
@@ -35,11 +72,11 @@ höchstens kostet. `getPlausibleMistake` wählt ihn aus acht naheliegenden Züge
 0,5 Bauern bis zum Höchstwert schlechter sind als der beste. Die Suchtiefen sind
 unverändert.
 
-| Stufe | Fehler | höchstens |
-| --- | --- | --- |
-| Anfänger | 35 % | 5 Bauern |
-| Einfach | 18 % | 3 Bauern |
-| Mittel | 9 % | 2 Bauern |
+| Stufe    | Fehler | höchstens |
+| -------- | ------ | --------- |
+| Anfänger | 35 %   | 5 Bauern  |
+| Einfach  | 18 %   | 3 Bauern  |
+| Mittel   | 9 %    | 2 Bauern  |
 
 **Gemessen** (Punkte der höheren Stufe, 95-%-Bereich; Partien nach 200 Halbzügen
 remis): Anfänger → Einfach 73 % ± 6 (n=60), Einfach → Mittel 67 % ± 10 (n=49), Mittel →

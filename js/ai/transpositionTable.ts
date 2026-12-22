@@ -190,6 +190,8 @@ const TT_SIZE = 1 << 20; // 1048576 entries (~16MB with packed entries; raised 1
 const TT_MASK = TT_SIZE - 1;
 
 // Pre-allocated arrays for cache-friendly access — 64-bit hashes split into two Int32Arrays
+const ttGenerations = new Uint32Array(TT_SIZE);
+let ttGeneration = 1;
 const ttHashLow = new Int32Array(TT_SIZE);
 const ttHashHigh = new Int32Array(TT_SIZE);
 const ttDepths = new Int8Array(TT_SIZE);
@@ -210,21 +212,12 @@ function uint8ToFlag(f: number): 'exact' | 'lower' | 'upper' {
 }
 
 /**
- * Leert die prozessglobale TT — am Partie-Start. Die Arrays liegen in
- * Modul-Globals, darum teilt jede Instanz sie sich; ein Clear auf einer Instanz
- * leert alle. Ohne das bleiben die Partien eines Prozesses ueber die TT
- * verknuepft (statistisch abhaengig, Intervalle zu schmal).
+ * Leert die Tabelle: Einträge früherer Generationen gelten nicht mehr. Die Arrays
+ * sind Modul-Globals, alle Instanzen teilen sie sich.
  */
 export function clearTranspositionTable(): void {
   ttEntryCount = 0;
-  ttHashLow.fill(0);
-  ttHashHigh.fill(0);
-  ttDepths.fill(0);
-  ttScores.fill(0);
-  ttFlags.fill(0);
-  ttBestFrom.fill(0);
-  ttBestTo.fill(0);
-  ttBestMoveValid.fill(0);
+  ttGeneration++;
 }
 
 export class TranspositionTable {
@@ -235,7 +228,7 @@ export class TranspositionTable {
   probe(hashLow: number, hashHigh: number, depth: number): TTEntry | null {
     const idx = (hashLow >>> 0) & TT_MASK;
     if (
-      ttFlags[idx] !== 0 &&
+      ttGenerations[idx] === ttGeneration &&
       ttHashLow[idx] === hashLow &&
       ttHashHigh[idx] === hashHigh &&
       ttDepths[idx] >= depth
@@ -261,12 +254,14 @@ export class TranspositionTable {
   ): void {
     const idx = (hashLow >>> 0) & TT_MASK;
     // Depth-preferred replacement: replace if empty, same hash, or deeper search
+    const isFree = ttGenerations[idx] !== ttGeneration;
     if (
-      ttFlags[idx] === 0 ||
+      isFree ||
       (ttHashLow[idx] === hashLow && ttHashHigh[idx] === hashHigh) ||
       depth >= ttDepths[idx]
     ) {
-      if (ttFlags[idx] === 0) ttEntryCount++;
+      if (isFree) ttEntryCount++;
+      ttGenerations[idx] = ttGeneration;
       ttHashLow[idx] = hashLow;
       ttHashHigh[idx] = hashHigh;
       ttDepths[idx] = depth;

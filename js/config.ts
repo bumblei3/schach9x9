@@ -271,7 +271,7 @@ export interface AIMistake {
  */
 export const AI_MISTAKES: Partial<Record<AIDifficulty, AIMistake>> = {
   beginner: { chance: 0.35, maxLoss: 500 },
-  easy: { chance: 0.18, maxLoss: 300 },
+  easy: { chance: 0.26, maxLoss: 350 },
   medium: { chance: 0.09, maxLoss: 200 },
 };
 
