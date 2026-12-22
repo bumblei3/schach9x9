@@ -11,14 +11,14 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Gesundheit
 
-| Gate             | Ergebnis                                                                                                                                                                    | Gemessen                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Unit-Tests       | `vitest`: 315 Dateien, **3776/3776**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22                    |
-| E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22                    |
-| Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11        |
-| CI               | `main` `337417c` (nach #393) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 49924389233, 2026-12-16          |
-| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                           |
+| Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Unit-Tests       | `vitest`: 316 Dateien, **3782/3782**                                                                                                                                        | lokal, 2026-12-22 (PR #409)   |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22             |
+| E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
+| Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
+| CI               | `main` `2242070` (nach #408) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51077201528, 2026-12-22   |
+| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
 Ein Einzellauf ist keine Aussage. `tools/lighthouse-local.mjs` misst seit
@@ -39,17 +39,15 @@ meldete andere Zahlen.
 | v2.2.2     | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10)              |
 | v2.2.3     | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12)              |
 | v2.3.0     | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | getaggt (2026-12-16)              |
-| **v2.3.1** | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | **getaggt (2026-12-18), aktuell** |
+| v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
+| **v2.4.0** | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | **getaggt (2026-12-22), aktuell** |
 
-Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397), Aufräumen
-(#398), echte Nachspiel-Analyse und Aufgaben aus eigenen Fehlern (#399), Puzzles
-zählen nicht als Siege (#400), schnellere CI (#401), drei Engine-Fehler (#402),
-angeglichene Spielstufen (#403), NNUE entfernt (#404).
+Seit v2.4.0 auf `main`: noch nichts.
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
-- 2026-12-22: drei Fehler behoben (falscher Gewinn auf „Experte“, Zeitlimit,
-  Remis durch Wiederholung). Neu gegen alt auf „Experte“: 18/2/0. Die
+- 2026-12-22: Fehler behoben (falscher Gewinn auf „Experte“, Zeitlimit, Remis
+  durch Wiederholung, Mattsetzen, Suchspeicher). Zahlen in `docs/HISTORY.md`. Die
   Stockfish-Werte unten stammen von davor.
 - Stärke: etwa auf Höhe von Stockfish 1400, nicht fest darüber.
   Kanonisch `bench/sf_match_m1_symfix_n40.log` (Score 0,575, +52 Elo, Intervall
@@ -87,6 +85,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 - 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
 - 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
   entfernt, alte Pläne nach `docs/archiv/`.
+- 2026-12-22: v2.4.0 getaggt.
 - 2026-12-18: v2.3.1 getaggt.
 - 2026-12-16: v2.3.0 getaggt.
 - 2026-12-12: v2.2.3 getaggt.
