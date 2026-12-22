@@ -1259,6 +1259,32 @@ export const de = {
   'tutor.applySetup': 'Anwenden',
   // --- Restgruppen-Sweep ---
   'achievement.unlockedCount': '{unlocked} / {total} freigeschaltet',
+
+  // Nachspiel-Analyse und Aufgaben aus eigenen Fehlern
+  'mistakes.title': 'Dein Fehler, deine Aufgabe',
+  'mistakes.desc': 'Hier hast du {move} gespielt. Das hat etwa {pawns} Bauern gekostet. Finde einen besseren Zug.',
+  'mistakes.descDecisive': 'Hier hast du {move} gespielt. Das hat die Partie entschieden. Finde einen besseren Zug.',
+  'mistakes.origin': 'Partie vom {date}, Zug {move}',
+  'mistakes.checking': 'Ich prüfe deinen Zug …',
+  'mistakes.checkFailed': 'Der Zug ließ sich nicht prüfen. Versuch es noch einmal.',
+  'mistakes.sameAgain': 'Das war dein Zug aus der Partie. Such einen anderen.',
+  'mistakes.wrong': 'Es gibt noch etwas Besseres.',
+  'mistakes.solved': 'Richtig: {move}. Die Aufgabe kommt später noch einmal.',
+  'mistakes.solvedLater': 'Jetzt stimmt es: {move}. Morgen kommt die Aufgabe noch einmal.',
+  'mistakes.learned': 'Richtig! Diesen Fehler hast du hinter dir.',
+  'mistakes.roundDone': 'Fertig, das waren alle Aufgaben.',
+  'mistakes.menuTitle': '🎯 Eigene Fehler',
+  'mistakes.menuEmpty': 'Starte nach einer 9×9-Partie die Nachspiel-Analyse. Aus deinen Fehlern werden dann Aufgaben.',
+  'mistakes.menuCount': '{due} heute fällig, {total} insgesamt',
+  'mistakes.practise': 'Üben',
+  'mistakes.practiseCount': 'Fehler üben ({count})',
+  'review.progress': 'Zug {done} von {total} geprüft',
+  'review.checkingMistakes': 'Ich rechne deine Fehler genauer nach …',
+  'review.noMoves': 'In dieser Partie gibt es keine Züge zum Analysieren.',
+  'review.failed': 'Die Analyse hat nicht funktioniert. Versuch es noch einmal.',
+  'review.runHint': 'Die Nachspiel-Analyse zeigt dir deine Genauigkeit und deine Fehler.',
+  'review.newMistakes': 'Neue Aufgaben aus deinen Fehlern: {count}. Du findest sie auch im Puzzle-Modus.',
+  'review.noMistakes': 'Kein Fehler dabei, aus dem sich eine Aufgabe lohnt.',
 } as const;
 
 export const en: Record<keyof typeof de, string> = {
@@ -2497,6 +2523,30 @@ export const en: Record<keyof typeof de, string> = {
   'tutor.applySetup': 'Apply',
   // --- Restgruppen-Sweep ---
   'achievement.unlockedCount': '{unlocked} / {total} unlocked',
+  'mistakes.title': 'Your mistake, your puzzle',
+  'mistakes.desc': 'You played {move} here. It cost about {pawns} pawns. Find a better move.',
+  'mistakes.descDecisive': 'You played {move} here. It decided the game. Find a better move.',
+  'mistakes.origin': 'Game from {date}, move {move}',
+  'mistakes.checking': 'Checking your move …',
+  'mistakes.checkFailed': 'Your move could not be checked. Please try again.',
+  'mistakes.sameAgain': 'That was your move from the game. Try a different one.',
+  'mistakes.wrong': 'There is something better.',
+  'mistakes.solved': 'Correct: {move}. This puzzle will come back later.',
+  'mistakes.solvedLater': 'Now it is right: {move}. This puzzle comes back tomorrow.',
+  'mistakes.learned': 'Correct! You have put this mistake behind you.',
+  'mistakes.roundDone': 'Done, those were all the puzzles.',
+  'mistakes.menuTitle': '🎯 Your mistakes',
+  'mistakes.menuEmpty': 'Run the post-game analysis after a 9×9 game. Your mistakes then become puzzles.',
+  'mistakes.menuCount': '{due} due today, {total} in total',
+  'mistakes.practise': 'Practise',
+  'mistakes.practiseCount': 'Practise mistakes ({count})',
+  'review.progress': 'Move {done} of {total} checked',
+  'review.checkingMistakes': 'Taking a closer look at your mistakes …',
+  'review.noMoves': 'There are no moves to analyse in this game.',
+  'review.failed': 'The analysis did not work. Please try again.',
+  'review.runHint': 'The post-game analysis shows your accuracy and your mistakes.',
+  'review.newMistakes': 'New puzzles from your mistakes: {count}. You can also find them in puzzle mode.',
+  'review.noMistakes': 'No mistake that would make a worthwhile puzzle.',
 };
 
 export type I18nKey = keyof typeof de;

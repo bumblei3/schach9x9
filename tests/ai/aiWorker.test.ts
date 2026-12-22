@@ -125,7 +125,13 @@ describe('aiWorker protocol', () => {
   test('getTopMoves forwards the position rules (castling/EP) to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
     await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, rules });
-    expect(aiEngine.getTopMoves).toHaveBeenCalledWith([], 'white', 1, 2, undefined, undefined, rules);
+    expect(aiEngine.getTopMoves).toHaveBeenCalledWith([], 'white', 1, 2, undefined, undefined, rules, undefined);
+  });
+
+  test('getTopMoves reicht den mitzubewertenden Zug weiter', async () => {
+    const include = { from: { r: 1, c: 1 }, to: { r: 2, c: 1 } };
+    await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, include });
+    expect(vi.mocked(aiEngine.getTopMoves).mock.lastCall![7]).toBe(include);
   });
 
   test('getBestMove posts null on engine failure', async () => {

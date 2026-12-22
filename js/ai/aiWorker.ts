@@ -168,7 +168,8 @@ self.onmessage = async function (e: MessageEvent) {
             data.depth as number | undefined,
             data.maxTimeMs as number | undefined,
             data.moveNumber as number | undefined,
-            data.rules as RuleState | undefined
+            data.rules as RuleState | undefined,
+            data.include as Parameters<typeof getTopMoves>[7]
           );
           workerSelf.postMessage({ type: 'topMoves', id, data: topMoves });
         } catch (error) {

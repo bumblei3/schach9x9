@@ -140,6 +140,7 @@ export class MoveController {
     isUndoRedo: boolean = false,
     promotionType?: string
   ): Promise<void> {
+    if (this.game.ownMistakePractice) return this.game.ownMistakePractice.tryMove(from, to);
     return executeMoveFromExecutor(this.game, this, from, to, isUndoRedo, promotionType);
   }
 

@@ -30,10 +30,10 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
     // Game-over overlay should appear.
     await expect(page.locator('#game-over-overlay')).toBeVisible({ timeout: 10000 });
 
-    // Post-game stats show accuracy (the core of the analysis feature).
+    // No accuracy yet: nothing has been analysed.
     const stats = page.locator('#game-over-stats');
     await expect(stats).toBeVisible({ timeout: 10000 });
-    await expect(stats).toContainText('%');
+    await expect(stats).not.toContainText('%');
 
     // The "Nachspiel-Analyse" button is wired and visible.
     const btn = page.locator('#postgame-analysis-btn');
@@ -58,14 +58,71 @@ test.describe('Post-Game Analysis (Blunder/Accuracy)', () => {
 
     // Click the analysis button -> opens the summary modal with move qualities.
     await page.locator('#postgame-analysis-btn').click();
-    await page.waitForTimeout(500);
 
-    // The analysis summary modal surfaces accuracy + move-quality breakdown.
-    await expect(page.locator('.analysis-summary, #modal-overlay')).toBeVisible({
-      timeout: 10000,
-    });
-    await expect(page.locator('body')).toContainText(
-      /%|Blunder|Genauigkeit|Accuracy|Analyse abgeschlossen/i
+    // No moves were played, so there is nothing to rate.
+    await expect(page.locator('#generic-modal')).toContainText('keine Züge');
+  });
+
+  test('Fehler aus der Partie wird zur Aufgabe und lässt sich lösen', async ({ page }) => {
+    test.setTimeout(60_000);
+    // Sonst liegt die Patzer-Warnung des Mentors über dem Analyse-Knopf.
+    await page.evaluate(() => localStorage.setItem('ki_mentor_level', 'OFF'));
+    await helper.startGame('classic');
+    await page.waitForFunction(
+      () => (window as unknown as { app?: { gameController?: unknown } }).app?.gameController
     );
+
+    // Weiß kann die Dame auf h8 schlagen und zieht stattdessen den König.
+    await page.evaluate(async () => {
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      const { app, game } = window as any;
+      const put = (r: number, c: number, type: string, color: string) => {
+        game.board[r][c] = { type, color, hasMoved: true };
+      };
+      game.board = Array.from({ length: 9 }, () => Array(9).fill(null));
+      put(8, 4, 'k', 'white');
+      put(8, 7, 'r', 'white');
+      put(6, 0, 'p', 'white');
+      put(0, 0, 'k', 'black');
+      put(1, 7, 'q', 'black');
+      put(2, 0, 'p', 'black');
+      game.isAI = false;
+      await game.executeMove({ r: 8, c: 4 }, { r: 8, c: 3 });
+      game.isAI = true;
+      app.gameController.resign('white');
+    });
+
+    await page.locator('#postgame-analysis-btn').click();
+    const modal = page.locator('#generic-modal');
+    await expect(modal.locator('.analysis-summary')).toContainText('Patzer', { timeout: 30_000 });
+    await expect(modal.locator('.analysis-summary')).toContainText('0%');
+    await modal.getByRole('button', { name: 'Fehler üben (1)' }).click();
+
+    const status = page.locator('#puzzle-status');
+    const cell = (r: number, c: number) => page.locator(`.cell[data-r="${r}"][data-c="${c}"]`);
+    await expect(page.locator('#puzzle-description')).toContainText('e1–d1');
+    // Die Diagramme der letzten Partie verdeckten sonst auf dem Handy das Brett.
+    await expect(page.locator('#game-over-overlay')).toBeHidden();
+    await expect(page.locator('#move-heatmap-panel')).toBeHidden();
+    await expect(page.locator('#material-graph-container')).toBeHidden();
+
+    // Derselbe Zug wie in der Partie zählt nicht.
+    await cell(8, 4).click();
+    await cell(8, 3).click();
+    await expect(status).toHaveClass(/error/);
+    await expect(cell(8, 4)).toHaveAttribute('data-piece', 'k');
+
+    await cell(8, 7).click();
+    await cell(1, 7).click();
+    await expect(status).toHaveClass(/success/);
+    await expect(cell(1, 7)).toHaveAttribute('data-color', 'white');
+
+    // Die Aufgabe bleibt nach dem Neuladen im Puzzle-Menü.
+    await page.reload();
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+    await page.locator('.gamemode-card[data-mode="puzzle"]').click();
+    await expect(page.locator('#own-mistakes')).toContainText('0 heute fällig, 1 insgesamt');
+    await page.locator('#own-mistakes-start').click();
+    await expect(page.locator('#puzzle-title')).toHaveText('Dein Fehler, deine Aufgabe');
   });
 });

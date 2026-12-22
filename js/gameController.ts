@@ -31,6 +31,7 @@ import { getHeatmapUI, HeatmapUI } from './ui/HeatmapUI.js';
 import { hidePostGameStats, showPostGameStats } from './ui/PostGameAnalysisUI.js';
 import { renderMaterialGraph, renderMoveTimeGraph, renderVariantTree } from './ui/GameStatusUI.js';
 import { PuzzleMenu } from './ui/PuzzleMenu.js';
+import { OwnMistakePractice } from './ownMistakePractice.js';
 import { prepareGameFeedback } from './ui/gameFeedback.js';
 import { notificationUI } from './ui/NotificationUI.js';
 import { confettiSystem } from './effects.js';
@@ -778,6 +779,10 @@ export class GameController {
     // The daily card is one position per day. The catalog's "next" stays on
     // the regular puzzle mode.
     if (this.game.mode === 'daily-puzzle') return;
+    if (this.game.ownMistakePractice) {
+      this.game.ownMistakePractice.next();
+      return;
+    }
     const puzzle = puzzleManager.nextPuzzle(this.game);
     if (puzzle && typeof puzzle !== 'boolean') {
       UI.showPuzzleOverlay(puzzle);
@@ -804,6 +809,17 @@ export class GameController {
     this.loadPuzzle(idx);
     this.game.mode = 'daily-puzzle';
     this.puzzleMenu.hide();
+  }
+
+  /** Aufgaben aus eigenen Fehlern; erwartet eine im Modus `puzzle` gestartete App. */
+  startOwnMistakePractice(): void {
+    const workers = this.game.aiController?.createReviewWorkers();
+    if (!workers) return;
+    this.hidePostGamePanels();
+    this.showShop(false);
+    this.puzzleMenu.hide();
+    this.game.ownMistakePractice = new OwnMistakePractice(this.game, workers.search);
+    this.game.ownMistakePractice.next();
   }
 
   exitPuzzleMode(): void {
@@ -913,6 +929,22 @@ export class GameController {
     }
   }
 
+  /** Räumt Spielende-Fenster, Diagramme und Pfeile der letzten Partie weg. */
+  private hidePostGamePanels(): void {
+    document.getElementById('game-over-overlay')?.classList.add('hidden');
+    hidePostGameStats();
+    this.heatmapUI?.hide();
+    for (const id of [
+      'material-graph-container',
+      'move-time-graph-container',
+      'variant-tree-container',
+      'eval-graph-container',
+    ]) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+    document.getElementById('arrow-layer')?.remove?.();
+  }
+
   /**
    * "Neues Spiel" on the game-over dialog. Same mode again.
    * A campaign chapter stays put: that button returns to the menu.
@@ -926,18 +958,7 @@ export class GameController {
 
     const points = this.game.initialPoints ?? 0;
     this.stopClock();
-    document.getElementById('game-over-overlay')?.classList.add('hidden');
-    hidePostGameStats();
-    this.heatmapUI?.hide();
-    for (const id of [
-      'material-graph-container',
-      'move-time-graph-container',
-      'variant-tree-container',
-      'eval-graph-container',
-    ]) {
-      document.getElementById(id)?.classList.add('hidden');
-    }
-    document.getElementById('arrow-layer')?.remove?.();
+    this.hidePostGamePanels();
     const logPanel = document.getElementById('log-panel');
     if (logPanel) logPanel.textContent = '';
     const historyEl = document.getElementById('move-history');

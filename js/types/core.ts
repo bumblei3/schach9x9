@@ -254,6 +254,7 @@ export interface GameControllerInterface {
   saveGameToStatistics?: (_result: string, _color: Player) => void;
   handleGameEnd?: (_result: 'win' | 'draw', _winnerColor: Player | null) => void;
   startPuzzleMode?: (_index?: number) => void;
+  startOwnMistakePractice?: () => void;
   loadPuzzle?: (_index: number) => void;
   startCampaignLevel?: (_levelId: string) => void;
   offerDraw?: () => void;

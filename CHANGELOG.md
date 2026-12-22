@@ -5,6 +5,17 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Aufgaben aus eigenen Fehlern:** Nach einer 9×9-Partie macht die
+  Nachspiel-Analyse aus deinen größten Fehlern bis zu drei Aufgaben. Sie stehen
+  oben im Puzzle-Modus und kommen nach 1, 3, 7 und 21 Tagen wieder.
+
+### Behoben
+
+- **Nachspiel-Analyse:** Sie bewertet deine Züge jetzt wirklich mit der Engine.
+  Bisher stand dort immer rund 80 %, egal wie du gespielt hattest.
+
 ## [2.3.1] – 2026-12-18
 
 Tag „Aufgeräumt“. Changes since `v2.3.0`: das „Mehr“-Menü neben dem Brett,
