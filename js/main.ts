@@ -6,6 +6,7 @@
 import { installActionLog } from './utils/actionLog.js';
 import { installConsoleLog } from './utils/consoleLog.js';
 import { registerServiceWorker } from './serviceWorkerRegistration.js';
+import { installStaleBuildReload } from './staleBuildReload.js';
 import { readInitialLocale } from './i18nLocale.js';
 import { applyPlayerProfile } from './playerProfile.js';
 import { afterFirstPaint } from './utils/afterFirstPaint.js';
@@ -13,6 +14,9 @@ import { afterFirstPaint } from './utils/afterFirstPaint.js';
 // Zuerst, damit „Fehler melden“ auch Meldungen vom Start enthält.
 installConsoleLog();
 installActionLog();
+
+// Vor dem ersten nachgeladenen Chunk, damit auch dessen Fehlen auffällt.
+installStaleBuildReload();
 
 // Spielername aus einem base3-Link (?spieler=…) übernehmen und in der
 // Kopfzeile zeigen. Die statische Schale (#player-name) ist da.
