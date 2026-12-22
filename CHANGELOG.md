@@ -21,6 +21,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
   es vereinzelt über 30, danach zog der Computer zufällig.
 - **Nachspiel-Analyse:** Sie bewertet deine Züge jetzt wirklich mit der Engine.
   Bisher stand dort immer rund 80 %, egal wie du gespielt hattest.
+- **Englisch:** Beim Laden blitzt kein deutscher Text mehr auf.
 - **Puzzles:** Ein gelöstes Matt-Puzzle zählt nicht mehr als gewonnene Partie.
   Bisher landete es in Bestenliste, Statistik und Erfolgen.
 - **Kampagne:** Nach einem Sieg steht dort keine geschätzte Genauigkeit mehr.

@@ -20,6 +20,7 @@ export default tseslint.config(
       'e2e/**',
       'scripts/**',
       'public/service-worker.js',
+      'public/lang-guard.js',
     ],
   },
   ...tseslint.configs.recommended,
