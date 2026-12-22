@@ -15,6 +15,8 @@ export interface SavedGameState {
   boardShape?: BoardShape;
   difficulty: AIDifficulty;
   isAI: boolean;
+  /** Fehlt in Ständen vor v2.5.0, dann Weiß. */
+  playerColor?: Player;
   savedAt: string;
   board: (Piece | null)[][];
   turn: Player;
@@ -33,6 +35,7 @@ export interface GameLike {
   boardShape?: BoardShape;
   difficulty: AIDifficulty;
   isAI: boolean;
+  playerColor?: Player;
   board: (Piece | null)[][];
   turn: Player;
   phase: Phase;
@@ -61,6 +64,7 @@ export class StorageManager {
         boardShape: game.boardShape,
         difficulty: game.difficulty,
         isAI: game.isAI,
+        playerColor: game.playerColor,
         savedAt: new Date().toISOString(),
         board: game.board,
         turn: game.turn,
@@ -127,6 +131,7 @@ export class StorageManager {
 
     game.difficulty = state.difficulty;
     game.isAI = state.isAI;
+    game.playerColor = state.playerColor ?? 'white';
     game.turn = state.turn;
     game.phase = state.phase;
     game.points = state.points || 0;

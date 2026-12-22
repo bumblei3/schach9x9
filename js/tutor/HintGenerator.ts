@@ -1,3 +1,4 @@
+import { isAiTurn } from '../playerSide.js';
 import { t } from '../i18n.js';
 import { logger } from '../logger.js';
 import { PHASES, BOARD_SIZE, type Game, type Square } from '../gameEngine.js';
@@ -64,7 +65,7 @@ export async function getTutorHints(game: Game, _tutorController: unknown): Prom
   }
 
   // Only show hints when it's the human player's turn
-  if (game.isAI && game.turn === 'black') {
+  if (isAiTurn(game)) {
     return []; // Don't give hints for AI
   }
   // Tutor depth is centrally guaranteed to exceed the opponent AI depth

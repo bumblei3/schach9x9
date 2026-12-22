@@ -1,3 +1,4 @@
+import { aiColorOf } from '../playerSide.js';
 import { PHASES, BOARD_SIZE, type Game, type Square } from '../gameEngine.js';
 import type { GameLike, Piece, Player } from '../types/core.js';
 import { showToast, showModal, getPieceText, showMoveQuality } from '../ui.js';
@@ -866,8 +867,8 @@ export async function checkBlunder(
   moveRecord: MoveRecord
 ): Promise<void> {
   if (!moveRecord || game.mode === 'puzzle' || game.mode === 'daily-puzzle') return;
-  // Skip AI side in solo vs AI (black)
-  if (game.isAI && moveRecord.piece?.color === 'black') return;
+  // Skip AI side in solo vs AI
+  if (game.isAI && moveRecord.piece?.color === aiColorOf(game)) return;
 
   const currentEval = moveRecord.evalScore;
   const prevEval = game.lastEval || 0;

@@ -162,8 +162,9 @@ describe('GameStatusUI Component', () => {
 
     GameStatusUI.updateCapturedUI(game);
 
-    const whiteContainer = document.getElementById('captured-white')!;
-    const blackContainer = document.getElementById('captured-black')!;
+    // Unten („captured-black“) steht der Spieler, hier Weiß.
+    const whiteContainer = document.getElementById('captured-black')!;
+    const blackContainer = document.getElementById('captured-white')!;
 
     expect(whiteContainer.children.length).toBe(1); // One captured pawn
     expect(blackContainer.children.length).toBe(2); // One captured queen + adv display
@@ -281,8 +282,8 @@ describe('GameStatusUI Component', () => {
       game.capturedPieces.white = [{ type: 'p', color: 'black' }];
       game.capturedPieces.black = [{ type: 'q', color: 'white' }];
       GameStatusUI.updateCapturedUI(game);
-      expect(document.getElementById('captured-white')!.innerHTML).toContain('<b>P</b>');
-      expect(document.getElementById('captured-black')!.innerHTML).toContain('<b>Q</b>');
+      expect(document.getElementById('captured-black')!.innerHTML).toContain('<b>P</b>');
+      expect(document.getElementById('captured-white')!.innerHTML).toContain('<b>Q</b>');
     } finally {
       delete (window as any)._svgCache;
     }

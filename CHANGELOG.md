@@ -14,6 +14,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 ### Behoben
 
 - **Stärkere Suche:** „Schwer“ und „Experte“ übersehen seltener gute Antworten.
+- **Geschlagene Figuren:** Unter „Du“ stehen jetzt deine Beute und dein
+  Materialvorteil. Bisher standen dort die des Gegners.
 - **Aufgabenfeld:** Es ist flacher und verdeckt die eigene Grundreihe nicht mehr,
   auch nicht am quer gehaltenen Handy.
 
