@@ -29,7 +29,7 @@ describe('ArrowRenderer', () => {
     const svg = document.getElementById('arrow-layer');
     expect(svg).toBeDefined();
     expect(svg!.tagName.toLowerCase()).toBe('svg');
-    expect(boardElement.parentElement.style.position).toBe('relative');
+    expect(svg?.parentElement).toBe(boardElement);
   });
 
   test('should create arrowhead markers in defs', () => {

@@ -78,6 +78,7 @@ describe('StandardModeStrategy', () => {
       finishSetupPhase: vi.fn(),
       autoSave: vi.fn(),
       startClock: vi.fn(),
+      letAiMove: vi.fn(),
       gameStartTime: null,
     };
   });

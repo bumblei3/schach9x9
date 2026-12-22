@@ -14,14 +14,14 @@ Puzzles und Kampagne erklären dieses Spiel, nicht nur 8×8-Matts.
 
 ## Als Nächstes
 
-1. **Mit Schwarz spielen:** Farbwahl im Menü, gedrehtes Brett, der Computer
-   beginnt. Die Vorarbeit (`js/playerSide.ts`) ist auf `main`.
-2. **v2.5.0** mit Schwarz-Modus, Fehler-Erklärungen und stärkerer Suche.
+1. **v2.5.0** mit Schwarz-Modus, Fehler-Erklärungen und stärkerer Suche.
 
 Danach richtet sich die Reihenfolge nach dem, was beim Spielen auffällt.
 
 ## Geparkt
 
+- **Schwarz in den Modi mit Einkauf** (Anheuern, Verbessern, Kreuz). Deren
+  Aufbauphasen setzen voraus, dass Weiß zuerst kauft.
 - **Playtest (#225)** mit 3–5 Spielern nach
   [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Zurzeit wird nicht öffentlich
   nach Testern gesucht.

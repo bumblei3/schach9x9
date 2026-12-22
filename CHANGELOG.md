@@ -7,12 +7,20 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Neu
 
+- **Mit Schwarz spielen:** Vor „Klassisch 9×9“ und „Standard 8×8“ wählst du jetzt
+  Weiß, Schwarz oder Zufall. Mit Schwarz ist das Brett gedreht, auch in 3D, und der
+  Computer beginnt. Wer vorher Punkte zum Verbessern ausgibt, spielt weiter Weiß.
 - **Eigene Fehler mit Erklärung:** Die Aufgaben sagen jetzt, was am Zug schlecht
   war, zum Beispiel „Darauf schlägt e5–e4 deinen Turm.“, oder was der bessere Zug
   gewinnt.
 
 ### Behoben
 
+- **Pfeile auf dem Brett:** „Bester Zug“, Drohungen und Tutor zeigen ihre Pfeile
+  wieder. Sie lagen bisher unsichtbar hinter dem Brett.
+- **Geladene Partien:** War beim Speichern der Computer am Zug, zieht er nach dem
+  Laden jetzt weiter.
+- **3D-Ansicht:** Die Reihen sind richtig herum beschriftet.
 - **Stärkere Suche:** „Schwer“ und „Experte“ übersehen seltener gute Antworten.
 - **Geschlagene Figuren:** Unter „Du“ stehen jetzt deine Beute und dein
   Materialvorteil. Bisher standen dort die des Gegners.

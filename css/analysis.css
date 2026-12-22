@@ -37,6 +37,16 @@
   will-change: height;
 }
 
+/* Mit Schwarz steht die eigene Seite unten, Weiß füllt den Balken von oben. */
+.board-flipped .eval-bar-fill {
+  top: 0;
+  bottom: auto;
+}
+
+.board-flipped .eval-bar-labels {
+  flex-direction: column-reverse;
+}
+
 .evaluation-bar::after {
   content: '';
   position: absolute;

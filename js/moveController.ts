@@ -1,4 +1,4 @@
-import { aiColorOf, isAiTurn, playerColorOf } from './playerSide.js';
+import { aiColorOf, isAiTurn, onlyAiHasMoved, playerColorOf } from './playerSide.js';
 import {
   PHASES,
   PIECE_VALUES,
@@ -156,6 +156,7 @@ export class MoveController {
    * Undoes the last move
    */
   public undoMove(): void {
+    if (onlyAiHasMoved(this.game)) return;
     return undoMoveFromManager(this.game, this);
   }
 
@@ -227,7 +228,9 @@ export class MoveController {
     if (undoBtn) {
       const count = this.game.moveHistory.length;
       const canUndo =
-        count > 0 && (this.game.phase === PHASES.PLAY || this.game.phase === PHASES.ANALYSIS);
+        count > 0 &&
+        !onlyAiHasMoved(this.game) &&
+        (this.game.phase === PHASES.PLAY || this.game.phase === PHASES.ANALYSIS);
       undoBtn.disabled = !canUndo;
       const label = undoBtn.querySelector?.('.action-label');
       if (label) {

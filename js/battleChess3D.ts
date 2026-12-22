@@ -5,6 +5,7 @@
  * @module battleChess3D
  */
 
+import { playerColorOf } from './playerSide.js';
 import { logger } from './logger.js';
 import { SceneManager3D } from './ui/3d/SceneManager3D.js';
 import { PieceManager3D } from './ui/3d/PieceManager3D.js';
@@ -172,6 +173,7 @@ export class BattleChess3D {
   }
 
   private fitBoard(game: Game): void {
+    this.sceneManager.setPlayerSide(playerColorOf(game));
     if (!game.boardSize) return;
     this.sceneManager.ensureBoard(game.boardSize, game.boardShape || 'standard');
   }

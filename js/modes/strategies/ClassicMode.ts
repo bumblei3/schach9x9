@@ -49,6 +49,7 @@ export class ClassicModeStrategy implements GameModeStrategy {
     UI.updateClockUI(game);
     UI.updateClockDisplay(game);
     UI.renderBoard(game);
+    controller.letAiMove();
 
     // Initialize Arrow Renderer if needed (usually handled in initGame common logic, but good to ensure)
     // controller.initArrowRenderer() // If we move that method

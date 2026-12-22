@@ -1,3 +1,4 @@
+import { loadColorChoice, saveColorChoice } from '../playerSide.js';
 /**
  * DOMHandler.ts
  *
@@ -855,11 +856,33 @@ export class DOMHandler {
       .catch((err: unknown) => console.error('[DOMHandler] App init failed:', err));
   }
 
+  /** Text der Startauswahl, gegen den Computer mit Farbwahl. */
+  private startDialogBody(): string {
+    const intro = `<p>${t('game.startMessage')}</p>`;
+    if (localStorage.getItem('chess_ai_opponent') === 'false') return intro;
+    const current = loadColorChoice();
+    const options = [
+      ['white', t('piece.colorWhite')],
+      ['black', t('piece.colorBlack')],
+      ['random', t('game.colorRandom')],
+    ].map(
+      ([value, label]) =>
+        `<label><input type="radio" name="player-color" value="${value}"${value === current ? ' checked' : ''} /><span>${label}</span></label>`
+    );
+    return `${intro}<fieldset class="color-choice"><legend>${t('game.yourColor')}</legend>${options.join('')}</fieldset><p class="color-choice-note">${t('game.upgradeIsWhite')}</p>`;
+  }
+
+  private bindColorChoice(): void {
+    document.querySelectorAll<HTMLInputElement>('input[name="player-color"]').forEach(input => {
+      input.addEventListener('change', () => saveColorChoice(input.value));
+    });
+  }
+
   /** One Klassisch card. The old upgrade card was the same position plus 15 points. */
   private offerClassicStart(): void {
     UI.showModal(
       t('modes.classic9x9'),
-      t('game.startMessage'),
+      this.startDialogBody(),
       [
         {
           text: t('game.playNow'),
@@ -874,13 +897,14 @@ export class DOMHandler {
         { text: t('setup.back'), class: 'btn-secondary' },
       ]
     );
+    this.bindColorChoice();
   }
 
   /** One 8×8 card. The old upgrade card was the same position plus 15 points. */
   private offerStandard8x8Start(): void {
     UI.showModal(
       t('modes.standard8x8'),
-      t('game.startMessage'),
+      this.startDialogBody(),
       [
         {
           text: t('game.playNow'),
@@ -895,6 +919,7 @@ export class DOMHandler {
         { text: t('setup.back'), class: 'btn-secondary' },
       ]
     );
+    this.bindColorChoice();
   }
 
   private menuOpenSeq = 0;

@@ -3,6 +3,7 @@
  * Handles THREE.js scene setup, camera, lighting, and board rendering
  */
 
+import type { Player } from '../../types/core.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { BOARD_SIZE, isBlockedCell, type BoardShape } from '../../config.js';
@@ -23,6 +24,7 @@ export class SceneManager3D {
   public container: HTMLElement;
   public scene: THREE.Scene | null;
   public camera: THREE.PerspectiveCamera | null;
+  private playerSide: Player = 'white';
   public renderer: THREE.WebGLRenderer | null;
   public controls: OrbitControls | null;
   public boardGroup: THREE.Group | null;
@@ -89,7 +91,7 @@ export class SceneManager3D {
       // Camera
       const aspect = width / height;
       this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
-      this.camera.position.set(0, 12, 12);
+      this.camera.position.set(0, 12, this.playerSide === 'black' ? -12 : 12);
       this.camera.lookAt(0, 0, 0);
 
       // Renderer - with headless CI fallback
@@ -278,7 +280,7 @@ export class SceneManager3D {
 
     ranks.forEach((rank, index) => {
       const sprite = this.createTextSprite(rank);
-      const pos = this.boardToWorld(index, 0);
+      const pos = this.boardToWorld(edge - 1 - index, 0); // Reihe 1 liegt bei Weiß
       sprite.position.set(-offset, 0.05, pos.z);
       this.boardGroup!.add(sprite);
 
@@ -325,10 +327,17 @@ export class SceneManager3D {
     return { x, z };
   }
 
-  /** Restore the default white-side camera view (target origin). */
+  /** Setzt die Kamera hinter die Seite des Spielers, sobald die Farbe wechselt. */
+  setPlayerSide(color: Player): void {
+    if (this.playerSide === color) return;
+    this.playerSide = color;
+    this.resetCamera();
+  }
+
+  /** Restore the default camera view behind the player's side (target origin). */
   resetCamera(): void {
     if (!this.camera) return;
-    this.camera.position.set(0, 12, 12);
+    this.camera.position.set(0, 12, this.playerSide === 'black' ? -12 : 12);
     this.camera.lookAt(0, 0, 0);
     if (this.controls) {
       this.controls.target.set(0, 0, 0);
