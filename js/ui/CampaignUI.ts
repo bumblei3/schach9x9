@@ -1,6 +1,7 @@
 import { campaignManager } from '../campaign/CampaignManager.js';
 import { Level, Perk, UnitXp } from '../campaign/types.js';
 import {
+  CAMPAIGN_ACTS,
   CAMPAIGN_PERKS,
   campaignLevelTitle,
   campaignPerkName,
@@ -64,7 +65,7 @@ export class CampaignUI {
           </div>
 
           <div id="campaign-main-view">
-            <div id="campaign-levels-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem;">
+            <div id="campaign-levels-grid" class="campaign-levels">
               <!-- Levels injected here -->
             </div>
           </div>
@@ -214,76 +215,75 @@ export class CampaignUI {
     grid.innerHTML = '';
 
     const levels = campaignManager.getAllLevels();
+    const isDone = (level: Level): boolean => campaignManager.isLevelCompleted(level.id);
+    const next = levels.find(l => campaignManager.isLevelUnlocked(l.id) && !isDone(l));
 
-    levels.forEach((level: Level) => {
-      const isUnlocked = campaignManager.isLevelUnlocked(level.id);
-      const isCompleted = campaignManager.isLevelCompleted(level.id);
-      const stars = campaignManager.getLevelStars(level.id);
-
-      const btn = document.createElement('button');
-      btn.className = `campaign-level-card ${isUnlocked ? 'unlocked' : 'locked'} ${isCompleted ? 'completed' : ''}`;
-
-      btn.style.cssText = `
-        background: ${isUnlocked ? 'var(--input-bg)' : '#1a1a2e'};
-        border: 2px solid ${isCompleted ? 'var(--accent-success)' : 'rgba(255,255,255,0.05)'};
-        padding: 1.5rem;
-        border-radius: 16px;
-        text-align: left;
-        cursor: ${isUnlocked ? 'pointer' : 'not-allowed'};
-        opacity: ${isUnlocked ? '1' : '0.4'};
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-      `;
-
-      if (isUnlocked) {
-        btn.onmouseover = () => {
-          btn.style.borderColor = 'var(--accent-primary)';
-          btn.style.transform = 'translateY(-5px)';
-          btn.style.boxShadow = '0 8px 25px rgba(0,0,0,0.4)';
-        };
-        btn.onmouseout = () => {
-          btn.style.borderColor = isCompleted ? 'var(--accent-success)' : 'rgba(255,255,255,0.05)';
-          btn.style.transform = 'translateY(0)';
-          btn.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
-        };
-        btn.onclick = () => {
-          this.hide();
-          if (this.host.startCampaignLevel) {
-            this.host.startCampaignLevel(level.id);
-          }
-        };
+    let target: HTMLElement = grid;
+    levels.forEach((level, index) => {
+      const act = CAMPAIGN_ACTS.find(a => a.firstLevel === level.id);
+      if (act) {
+        const rest = levels.slice(index + 1);
+        const end = rest.findIndex(l => CAMPAIGN_ACTS.some(a => a.firstLevel === l.id));
+        const actLevels = [level, ...(end === -1 ? rest : rest.slice(0, end))];
+        const section = this.createAct(
+          t(act.title),
+          actLevels.filter(isDone).length,
+          actLevels.length
+        );
+        // Offen ist der Akt mit der nächsten Mission, am Ende der Kampagne alle.
+        section.open = !next || actLevels.includes(next);
+        grid.appendChild(section);
+        target = section.querySelector('.campaign-levels')!;
       }
-
-      const statusIcon = isCompleted ? '✅' : isUnlocked ? '⚔️' : '🔒';
-      const starRating = isCompleted
-        ? `<div class="level-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`
-        : '';
-
-      btn.innerHTML = `
-        <div class="level-status-badge" style="
-            position: absolute; top: 1rem; right: 1rem; 
-            font-size: 1.2rem; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
-        ">${statusIcon}</div>
-        <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent-primary); opacity: 0.8; margin-bottom: -0.2rem;">
-            ${t('campaign.mission', { n: levels.indexOf(level) + 1 })}
-        </div>
-        <div style="font-weight: 800; font-size: 1.25rem; color: var(--text-main); line-height: 1.2;">${campaignLevelTitle(level)}</div>
-        <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px;">
-            <span style="opacity: 0.6;">${t('campaign.difficulty')}</span>
-            <span style="color: ${this.getDifficultyColor(level.difficulty)}; font-weight: bold;">${difficultyLabel(level.difficulty)}</span>
-        </div>
-        ${starRating}
-        ${this.budgetLabel(level)}
-        ${isCompleted ? `<div style="margin-top: 0.5rem; color: var(--accent-success); font-weight: bold; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;"><span>🏆</span> ${t('campaign.completed')}</div>` : ''}
-      `;
-
-      grid.appendChild(btn);
+      target.appendChild(this.createLevelCard(level, level === next));
     });
+  }
+
+  private createAct(title: string, done: number, total: number): HTMLDetailsElement {
+    const section = document.createElement('details');
+    section.className = 'campaign-act';
+    section.innerHTML = `
+      <summary class="campaign-act-header">
+        <span class="campaign-act-title">${title}</span>
+        <span class="campaign-act-progress">${done} / ${total}</span>
+      </summary>
+      <div class="campaign-levels"></div>
+    `;
+    return section;
+  }
+
+  private createLevelCard(level: Level, isNext: boolean): HTMLButtonElement {
+    const isUnlocked = campaignManager.isLevelUnlocked(level.id);
+    const isCompleted = campaignManager.isLevelCompleted(level.id);
+    const stars = campaignManager.getLevelStars(level.id);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `campaign-level-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+    btn.classList.toggle('completed', isCompleted);
+    btn.classList.toggle('is-next', isNext);
+    btn.disabled = !isUnlocked;
+    btn.onclick = () => {
+      this.hide();
+      this.host.startCampaignLevel?.(level.id);
+    };
+
+    // „Kapitel 4: Die Belagerung“ → kleine Zeile und Name.
+    const title = campaignLevelTitle(level);
+    const split = title.indexOf(': ');
+    const chapter = split === -1 ? '' : title.slice(0, split);
+    const name = split === -1 ? title : title.slice(split + 2);
+
+    btn.innerHTML = `
+      <span class="level-chapter">${chapter}${isNext ? `<span class="level-next">${t('campaign.next')}</span>` : ''}${isUnlocked ? '' : '<span aria-hidden="true">🔒</span>'}</span>
+      <span class="level-name">${name}</span>
+      <span class="level-difficulty">${t('campaign.difficulty')}
+        <b style="color: ${this.getDifficultyColor(level.difficulty)}">${difficultyLabel(level.difficulty)}</b>
+      </span>
+      ${this.budgetLabel(level)}
+      ${isCompleted ? `<span class="level-done">✓ ${t('campaign.completed')} <span class="level-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span></span>` : ''}
+    `;
+    return btn;
   }
 
   renderPerks(): void {
