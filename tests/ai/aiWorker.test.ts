@@ -123,6 +123,24 @@ describe('aiWorker protocol', () => {
     );
   });
 
+  test('getBestMove spielt mit maxLoss einen Fehler, sonst den besten Zug', async () => {
+    const mistake = { move: { from: { r: 1, c: 1 }, to: { r: 2, c: 1 } }, score: -90 };
+    const best = { move: { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } }, score: 10 };
+    vi.mocked(aiEngine.getBestMoveDetailed).mockResolvedValue(best as never);
+    const played = async (maxLoss?: number) => {
+      const before = posted.length;
+      await send('getBestMove', { board: [], color: 'black', depth: 2, maxLoss });
+      return posted.slice(before).find(m => m.type === 'bestMove')!.data;
+    };
+    vi.mocked(aiEngine.getPlausibleMistake).mockResolvedValueOnce(mistake as never);
+    expect(await played(300)).toEqual(mistake);
+    vi.mocked(aiEngine.getPlausibleMistake).mockResolvedValueOnce(null);
+    expect(await played(300)).toEqual(best);
+    vi.mocked(aiEngine.getPlausibleMistake).mockClear();
+    expect(await played()).toEqual(best);
+    expect(aiEngine.getPlausibleMistake).not.toHaveBeenCalled();
+  });
+
   test('getTopMoves forwards the position rules (castling/EP) to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
     await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, rules });

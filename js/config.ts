@@ -257,6 +257,24 @@ export const AI_DEPTH_CONFIG = {
   // Note: Tutor depth is derived via getTutorDepth() below (always > opponent).
 } as const;
 
+/** Ein absichtlicher Fehler: wie oft, und wie viel er höchstens kosten darf. */
+export interface AIMistake {
+  /** Anteil der Züge, 0 bis 1. */
+  chance: number;
+  /** Höchster Verlust gegenüber dem besten Zug, in Hundertstel Bauern. */
+  maxLoss: number;
+}
+
+/**
+ * Absichtliche Fehler der unteren Stufen. `hard` und `expert` machen keine.
+ * Die Werte sind per Selbstspiel gemessen, siehe docs/HISTORY.md.
+ */
+export const AI_MISTAKES: Partial<Record<AIDifficulty, AIMistake>> = {
+  beginner: { chance: 0.35, maxLoss: 500 },
+  easy: { chance: 0.18, maxLoss: 300 },
+  medium: { chance: 0.09, maxLoss: 200 },
+};
+
 /**
  * How many extra plies the tutor searches beyond the opponent AI at the same
  * difficulty. The tutor must always be strictly stronger than the opponent so

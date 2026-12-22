@@ -11,14 +11,14 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 ## Gesundheit
 
-| Gate             | Ergebnis                                                                                                                                                                    | Gemessen                               |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Unit-Tests       | `vitest`: 314 Dateien, **3780/3780**                                                                                                                                        | lokal, 2026-12-22 (PR „Engine-Fehler“) |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22                      |
-| E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22                      |
-| Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11          |
-| CI               | `main` `337417c` (nach #393) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 49924389233, 2026-12-16            |
-| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                             |
+| Gate             | Ergebnis                                                                                                                                                                    | Gemessen                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Unit-Tests       | `vitest`: 315 Dateien, **3784/3784**                                                                                                                                        | lokal, 2026-12-22 (PR „Spielstufen“) |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22                    |
+| E2E              | Playwright **242/242**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22                    |
+| Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11        |
+| CI               | `main` `337417c` (nach #393) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 49924389233, 2026-12-16          |
+| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                           |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
 Ein Einzellauf ist keine Aussage. `tools/lighthouse-local.mjs` misst seit
@@ -42,7 +42,9 @@ meldete andere Zahlen.
 | **v2.3.1** | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | **getaggt (2026-12-18), aktuell** |
 
 Seit v2.3.1 auf `main` (noch ohne Tag): Abhängigkeiten (#396, #397), Aufräumen
-(#398), echte Nachspiel-Analyse und Aufgaben aus eigenen Fehlern.
+(#398), echte Nachspiel-Analyse und Aufgaben aus eigenen Fehlern (#399), Puzzles
+zählen nicht als Siege (#400), schnellere CI (#401), drei Engine-Fehler (#402),
+angeglichene Spielstufen.
 
 ## Engine — eingefroren, nur Fehler werden behoben
 

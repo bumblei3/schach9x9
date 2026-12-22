@@ -1,3 +1,4 @@
+import { AI_DEPTH_CONFIG, AI_MISTAKES } from '../js/config.js';
 import { describe, test, expect, afterEach, beforeEach, vi } from 'vitest';
 import { PHASES } from '../js/gameEngine.js';
 import { setLocale } from '../js/i18n.js';
@@ -436,20 +437,23 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
     }
   });
 
-  test('aiMove on easy with inaccuracy roll dispatches depth 2', async () => {
+  test.each([
+    ['easy', 0, AI_MISTAKES.easy!.maxLoss],
+    ['easy', 0.99, undefined],
+    ['expert', 0, undefined],
+  ])('aiMove auf %s, Wurf %s: maxLoss %s, Tiefe unverändert', async (difficulty, roll, maxLoss) => {
     (aiEngine.evaluatePosition as any).mockResolvedValue(0);
-    game.difficulty = 'easy';
-    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.05);
+    game.difficulty = difficulty;
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(roll);
     try {
       const movePromise = controller.aiMove();
       await new Promise(resolve => setTimeout(resolve, 0));
-
       const worker = controller.aiWorkers[0];
       const dispatch = (worker.postMessage as any).mock.calls
         .map((c: any[]) => c[0])
         .find((m: any) => m.type === 'getBestMove');
-      expect(dispatch).toBeDefined();
-      expect(dispatch.data.depth).toBe(2);
+      expect(dispatch.data.maxLoss).toBe(maxLoss);
+      expect(dispatch.data.depth).toBe(AI_DEPTH_CONFIG[difficulty as keyof typeof AI_DEPTH_CONFIG]);
 
       const messageEvent = {
         data: {
@@ -457,12 +461,8 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
           data: { move: { from: { r: 1, c: 4 }, to: { r: 3, c: 4 } }, score: 10 },
         },
       } as MessageEvent;
-      if (worker.listeners && worker.listeners['message']) {
-        worker.listeners['message'](messageEvent);
-      }
-      if (worker.onmessage) {
-        worker.onmessage(messageEvent);
-      }
+      worker.listeners?.['message']?.(messageEvent);
+      worker.onmessage?.(messageEvent);
       await movePromise;
     } finally {
       randomSpy.mockRestore();
