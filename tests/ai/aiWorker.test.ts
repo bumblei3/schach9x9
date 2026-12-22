@@ -109,16 +109,17 @@ describe('aiWorker protocol', () => {
     expect(best.data.bestMove).toEqual({ from: { r: 0, c: 0 }, to: { r: 1, c: 1 } });
   });
 
-  test('getBestMove forwards the position rules (castling/EP) to the engine', async () => {
+  test('getBestMove forwards the position rules (castling/EP) and game history to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
-    await send('getBestMove', { board: [], color: 'white', depth: 3, rules });
+    await send('getBestMove', { board: [], color: 'white', depth: 3, rules, positionHistory: ['a'] });
     expect(aiEngine.getBestMoveDetailed).toHaveBeenCalledWith(
       [],
       'white',
       3,
       expect.any(Object),
       undefined,
-      rules
+      rules,
+      ['a']
     );
   });
 

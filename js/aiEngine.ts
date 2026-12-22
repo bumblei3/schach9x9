@@ -143,6 +143,19 @@ const TYPE_INT_TO_STR: Record<number, string> = {
   [PIECE_NIGHTRIDER]: 'j',
 };
 
+/** Gleiches Format wie `getBoardHash` in `js/move/MoveValidator.ts`. */
+export function positionKey(board: IntBoard): string {
+  const size = Math.sqrt(board.length) | 0;
+  let key = '';
+  for (let sq = 0; sq < board.length; sq++) {
+    const piece = board[sq];
+    if (piece === PIECE_NONE) continue;
+    const color = (piece & COLOR_MASK) === COLOR_WHITE ? 'w' : 'b';
+    key += `${color}${TYPE_INT_TO_STR[piece & TYPE_MASK]}${Math.floor(sq / size)}${sq % size};`;
+  }
+  return key;
+}
+
 export function convertBoardToInt(uiBoard: UiBoard | IntBoard): IntBoard {
   if (uiBoard instanceof Int8Array) return uiBoard;
   const size = uiBoard.length;
@@ -204,7 +217,9 @@ export async function getBestMoveDetailed(
   maxDepth: number = 4,
   timeParams: TimeParams = {},
   moveNumber?: number,
-  rules?: RuleState
+  rules?: RuleState,
+  /** Bisherige Stellungen der Partie (`game.positionHistory`). */
+  positionHistory?: readonly string[]
 ): Promise<SearchResult | null> {
   const board = convertBoardToInt(uiBoard);
   // Install this position's castling/EP state before any move generation.
@@ -293,7 +308,7 @@ export async function getBestMoveDetailed(
   const elo = config.elo || 2500;
 
   logger.debug('[AiEngine] Using JS Search');
-  const jsResult = await runJsSearch(board, turnColor, maxDepth, elo, personalityId, undefined, rules);
+  const jsResult = await runJsSearch(board, turnColor, maxDepth, elo, personalityId, undefined, rules, positionHistory);
   if (jsResult) {
     let move = convertMoveToResult(jsResult.move);
     // Elo-based blunder: at low Elo, occasionally pick a suboptimal move
@@ -347,10 +362,19 @@ async function runJsSearch(
   _elo: number,
   personality: string,
   timeLimitMs?: number,
-  rules?: RuleState
+  rules?: RuleState,
+  positionHistory?: readonly string[]
 ): Promise<JsSearchResult> {
   const jsSearch = createJsSearch({ personality: personality as EvalConfig['personality'] });
-  const result = await jsSearch.run(board, turnColor, maxDepth, rules, timeLimitMs);
+  const seen = positionHistory?.length ? new Set(positionHistory) : null;
+  const result = await jsSearch.run(
+    board,
+    turnColor,
+    maxDepth,
+    rules,
+    timeLimitMs,
+    seen ? b => seen.has(positionKey(b)) : undefined
+  );
   jsNodesEvaluated = result.nodes;
   return result;
 }

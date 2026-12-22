@@ -20,7 +20,7 @@ Das Spiel ist live unter folgender Adresse verfügbar:
 - **Talentbaum**: Individualisiere deine Armee mit spezialisierten Fähigkeiten (z.B. Veteran, Plünderer, Unaufhaltsam).
 - **Setup-Phase & Upgrade-Modus**: Platziere deinen König strategisch und verbessere deine Armee dynamisch.
 - **Optimierte KI mit adaptiver Zeitverwaltung**:
-  - Alpha-Beta-Suche mit **LMR, Null-Move Pruning, ProbCut, Singular Extensions**
+  - Alpha-Beta-Suche mit **LMR, Null-Move Pruning, Singular Extensions**
   - **Transposition Table** mit depth-preferred Replacement
   - **Move Ordering** mit MVV-LVA, Killer Moves, History Heuristic, **Threat Detection** (hängende Figuren, entdeckte Angriffe, X-Ray, Fesselungen, Königssicherheit)
   - **5 KI-Persönlichkeiten** (Ausgewogen, Aggressiv, Defensiv, Positionell, Der Fallensteller) mit individuellen Eval-Gewichten und Suchverhalten
@@ -38,11 +38,11 @@ Das Spiel ist live unter folgender Adresse verfügbar:
 
 ### KI-Engine (`js/aiEngine.ts`)
 
-- **Alpha-Beta Pruning** mit **LMR** (Late Move Reductions, log-Formel), **Null-Move Pruning** (R=1), **ProbCut** (depth≥5, β-150cp), **Singular Extensions** (depth≥6, margin=100cp)
+- **Alpha-Beta Pruning** mit **LMR** (Late Move Reductions, log-Formel), **Null-Move Pruning** (R=1), **Singular Extensions** (depth≥6, margin=100cp)
 - **Iterative Deepening** mit **Aspiration Windows** + **IIR** (Internal Iterative Reduction, adaptive 0.5×–2.0× Fenster)
 - **Transposition Table** (Zobrist Hashing, 1.048.576 Einträge, `TT_SIZE = 1 << 20`)
 - **Move Ordering**: MVV-LVA + SEE, Killer Moves, History Heuristic, Counter Moves, **Threat-Bonus** (Checks, Angriffe, entdeckte Angriffe, X-Ray, Pin-Breaks, Königssicherheit)
-- **Quiescence Search** mit SEE-basiertem Capture-Sorting
+- **Quiescence Search** mit MVV-LVA-Sortierung
 - **Opening Book** (PGN-Import, Merge-Strategien, Eröffnungsnamen-Anzeige)
 - **JS-Suche als primäre Engine** (kein WASM-Backend nötig — läuft überall ohne native Build-Tools)
 
@@ -147,7 +147,7 @@ schach9x9/
 │   │   ├── OpeningBook.ts      # Eröffnungsbuch
 │   │   ├── transpositionTable.ts
 │   │   └── ruleState.ts        # Regeln (Rochade/EP) je Stellung
-│   ├── search.ts               # JS Alpha-Beta mit LMR, NMP, ProbCut…
+│   ├── search.ts               # JS Alpha-Beta mit LMR, NMP, Singular Extensions…
 │   ├── aiEngine.ts             # JS-Such-Engine (primär, kein WASM)
 │   ├── assets/             # Statische Assets (Figuren SVGs)
 │   ├── campaign/           # Kampagnen-System
