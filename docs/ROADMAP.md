@@ -19,7 +19,7 @@ Vier Qualitätsmaßstäbe:
 | **Lernen**       | Tutor/Puzzle/Kampagne erklären *dieses* Spiel, nicht nur 8×8-Matt   |
 | **Solo-UX**      | Ein Sitzung: starten, spielen, verstehen, wiederkommen               |
 
-**Bewusst nicht:** Multiplayer, Cloud-Sync, NNUE (geparkt), Opening-Book-„Stärkung“ (Vielfalt-Buch).
+**Bewusst nicht:** Multiplayer, Cloud-Sync, NNUE (verworfen), Opening-Book-„Stärkung“ (Vielfalt-Buch).
 
 ---
 
@@ -85,7 +85,7 @@ Beide Intervalle (−55..+171 und −73..+151) enthalten die 0 und schließen ei
 | `LMR_MAX_REDUCTION=2`        | −53 cp auf d4                                            |
 | `PROBCUT_REDUCTION=2`        | neutral/schlechter als 3                                 |
 | Opening-Book auf Engine-PV   | zerstört das Vielfalt-Buch (#146)                        |
-| NNUE                         | geparkt 2026-08-23; Gate negativ (−132 Elo vs PST)       |
+| NNUE                         | verworfen, Gate −132 Elo vs PST; entfernt 2026-12-22     |
 | Coverage-Ziel 85 % Branches  | diminishing returns bei 7000+ Branches                   |
 | TypeScript 7 nochmal aufrollen | erledigt in #214 (tsc 7, Linter auf TS-6-API)          |
 
@@ -194,7 +194,7 @@ Erst anfassen, wenn M1 das Score-Ziel (0.30) **oder** klaren NPS-Beweis geliefer
 | ----- | ---- | ----- |
 | SF Elo 1600 / höhere SF-Tiefe | Track B Score ≥ 0.30 bei Elo 1400 | Parken |
 | Syzygy/Endgame-TBs 8×8 | NPS-Sprung da, Endspiele verlieren Track-B-Partien | 9×9 hat keine TBs — nur 8×8-Kalibrierung |
-| NNUE | Pipeline steht, Netze bei ~72% Agreement | GEMESSEN 2026-08-23: Gate −132 Elo → geparkt |
+| NNUE | Netze bei ~72% Agreement | GEMESSEN 2026-08-23: Gate −132 Elo → verworfen, entfernt 2026-12-22 |
 | TypeScript 7 | — | erledigt #214 |
 | Desktop-Hülle (Tauri) | M4 a11y + PWA stabil | Unnötig für Web-first |
 | GIF/PGN-Replay-Export | — | erledigt: PGN-Export und GIF auf einer Stellungskopie |
@@ -244,7 +244,7 @@ an dieser Stelle (Stand 2026-11-22) steht in [`HISTORY.md`](HISTORY.md).
 Diese drei Punkte sind keine Technik, sondern Richtung. Default, falls niemand entscheidet:
 
 1. **Zeitbudget KI:** **8 s gemessen bestätigt** (10s: −44) — abgehakt.
-2. **Nach v2.0.0:** M2/M3/M4 sind im Release bzw. auf `main` (A11y-Regeln an, TS 7, M1.3). **NNUE bleibt geparkt** (−132 Elo vs PST, n=80). **M1.2 ist zu:** beide Messläufe haben 0 `illegal-ours`. Die Richtung steht in `STATUS.md`.
+2. **Nach v2.0.0:** M2/M3/M4 sind im Release bzw. auf `main` (A11y-Regeln an, TS 7, M1.3). **NNUE ist verworfen** (−132 Elo vs PST, n=80). **M1.2 ist zu:** beide Messläufe haben 0 `illegal-ours`. Die Richtung steht in `STATUS.md`.
 3. **Ist 8×8-Elo die Nordstern-Metrik?** Ja als *Regression-Gate*. Spielerwert kommt aus M2/M3.
 
 ---

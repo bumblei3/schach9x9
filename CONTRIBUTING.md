@@ -176,7 +176,7 @@ Bei roten E2E-Tests steckt der Bericht samt Trace im Paket
 ## Was nicht rein muss
 
 `docs/ROADMAP.md` und `bench/NEGATIVE_RESULTS.md` listen ausdrücklich aus, was
-bewusst nicht gebaut wird: Multiplayer, Cloud-Sync, NNUE (geparkt, gemessen
+bewusst nicht gebaut wird: Multiplayer, Cloud-Sync, NNUE (verworfen, gemessen
 schwächer) und eine Stärkung über das Eröffnungsbuch. Bevor du einen Vorschlag
 in eine dieser Richtungen umsetzt, kurz in beide Dateien schauen — und die
 Stärkezahl nicht aus einem einzelnen Match zitieren.
