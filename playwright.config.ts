@@ -26,7 +26,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Parallel tests on CI: 2 workers on 2-CPU runners. Shared state is
+  /* Parallel tests on CI: 2 workers per shard (ci.yml splits into 2 shards). Shared state is
      read-only (dist/ served statically, storageState is a seed), retries
      absorb flakiness. */
   workers: process.env.CI ? 2 : undefined,
