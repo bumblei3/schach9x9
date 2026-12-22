@@ -26,13 +26,19 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Parallel tests on CI: 2 workers per shard (ci.yml splits into 2 shards). Shared state is
+  /* Wochenlauf: Ein Test, der erst im zweiten Versuch besteht, ist ein Fehler. */
+  failOnFlakyTests: !!process.env.FAIL_ON_FLAKY,
+  /* Parallel tests on CI: 2 workers per shard (ci.yml splits into 3 shards). Shared state is
      read-only (dist/ served statically, storageState is a seed), retries
      absorb flakiness. */
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: process.env.CI
-    ? [['github'], ['html', { outputFolder: 'playwright-report', open: 'never' }]]
+    ? [
+        ['github'],
+        ['html', { outputFolder: 'playwright-report', open: 'never' }],
+        ['json', { outputFile: 'test-results/results.json' }],
+      ]
     : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

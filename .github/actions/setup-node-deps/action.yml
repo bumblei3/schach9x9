@@ -10,7 +10,7 @@ inputs:
   node-version:
     description: Node.js version to install
     required: false
-    default: '24.0.0'
+    default: '24'
   cache-version:
     description: Bump to invalidate all node_modules caches at once
     required: false
