@@ -18,6 +18,8 @@ export interface TrainerProgress {
 export interface TrainerPosition {
   hash: string;
   expectedMove: { from: Square; to: Square };
+  /** Weitere Buchzüge mit derselben Gewichtung. Sie gelten genauso als richtig. */
+  equalMoves?: { from: Square; to: Square }[];
   seenCount: number;
 }
 
@@ -105,6 +107,9 @@ export class OpeningTrainerManager {
       result.push({
         hash,
         expectedMove: { from: best.from, to: best.to },
+        equalMoves: entry.moves
+          .filter(m => m !== best && m.weight === best.weight)
+          .map(({ from, to }) => ({ from, to })),
         seenCount: entry.seenCount,
       });
     }
@@ -134,11 +139,13 @@ export class OpeningTrainerManager {
   }
 
   submitMove(pos: TrainerPosition, move: { from: Square; to: Square }): MoveResult {
-    const correct =
-      pos.expectedMove.from.r === move.from.r &&
-      pos.expectedMove.from.c === move.from.c &&
-      pos.expectedMove.to.r === move.to.r &&
-      pos.expectedMove.to.c === move.to.c;
+    const correct = [pos.expectedMove, ...(pos.equalMoves ?? [])].some(
+      m =>
+        m.from.r === move.from.r &&
+        m.from.c === move.from.c &&
+        m.to.r === move.to.r &&
+        m.to.c === move.to.c
+    );
     this.progress.attempts++;
     if (correct) {
       this.progress.streak++;
@@ -150,9 +157,8 @@ export class OpeningTrainerManager {
       this.progress.streak = 0;
     }
     const expectedAlgebraic = moveToAlgebraic(pos.expectedMove.from, pos.expectedMove.to);
-    const accPct = Math.round(this.accuracy * 100);
     const feedback = correct
-      ? t('trainer.correct', { streak: this.progress.streak, accuracy: accPct })
+      ? t('trainer.correct')
       : t('trainer.wrong', { expected: expectedAlgebraic });
     return {
       correct,

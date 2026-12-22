@@ -523,28 +523,37 @@ describe('mode starters & trainer moves', () => {
     expect((controller as any).puzzleMenu.hide).toHaveBeenCalled();
   });
 
-  test('submitTrainerMove correct: feedback, progress update and advance', async () => {
-    const { notificationUI } = await import('../js/ui/NotificationUI.js');
-    const manager = {
-      submitMove: vi.fn(() => ({ feedback: 'Genau!', correct: true })),
-      progress: { done: 1 },
-      getNextPosition: vi.fn(() => null),
-    };
-    (controller as any).openingTrainerManager = manager;
-    (controller as any).currentTrainerPosition = { hash: 'h1' };
-    (controller as any).openingTrainerMenu = { updateProgress: vi.fn() };
+  test('submitTrainerMove correct: feedback, arrow, then the next position', () => {
+    vi.useFakeTimers();
+    try {
+      const manager = {
+        submitMove: vi.fn(() => ({ feedback: 'Genau!', correct: true })),
+        progress: { done: 1 },
+        getNextPosition: vi.fn(() => null),
+      };
+      const highlightMoves = vi.fn();
+      const updateProgress = vi.fn();
+      const move = { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } };
+      (controller.game as any).arrowRenderer = { highlightMoves };
+      (controller as any).openingTrainerManager = manager;
+      (controller as any).currentTrainerPosition = { hash: 'h1' };
+      (controller as any).openingTrainerMenu = { updateProgress };
 
-    controller.submitTrainerMove({ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } });
+      controller.submitTrainerMove(move);
+      controller.submitTrainerMove(move); // schon beantwortet, zählt nicht
 
-    expect(manager.submitMove).toHaveBeenCalledWith(
-      { hash: 'h1' },
-      { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } }
-    );
-    expect(notificationUI.show).toHaveBeenCalledWith('Genau!', 'success');
-    expect((controller as any).openingTrainerMenu.updateProgress).toHaveBeenCalledWith('Genau!');
-    // loadTrainerPosition lief weiter: ohne nächste Position endet die Kette sauber.
-    expect(manager.getNextPosition).toHaveBeenCalled();
-    expect((controller as any).currentTrainerPosition).toBeNull();
+      expect(manager.submitMove).toHaveBeenCalledOnce();
+      expect(manager.submitMove).toHaveBeenCalledWith({ hash: 'h1' }, move);
+      expect(updateProgress).toHaveBeenCalledWith('Genau!', true);
+      expect(highlightMoves).toHaveBeenCalledWith([
+        { fromR: 6, fromC: 4, toR: 4, toC: 4, colorKey: 'green' },
+      ]);
+      expect(manager.getNextPosition).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1000);
+      expect(manager.getNextPosition).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   test('submitTrainerMove without manager is a silent no-op', async () => {
@@ -630,24 +639,29 @@ describe('AI setup timers, trainer retry and game-end book learning', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  test('submitTrainerMove incorrect: feedback first, next position after the pause', async () => {
+  test('submitTrainerMove incorrect: shows the book move and waits for the player', () => {
     vi.useFakeTimers();
-    const { notificationUI } = await import('../js/ui/NotificationUI.js');
+    const expected = { from: { r: 7, c: 2 }, to: { r: 6, c: 2 } };
     const manager = {
-      submitMove: vi.fn(() => ({ feedback: 'Daneben.', correct: false })),
+      submitMove: vi.fn(() => ({ feedback: 'Daneben.', correct: false, expected })),
       progress: {},
       getNextPosition: vi.fn(() => null),
     };
+    const highlightMoves = vi.fn();
+    const updateProgress = vi.fn();
+    (controller.game as any).arrowRenderer = { highlightMoves };
     (controller as any).openingTrainerManager = manager;
     (controller as any).currentTrainerPosition = { hash: 'h1' };
-    (controller as any).openingTrainerMenu = { updateProgress: vi.fn() };
+    (controller as any).openingTrainerMenu = { updateProgress };
 
     controller.submitTrainerMove({ from: { r: 6, c: 4 }, to: { r: 4, c: 4 } });
 
-    expect(notificationUI.show).toHaveBeenCalledWith('Daneben.', 'error');
+    expect(updateProgress).toHaveBeenCalledWith('Daneben.', false);
+    expect(highlightMoves).toHaveBeenCalledWith([
+      { fromR: 7, fromC: 2, toR: 6, toC: 2, colorKey: 'green' },
+    ]);
+    vi.advanceTimersByTime(5000);
     expect(manager.getNextPosition).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1000);
-    expect(manager.getNextPosition).toHaveBeenCalled();
   });
 
   test('handleGameEnd applies the result to the opening book', async () => {

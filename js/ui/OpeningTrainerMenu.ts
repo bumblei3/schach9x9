@@ -58,7 +58,7 @@ export class OpeningTrainerMenu {
 
     const startButton = document.createElement('button');
     startButton.type = 'button';
-    startButton.className = 'opening-trainer-start';
+    startButton.className = 'btn-primary opening-trainer-start';
     startButton.textContent = t('openingTrainer.nextPosition');
     startButton.addEventListener('click', this.handleStart);
     root.appendChild(startButton);
@@ -101,7 +101,7 @@ export class OpeningTrainerMenu {
    * Re-render only the progress readout from the current manager state.
    * Called by the controller after a submitted move updates progress.
    */
-  updateProgress(feedback?: string): void {
+  updateProgress(feedback?: string, correct?: boolean): void {
     if (feedback !== undefined) {
       this.lastFeedback = feedback;
     }
@@ -119,8 +119,8 @@ export class OpeningTrainerMenu {
     const fb = this.root.querySelector('.opening-trainer-feedback');
     if (fb) {
       fb.textContent = this.lastFeedback;
-      fb.classList.toggle('is-error', /Falsch|zurückgesetzt/i.test(this.lastFeedback));
-      fb.classList.toggle('is-ok', /Richtig/i.test(this.lastFeedback));
+      fb.classList.toggle('is-error', correct === false);
+      fb.classList.toggle('is-ok', correct === true);
     }
   }
 

@@ -57,6 +57,28 @@ describe('OpeningTrainerManager', () => {
     });
   });
 
+  test('equally weighted book moves all count as correct, weaker ones do not', () => {
+    const move = (c: number) => ({ from: { r: 7, c }, to: { r: 6, c } });
+    const book = new OpeningBook();
+    book.load({
+      positions: {
+        tie: {
+          moves: [
+            { ...move(0), weight: 100, games: 10 },
+            { ...move(1), weight: 100, games: 10 },
+            { ...move(2), weight: 40, games: 4 },
+          ],
+          seenCount: 1,
+        },
+      },
+    });
+    const mgr = new OpeningTrainerManager(book);
+    const pos = mgr.getNextPosition()!;
+    expect(mgr.submitMove(pos, move(0)).correct).toBe(true);
+    expect(mgr.submitMove(pos, move(1)).correct).toBe(true);
+    expect(mgr.submitMove(pos, move(2)).correct).toBe(false);
+  });
+
   test('getNextPosition returns a valid member when the book has multiple positions', () => {
     const book = new OpeningBook();
     const p1 = { from: { r: 0, c: 0 }, to: { r: 1, c: 1 }, weight: 100, games: 10 };

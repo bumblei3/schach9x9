@@ -99,6 +99,8 @@ export interface GameExtended extends Game {
 
 /** Ein Zeitgeber für alle Instanzen: Eine neue Partie löst den Zug der alten nicht mehr aus. */
 let aiMoveTimer: ReturnType<typeof afterDom> | undefined;
+/** Ebenso für die nächste Trainer-Stellung nach einer richtigen Antwort. */
+let trainerTimer: ReturnType<typeof afterDom> | undefined;
 
 export class GameController {
   game: GameExtended;
@@ -189,6 +191,12 @@ export class GameController {
     } else if (mode === 'upgrade8x8') {
       initialPoints = 15;
     }
+
+    // Der Trainer hat keinen Gegner und keine Partie, die Seitenleiste gehört ihm.
+    document.body?.classList.toggle('trainer-mode', mode === 'opening-trainer');
+    const trainerPanel = document.getElementById('opening-trainer-container');
+    if (trainerPanel) trainerPanel.innerHTML = '';
+    clearTimeout(trainerTimer);
 
     this.game.points = initialPoints;
     this.game.initialPoints = initialPoints;
@@ -899,6 +907,7 @@ export class GameController {
    * beyond the displayed board (the trainer only checks moves, never plays them).
    */
   private loadTrainerPosition(): void {
+    clearTimeout(trainerTimer);
     const manager = this.openingTrainerManager;
     if (!manager) {
       return;
@@ -922,6 +931,8 @@ export class GameController {
     // Clear any stale selection from a previous position (e.g. via Start button).
     this.game.selectedSquare = null;
     this.game.validMoves = null;
+    this.game.arrowRenderer?.highlightMoves?.([]);
+    this.openingTrainerMenu?.updateProgress('');
     UI.renderBoard(this.game);
     UI.updateStatus(this.game);
     if (window.battleChess3D && window.battleChess3D.enabled) {
@@ -931,8 +942,9 @@ export class GameController {
 
   /**
    * Handle a move submitted by the player during opening-trainer play.
-   * Checks the move against the book, shows feedback, persists progress,
-   * and advances to the next position.
+   * Checks the move against the book and shows the book move as an arrow.
+   * A correct answer advances by itself. After a mistake the position stays
+   * until the player asks for the next one.
    */
   submitTrainerMove(move: { from: Square; to: Square }): void {
     const manager = this.openingTrainerManager;
@@ -942,15 +954,18 @@ export class GameController {
     }
 
     const result = manager.submitMove(pos, move);
-    notificationUI.show(result.feedback, result.correct ? 'success' : 'error');
-
     saveTrainerProgress(manager.progress);
-    this.openingTrainerMenu?.updateProgress(result.feedback);
-    // Brief pause so the player can read feedback before the next position.
+    this.openingTrainerMenu?.updateProgress(result.feedback, result.correct);
+
+    const { from, to } = result.correct ? move : result.expected;
+    this.game.arrowRenderer?.highlightMoves?.([
+      { fromR: from.r, fromC: from.c, toR: to.r, toC: to.c, colorKey: 'green' },
+    ]);
+
+    // Beantwortet: weitere Züge zählen erst wieder in der nächsten Stellung.
+    this.currentTrainerPosition = null;
     if (result.correct) {
-      this.loadTrainerPosition();
-    } else {
-      afterDom(() => this.loadTrainerPosition(), 900);
+      trainerTimer = afterDom(() => this.loadTrainerPosition(), 900);
     }
   }
 

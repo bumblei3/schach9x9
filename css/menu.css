@@ -383,32 +383,39 @@
   line-height: 1.4;
 }
 .opening-trainer-progress {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem 1rem;
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
 }
 .opening-trainer-feedback {
-  min-height: 1.4em;
+  min-height: 2.8em;
   margin-bottom: 0.75rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  line-height: 1.4;
 }
 .opening-trainer-feedback.is-ok {
-  color: #4ecca3;
+  color: #4ade80;
 }
 .opening-trainer-feedback.is-error {
-  color: #ff6b6b;
+  color: #f87171;
 }
 .opening-trainer-start {
-  padding: 0.55rem 1.1rem;
-  border-radius: 8px;
-  border: none;
-  background: linear-gradient(135deg, #4ecca3, #3ba88a);
-  color: #0a0a12;
-  font-weight: 700;
-  cursor: pointer;
+  width: 100%;
+}
+
+/* Kein Gegner, keine Partie: Spielerkarten, Bewertung und Partie-Knöpfe weg. */
+.trainer-mode .player-info,
+.trainer-mode .side-moves,
+.trainer-mode .evaluation-bar-wrapper,
+.trainer-mode .action-bar-primary,
+.trainer-mode [aria-labelledby='action-group-help'],
+.trainer-mode [aria-labelledby='action-group-game'] {
+  display: none !important;
+}
+.trainer-mode #board-container {
+  --board-eval-slot: 0px;
 }
 
 /* UI-B: gamemode cards may be <button> */
