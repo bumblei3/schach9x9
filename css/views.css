@@ -1,6 +1,6 @@
 /* ===========================================
    VIEWS.CSS — Stylesheets für Ansichten, die auf der Startseite
-   nicht vorkommen: Shop, Analyse, Promotion, Debug Console.
+   nicht vorkommen: Shop, Analyse, Promotion.
    ===========================================
    Diese Datei wird von js/main.ts per Dynamic Import nachgeladen und liegt
    deshalb nicht im render-blockenden Haupt-Stylesheet. Gemessen mit
@@ -22,9 +22,6 @@
 
 /* Premium: Werte-Modale, Promotion, Talentbaum */
 @import './premium.css';
-
-/* Debug: die schwebende Konsole (Ctrl+D) */
-@import './debug.css';
 
 /* Shop: Truppen anheuern (Setup-/Kreuz-Modus) */
 @import './shop.css';

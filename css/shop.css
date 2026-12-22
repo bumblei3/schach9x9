@@ -320,11 +320,6 @@
   gap: 1rem;
 }
 
-.puzzle-info {
-  flex: 1;
-  min-width: 200px;
-}
-
 .puzzle-content h2 {
   font-size: 1.1rem;
   color: var(--accent-primary);

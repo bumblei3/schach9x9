@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { E2EHelper } from './helpers/E2EHelper.js';
 
 /**
- * Material-balance chart (verbesserungsvorschlaege.md #6): after a solo game
+ * Material-balance chart: after a solo game
  * ends with moves, the material graph (#material-graph) must be visible and
  * contain a plotted line/curve derived from the move history.
  *

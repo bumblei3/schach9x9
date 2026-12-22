@@ -220,12 +220,6 @@
   padding-left: 4px;
 }
 
-.captured-piece-icon {
-  width: 18px;
-  height: 18px;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
-}
-
 .clock-display {
   font-family: 'JetBrains Mono', monospace;
   font-size: 1.25rem;

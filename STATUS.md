@@ -68,12 +68,12 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Offene Punkte
 
-- **Playtest (Issue #225):** 3–5 Spieler nach
+- **Playtest (Issue #225), geparkt:** 3–5 Spieler nach
   [`docs/PLAYTEST_PROTOCOL.md`](docs/PLAYTEST_PROTOCOL.md) und
   [`docs/PLAYTEST_BOBLATT.md`](docs/PLAYTEST_BOBLATT.md).
   [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md) hat noch
   **keine Daten**. Seit #366 bewerten Tester jede Partie im Spielende-Fenster
-  und schicken die kopierten Rückmeldungen ohne Konto. Ohne sie ist jede Produktentscheidung Spekulation.
+  und schicken die kopierten Rückmeldungen ohne Konto.
 - **Ungenutztes JavaScript:** App nutzt beim Start 40 von 176 KiB,
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
@@ -83,6 +83,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-22: Totes CSS, doppelte Icons und ungenutzte Texte entfernt, Roadmap gekürzt.
 - 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
 - 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
   entfernt, alte Pläne nach `docs/archiv/`.
@@ -111,8 +112,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Nächster sinnvoller Schritt
 
-Der Playtest. Die Engine bleibt eingefroren, die Tests sind breit, Lighthouse
-liegt im Budget. Was fehlt, sind Daten von echten Spielern.
+„Mit Schwarz spielen“, danach v2.5.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Lizenz
 
