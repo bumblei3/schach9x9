@@ -1,3 +1,4 @@
+// @vitest-environment node
 // tests/sounds.test.ts
 // Tests for the SoundManager class
 import { describe, expect, vi, beforeEach, test, type MockInstance } from 'vitest';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/move/MoveExecutor.ts — the core move-execution logic.
  *

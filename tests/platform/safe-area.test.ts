@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Safe-Area-Insets: die README wirbt mit "Safe-Area-Inset für Notched Devices".
  *

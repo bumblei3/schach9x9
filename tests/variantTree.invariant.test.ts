@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Invariant suite for js/analyze/variantTree.ts (supplements the existing
  * functional tests/variantTree.test.ts which uses the real getTopMoves).

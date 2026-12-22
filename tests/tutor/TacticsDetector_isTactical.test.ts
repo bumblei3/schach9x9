@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, vi } from 'vitest';
 
 // Real invariant tests for the central tactics entry point isTactical()

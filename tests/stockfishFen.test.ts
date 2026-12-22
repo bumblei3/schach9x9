@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * En-passant-Feld in der FEN, wie `tools/stockfish-match.ts` sie an Stockfish
  * sendet.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * AI Worker Additional Branch Coverage Tests
  * Targets untested branches in js/ai/aiWorker.ts

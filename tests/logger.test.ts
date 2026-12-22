@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { logger, LOG_LEVELS } from '../js/logger.js';
 

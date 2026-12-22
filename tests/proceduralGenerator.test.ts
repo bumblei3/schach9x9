@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, vi, beforeAll } from 'vitest';
 // Mock dependencies MUST be hoisted or defined before imports
 vi.mock('../js/config.js', () => ({

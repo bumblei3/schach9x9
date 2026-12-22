@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect } from 'vitest';
 import { BoardFactory } from '../js/campaign/BoardFactory.js';
 import { BOARD_SIZE } from '../js/config.js';

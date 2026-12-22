@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * AI Engine Coverage Tests - Targeting untested code paths in aiEngine.ts
  * Covers: Opening book, JS fallback search, getTopMoves fallbacks,

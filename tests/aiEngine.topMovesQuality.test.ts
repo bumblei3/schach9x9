@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Ein Tipp muss den vorgeschlagenen Zug bewerten. Vorher wurde für jeden
  * Kandidaten die unveränderte Stellung durchsucht: Alle bekamen denselben Wert,

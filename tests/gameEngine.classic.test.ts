@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test, beforeEach } from 'vitest';
 import { Game, BOARD_SIZE, PHASES } from '../js/gameEngine.js';
 

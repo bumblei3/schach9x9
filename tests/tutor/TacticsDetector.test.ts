@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/tutor/TacticsDetector.ts — piece-move legality and the
  * threat/defence/attack primitive detectors.

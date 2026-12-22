@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { UNIT_TALENT_TREES, type TalentNode } from '../js/campaign/talents.js';
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Invariant tests for the UNTESTED core pipeline of
  * js/utils/OpeningBookTrainer.ts.

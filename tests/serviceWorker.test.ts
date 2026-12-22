@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Behaviour of the shipped Service Worker (`public/service-worker.js`).
  *

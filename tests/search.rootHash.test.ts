@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Root-Hash der Transpositionstabelle.
  *

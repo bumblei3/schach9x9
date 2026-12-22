@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Supplementary INVARIANT suite for js/analyze/materialSeries.ts.
  *

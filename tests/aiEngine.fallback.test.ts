@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect } from 'vitest';
 import { createEmptyBoard } from '../js/gameEngine.js';
 import { getBestMove, getBestMoveDetailed, getTopMoves } from '../js/aiEngine.js';

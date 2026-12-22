@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Structural + semantic invariant tests for js/campaign/talents.ts.
  *

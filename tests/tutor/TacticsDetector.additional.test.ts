@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * TacticsDetector Additional Coverage Tests
  * Target: 90%+ coverage for js/tutor/TacticsDetector.ts

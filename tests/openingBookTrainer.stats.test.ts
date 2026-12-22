@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tests for OpeningBookTrainer.printStats() — console output for training
  * summary. Previously untested (pure console.log block, lines 605-618).

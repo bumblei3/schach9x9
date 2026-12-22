@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/dailyPuzzle.ts — Daily Puzzle index rotation, streak
  * counting, and localStorage-backed solved tracking.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tests for the opening database lookup helpers in js/ai/OpeningDatabase.ts.
  * These functions were previously uncovered (47% lines) because only the

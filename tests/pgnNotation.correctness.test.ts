@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * moveToNotation correctness tests for js/utils/PGNGenerator.ts.
  *

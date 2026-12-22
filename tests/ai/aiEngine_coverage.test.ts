@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import * as aiEngine from '../../js/aiEngine.js';
 import { createEmptyBoard } from '../../js/gameEngine.js';

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * i18n-Restgruppen-Sweep: de und en duerfen nicht identisch sein.
  *

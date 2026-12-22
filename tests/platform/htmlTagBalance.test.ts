@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tag-Balancestatik fuer index.html.
  *

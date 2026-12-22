@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused invariant tests for the "tutor is smarter than the opponent AI" rule.
  *

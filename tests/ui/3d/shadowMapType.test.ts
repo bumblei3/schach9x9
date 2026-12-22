@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * three.js r186 removed `PCFSoftShadowMap` (it is kept only as a deprecated
  * constant): assigning it to `renderer.shadowMap.type` logs

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, test, expect, beforeEach } from 'vitest';
 import { Game, BOARD_SIZE } from '../../js/gameEngine.js';
 import { detectTacticalPatterns, detectBattery } from '../../js/tutor/TacticsDetector.js';

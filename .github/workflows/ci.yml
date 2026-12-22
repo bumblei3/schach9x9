@@ -261,7 +261,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
-    # Blocking: flaky tests are absorbed by retries=2 + 2 workers; a red E2E
+    # Blocking: flaky tests are absorbed by retries=2 + 4 workers; a red E2E
     # must not deploy (required status check is only honest if the job can fail).
     permissions:
       contents: read

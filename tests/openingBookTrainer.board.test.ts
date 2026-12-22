@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Invariant tests for js/utils/OpeningBookTrainer.ts board utilities.
  *

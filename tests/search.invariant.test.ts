@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused invariant tests for js/search.ts (Alpha-Beta search core)
  *

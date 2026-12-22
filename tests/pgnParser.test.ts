@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, beforeEach, it } from 'vitest';
 import { PGNParser } from '../js/utils/PGNParser.js';
 import { Game } from '../js/gameEngine.js';

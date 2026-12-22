@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * `getTopMoves` muss eine Knotenzahl liefern, nicht dauerhaft 0.
  *

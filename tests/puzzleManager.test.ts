@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Focused tests for js/puzzleManager.ts — the puzzle state machine.
  *

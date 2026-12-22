@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Parität der Skin-Listen: 2D-Sets, 3D-Presets, Auswahl-Markup.
  *

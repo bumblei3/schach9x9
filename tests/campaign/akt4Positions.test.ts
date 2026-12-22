@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Akt IV chapters are short forced mates, not pawn-wall templates.
  * Each authored line is the mate `findMateSequence` returns, and the
