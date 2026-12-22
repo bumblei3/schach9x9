@@ -991,11 +991,11 @@ exports[`Visual DOM Snapshot Tests > Initial setup phase snapshot 1`] = `
                       </div>
                     </button>
 
-                    <button type="button" class="gamemode-card" data-init-mode="cross" data-init-points="15" data-mode="cross">
+                    <button type="button" class="gamemode-card" data-init-mode="cross" data-init-points="21" data-mode="cross">
                       <div class="card-icon">✝️</div>
                       <div class="card-title" data-i18n="modes.crossMode">Kreuz-Modus</div>
                       <div class="card-desc" data-i18n="modes.crossDesc">
-                        Kämpfe auf einem kreuzförmigen Brett – nur die Mitte zählt!
+                        Stelle deine Armee mit 21 Punkten auf und kämpfe auf einem kreuzförmigen Brett.
                       </div>
                     </button>
 

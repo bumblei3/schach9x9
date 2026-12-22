@@ -21,5 +21,8 @@ test.describe('Cross Mode', () => {
     // Cross mode starts in the setup phase (pieces are placed by the player),
     // so the board is initially empty — assert the setup prompt instead of pieces.
     await helper.expectStatus(/König|Korridor|Platz|Setup/i);
+
+    await page.locator('.cell[data-r="7"][data-c="4"]').click();
+    await expect(page.locator('#points-display')).toHaveText(/21/);
   });
 });

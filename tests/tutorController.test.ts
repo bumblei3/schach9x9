@@ -443,6 +443,17 @@ describe('TutorController', () => {
       expect(templates[0].cost).toBe(18);
     });
 
+    test('should return exact, placeable templates for 21 points', () => {
+      game.initialPoints = 21;
+      const templates = tutorController.getSetupTemplates();
+      expect(templates).toHaveLength(3);
+      for (const template of templates) {
+        expect(template.cost).toBe(21);
+        // 3×3-Korridor minus König
+        expect(template.pieces.length).toBeLessThanOrEqual(8);
+      }
+    });
+
     test('should handle unknown point values gracefully', () => {
       game.initialPoints = 20; // Unsupported value
       const templates = tutorController.getSetupTemplates();
