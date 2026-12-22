@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isLocale, LOCALE_STORAGE_KEY, readInitialLocale } from '../js/i18nLocale.js';
 
