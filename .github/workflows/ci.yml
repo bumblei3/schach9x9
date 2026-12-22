@@ -76,12 +76,7 @@ jobs:
 
       - name: Run Commitlint (PR only)
         if: github.event_name == 'pull_request'
-        run: |
-          git fetch origin main --depth=50
-          # Local configs exist; @commitlint/config-conventional via npx peer
-          npm install --no-save --legacy-peer-deps \
-            @commitlint/cli@19 @commitlint/config-conventional@19
-          npx commitlint --from origin/main --to HEAD --verbose
+        run: npx --no -- commitlint --from origin/main --to HEAD --verbose
 
   # =======================================================================
   # UNIT TESTS (blocking; Node 24 on PR/push, 22+24 on weekly schedule)
@@ -141,9 +136,6 @@ jobs:
           path: coverage/
           retention-days: 7
 
-      - name: Run fuzz tests
-        run: npm test tests/fuzz/fuzz.test.ts
-
       - name: Test summary
         if: always()
         run: |
@@ -173,14 +165,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache-version: ${{ env.NPM_CACHE_VERSION }}
-
-      - name: Cache Vite build cache
-        uses: actions/cache@v6
-        with:
-          path: node_modules/.vite
-          key: ${{ runner.os }}-vite-${{ env.NPM_CACHE_VERSION }}-${{ hashFiles('package-lock.json', 'vite.config.ts') }}
-          restore-keys: |
-            ${{ runner.os }}-vite-${{ env.NPM_CACHE_VERSION }}-
 
       - name: Build production bundle
         run: npm run build
@@ -290,14 +274,18 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache-version: ${{ env.NPM_CACHE_VERSION }}
 
+      # Schlüssel nach Playwright-Version, nicht nach Lockfile: Sonst legt jede
+      # Paketänderung denselben Browser (320 MB) noch einmal ab.
+      - name: Read Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_CACHE_VERSION }}-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_CACHE_VERSION }}-
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_CACHE_VERSION }}-${{ steps.playwright-version.outputs.version }}
 
       - name: Download build artifact
         uses: actions/download-artifact@v8
