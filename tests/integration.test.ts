@@ -38,6 +38,8 @@ vi.mock('../js/ui.js', () => ({
   renderEvalGraph: vi.fn(),
 }));
 
+vi.mock('../js/ui/NotificationUI.js', () => ({ notificationUI: { show: vi.fn() } }));
+
 vi.mock('../js/sounds.js', () => ({
   soundManager: {
     init: vi.fn(),

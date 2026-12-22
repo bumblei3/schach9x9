@@ -105,10 +105,13 @@
 
 /* --- Content Cards (Menu, Info) --- */
 .menu-content,
-.info-content {
+.info-content,
+.stats-content {
+  position: relative;
   width: 90%;
   max-width: 480px;
-  background: var(--glass-bg);
+  /* Deckend, sonst scheinen Brett und Menü durch den Text. */
+  background: #0f172a;
   border: var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: var(--radius-xl);
@@ -322,11 +325,6 @@ input:checked + .toggle-slider:before {
   width: 90%;
   max-width: 350px;
   text-align: center;
-}
-
-/* Deckend, sonst scheint das Menü durch die Liste. */
-#leaderboard-overlay .menu-content {
-  background: #0f172a;
 }
 
 /* Above #main-menu (z-index 9000): both open while the menu is still showing. */

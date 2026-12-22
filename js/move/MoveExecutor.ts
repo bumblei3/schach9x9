@@ -609,7 +609,7 @@ export function finishMove(game: Game, lastTo?: Square): void {
   if (game.moveHistory.length > 0 && game.moveHistory.length % 5 === 0) {
     try {
       if (game.gameController && game.gameController.saveGame) {
-        game.gameController.saveGame();
+        game.gameController.saveGame(true);
       }
     } catch (e) {
       console.warn('Auto-save failed:', e);

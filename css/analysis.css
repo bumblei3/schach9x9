@@ -236,7 +236,7 @@
   max-width: 90vw;
   height: 100%;
   max-height: calc(100vh - 120px);
-  background: var(--bg-panel);
+  background: #0f172a;
   border: var(--glass-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
@@ -270,6 +270,11 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+/* Beide stehen links neben dem Brett. */
+body:has(#opening-book-panel:not(.hidden)) .tutor-feedback {
+  visibility: hidden;
 }
 
 /* Current Opening Section */
@@ -439,12 +444,14 @@
 
 .browser-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .opening-search-input {
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
   padding: 8px 12px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -472,7 +479,8 @@
   color: var(--text-primary);
   font-size: 0.85rem;
   font-family: inherit;
-  min-width: 160px;
+  flex: 1 1 160px;
+  min-width: 0;
 }
 
 .opening-category-filter:focus {
