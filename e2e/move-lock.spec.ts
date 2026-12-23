@@ -135,7 +135,10 @@ for (const action of ['neue Partie', 'Aufgeben'] as const) {
 test('neue Partie während der Computer gerade zieht: sein Zug bleibt in der alten', async ({
   page,
 }) => {
-  await page.addInitScript(() => localStorage.setItem('ki_mentor_level', 'OFF'));
+  await page.addInitScript(() => {
+    localStorage.setItem('ki_mentor_level', 'OFF');
+    localStorage.setItem('disable_animations', 'false');
+  });
   await page.goto('/?disable-sw');
   await page.waitForFunction(() => document.body.classList.contains('app-ready'));
   await page.evaluate(() => (window as any).app.init(0, 'classic'));
