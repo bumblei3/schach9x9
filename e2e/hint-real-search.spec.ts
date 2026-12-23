@@ -11,8 +11,13 @@ test.beforeEach(async ({ page }) => {
     const counter = window as unknown as { __searches: number };
     counter.__searches = 0;
     const original = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (this: Worker, message: { type?: string }) {
-      if (message?.type === 'getTopMoves') counter.__searches++;
+    Worker.prototype.postMessage = function (
+      this: Worker,
+      message: { type?: string; id?: unknown }
+    ) {
+      // Die Zugprüfung des Tutors sucht nach jedem Zug selbst und zählt hier nicht.
+      const isMoveCheck = String(message?.id).startsWith('review-');
+      if (message?.type === 'getTopMoves' && !isMoveCheck) counter.__searches++;
       return original.call(this, message);
     };
   });

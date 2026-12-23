@@ -166,8 +166,4 @@ export class EvaluationBar {
       wrapper.classList.toggle('hidden', !visible);
     }
   }
-
-  public getCurrentScore(): number {
-    return this.currentScore;
-  }
 }

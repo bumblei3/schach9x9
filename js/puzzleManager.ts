@@ -517,23 +517,6 @@ export class PuzzleManager {
     return this.loadPuzzle(game, nextIndex);
   }
 
-  public generateAndLoad(game: GameLike, depth: number = 2): Puzzle | boolean {
-    const solution = PuzzleGenerator.findMateSequence(game.board, game.turn, depth);
-    if (!solution) return false;
-
-    const puzzle: Puzzle = {
-      id: 'gen-' + Date.now(),
-      title: 'Generiertes Puzzle',
-      description: `Setze matt in ${depth} Zügen.`,
-      difficulty: depth === 1 ? 'Einfach' : 'Mittel',
-      setupStr: PuzzleGenerator.boardToString(game.board, game.turn),
-      solution,
-    };
-
-    this.puzzles.push(puzzle);
-    return this.loadPuzzle(game, this.puzzles.length - 1);
-  }
-
   public getPuzzles(): Puzzle[] {
     return this.puzzles;
   }

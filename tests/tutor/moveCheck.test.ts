@@ -110,6 +110,38 @@ describe('Zugprüfung per Suche', () => {
     expect(game.stats.accuracies.at(-1)).toBe(100);
   });
 
+  test('lobt einen Zug nicht nur, weil die Schätzung ihn gut findet', async () => {
+    const game = hangingQueen(250);
+    game.evalBeforeMove = 0;
+    game.board[4][3] = game.board[8][3];
+    game.board[8][3] = null;
+    await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
+      ...queenMove,
+      piece: { type: 'q', color: 'white' },
+      evalScore: 1200,
+    } as any);
+    expect(game.stats.playerBestMoves).toBe(0);
+    expect(game.stats.accuracies.at(-1)).toBeCloseTo(42, 0);
+  });
+
+  test('„Brillant“ heißt ein Opfer, das trotzdem der beste Zug ist', async () => {
+    const quality = async (loss: number, pawn = true): Promise<string> => {
+      const game = hangingQueen(loss);
+      if (!pawn) game.board[3][4] = null;
+      game.board[4][3] = game.board[8][3];
+      game.board[8][3] = null;
+      await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
+        ...queenMove,
+        piece: { type: 'q', color: 'white' },
+        evalScore: 0,
+      } as any);
+      return document.querySelector('#tutor-feedback')!.className;
+    };
+    expect(await quality(0)).toContain('--brilliant');
+    expect(await quality(0, false)).toContain('--best');
+    expect(await quality(40)).not.toContain('--brilliant');
+  });
+
   describe('„Rate den Zug!“', () => {
     async function play(loss: number, tip = false): Promise<any> {
       const game = hangingQueen(loss);

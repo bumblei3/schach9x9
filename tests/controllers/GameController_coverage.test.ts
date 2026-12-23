@@ -225,16 +225,6 @@ describe('GameController Comprehensive Coverage', () => {
       );
     });
 
-    it('should check campaign objectives (void expected)', () => {
-      mockGame.campaignMode = true;
-      mockGame.currentLevelId = 'level_1';
-      (campaignManager.getLevel as any).mockReturnValue({
-        winCondition: { type: 'capture_target' },
-      });
-      controller.checkCampaignObjectives();
-      expect(campaignManager.getLevel).toHaveBeenCalledWith('level_1');
-    });
-
     it('should handle campaign victory, complete level and verify callbacks', async () => {
       vi.useFakeTimers();
       mockGame.campaignMode = true;
@@ -344,10 +334,6 @@ describe('GameController Comprehensive Coverage', () => {
       const spy = vi.spyOn(ac, 'requestPositionAnalysis').mockImplementation(() => {});
       controller.requestPositionAnalysis();
       expect(spy).toHaveBeenCalled();
-    });
-
-    it('startTutorial constructs a Tutorial without throwing', () => {
-      expect(() => controller.startTutorial()).not.toThrow();
     });
 
     it('reloadPage calls location.reload', () => {

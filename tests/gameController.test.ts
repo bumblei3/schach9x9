@@ -15,7 +15,6 @@ import { updateStatus, renderBoard, showPuzzleOverlay } from '../js/ui.js';
 import { de } from '../js/i18n.js';
 import { logger } from '../js/logger.js';
 import { notificationUI } from '../js/ui/NotificationUI.js';
-import { campaignManager } from '../js/campaign/CampaignManager.js';
 import { openingBook } from '../js/ai/OpeningBook.js';
 import { ClassicModeStrategy } from '../js/modes/strategies/ClassicMode.js';
 import { SetupModeStrategy } from '../js/modes/strategies/SetupMode.js';
@@ -685,22 +684,6 @@ describe('AI setup timers, trainer retry and game-end book learning', () => {
     );
     applySpy.mockRestore();
   });
-
-  test('campaign survival: king alive after required moves wins', async () => {
-    const { campaignManager } = await import('../js/campaign/CampaignManager.js');
-    vi.spyOn(campaignManager, 'getLevel').mockReturnValue({
-      winCondition: { type: 'survival', requiredMoves: 2 },
-    } as any);
-    game.campaignMode = true;
-    game.currentLevelId = 'survival_test';
-    game.stats = { totalMoves: 4 };
-    game.turn = 'white';
-    game.board[8][4] = { type: 'k', color: 'white', hasMoved: true };
-
-    controller.checkCampaignObjectives();
-
-    expect(controller.handleGameEnd).toHaveBeenCalledWith('win', 'white');
-  });
 });
 
 describe('coverage rest: initGame, placeKing, puzzle/trainer paths', () => {
@@ -992,49 +975,6 @@ describe('coverage rest: initGame, placeKing, puzzle/trainer paths', () => {
       );
     } finally {
       bookSpy.mockRestore();
-    }
-  });
-
-  test('checkCampaignObjectives guards: not campaign, no level id, unknown level', () => {
-    const getLevelSpy = vi.spyOn(campaignManager, 'getLevel');
-    try {
-      game.campaignMode = false;
-      controller.checkCampaignObjectives();
-      expect(getLevelSpy).not.toHaveBeenCalled();
-
-      game.campaignMode = true;
-      game.currentLevelId = undefined;
-      controller.checkCampaignObjectives();
-      expect(getLevelSpy).not.toHaveBeenCalled();
-
-      game.currentLevelId = 'missing-level';
-      getLevelSpy.mockReturnValue(undefined as never);
-      controller.checkCampaignObjectives();
-      expect(controller.handleGameEnd).not.toHaveBeenCalled();
-    } finally {
-      getLevelSpy.mockRestore();
-    }
-  });
-
-  test('checkCampaignObjectives wins when the capture target is gone', () => {
-    const getLevelSpy = vi.spyOn(campaignManager, 'getLevel').mockReturnValue({
-      winCondition: { type: 'capture_target' },
-      targetPiece: { r: 2, c: 2 },
-    } as never);
-    try {
-      game.campaignMode = true;
-      game.currentLevelId = 'capture-lvl';
-      game.board[2][2] = null;
-
-      controller.checkCampaignObjectives();
-      expect(controller.handleGameEnd).toHaveBeenCalledWith('win', 'white');
-
-      (controller.handleGameEnd as any).mockClear();
-      game.board[2][2] = { type: 'p', color: 'black' };
-      controller.checkCampaignObjectives();
-      expect(controller.handleGameEnd).not.toHaveBeenCalled();
-    } finally {
-      getLevelSpy.mockRestore();
     }
   });
 });

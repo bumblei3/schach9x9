@@ -119,13 +119,6 @@ export class CampaignManager {
     return CAMPAIGN_LEVELS;
   }
 
-  unlockLevel(levelId: string): void {
-    if (!this.state.unlockedLevels.includes(levelId)) {
-      this.state.unlockedLevels.push(levelId);
-      this.saveGame();
-    }
-  }
-
   isLevelUnlocked(levelId: string): boolean {
     return this.state.unlockedLevels.includes(levelId);
   }
@@ -218,13 +211,6 @@ export class CampaignManager {
     this.saveGame();
 
     return leveledUp;
-  }
-
-  incrementUnitCaptures(unitType: string): void {
-    const unitStats = this.getUnitXp(unitType);
-    unitStats.captures++;
-    this.state.unitXp[unitType] = unitStats;
-    this.saveGame();
   }
 
   public getLevelStars(levelId: string): number {

@@ -1072,10 +1072,6 @@ export class GameController {
     location.reload();
   }
 
-  startTutorial(): void {
-    new Tutorial({ mode: 'full' }).show();
-  }
-
   // ===== SHARED POSITION (FEN link) =====
 
   /**
@@ -1083,13 +1079,6 @@ export class GameController {
    */
   getCurrentFEN(): string {
     return toFEN(this.game.board, this.game.turn, this.game.halfMoveClock ?? 0, 1);
-  }
-
-  /**
-   * Build a shareable URL for the current position.
-   */
-  getShareUrl(): string {
-    return buildShareUrl(this.getCurrentFEN());
   }
 
   /**
@@ -1510,44 +1499,5 @@ export class GameController {
     void renderVariantTree(this.game).catch(e =>
       logger.warn('[GameController] variant-tree render failed:', e)
     );
-  }
-
-  checkCampaignObjectives(): void {
-    if (!this.game.campaignMode || !this.game.currentLevelId) return;
-
-    const level = campaignManager.getLevel(this.game.currentLevelId) as Level;
-    if (!level) return;
-
-    // Check custom win conditions
-    if (level.winCondition.type === 'capture_target') {
-      // Check if the target piece at the specified position has been captured
-      const target = level.targetPiece;
-      if (target) {
-        const pieceAtTarget = this.game.board[target.r]?.[target.c];
-        if (!pieceAtTarget) {
-          // Target piece was captured - player wins
-          this.handleGameEnd('win', this.game.playerColor!);
-        }
-      }
-    } else if (level.winCondition.type === 'survival') {
-      // Check if player has survived for the required number of moves
-      const requiredMoves = level.winCondition.requiredMoves || 0;
-      const playerMoves = Math.ceil(this.game.stats.totalMoves / 2);
-      if (playerMoves >= requiredMoves && this.game.turn === this.game.playerColor) {
-        // Player survived long enough - check if they still have their king
-        const playerKing = this.game.board
-          .flat()
-          .find(
-            (p): p is PieceWithMoved =>
-              p !== null &&
-              p.type === 'k' &&
-              p.hasMoved === true &&
-              p.color === this.game.playerColor
-          );
-        if (playerKing) {
-          this.handleGameEnd('win', this.game.playerColor!);
-        }
-      }
-    }
   }
 }

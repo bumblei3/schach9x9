@@ -1072,16 +1072,4 @@ export class AIController {
       },
     });
   }
-
-  public updateAnalysisUI(data: {
-    score?: number;
-    topMoves?: Array<{ move: MoveResult; score: number; notation: string }>;
-    depth?: number;
-    maxDepth?: number;
-    nodes?: number;
-  }): void {
-    if (this.analysisUI) {
-      this.analysisUI.update(data);
-    }
-  }
 }

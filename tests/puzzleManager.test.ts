@@ -161,27 +161,6 @@ describe('PuzzleManager.checkMove — state machine', () => {
   });
 });
 
-describe('PuzzleManager.generateAndLoad', () => {
-  let pm: any;
-  beforeEach(() => {
-    pm = new PuzzleManager();
-  });
-
-  test('returns false when no mate sequence can be found', () => {
-    // A board with only two lone kings cannot produce a forced mate.
-    const game = makeGame();
-    game.board = Array(9)
-      .fill(null)
-      .map(() => Array(9).fill(null));
-    game.board[0][0] = { type: 'k', color: 'white' };
-    game.board[8][8] = { type: 'k', color: 'black' };
-    game.turn = 'white';
-
-    const result = pm.generateAndLoad(game, 2);
-    expect(result).toBe(false);
-  });
-});
-
 describe('PuzzleManager.markSolved / isSolved (localStorage)', () => {
   let pm: any;
   beforeEach(() => {

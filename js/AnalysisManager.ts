@@ -3,7 +3,6 @@ import * as aiEngine from './aiEngine.js';
 import type { Player, Piece } from './types/core.js';
 import type { Analyzer } from './tutor/TacticsDetector.js';
 import { Game } from './gameEngine.js';
-import { PIECE_VALUES } from './config.js';
 
 type Arrow = {
   fromR: number;
@@ -109,10 +108,6 @@ export class AnalysisManager {
       }
     }
     return arrows;
-  }
-
-  public getPieceValue(type: string): number {
-    return PIECE_VALUES[type] || 0;
   }
 
   public getOpportunityArrows(): Arrow[] {

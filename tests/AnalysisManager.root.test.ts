@@ -25,40 +25,6 @@ function gameWith(over: any = {}): any {
   return { boardSize: 9, arrowRenderer: undefined, ...over } as any;
 }
 
-describe('AnalysisManager.getPieceValue', () => {
-  const am = new AnalysisManager(gameWith());
-
-  test('returns the standard pawn value of 1', () => {
-    expect(am.getPieceValue('p')).toBe(1);
-  });
-
-  test('returns the knight/bishop value of 3', () => {
-    expect(am.getPieceValue('n')).toBe(3);
-    expect(am.getPieceValue('b')).toBe(3);
-  });
-
-  test('returns rook/queen values', () => {
-    expect(am.getPieceValue('r')).toBe(5);
-    expect(am.getPieceValue('q')).toBe(9);
-  });
-
-  test('returns the custom-piece values (archbishop 7, chancellor 8, angel 14, nightrider 4)', () => {
-    expect(am.getPieceValue('a')).toBe(7);
-    expect(am.getPieceValue('c')).toBe(8);
-    expect(am.getPieceValue('e')).toBe(14);
-    expect(am.getPieceValue('j')).toBe(4);
-  });
-
-  test('king has value 0', () => {
-    expect(am.getPieceValue('k')).toBe(0);
-  });
-
-  test('unknown piece type falls back to 0', () => {
-    expect(am.getPieceValue('z')).toBe(0);
-    expect(am.getPieceValue('')).toBe(0);
-  });
-});
-
 describe('AnalysisManager.updateArrows — render guard', () => {
   test('early-returns (no highlight call) when arrowRenderer is absent', () => {
     const game = gameWith({ arrowRenderer: undefined });

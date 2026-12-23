@@ -505,21 +505,6 @@ describe('AIController Coverage Boost', () => {
     });
   });
 
-  describe('updateAnalysisUI', () => {
-    test('forwards data to analysisUI.update', () => {
-      const update = vi.fn();
-      controller.setAnalysisUI({ update } as any);
-      const data = { score: 42, depth: 5 };
-      controller.updateAnalysisUI(data);
-      expect(update).toHaveBeenCalledWith(data);
-    });
-
-    test('is a no-op when no analysisUI is set', () => {
-      controller.analysisUI = null;
-      expect(() => controller.updateAnalysisUI({ score: 1 })).not.toThrow();
-    });
-  });
-
   describe('aiShouldResign branches', () => {
     test('never resigns in campaign mode', async () => {
       mockGame.campaignMode = true;

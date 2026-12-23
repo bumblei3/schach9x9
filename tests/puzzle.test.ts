@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, test, expect, beforeEach, vi } from 'vitest';
-import { BOARD_SIZE } from '../js/gameEngine.js';
 
 // Mock ProceduralGenerator BEFORE importing PuzzleManager
 vi.mock('../js/puzzle/ProceduralGenerator.js', () => ({
@@ -118,24 +117,5 @@ describe('PuzzleMode', () => {
     const p = puzzleManager.getPuzzle('mate-in-1-arch');
     expect(p).toBeDefined();
     expect(p.title).toContain('Erzbischof');
-  });
-
-  test('should generate and load a mate in 1 puzzle', () => {
-    // Clear board
-    game.board = Array(BOARD_SIZE)
-      .fill(null)
-      .map(() => Array(BOARD_SIZE).fill(null));
-
-    // Setup a simple mate in 1 on board
-    game.board[0][0] = { type: 'k', color: 'black' };
-    game.board[2][1] = { type: 'k', color: 'white' };
-    game.board[1][7] = { type: 'r', color: 'white' };
-    game.turn = 'white';
-
-    const puzzle = puzzleManager.generateAndLoad(game, 1);
-    expect(puzzle).not.toBeNull();
-    expect(puzzle.id).toContain('gen-');
-    expect(game.puzzleState.active).toBe(true);
-    expect(puzzle.solution.length).toBe(1);
   });
 });
