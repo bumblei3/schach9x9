@@ -168,7 +168,7 @@ export class MoveController {
    * Undoes the last move
    */
   public undoMove(): void {
-    if (onlyAiHasMoved(this.game)) return;
+    if (this.game.isAnimating || onlyAiHasMoved(this.game)) return;
     return undoMoveFromManager(this.game, this);
   }
 
