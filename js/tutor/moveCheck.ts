@@ -24,6 +24,8 @@ export interface MoveCheck {
   best: Step;
   /** Ein Satz, was der Gegner darauf spielt; leer ohne einfachen Grund. */
   why: string;
+  /** Die beste Antwort des Gegners schlägt die gezogene Figur. */
+  taken: boolean;
 }
 
 const CHECK = { depth: 4, maxTimeMs: 600 };
@@ -73,6 +75,7 @@ export async function checkMove(
     loss: Math.max(0, own[0].score - played.score),
     best: { from: best.from, to: best.to },
     why: reason ? describeReason(reason, board.length) : '',
+    taken: replies[0]?.move?.to.r === move.to.r && replies[0]?.move?.to.c === move.to.c,
   };
 }
 

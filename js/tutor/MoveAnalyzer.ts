@@ -803,6 +803,16 @@ function countGuess(game: GameLike, hit: boolean): void {
   );
 }
 
+/** Kann der Gegner die gerade ruhig gezogene Figur mit Gewinn schlagen? */
+function isSacrifice(board: GameLike['board'], { to, captured }: MoveRecord): boolean {
+  const piece = board[to.r][to.c];
+  if (!piece || captured) return false;
+  const without = board.map(row => [...row]);
+  without[to.r][to.c] = null;
+  const cost = staticExchangePenalty(board, piece.color);
+  return cost - staticExchangePenalty(without, piece.color) >= 200;
+}
+
 /** Das Brett vor einem einfachen Zug, `null` bei Rochade, En passant und Umwandlung. */
 function boardBefore(game: GameLike, move: MoveRecord): GameLike['board'] | null {
   const mover = game.board?.[move.to.r]?.[move.to.c];
@@ -844,11 +854,6 @@ export async function checkBlunder(
   const currentEvalNum = currentEval ?? 0;
   const drop = turn === 'white' ? prevEval - currentEvalNum : currentEvalNum - prevEval;
 
-  // Track accuracy for Elo estimation
-  const clampedDrop = Math.max(0, drop);
-  const accuracy = 100 * Math.pow(0.5, clampedDrop / 200);
-  if (game.stats) game.stats.accuracies.push(accuracy);
-
   // Best score: engine top move if available, else previous eval
   const bestScore =
     game.bestMoves && game.bestMoves.length > 0
@@ -866,14 +871,19 @@ export async function checkBlunder(
       : staticExchangePenalty(game.board, turn);
   let playerScore = (turn === 'white' ? currentEvalNum : -currentEvalNum) - hanging;
 
-  // Sieht der Zug nach einem Fehler aus, entscheidet die Suche statt der Schätzung.
+  // Die Suche entscheidet. Die Schätzung lobte auch zufällige Züge als „Bester Zug“
+  // und zählt nur noch, wenn die Suche nichts liefert.
   let check = wasChecked ? checked.check : null;
   const before = boardBefore(game, moveRecord);
   const guessing = game.tutorMode === 'guess_the_move' && !game.movedAfterTip;
-  if (!check && before && (guessing || playerScore - playerBest <= -150)) {
+  if (!check && before) {
     check = await searchMove(game, before, null, moveRecord);
   }
   if (check) playerScore = playerBest - check.loss;
+
+  // Track accuracy for Elo estimation
+  const lost = check ? check.loss : Math.max(0, drop);
+  if (game.stats) game.stats.accuracies.push(100 * Math.pow(0.5, lost / 200));
 
   const analysis = analyzeMoveWithExplanation(
     game,
@@ -881,6 +891,13 @@ export async function checkBlunder(
     playerScore,
     playerBest
   );
+
+  // Gegenüber der Suche ist kein Zug besser als der beste. „Brillant“ ist ein Opfer,
+  // das der Gegner am besten annimmt und das trotzdem der beste Zug ist.
+  if (check?.taken && analysis.category === 'best' && isSacrifice(game.board, moveRecord)) {
+    analysis.category = 'brilliant';
+    analysis.qualityLabel = t('tutor.brilliantLabel');
+  }
 
   const isBest = analysis.category === 'best' || analysis.category === 'brilliant';
   if (isBest && game.stats) game.stats.playerBestMoves = (game.stats.playerBestMoves ?? 0) + 1;
@@ -895,7 +912,7 @@ export async function checkBlunder(
     analysis.category === 'mistake' ||
     analysis.category === 'blunder' ||
     missed ||
-    drop >= 150;
+    (!check && drop >= 150);
 
   if (wantsAlt) {
     // Den besten Zug kennt die Zugprüfung schon, sonst wird er gesucht.
