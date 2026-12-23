@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Tipps bei „Zwei Läufer“:** Sie führen jetzt zuverlässig zum Matt. Vorher endete manche
+  Partie nach der 50-Züge-Regel remis.
+
 ## [2.9.0] – 2026-12-23
 
 Tag „Starker Gegner“. Changes since `v2.8.1`: Der Computer spielt deutlich stärker, das Spiel warnt vor
