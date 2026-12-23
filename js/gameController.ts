@@ -103,6 +103,10 @@ let aiMoveTimer: ReturnType<typeof afterDom> | undefined;
 /** Ebenso für die nächste Trainer-Stellung nach einer richtigen Antwort. */
 let trainerTimer: ReturnType<typeof afterDom> | undefined;
 
+const SETUP_MODES = new Set(['setup', 'cross', 'upgrade', 'upgrade8x8']);
+/** Modi, deren Spielstand sich nach dem Neuladen fortsetzen lässt. */
+const RESUMABLE_MODES = new Set(['classic', 'standard8x8', ...SETUP_MODES]);
+
 export class GameController {
   game: GameExtended;
   statisticsManager: StatisticsManager;
@@ -714,6 +718,21 @@ export class GameController {
       return;
     }
 
+    // Brettgröße und Ablauf gehören zum Modus: Ein Stand aus einem anderen Modus
+    // startet erst diesen. `state` bleibt im Speicher, der Start überschreibt den Autosave.
+    const saved = state;
+    if (saved.mode !== this.game.mode && RESUMABLE_MODES.has(saved.mode) && window.app?.init) {
+      const points = saved.initialPoints ?? (SETUP_MODES.has(saved.mode) ? 15 : 0);
+      void window.app
+        .init(points, saved.mode)
+        .then(() => window.app?.gameController?.restoreSave(saved));
+      return;
+    }
+    this.restoreSave(saved);
+  }
+
+  /** Übernimmt einen Stand in die laufende Partie desselben Modus. */
+  restoreSave(state: import('./storage.js').SavedGameState): void {
     // Stop any running clock before loading
     this.stopClock();
 
@@ -766,19 +785,21 @@ export class GameController {
 
     // Trigger AI actions if in setup phase
     if (this.game.isAI) {
-      if (this.game.phase === PHASES.SETUP_BLACK_KING) {
-        // AI needs to place black king
+      const { phase } = this.game;
+      if (this.isAiSetup()) {
         afterDom(() => {
-          if (this.game.aiSetupKing) this.game.aiSetupKing();
-        }, AI_DELAY_MS);
-      } else if (this.game.phase === PHASES.SETUP_BLACK_PIECES) {
-        // AI needs to place black pieces
-        afterDom(() => {
-          if (this.game.aiSetupPieces) this.game.aiSetupPieces();
+          if (this.game.phase !== phase) return;
+          if (phase === PHASES.SETUP_BLACK_KING) this.game.aiSetupKing?.();
+          else if (phase === PHASES.SETUP_BLACK_PIECES) this.game.aiSetupPieces?.();
+          else {
+            this.game.aiSetupUpgrades?.();
+            this.finishSetupPhase();
+          }
         }, AI_DELAY_MS);
       }
     }
 
+    this.showShop(this.game.phase.startsWith('SETUP'));
     if (this.game.phase === PHASES.PLAY) this.letAiMove();
 
     this.game.log(t('log.loadedOk'));
