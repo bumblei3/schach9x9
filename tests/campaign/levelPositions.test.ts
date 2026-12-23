@@ -1,8 +1,42 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { CAMPAIGN_LEVELS, campaignLevelDescription } from '../../js/campaign/campaignData.js';
 import { BoardFactory } from '../../js/campaign/BoardFactory.js';
-import { getAllLegalMoves, isInCheck } from '../../js/aiEngine.js';
+import { convertBoardToInt, getAllLegalMoves, isInCheck } from '../../js/aiEngine.js';
+import {
+  getAllLegalMoves as getAllLegalMovesInt,
+  isInCheck as isInCheckInt,
+  makeMove,
+  resetRules,
+  undoMove,
+} from '../../js/ai/MoveGenerator.js';
+import {
+  COLOR_BLACK,
+  COLOR_WHITE,
+  PIECE_ANGEL,
+  PIECE_ARCHBISHOP,
+  PIECE_BISHOP,
+  PIECE_CHANCELLOR,
+  PIECE_KING,
+  PIECE_KNIGHT,
+  PIECE_NIGHTRIDER,
+  PIECE_QUEEN,
+  PIECE_ROOK,
+} from '../../js/ai/BoardDefinitions.js';
+import { BOARD_VARIANTS, setBoardVariant } from '../../js/config.js';
 import { setLocale } from '../../js/i18n.js';
+
+/** Weißer König in der Mitte seines Korridors. */
+const KING = 7 * 9 + 4;
+const BOUGHT = [
+  PIECE_KNIGHT,
+  PIECE_BISHOP,
+  PIECE_NIGHTRIDER,
+  PIECE_ROOK,
+  PIECE_ARCHBISHOP,
+  PIECE_CHANCELLOR,
+  PIECE_QUEEN,
+  PIECE_ANGEL,
+];
 
 const width = (row: string) =>
   [...row].reduce((sum, ch) => sum + (/\d/.test(ch) ? Number(ch) : 1), 0);
@@ -28,6 +62,35 @@ describe('Kampagnen-Stellungen', () => {
     const fens = CAMPAIGN_LEVELS.map(l => l.fen!.split(' ')[0]);
     expect(new Set(fens).size).toBe(fens.length);
   });
+
+  // Der erste Boss war von eigenen Bauern eingemauert, ein Nachtreiter für 4 Punkte genügte.
+  test.each(CAMPAIGN_LEVELS.filter(l => l.setupType === 'budget').map(l => [l.id, l.fen!]))(
+    '%s: kein Matt im ersten Zug, egal was man kauft',
+    (_id, fen) => {
+      setBoardVariant(BOARD_VARIANTS.SCHACH9X9);
+      resetRules();
+      const start = convertBoardToInt(BoardFactory.fromFEN(fen));
+      const cells = [6, 7, 8].flatMap(r => [3, 4, 5].map(c => r * 9 + c)).filter(sq => sq !== KING);
+      for (const piece of BOUGHT) {
+        for (const first of cells) {
+          for (const second of cells) {
+            if (second < first) continue;
+            const board = Int8Array.from(start);
+            board[KING] = COLOR_WHITE | PIECE_KING;
+            board[first] = board[second] = COLOR_WHITE | piece;
+            for (const move of getAllLegalMovesInt(board, 'white')) {
+              const undo = makeMove(board, move);
+              const mate =
+                isInCheckInt(board, COLOR_BLACK) &&
+                getAllLegalMovesInt(board, 'black').length === 0;
+              undoMove(board, undo);
+              expect(mate, `Figur ${piece} auf ${first} und ${second}`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  );
 
   test('in den Endspielen zählt nur das Matt', () => {
     const endgames = CAMPAIGN_LEVELS.filter(l => /^endgame_/.test(l.id));

@@ -17,6 +17,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Computer zog dann zufällig, und Tipps blieben leer. Jetzt beginnt jede Mission mit einer neuen Partie.
 - **Kapitel 5 „Der Ritt der Gerechten“:** Weiß hat jetzt fünf Bauern dazu. Vorher war die Mission kaum zu
   gewinnen. Für den zweiten Stern gelten 40 statt 20 Züge.
+- **Bosse ohne Matt im ersten Zug:** Der erste Boss war von eigenen Bauern eingemauert und oft sofort matt,
+  auch Kapitel 6 und Kapitel 18 hatten so eine Lücke. Alle drei Gegner stehen jetzt anders.
+- **Kapitel 6 „Der Kampf um den Eisernen Thron“:** 60 statt 50 Punkte für die eigene Armee.
 - **Nachtreiter-Missionen:** Der Gegner spielt wieder leichter, seit v2.9.0 war er dort zu stark.
 - **Tipps bei „Zwei Läufer“:** Sie führen jetzt zuverlässig zum Matt. Vorher endete manche
   Partie nach der 50-Züge-Regel remis.
