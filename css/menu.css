@@ -688,6 +688,19 @@ button.gamemode-card:focus-visible {
   border-radius: 14px;
 }
 
+/* Handy: Die Knöpfe brechen um, das × bleibt oben rechts. */
+@media (max-width: 600px) {
+  .campaign-content .menu-header {
+    position: relative;
+  }
+
+  #campaign-close-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+}
+
 .campaign-act-header {
   display: flex;
   align-items: center;

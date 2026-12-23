@@ -101,3 +101,48 @@ test('„Bester Zug“ verdeckt das offene „Mehr“-Menü nicht', async ({ pag
   const visibility = await feedback.evaluate(el => getComputedStyle(el).visibility);
   expect(visibility).toBe('hidden');
 });
+
+for (const size of [
+  { width: 320, height: 500 },
+  { width: 360, height: 560 },
+  { width: 390, height: 664 },
+]) {
+  test(`Niedriges Handy ${size.width}×${size.height}: Zugbewertung verdeckt das Brett nicht`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await startMode(page, 'classic');
+    await page.locator('#modal-actions .btn-primary').tap();
+    await cell(page, 7, 4).tap();
+    await cell(page, 5, 4).tap();
+    const feedback = page.locator('.tutor-feedback');
+    await expect(feedback).toBeVisible();
+    // Längster Fall: grober Fehler mit besserem Zug
+    await feedback.evaluate(el => {
+      el.querySelector('.tutor-feedback-body')!.textContent =
+        'Der Kanzler auf e4 kann geschlagen werden und ist ungedeckt';
+      el.insertAdjacentHTML('beforeend', '<div class="tutor-feedback-better">Besser war: b1→c3</div>');
+    });
+    await expect
+      .poll(async () => {
+        const box = (await feedback.boundingBox())!;
+        const board = (await page.locator('#board').boundingBox())!;
+        return box.y + box.height <= board.y || box.y >= board.y + board.height;
+      })
+      .toBe(true);
+    expect(await feedback.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('Kampagne: × steht auf dem Handy oben rechts neben dem Titel', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 560 });
+  await page.locator('#campaign-start-btn').tap();
+  const close = page.locator('#campaign-close-btn');
+  await expect(close).toBeVisible();
+  const x = (await close.boundingBox())!;
+  const army = (await page.locator('#campaign-army-toggle').boundingBox())!;
+  expect(x.y + x.height).toBeLessThanOrEqual(army.y);
+  expect(x.x).toBeGreaterThan(260);
+  await close.tap();
+  await expect(page.locator('#campaign-overlay')).toBeHidden();
+});
