@@ -4,7 +4,7 @@
 // also absichert ein Test beide Sprachen.
 import { describe, expect, test, afterEach } from 'vitest';
 import { Tutorial } from '../../js/tutorial.js';
-import { setLocale } from '../../js/i18n.js';
+import { setLocale, t } from '../../js/i18n.js';
 
 afterEach(() => setLocale('de'));
 
@@ -31,32 +31,22 @@ describe('Tutorial-Prosa i18n', () => {
     mountTutorialDom();
     setLocale('de');
     const steps = new Tutorial({ mode: 'quick' }).createQuickStartSteps();
-    expect(steps.length).toBe(4);
-    expect(steps[0].title).toContain('Willkommen');
+    expect(steps[0].title).toBe('Das ist neu');
     expect(steps[0].content).toContain('Erzbischof');
-    expect(steps[2].content).toContain('Startaufstellung');
-    expect(steps[3].content).toContain('Zug:');
-    expect(steps[3].content).toContain('Tastatur:');
-    expect(steps[3].content).toContain('Uhren:');
-    expect(steps[3].content).not.toContain('Move:');
-    expect(steps[3].content).not.toContain('Keyboard:');
-    expect(steps[3].content).not.toContain('Timers:');
+    expect(steps[0].content).toContain('zieht wie Läufer und Springer');
+    expect(steps[0].content).toContain('„Tipps“');
   });
 
   test('Quick-Start: englische Titel und Inhalte', () => {
     mountTutorialDom();
     setLocale('en');
     const steps = new Tutorial({ mode: 'quick' }).createQuickStartSteps();
-    expect(steps[0].title).toContain('Welcome');
-    expect(steps[0].content).toContain('Bishop + Knight');
+    expect(steps[0].title).toBe('What’s new');
     expect(steps[0].content).toContain('Archbishop');
-    expect(steps[2].content).toContain('starting setup');
-    expect(steps[2].content).not.toContain('Startaufstellung');
-    expect(steps[3].content).toContain('Move:');
-    expect(steps[3].content).toContain('Keyboard:');
-    expect(steps[3].content).toContain('Timers:');
-    expect(steps[3].content).not.toContain('Tastatur:');
-    expect(steps[3].content).not.toContain('Uhren:');
+    expect(steps[0].content).toContain('moves like a bishop and a knight');
+    // Muss so heißen wie der Knopf in der Aktionsleiste
+    expect(steps[0].content).toContain(`“${t('action.tips')}”`);
+    expect(steps[0].content).not.toContain('Erzbischof');
   });
 
   test('Tour: deutsche und englische Titel', () => {

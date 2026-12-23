@@ -283,10 +283,9 @@ export class GameController {
 
     // Initialize helpers common to all
     soundManager.init();
-    // Auto-show short 3-screen onboarding on first run only.
-    // Full demos remain via Lernen → Interaktives Tutorial / Hilfe.
-    if (Tutorial.shouldAutoShow()) {
-      new Tutorial({ mode: 'quick' }).show();
+    // Kurze Einführung vor der ersten Partie. Auf 8×8 gibt es nichts Neues zu erklären.
+    if (this.game.boardSize !== 8 && Tutorial.shouldAutoShow()) {
+      new Tutorial({ mode: 'quick', gameMode: mode }).show();
     }
 
     const boardEl = document.querySelector('#board');

@@ -32,14 +32,39 @@ describe('Tutorial quick-start (Phase A)', () => {
     document.body.innerHTML = '';
   });
 
-  test('quick mode has exactly 4 steps covering pieces, setup, shop, controls', () => {
-    const t = new Tutorial({ mode: 'quick' });
-    expect(t.steps).toHaveLength(4);
-    const blob = t.steps.map(s => s.title + s.content).join(' ');
-    expect(blob).toMatch(/Erzbischof|Feenfiguren/i);
-    expect(blob).toMatch(/König|Setup/i);
-    expect(blob).toMatch(/Shop|Upgrade/i);
-    expect(blob).toMatch(/Spielbedienung|Ziehen|Tastatur/i);
+  test('Klassisch: eine Seite, nur Figuren aus der Aufstellung, Hinweis auf fehlende Dame', () => {
+    const t = new Tutorial({ mode: 'quick', gameMode: 'classic' });
+    expect(t.steps).toHaveLength(1);
+    expect(t.steps[0].content).toContain('Erzbischof');
+    expect(t.steps[0].content).toContain('Kanzler');
+    expect(t.steps[0].content).not.toMatch(/Nachtreiter|Engel/);
+    expect(t.steps[0].content).toContain('Eine Dame gibt es am Anfang nicht');
+    t.show();
+    expect(document.getElementById('tutorial-overlay')!.classList.contains('single-step')).toBe(true);
+    expect(document.getElementById('tutorial-next')!.textContent).toBe('Los geht’s');
+  });
+
+  test('Truppen anheuern und Kreuz: alle vier Figuren und das Setzen des Königs', () => {
+    for (const gameMode of ['setup', 'cross']) {
+      const t = new Tutorial({ mode: 'quick', gameMode });
+      expect(t.steps).toHaveLength(2);
+      expect(t.steps[0].content).toContain('Nachtreiter');
+      expect(t.steps[0].content).toContain('Engel');
+      expect(t.steps[0].content).not.toContain('Eine Dame gibt es am Anfang nicht');
+      expect(t.steps[1].content).toMatch(/König/);
+    }
+  });
+
+  test('ein früheres Tutorial klickt nicht mit und schließt die Tour nicht', () => {
+    const intro = new Tutorial({ mode: 'quick', gameMode: 'classic' });
+    intro.show();
+    document.getElementById('tutorial-next')!.click();
+    const tour = new Tutorial({ mode: 'full' });
+    tour.show();
+    document.getElementById('tutorial-next')!.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(tour.currentStep).toBe(2);
+    expect(document.getElementById('tutorial-overlay')!.classList.contains('hidden')).toBe(false);
   });
 
   test('full mode still includes fairy demos', () => {

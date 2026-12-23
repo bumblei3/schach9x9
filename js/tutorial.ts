@@ -10,7 +10,15 @@ interface Step {
 
 export type TutorialMode = 'quick' | 'full';
 
+/** Feste Aufstellung mit Erzbischof und Kanzler, ohne Dame. */
+const FIXED_SETUP_MODES = ['classic', 'opening-trainer'];
+/** Hier setzt man zuerst den König. */
+const KING_SETUP_MODES = ['setup', 'cross'];
+
 export class Tutorial {
+  /** Klicks und Tasten des zuletzt geöffneten Tutorials; alle teilen sich dieselben Knöpfe. */
+  private static listeners: AbortController | null = null;
+
   private static readonly SEEN_KEY = 'schach9x9_tutorial_seen';
 
   public currentStep!: number;
@@ -23,9 +31,13 @@ export class Tutorial {
   public currentStepEl!: HTMLElement;
   public totalStepsEl!: HTMLElement;
 
-  constructor(options: { mode?: TutorialMode } = {}) {
+  private readonly quick: boolean;
+
+  constructor(options: { mode?: TutorialMode; gameMode?: string } = {}) {
     this.currentStep = 0;
-    this.steps = options.mode === 'quick' ? this.createQuickStartSteps() : this.createSteps();
+    this.quick = options.mode === 'quick';
+    this.steps =
+      this.quick ? this.createQuickStartSteps(options.gameMode) : this.createSteps();
     this.initUI();
   }
 
@@ -70,53 +82,36 @@ export class Tutorial {
   }
 
   /**
-   * First-run onboarding (Phase A): three screens covering fairy pieces,
-   * setup/king placement, and shop/upgrades — short enough to not block play.
+   * Vor der ersten Partie: Was ist hier anders als beim Schach? Gezeigt werden nur
+   * Figuren, die im gewählten Modus vorkommen. Alles Weitere steht in der Tour.
    */
-  public createQuickStartSteps(): Step[] {
-    return [
+  public createQuickStartSteps(gameMode = 'classic'): Step[] {
+    const fixedSetup = FIXED_SETUP_MODES.includes(gameMode);
+    const pieces = fixedSetup ? (['a', 'c'] as const) : (['a', 'c', 'j', 'e'] as const);
+    const rows = pieces
+      .map(
+        type => `
+          <li>
+            <div class="piece-svg">${PIECE_SVGS.white[type]}</div>
+            <div><strong>${t(`piece.${type}`)}</strong><br>${t(`tutorial.intro.${type}`)}</div>
+          </li>`
+      )
+      .join('');
+    const steps = [
       {
-        title: t('tutorial.quick1.title'),
+        title: t('tutorial.intro.title'),
         content: `
-          <p>${t('tutorial.quick1.intro')}</p>
-          <ul style="text-align:left; line-height:1.6;">
-            <li><strong>${t('piece.a')}</strong> — ${t('tutorial.quick1.pieceA')}</li>
-            <li><strong>${t('piece.c')}</strong> — ${t('tutorial.quick1.pieceC')}</li>
-            <li><strong>${t('piece.j')}</strong> — ${t('tutorial.quick1.pieceJ')}</li>
-            <li><strong>${t('piece.e')}</strong> — ${t('tutorial.quick1.pieceE')}</li>
-          </ul>
-          <p style="margin-top:0.75rem;color:#4ecca3;">${t('tutorial.quick1.tip')} <em>${t('tutorial.quick1.learnLink')}</em>.</p>
-        `,
-      },
-      {
-        title: t('tutorial.fullSetup.title'),
-        content: this.createSetupDemo(),
-      },
-      {
-        title: t('tutorial.quick3.title'),
-        content: `
-          <p>${t('tutorial.quick3.intro')} <strong>${t('tutorial.quick3.points')}</strong> ${t('tutorial.quick3.intro2')}</p>
-          <ul style="text-align:left; line-height:1.6;">
-            <li>${t('tutorial.quick3.buyPieces')}</li>
-            <li>${t('tutorial.quick3.upgradeMode')} <strong>${t('tutorial.quick3.modeName')}</strong> ${t('tutorial.quick3.upgradeMode2')}</li>
-            <li>${t('tutorial.quick3.costRule')}</li>
-          </ul>
-        `,
-      },
-      {
-        title: t('tutorial.quick4.title'),
-        content: `
-          <p>${t('tutorial.quick4.intro')}</p>
-          <ul style="text-align:left; line-height:1.6;">
-            <li><strong>${t('tutorial.quick4.moveLabel')}</strong> ${t('tutorial.quick4.move')}</li>
-            <li><strong>${t('tutorial.quick4.keyboardLabel')}</strong> <code>B</code> ${t('tutorial.quick4.keyboard')} <code>H</code> ${t('tutorial.quick4.keyboardH')} <code>U</code> ${t('tutorial.quick4.keyboardU')} <code>A</code> ${t('tutorial.quick4.keyboardA')}</li>
-            <li><strong>${t('tutorial.quick4.view3dLabel')}</strong> ${t('tutorial.quick4.view3d')}</li>
-            <li><strong>${t('tutorial.quick4.timersLabel')}</strong> ${t('tutorial.quick4.timers')}</li>
-          </ul>
-          <p style="margin-top:1rem;text-align:center;font-size:1.1em;color:#4ecca3;"><strong>${t('tutorial.quick4.goodLuck')}</strong></p>
+          <p>${t('tutorial.intro.lead')}</p>
+          <ul class="intro-pieces">${rows}</ul>
+          ${fixedSetup ? `<p>${t('tutorial.intro.noQueen')}</p>` : ''}
+          <p>${t('tutorial.intro.howTo')}</p>
         `,
       },
     ];
+    if (KING_SETUP_MODES.includes(gameMode)) {
+      steps.push({ title: t('tutorial.fullSetup.title'), content: this.createSetupDemo() });
+    }
+    return steps;
   }
 
   public createSteps(): Step[] {
@@ -526,23 +521,30 @@ export class Tutorial {
       this.stepsContainer.appendChild(stepEl);
     });
 
-    // Event listeners
-    this.prevBtn.addEventListener('click', () => this.prevStep());
-    this.nextBtn.addEventListener('click', () => this.nextStep());
-    this.closeBtn.addEventListener('click', () => this.close());
+    // Ein früheres Tutorial darf nicht mitklicken, es schlösse das neue vorzeitig.
+    Tutorial.listeners?.abort();
+    Tutorial.listeners = new AbortController();
+    const { signal } = Tutorial.listeners;
+    this.prevBtn.addEventListener('click', () => this.prevStep(), { signal });
+    this.nextBtn.addEventListener('click', () => this.nextStep(), { signal });
+    this.closeBtn.addEventListener('click', () => this.close(), { signal });
 
     // Keyboard navigation
-    document.addEventListener('keydown', e => {
-      if (!this.overlay.classList.contains('hidden')) {
-        if (e.key === 'ArrowLeft') {
-          this.prevStep();
-        } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
-          this.nextStep();
-        } else if (e.key === 'Escape') {
-          this.close();
+    document.addEventListener(
+      'keydown',
+      e => {
+        if (!this.overlay.classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft') {
+            this.prevStep();
+          } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            this.nextStep();
+          } else if (e.key === 'Escape') {
+            this.close();
+          }
         }
-      }
-    });
+      },
+      { signal }
+    );
 
     this.totalStepsEl.textContent = this.steps.length.toString();
   }
@@ -584,8 +586,11 @@ export class Tutorial {
 
     // Update navigation
     this.prevBtn.disabled = this.currentStep === 0;
+    this.overlay.classList.toggle('single-step', this.steps.length === 1);
     this.nextBtn.textContent =
-      this.currentStep === this.steps.length - 1 ? t('tutorial.done') : t('setup.nextArrow');
+      this.currentStep < this.steps.length - 1
+        ? t('setup.nextArrow')
+        : t(this.quick ? 'tutorial.intro.start' : 'tutorial.done');
     this.currentStepEl.textContent = (this.currentStep + 1).toString();
   }
 }

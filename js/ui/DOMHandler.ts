@@ -115,7 +115,7 @@ export class DOMHandler {
         const mainMenu = document.getElementById('main-menu');
         if (mainMenu) mainMenu.classList.remove('active');
 
-        // Always show full tour from the Learn tab (not the 3-screen quickstart).
+        // Always show full tour from the Learn tab (not the short intro).
         this.tutorial = new Tutorial({ mode: 'full' });
         this.tutorial.show();
       });
