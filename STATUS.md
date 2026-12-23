@@ -13,9 +13,9 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 325 Dateien, **3790/3790**                                                                                                                                        | lokal, 2026-12-23             |
+| Unit-Tests       | `vitest`: 326 Dateien, **3796/3796**                                                                                                                                        | lokal, 2026-12-23             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-23             |
-| E2E              | Playwright **294/294**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-23             |
+| E2E              | Playwright **296/296**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-23             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
 | CI               | `main` `03c7947` (nach #427) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51147837931, 2026-12-22   |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
@@ -46,7 +46,8 @@ meldete andere Zahlen.
 | v2.6.1     | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23)              |
 | v2.7.0     | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | getaggt (2026-12-23)              |
 | v2.8.0     | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | getaggt (2026-12-23)              |
-| **v2.8.1** | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | **getaggt (2026-12-23), aktuell** |
+| v2.8.1     | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | getaggt (2026-12-23)              |
+| **v2.9.0** | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt             | **getaggt (2026-12-23), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -87,6 +88,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 ## Erledigt (jüngste Runden)
 
 - 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-23: v2.9.0 getaggt. Bewertung für beide Farben gleich: „Experte“ holt 96 % ± 7 gegen
+  die alte Fassung (28 Partien, 9×9).
 - 2026-12-23: v2.8.1 getaggt. „Weiterspielen“ in 15 Fällen nachgespielt, vorher klappten 2.
 - 2026-12-23: v2.8.0 getaggt. Tutor prüft vor jedem Zug auf Matt in einem Zug: 1 Fehlalarm bei
   278 guten Zügen, 35 von 36 groben Fehlern gemeldet.

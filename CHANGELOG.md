@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.9.0] – 2026-12-23
+
+Tag „Starker Gegner“. Changes since `v2.8.1`: Der Computer spielt deutlich stärker, das Spiel warnt vor
+einem verschenkten Sieg, und Tipps führen im Endspiel zum Matt.
+
 ### Neu
 
 - **Warnung vor dem Remis:** Wer klar gewinnt und den Gegner patt setzen oder eine Stellung zum
@@ -15,7 +20,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Spielstärke:** Der Computer bewertete Stellungen je nach Farbe verschieden und hielt eigene
   Freibauern teils für schlecht. Auf 8×8 sah er die weißen Figuren zusätzlich eine Reihe zu weit vorn.
-  Er spielt jetzt deutlich stärker, am meisten auf „Mittel“.
+  Er spielt jetzt deutlich stärker, vor allem ab „Mittel“.
 - **Nachtreiter:** Die Suche verwechselt Stellungen nicht mehr, die sich nur durch ihn unterscheiden.
 - **Tutor:** Auf langsamen oder ausgelasteten Geräten fehlte manchmal die Bewertung des eigenen Zugs.
 - **Tipps:** Bei laufender Live-Analyse stürzte die Anzeige der Tipps ab.
