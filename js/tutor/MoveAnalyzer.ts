@@ -20,6 +20,7 @@ import {
 } from '../aiEngine.js';
 import { rulesFromPosition } from '../ai/ruleState.js';
 import { MENTOR_LEVELS } from '../config.js';
+import { allowsMate } from './mistakeReason.js';
 import { checkMove, DECISIVE_LOSS, type MoveCheck } from './moveCheck.js';
 import { afterDom } from '../domTimer.js';
 
@@ -94,7 +95,10 @@ export async function analyzePlayerMovePreExecution(
   // 9×9-Raster festgelegt. In den 8×8-Modi erfindet er Warnungen ("Dame ist
   // GEFESSELT", "8.9 Bauern"), die jeden Zug blockieren — dann lieber keine
   // Vorab-Warnung. `BOARD_SIZE` geht hier nicht, das liegt in 8×8 ebenfalls auf 8.
-  if (game.mode === 'standard8x8' || game.mode === 'upgrade8x8') return Promise.resolve(null);
+  // Nur ein drohendes Matt wird auch dort vorab gemeldet.
+  const small = game.mode === 'standard8x8' || game.mode === 'upgrade8x8';
+  const mated = allowsMate(game.board, game.lastMove ?? null, move);
+  if (small && !mated) return null;
 
   const from = move.from;
   const to = move.to;
@@ -133,13 +137,14 @@ export async function analyzePlayerMovePreExecution(
   const threshold = currentLevel.threshold;
 
   game.checkedMove = { from, to, check: null };
-  if (drop < threshold) return null;
+  // Ein Matt kostet keine Figur, die Schätzung sieht es nicht.
+  if (drop < threshold && !mated) return null;
 
   // Die Schätzung zählt alles Angegriffene zusammen. Erst eine kurze Suche zeigt,
   // ob der Zug wirklich etwas kostet.
   const check = await searchMove(game, game.board, game.lastMove ?? null, move);
   game.checkedMove = { from, to, check };
-  if (check && check.loss < threshold) return null;
+  if (check ? check.loss < threshold : small) return null;
 
   const analysis = analyzeMoveWithExplanation(
     game,
@@ -938,8 +943,11 @@ export async function checkBlunder(
     showTutorMoveFeedback(analysis);
   }
 
-  // Rücknahme anbieten, wenn vor dem Zug niemand gewarnt hat (8×8)
-  if ((check?.loss ?? drop) >= 300 && game.kiMentorEnabled && !wasChecked) {
+  // Rücknahme anbieten, wenn die Suche vor dem Zug nicht lief: in 8×8 und wenn die
+  // Schätzung nichts Auffälliges sah. Dann aber nur mit einem Grund, sonst fragt der
+  // Tutor auch nach guten Königszügen, die die kurze Suche falsch einschätzt.
+  const settled = wasChecked && (!!checked.check || !check?.why);
+  if ((check?.loss ?? drop) >= 300 && game.kiMentorEnabled && !settled) {
     tutorController.showBlunderWarning(check ? { ...analysis, check } : analysis, null);
   }
 

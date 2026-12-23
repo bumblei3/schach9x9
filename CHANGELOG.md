@@ -9,6 +9,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
   „Rate den Zug!“ mit.
+- **Tutor-Warnung:** Sie kommt jetzt auch, wenn der Gegner danach sofort mattsetzen kann, auf 9×9
+  und 8×8. Übersieht die Schätzung vor dem Zug einen anderen groben Fehler, nennt der Tutor
+  danach den Grund und bietet die Rücknahme an.
 
 ## [2.7.0] – 2026-12-23
 

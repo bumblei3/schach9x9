@@ -85,6 +85,24 @@ function isMate(board: Int8Array, color: Player): boolean {
   return isInCheck(board, bit(color)) && getAllLegalMoves(board, color).length === 0;
 }
 
+/** Kann der Gegner nach diesem Zug sofort mattsetzen? */
+export function allowsMate(ui: ReviewBoard, lastMove: LastMoveInput | null, played: Step): boolean {
+  const position = { board: ui, lastMove, played, accepted: [] };
+  const mate = withPosition(position, (board, mover, opponent) => {
+    const own = getAllLegalMoves(board, mover).find(m => isStep(m, played, ui.length));
+    if (!own) return false;
+    makeMove(board, own);
+    const rules = getRules();
+    return getAllLegalMoves(board, opponent).some(reply => {
+      setRules(rules);
+      const next = Int8Array.from(board);
+      makeMove(next, reply);
+      return isMate(next, mover);
+    });
+  });
+  return mate ?? false;
+}
+
 /** Warum der gespielte Zug schlecht war, oder `null`, wenn es keinen einfachen Grund gibt. */
 export function explainMistake(position: MistakePosition): MistakeReason | null {
   const { board: ui, played, reply, accepted } = position;
