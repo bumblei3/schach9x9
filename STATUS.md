@@ -42,7 +42,8 @@ meldete andere Zahlen.
 | v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
 | v2.4.0     | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22)              |
 | v2.5.0     | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | getaggt (2026-12-22)              |
-| **v2.6.0** | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | **getaggt (2026-12-22), aktuell** |
+| v2.6.0     | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | getaggt (2026-12-22)              |
+| **v2.6.1** | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | **getaggt (2026-12-23), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -83,6 +84,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 ## Erledigt (jüngste Runden)
 
 - 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
 - 2026-12-22: v2.5.0 und v2.6.0 getaggt.
 - 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
 - 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
@@ -115,7 +117,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Nächster sinnvoller Schritt
 
-Ein paar Partien spielen, danach v2.6.0. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Ein paar Partien spielen, die nächste Version richtet sich danach. Siehe [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Lizenz
 

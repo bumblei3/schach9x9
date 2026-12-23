@@ -5,6 +5,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.6.1] – 2026-12-23
+
+Tag „Regelfest“. Changes since `v2.6.0`: Fehler in den Spielregeln behoben.
+
 ### Behoben
 
 - **Verbotene Computerzüge:** Bauern des Computers zogen manchmal zwei Felder, obwohl sie
