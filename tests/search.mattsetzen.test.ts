@@ -5,6 +5,7 @@ import { getAllLegalMoves, isInCheck, makeMove, resetRules } from '../js/ai/Move
 import {
   COLOR_BLACK,
   COLOR_WHITE,
+  PIECE_BISHOP,
   PIECE_KING,
   PIECE_PAWN,
   PIECE_QUEEN,
@@ -115,6 +116,20 @@ describe('Mattsetzen', () => {
 
     test('der gegnerische König am Rand ist besser als in der Mitte', () => {
       expect(withKing(0, 2)).toBeGreaterThan(withKing(4, 6));
+    });
+
+    test('Läufer beim eigenen König sind besser als weit weg', () => {
+      const withBishops = (a: [number, number], b: [number, number]) =>
+        evaluate(
+          place([
+            [4, 4, COLOR_WHITE | PIECE_KING],
+            [...a, COLOR_WHITE | PIECE_BISHOP],
+            [...b, COLOR_WHITE | PIECE_BISHOP],
+            [1, 4, COLOR_BLACK | PIECE_KING],
+          ]),
+          COLOR_WHITE
+        );
+      expect(withBishops([4, 3], [4, 5])).toBeGreaterThan(withBishops([8, 0], [8, 7]));
     });
 
     test('beide Farben sehen dieselbe Stellung mit umgekehrtem Vorzeichen', () => {

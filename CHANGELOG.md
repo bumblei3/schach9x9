@@ -11,6 +11,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
   festhängt, kommt jetzt trotzdem weiter. Die Endspiel-Schule steht am Ende der Liste.
 - **Endspiel „Zwei Läufer“:** Die Aufgabe erklärt jetzt Schritt für Schritt, wie das Matt gelingt.
 
+### Behoben
+
+- **Tipps bei „Zwei Läufer“:** Sie führen jetzt zuverlässig zum Matt. Vorher endete manche
+  Partie nach der 50-Züge-Regel remis.
+
 ## [2.9.0] – 2026-12-23
 
 Tag „Starker Gegner“. Changes since `v2.8.1`: Der Computer spielt deutlich stärker, das Spiel warnt vor

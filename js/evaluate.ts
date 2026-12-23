@@ -494,11 +494,13 @@ const WON_MAX_DEFENDERS = 650;
 const WON_BONUS = 150;
 const EDGE_WEIGHT = 25;
 const KINGS_WEIGHT = 12;
+const BISHOP_WEIGHT = 6;
 const PAWN_STEP = 12;
 
 /**
  * Klar gewonnen, und der Gegner hat kaum noch Figuren: Dann zählt nur noch das Matt.
  * Der verlierende König soll an den Rand, der gewinnende zu ihm, Bauern nach vorn.
+ * Läufer bleiben beim eigenen König: Nur zusammen sperren sie den anderen ein.
  * Die übrigen Terme (Beweglichkeit, Turm auf der vorletzten Reihe) halten die Figuren
  * sonst dort fest, wo sie schön stehen. Aus Sicht von Weiß, sonst `null`.
  */
@@ -537,7 +539,18 @@ function evaluateWonEndgame(b: IntBoard): number | null {
   const apart =
     Math.abs(indexToRow(whiteKing) - indexToRow(blackKing)) +
     Math.abs(indexToCol(whiteKing) - indexToCol(blackKing));
-  const bonus = WON_BONUS + toEdge * EDGE_WEIGHT - apart * KINGS_WEIGHT;
+  const winner = whiteWins ? whiteKing : blackKing;
+  const bishop = (whiteWins ? COLOR_WHITE : COLOR_BLACK) | PIECE_BISHOP;
+  let bishopsAway = 0;
+  for (let sq = 0; sq < b.length; sq++) {
+    if (b[sq] !== bishop) continue;
+    bishopsAway += Math.max(
+      Math.abs(indexToRow(sq) - indexToRow(winner)),
+      Math.abs(indexToCol(sq) - indexToCol(winner))
+    );
+  }
+  const bonus =
+    WON_BONUS + toEdge * EDGE_WEIGHT - apart * KINGS_WEIGHT - bishopsAway * BISHOP_WEIGHT;
   return Math.round(lead + (whiteSteps - blackSteps) * PAWN_STEP + (whiteWins ? bonus : -bonus));
 }
 
