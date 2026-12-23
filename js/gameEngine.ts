@@ -181,6 +181,8 @@ export class Game {
   aiController?: AIController;
   /** Bewertung (aus Sicht von Weiß) direkt vor dem letzten Zug. */
   evalBeforeMove?: number;
+  /** Stellung vor dem letzten Zug, für den Tutor. */
+  beforeMove?: { board: Game['board']; lastMove: Game['lastMove'] };
   /** Vor dem letzten Zug waren die Tipps offen. */
   movedAfterTip?: boolean;
   aiMove?: () => void;

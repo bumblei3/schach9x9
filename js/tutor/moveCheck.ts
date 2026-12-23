@@ -10,7 +10,7 @@ import { t } from '../i18n.js';
 import type { Square } from '../types/core.js';
 import { squareName } from '../utils/actionLog.js';
 import { pieceAccusative } from '../utils/pieceGrammar.js';
-import type { ReviewBoard, ReviewSearch } from './gameReview.js';
+import { positionAfter, type ReviewBoard, type ReviewSearch } from './gameReview.js';
 import { explainMistake, type MistakeReason } from './mistakeReason.js';
 
 /** Ab hier (Figurenverlust samt Matt) sagt eine Bauernzahl nichts mehr. */
@@ -37,13 +37,11 @@ export async function checkMove(
   search: ReviewSearch,
   board: ReviewBoard,
   lastMove: LastMoveInput | null,
-  move: Step
+  move: Step & { promotion?: string }
 ): Promise<MoveCheck | null> {
   const piece = board[move.from.r]?.[move.from.c];
   if (!piece) return null;
-  const after = board.map(row => [...row]);
-  after[move.to.r][move.to.c] = { ...piece, hasMoved: true };
-  after[move.from.r][move.from.c] = null;
+  const after = positionAfter(board, move);
 
   const [own, replies] = await Promise.all([
     search({
@@ -54,14 +52,20 @@ export async function checkMove(
       ...CHECK,
     }),
     search({
-      board: after,
+      board: after.board,
       color: piece.color === 'white' ? 'black' : 'white',
-      rules: rulesFromPosition(after),
+      rules: rulesFromPosition(after.board, after.lastMove),
       ...CHECK,
     }),
   ]);
   const best = own[0]?.move;
-  const played = own.find(r => r.move && same(r.move, move));
+  // Bei der Umwandlung zählt auch die gewählte Figur.
+  const played = own.find(
+    r =>
+      r.move &&
+      same(r.move, move) &&
+      (!move.promotion || r.move.promotion === move.promotion)
+  );
   if (!best || !played) return null;
 
   const reason = explainMistake({

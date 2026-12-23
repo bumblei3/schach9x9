@@ -16,7 +16,7 @@ export interface ReviewRequest {
   color: Player;
   rules: RuleState;
   /** Dieser Zug wird immer mitbewertet, auch wenn er kein Kandidat wäre. */
-  include?: { from: Square; to: Square };
+  include?: { from: Square; to: Square; promotion?: string };
   depth: number;
   maxTimeMs: number;
 }
@@ -173,24 +173,41 @@ export function isInstructive(m: ReviewedMove): boolean {
 }
 
 /** Wie der Gegner den gespielten Zug am stärksten beantwortet. */
+/** Stellung nach einem Zug samt Rochade, En passant und Umwandlung; `board` bleibt unberührt. */
+export function positionAfter(
+  board: ReviewBoard,
+  { from, to, promotion }: { from: Square; to: Square; promotion?: string }
+): { board: ReviewBoard; lastMove: LastMoveInput } {
+  const piece = board[from.r][from.c]!;
+  const after = board.map(row => [...row]);
+  if (piece.type === 'p' && from.c !== to.c && !board[to.r][to.c]) after[from.r][to.c] = null;
+  if (piece.type === 'k' && Math.abs(to.c - from.c) === 2) {
+    const corner = to.c > from.c ? board.length - 1 : 0;
+    const rook = board[from.r][corner];
+    after[from.r][corner] = null;
+    after[from.r][(from.c + to.c) / 2] = rook && { ...rook, hasMoved: true };
+  }
+  const promotes =
+    piece.type === 'p' && to.r === (piece.color === 'white' ? 0 : board.length - 1);
+  const type = promotes ? ((promotion ?? 'q') as typeof piece.type) : piece.type;
+  after[to.r][to.c] = { ...piece, type, hasMoved: true };
+  after[from.r][from.c] = null;
+  const isDoublePawnPush = piece.type === 'p' && Math.abs(to.r - from.r) === 2;
+  return { board: after, lastMove: { piece, to, isDoublePawnPush } };
+}
+
 async function findReply(
   m: ReviewedMove,
   color: Player,
   search: ReviewSearch
 ): Promise<{ from: Square; to: Square } | undefined> {
-  const { from, to } = m.played;
-  const piece = m.board[from.r][from.c];
-  if (!piece) return undefined;
-  const board = m.board.map(row => [...row]);
-  if (piece.type === 'p' && from.c !== to.c && !board[to.r][to.c]) board[from.r][to.c] = null;
-  const promotes = piece.type === 'p' && to.r === (color === 'white' ? 0 : board.length - 1);
-  board[to.r][to.c] = { ...piece, type: promotes ? 'q' : piece.type, hasMoved: true };
-  board[from.r][from.c] = null;
-  const isDoublePawnPush = piece.type === 'p' && Math.abs(to.r - from.r) === 2;
+  const { from } = m.played;
+  if (!m.board[from.r][from.c]) return undefined;
+  const { board, lastMove } = positionAfter(m.board, m.played);
   const results = await search({
     board,
     color: color === 'white' ? 'black' : 'white',
-    rules: rulesFromPosition(board, { piece, to, isDoublePawnPush }),
+    rules: rulesFromPosition(board, lastMove),
     ...REVIEW,
   });
   const best = results.find(r => r.move != null)?.move;

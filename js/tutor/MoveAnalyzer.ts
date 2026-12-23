@@ -76,6 +76,7 @@ export interface MoveRecord {
   evalScore?: number;
   /** Captured piece (needed to reverse the board for alternative search) */
   captured?: Piece | null;
+  promotion?: string;
 }
 
 /**
@@ -153,7 +154,7 @@ function searchMove(
   game: GameLike,
   board: GameLike['board'],
   lastMove: GameLike['lastMove'],
-  move: MoveInfo
+  move: MoveInfo & { promotion?: string }
 ): Promise<MoveCheck | null> {
   const search = game.aiController?.quickSearch?.bind(game.aiController);
   if (!search) return Promise.resolve(null);
@@ -813,18 +814,6 @@ function isSacrifice(board: GameLike['board'], { to, captured }: MoveRecord): bo
   return cost - staticExchangePenalty(without, piece.color) >= 200;
 }
 
-/** Das Brett vor einem einfachen Zug, `null` bei Rochade, En passant und Umwandlung. */
-function boardBefore(game: GameLike, move: MoveRecord): GameLike['board'] | null {
-  const mover = game.board?.[move.to.r]?.[move.to.c];
-  if (!mover || mover.type !== move.piece?.type) return null;
-  if (mover.type === 'k' && Math.abs(move.to.c - move.from.c) > 1) return null;
-  if (mover.type === 'p' && move.to.c !== move.from.c && !move.captured) return null;
-  const board = game.board.map(row => [...row]);
-  board[move.from.r][move.from.c] = mover;
-  board[move.to.r][move.to.c] = move.captured ?? null;
-  return board;
-}
-
 /**
  * Checks move quality after a human move: quality badge + tutor explanation toast.
  * On inaccuracy/mistake/blunder, searches a better alternative and draws an arrow.
@@ -873,11 +862,12 @@ export async function checkBlunder(
 
   // Die Suche entscheidet. Die Schätzung lobte auch zufällige Züge als „Bester Zug“
   // und zählt nur noch, wenn die Suche nichts liefert.
-  let check = wasChecked ? checked.check : null;
-  const before = boardBefore(game, moveRecord);
+  // Vor dem Zug stand die Umwandlungsfigur noch nicht fest.
+  let check = wasChecked && !moveRecord.promotion ? checked.check : null;
+  const { board: before, lastMove } = game.beforeMove ?? {};
   const guessing = game.tutorMode === 'guess_the_move' && !game.movedAfterTip;
   if (!check && before) {
-    check = await searchMove(game, before, null, moveRecord);
+    check = await searchMove(game, before, lastMove, moveRecord);
   }
   if (check) playerScore = playerBest - check.loss;
 

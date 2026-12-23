@@ -95,6 +95,12 @@ export async function executeMove(
 
   const targetPiece = game.board[to.r][to.c];
 
+  // Für den Tutor. Die Figuren kopieren, weil der Zug sie selbst verändert.
+  game.beforeMove = {
+    board: game.board.map(row => row.map(p => p && { ...p })),
+    lastMove: game.lastMove,
+  };
+
   // Rechnet sofort auf dem Brett vor dem Zug, fertig ist es vor der Animation.
   game.evalBeforeMove = undefined;
   void Promise.resolve(evaluatePosition(game.board, 'white')).then(
@@ -350,6 +356,7 @@ async function completeMoveExecution(
       piece: moveRecord.piece as Piece,
       evalScore: moveRecord.evalScore,
       captured: (moveRecord.captured as Piece | null | undefined) ?? null,
+      promotion: moveRecord.promotion as string | undefined,
     };
     // Der Tutor sucht kurz, und bis dahin ist noch derselbe Spieler am Zug.
     // Ohne Sperre könnte er in dieser Zeit noch einmal ziehen.
