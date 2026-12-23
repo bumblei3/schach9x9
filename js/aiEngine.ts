@@ -471,14 +471,20 @@ export async function getTopMoves(
     const to = include.to.r * size + include.to.c;
     // Promotions come in several variants; without a chosen piece the quick
     // ranking puts the best first.
-    const wanted = quickScores.find(
-      ({ move: m }) =>
-        m.from === from &&
-        m.to === to &&
-        (!include.promotion || TYPE_INT_TO_STR[m.promotion ?? 0] === include.promotion)
-    )?.move;
+    const played = quickScores.map(q => q.move).filter(m => m.from === from && m.to === to);
+    let wanted = include.promotion
+      ? played.find(m => TYPE_INT_TO_STR[m.promotion ?? 0] === include.promotion)
+      : played[0];
+    if (!wanted && played[0]?.promotion) {
+      // The generator only knows q/r/b/n; angel, chancellor and archbishop are
+      // legal promotions for the player too.
+      const type = Object.keys(TYPE_INT_TO_STR).find(
+        k => TYPE_INT_TO_STR[Number(k)] === include.promotion
+      );
+      if (type) wanted = { ...played[0], promotion: Number(type) };
+    }
     const known = (m: Move): boolean =>
-      include.promotion ? isSameMove(m, wanted!) : m.from === from && m.to === to;
+      include.promotion ? !!wanted && isSameMove(m, wanted) : m.from === from && m.to === to;
     const own = candidates.find(known) ?? wanted;
     if (own && candidates[0] !== own) {
       candidates = candidates.filter(m => m !== own);
