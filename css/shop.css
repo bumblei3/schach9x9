@@ -177,27 +177,19 @@
 
 .tutor-recommendations-container {
   display: flex;
-  overflow-x: auto;
-  gap: 1rem;
-  padding: 0.5rem;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent-primary) transparent;
+  flex-direction: column;
+  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.tutor-recommendations-container::-webkit-scrollbar {
-  height: 6px;
+.tutor-recommendations-container .setup-template-card {
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
 }
 
-.tutor-recommendations-container::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 3px;
-}
-
-.tutor-recommendations-container::-webkit-scrollbar-thumb {
-  background-color: var(--accent-primary);
-  border-radius: 3px;
+.tutor-recommendations-container .setup-template-card:hover {
+  transform: none;
 }
 
 .setup-template-card {
@@ -211,7 +203,6 @@
   backdrop-filter: blur(4px);
   min-width: 240px;
   flex-shrink: 0;
-  scroll-snap-align: start;
 }
 
 .setup-template-card:hover {
@@ -759,11 +750,59 @@ body.setup-mode .evaluation-bar-wrapper {
   }
 }
 
-/* Gesperrte Aufwertung: lesbar, aber klar nicht wählbar */
-.upgrade-btn.btn-disabled {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+/* Aufwerten: Karten nebeneinander, damit alles ohne Scrollen passt */
+.modal-content:has(.upgrade-options) {
+  max-width: 600px;
+}
+
+.upgrade-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.upgrade-btn {
+  display: flex;
+  flex: 0 1 120px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.75rem 0.5rem;
+  font: inherit;
+  color: var(--text-main, #fff);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
-  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.upgrade-btn:is(:hover, :focus-visible):not(:disabled) {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: var(--accent-primary, #6366f1);
+}
+
+.upgrade-btn:disabled {
+  color: #94a3b8;
   cursor: not-allowed;
+}
+
+.upgrade-btn:disabled .upgrade-icon {
+  opacity: 0.4;
+}
+
+.upgrade-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.upgrade-cost,
+.upgrade-blocked {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.upgrade-blocked {
+  color: #fca5a5;
 }

@@ -237,11 +237,11 @@ describe('ShopManager', () => {
         const [title, content] = call as unknown as [string, string];
         expect(title).toContain('Upgrade for Pawn');
         expect(content).toContain('Knight');
-        expect(content).toContain('Upgrade cost: 2 pts');
+        expect(content).toContain('2 pts');
         expect(content).toContain('Too expensive');
         expect(content).not.toContain('Bauer');
         expect(content).not.toContain('Springer');
-        expect(content).not.toContain('Upgrade-Kosten');
+        expect(content).not.toContain('Pkt');
         expect(content).not.toContain('Zu teuer');
       } finally {
         setLocale('de');
