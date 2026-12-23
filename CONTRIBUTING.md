@@ -22,8 +22,8 @@ Kurz das Wichtigste:
 
 ## Voraussetzungen
 
-- **Node.js 18+** (die CI nutzt das aktuelle `24`, siehe `.github/workflows/ci.yml`).
-  Lokal darf eine andere Version läuft; wenn ein Test nur in der CI rot ist,
+- **Node.js 24**, wie in der CI (`.github/workflows/ci.yml`).
+  Der Wochenlauf prüft auch 22. Wenn ein Test nur in der CI rot ist,
   ist die Version der erste Verdacht, nicht der Code.
 - **npm**
 
@@ -73,18 +73,17 @@ npx eslint . --ext .ts
 Dazu:
 
 - `npx prettier --check <datei>` für alles unter `e2e/` (das ist
-  Prettier-geprüft, aber nicht lintd).
+  Prettier-geprüft, aber nicht gelintet).
 - `npx vitest run tests/snapshots.test.ts -u`, wenn du `title`, `aria-label`
   oder `data-*` in `index.html` angefasst hast — der Snapshot prüft
   `document.body.innerHTML` der Setup-Phase. Danach den Diff lesen: es dürfen
   nur die erwarteten Zeilen wandern.
 - E2E-Suite, wenn du an der UI, am Brett oder an Heuristiken mit
   Schwellwerten gespielt hast (Tutor-Warnungen sind Schwellwerte, keine
-  Einheiten — sie können ein Zug an der UI blockieren).
+  Einheiten — sie können einen Zug an der UI blockieren).
 
-**`npm run format:check` ist kein Gate.** Auf `main` sind 145 Dateien nicht
-prettier-sauber (55 unter `tests/`, 40 unter `js/`, 13 unter `tools/`, 13 unter
-`e2e/`, 6 unter `docs/`, 18 weitere) — ausschließlich Formatierung (`[warn]`).
+**`npm run format:check` ist kein Gate.** Auf `main` sind rund 140 Dateien nicht
+prettier-sauber, ausschließlich Formatierung (`[warn]`).
 `index.html` parst wieder: Zwei verwaiste `</div>` am Dateiende (a.F. Zeile
 1662/1669) sind entfernt und `tests/platform/htmlTagBalance.test.ts` sperrt
 die Tag-Balance an der Quelle. Ein `[error]` des Parsers ist dagegen immer
@@ -126,7 +125,7 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
   Aussage — die Performance korrumpiert zwischen Läufen, siehe
   `STATUS.md`.
 - **Merge:** normaler Merge-Commit, danach Branch löschen.
-- **Abhängigkeiten:** Dependabot-PRs einzeln mergen. Einer gemergten PR
+- **Abhängigkeiten:** Dependabot-PRs einzeln mergen. Ein gemergter PR
   verschiebt `main` und hinterlässt die anderen Branches mit alten, grün
   wirkenden Checks, die den neuen Stand nie geprüft haben. Vor dem Merge eines
   zweiten also rebase und CI neu laufen lassen. Konflikte in `package.json`
@@ -158,7 +157,7 @@ Bei roten E2E-Tests steckt der Bericht samt Trace im Paket
   zusammen mit seinen Importern _und_ seinen Testdateien; ein commitlint- oder
   tsc-Fehler durch ein halb gelöschtes Modul schließt mehrere Jobs auf einmal.
 - **Kampagnenkapitel** müssen in `CAMPAIGN_LEVELS` eingesprengt sein und
-  `unlocks` auf existierende Kapitel zeigen. **Texbuch-Zeilen** müssen die
+  `unlocks` auf existierende Kapitel zeigen. **Textbuch-Zeilen** müssen die
   Lösbarkeitsprüfung gegen die echte Engine bestehen. Beides fängt die
   Invarianten-Suiten ab.
 - **Toasts statt `alert`/`confirm`.** Die App zeigt Rückmeldungen über
@@ -182,7 +181,7 @@ Stärkezahl nicht aus einem einzelnen Match zitieren.
 
 ## Inhaltliche Arbeit
 
-Kampagnen, Texbuch, Rätsel und Tutortexte sind Prosa, keine Labels. Wer hier
+Kampagnen, Textbuch, Rätsel und Tutortexte sind Prosa, keine Labels. Wer hier
 nicht gut genug Schach kann, um gültige Stellungen zu bauen: **nicht** im
 Block neue Inhalte einführen. Lieber zuerst eine Design-Notiz in `docs/`, dann
 ein einziges Pilotkapitel/eine einzige Pilotzeile, die Strukturgate laufen
@@ -191,5 +190,5 @@ lassen, und die Restmenge erst danach.
 ## Fragen
 
 Issue-Templates liegen in `.github/ISSUE_TEMPLATE/`, unter anderem für
-Playtest-Rückmeldungen. Die qualitative Kanal ist `docs/PLAYTEST_PROTOCOL.md`
+Playtest-Rückmeldungen. Der qualitative Kanal ist `docs/PLAYTEST_PROTOCOL.md`
 mit dem zugehörigen `docs/PLAYTEST_BOBLATT.md`.
