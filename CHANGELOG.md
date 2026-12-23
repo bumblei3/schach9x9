@@ -12,6 +12,7 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Puzzle:** Nach dem Matt steht oben „SCHACHMATT!“ statt „SCHACH — Schwarz am Zug“.
 - **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
   „Rate den Zug!“ mit.
 - **Tutor-Warnung:** Sie kommt jetzt auch, wenn der Gegner danach sofort mattsetzen kann, auf 9×9
