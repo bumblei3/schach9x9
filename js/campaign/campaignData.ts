@@ -388,7 +388,7 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     id: 'endgame_queen',
     title: 'Endspiel 2: Damen-Matt',
     description:
-      'Dräng den König mit der Dame an den Rand und hol deinen König dazu. Lass ihm immer ein Feld, solange er nicht im Schach steht, sonst ist es Patt.',
+      'Stell die Dame immer einen Springersprung neben den König, bis er am Rand steht. Sperr ihn dort mit der Dame auf der Reihe davor ein und lass sie stehen. Dann hol deinen König und setz matt. Ein Feld muss ihm bis dahin bleiben, sonst ist es Patt.',
     opponentName: 'Trainer',
     opponentPersonality: 'defensive',
     difficulty: 'easy',

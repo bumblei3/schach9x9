@@ -5,9 +5,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Warnung vor dem Remis:** Wer klar gewinnt und den Gegner patt setzen oder eine Stellung zum
+  dritten Mal wiederholen würde, wird vorher gefragt.
+- **Endspiel „Damen-Matt“:** Die Aufgabe erklärt jetzt Schritt für Schritt, wie das Matt gelingt.
+
 ### Behoben
 
 - **Tutor:** Auf langsamen oder ausgelasteten Geräten fehlte manchmal die Bewertung des eigenen Zugs.
+- **Stellungswiederholung:** Sie zählt nur noch, wenn auch dieselbe Seite am Zug ist.
 
 ### Intern
 

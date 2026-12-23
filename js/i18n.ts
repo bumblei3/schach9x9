@@ -561,7 +561,7 @@ export const de = {
     'Sperr den König mit dem Turm auf einer Reihe ab und geh mit deinem König heran. Stehen sich die Könige genau gegenüber, gib von der Seite Schach: Dann muss er eine Reihe zurück.',
   'campaign.level.endgame_queen.title': 'Endspiel 2: Damen-Matt',
   'campaign.level.endgame_queen.description':
-    'Dräng den König mit der Dame an den Rand und hol deinen König dazu. Lass ihm immer ein Feld, solange er nicht im Schach steht, sonst ist es Patt.',
+    'Stell die Dame immer einen Springersprung neben den König, bis er am Rand steht. Sperr ihn dort mit der Dame auf der Reihe davor ein und lass sie stehen. Dann hol deinen König und setz matt. Ein Feld muss ihm bis dahin bleiben, sonst ist es Patt.',
   'campaign.level.endgame_pawn.title': 'Endspiel 3: Bauernumwandlung',
   'campaign.level.endgame_pawn.description':
     'Ein einzelner Bauer kann das Spiel entscheiden. Geh mit dem König voran, dann wandelt er um.',
@@ -1042,6 +1042,11 @@ export const de = {
   'tutor.noTacticalMotif': 'Kein konkretes taktisches Motiv erkannt, aber die Stellung verschlechtert sich deutlich.',
   'tutor.lookAgain': 'Schau dir die Stellung noch einmal an.',
   'tutor.cancel': 'Abbrechen',
+  'tutor.drawTitle': 'Das wird remis!',
+  'tutor.draw.stalemate':
+    'Der Gegner hätte keinen Zug mehr, steht aber nicht im Schach. Das ist Patt, obwohl du gewinnst.',
+  'tutor.draw.repetition':
+    'Diese Stellung stünde dann zum dritten Mal auf dem Brett. Das ist remis, obwohl du gewinnst.',
   'tutor.checkTitle': 'Wirklich so ziehen?',
   'tutor.checkTitleAfter': 'Zug zurücknehmen?',
   'tutor.costPawns': 'Gegenüber dem besten Zug kostet das etwa {pawns} Bauern.',
@@ -1845,7 +1850,7 @@ export const en: Record<keyof typeof de, string> = {
     'Cut the king off along a rank with your rook and bring your own king closer. When the kings face each other directly, check from the side: he has to step back a rank.',
   'campaign.level.endgame_queen.title': 'Endgame 2: Queen Mate',
   'campaign.level.endgame_queen.description':
-    'Drive the king to the edge with your queen and bring your own king to help. Unless he is in check, always leave him a square, or it is stalemate.',
+    "Keep your queen a knight's jump away from the king until he stands on the edge. Lock him in there with the queen on the row in front of him and leave her there. Then bring your king and give mate. Until then he needs one free square, or it is stalemate.",
   'campaign.level.endgame_pawn.title': 'Endgame 3: Pawn Promotion',
   'campaign.level.endgame_pawn.description':
     'A single pawn can decide the game. Lead with your king, then it will promote.',
@@ -2326,6 +2331,11 @@ export const en: Record<keyof typeof de, string> = {
   'tutor.noTacticalMotif': 'No concrete tactical motif found, but the position has deteriorated noticeably.',
   'tutor.lookAgain': 'Take another look at the position.',
   'tutor.cancel': 'Cancel',
+  'tutor.drawTitle': 'This will be a draw!',
+  'tutor.draw.stalemate':
+    'Your opponent would have no move left but is not in check. That is stalemate, although you are winning.',
+  'tutor.draw.repetition':
+    'This position would be on the board for the third time. That is a draw, although you are winning.',
   'tutor.checkTitle': 'Really play this move?',
   'tutor.checkTitleAfter': 'Take the move back?',
   'tutor.costPawns': 'Compared to the best move this costs about {pawns} pawns.',

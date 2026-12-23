@@ -4,7 +4,7 @@
  * Grundlage ist die stärkste Antwort des Gegners aus der Analyse. Behauptet wird
  * nur, was sich auf dem Brett nachprüfen lässt. Sonst gibt es keine Erklärung.
  */
-import { convertBoardToInt } from '../aiEngine.js';
+import { convertBoardToInt, positionKey } from '../aiEngine.js';
 import { EVAL_VALUES } from '../evaluate.js';
 import { rulesFromPosition, type LastMoveInput } from '../ai/ruleState.js';
 import {
@@ -26,6 +26,7 @@ import {
 } from '../ai/BoardDefinitions.js';
 import type { PieceType as AnyPiece, Player, Square } from '../types/core.js';
 import type { ReviewBoard } from './gameReview.js';
+import { timesSeen } from '../move/repetition.js';
 
 type PieceType = Exclude<AnyPiece, null>;
 type Step = { from: Square; to: Square };
@@ -101,6 +102,34 @@ export function allowsMate(ui: ReviewBoard, lastMove: LastMoveInput | null, play
     });
   });
   return mate ?? false;
+}
+
+/** Ab diesem Vorsprung (in Hundertstel Bauern) ist ein Remis verschenkt. */
+const WINNING_LEAD = 400;
+
+/** Macht dieser Zug eine gewonnene Partie remis, durch Patt oder die dritte Wiederholung? */
+export function givesAwayDraw(
+  ui: ReviewBoard,
+  lastMove: LastMoveInput | null,
+  played: Step,
+  history: readonly string[] = []
+): 'stalemate' | 'repetition' | null {
+  const position = { board: ui, lastMove, played, accepted: [] };
+  return withPosition(position, (board, mover, opponent) => {
+    const own = getAllLegalMoves(board, mover).filter(m => isStep(m, played, ui.length));
+    // Bei der Umwandlung entscheidet erst die gewählte Figur.
+    if (own.length !== 1) return null;
+    makeMove(board, own[0]);
+    const lead = board.reduce((sum, piece) => {
+      const value = piece ? (EVAL_VALUES[piece & TYPE_MASK] ?? 0) : 0;
+      return sum + ((piece & COLOR_MASK) === bit(mover) ? value : -value);
+    }, 0);
+    if (lead < WINNING_LEAD) return null;
+    if (getAllLegalMoves(board, opponent).length === 0) {
+      return isInCheck(board, bit(opponent)) ? null : 'stalemate';
+    }
+    return timesSeen(history, positionKey(board)) >= 2 ? 'repetition' : null;
+  });
 }
 
 /** Warum der gespielte Zug schlecht war, oder `null`, wenn es keinen einfachen Grund gibt. */
