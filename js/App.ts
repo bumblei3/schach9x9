@@ -419,18 +419,20 @@ export class App {
       return app.moveController!.applyTheme(theme);
     };
 
-    // AI delegations
+    // AI delegations. Der Auftrag einer verlassenen Partie darf nicht in der neuen wirken.
     GP.aiSetupKing = function () {
+      if (this !== app.game) return;
       return app.aiController!.aiSetupKing();
     };
     GP.aiSetupPieces = function () {
+      if (this !== app.game) return;
       return app.aiController!.aiSetupPieces();
     };
     GP.aiSetupUpgrades = function () {
+      if (this !== app.game) return;
       return app.aiController!.aiSetupUpgrades();
     };
     GP.aiMove = function () {
-      // Der Auftrag einer verlassenen Partie darf nicht in der neuen ziehen.
       if (this !== app.game) return Promise.resolve();
       return app.aiController!.aiMove();
     };

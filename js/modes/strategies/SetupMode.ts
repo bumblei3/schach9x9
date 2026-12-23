@@ -103,6 +103,7 @@ export class SetupModeStrategy implements GameModeStrategy {
           // AI trigger
           if (game.isAI) {
             afterDom(() => {
+              if (game.phase !== PHASES.SETUP_BLACK_UPGRADES) return;
               if (game.aiSetupUpgrades) game.aiSetupUpgrades();
               controller.finishSetupPhase();
             }, 1000);
@@ -119,6 +120,7 @@ export class SetupModeStrategy implements GameModeStrategy {
 
           if (game.isAI) {
             afterDom(() => {
+              if (game.phase !== PHASES.SETUP_BLACK_PIECES) return;
               if (game.aiSetupPieces) game.aiSetupPieces();
             }, AI_DELAY_MS);
           }
@@ -132,6 +134,7 @@ export class SetupModeStrategy implements GameModeStrategy {
         if (game.isAI) {
           // AI Upgrades
           afterDom(() => {
+            if (game.phase !== PHASES.SETUP_BLACK_UPGRADES) return;
             if (game.aiSetupUpgrades) game.aiSetupUpgrades();
             controller.finishSetupPhase();
           }, 1000); // Give it a moment

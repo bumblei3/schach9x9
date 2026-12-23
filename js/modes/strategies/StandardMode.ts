@@ -57,7 +57,11 @@ export class StandardModeStrategy implements GameModeStrategy {
         game.log(t('log.whiteDoneBlackUpgrades'));
 
         if (game.isAI) {
-          afterDom(() => controller.finishSetupPhase(), 500);
+          afterDom(() => {
+            if (game.phase !== PHASES.SETUP_BLACK_UPGRADES) return;
+            game.aiSetupUpgrades?.();
+            controller.finishSetupPhase();
+          }, 500);
         }
         controller.autoSave();
       } else if (game.phase === PHASES.SETUP_BLACK_UPGRADES) {

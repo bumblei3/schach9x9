@@ -310,12 +310,7 @@ export class GameController {
       return;
     }
     // Disable clicks if it's AI's turn
-    if (
-      this.game.isAI &&
-      (this.game.phase === PHASES.SETUP_BLACK_KING ||
-        this.game.phase === PHASES.SETUP_BLACK_PIECES ||
-        (this.game.phase === PHASES.PLAY && isAiTurn(this.game)))
-    ) {
+    if (this.isAiSetup() || (this.game.phase === PHASES.PLAY && isAiTurn(this.game))) {
       logger.context('GameController').debug('[GameController] Blocked: AI turn');
       return;
     }
@@ -440,7 +435,7 @@ export class GameController {
 
         if (this.game.isAI) {
           afterDom(() => {
-            if (this.game.aiSetupKing) {
+            if (this.game.phase === PHASES.SETUP_BLACK_KING && this.game.aiSetupKing) {
               this.game.aiSetupKing();
             }
           }, AI_DELAY_MS);
@@ -479,6 +474,17 @@ export class GameController {
 
     // Call ShopManager to handle the upgrade logic/UI
     this.shopManager.showUpgradeOptions(r, c);
+  }
+
+  /** Baut der Computer gerade auf? Dann sind Brett und „Fertig“ gesperrt. */
+  isAiSetup(): boolean {
+    const { isAI, phase } = this.game;
+    return (
+      isAI &&
+      (phase === PHASES.SETUP_BLACK_KING ||
+        phase === PHASES.SETUP_BLACK_PIECES ||
+        phase === PHASES.SETUP_BLACK_UPGRADES)
+    );
   }
 
   finishSetupPhase(): void {
