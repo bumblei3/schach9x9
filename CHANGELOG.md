@@ -15,6 +15,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Umwandlung in Engel, Kanzler oder Erzbischof:** Der Zug wird jetzt bewertet, auch unter „Fehler
+  ansehen“. Vorher brach die Berechnung ab.
 - **Kampagne nach 8×8 oder Kreuz:** Die Mission übernahm Brettgröße und Zugliste der alten Partie. Der
   Computer zog dann zufällig, und Tipps blieben leer. Jetzt beginnt jede Mission mit einer neuen Partie.
 - **Kapitel 5 „Der Ritt der Gerechten“:** Weiß hat jetzt fünf Bauern dazu. Vorher war die Mission kaum zu
