@@ -253,6 +253,11 @@
   pointer-events: none;
 }
 
+/* Das Spielende-Fenster hat Vorrang, sonst liegt die Meldung auf seinen Knöpfen. */
+body:has(#game-over-overlay:not(.hidden)) .tutor-feedback {
+  visibility: hidden;
+}
+
 .tutor-feedback--fade {
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -379,5 +384,32 @@
   /* Das offene „Mehr“-Menü braucht den Platz selbst. */
   body:has(#action-overflow-menu:not(.hidden)) .tutor-feedback {
     visibility: hidden;
+  }
+}
+
+/* Niedriges Handy (auch der Browser in Facebook & Co.): Unter dem Brett ist kein Platz.
+   Die Meldung steht dann knapp über dem Brett, auf der Karte des Gegners. */
+@media (max-width: 768px) and (max-height: 760px) and (orientation: portrait) {
+  .tutor-feedback {
+    top: 44px;
+    bottom: auto;
+    box-sizing: border-box;
+    width: calc(100vw - 16px);
+    max-height: 75px;
+    overflow: hidden;
+    padding: 3px 12px;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .tutor-feedback-head {
+    margin-bottom: 1px;
+  }
+
+  .tutor-feedback-better {
+    margin-top: 1px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 0.8rem;
   }
 }
