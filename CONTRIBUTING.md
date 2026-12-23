@@ -32,11 +32,8 @@ Kurz das Wichtigste:
 ```bash
 git clone https://github.com/bumblei3/schach9x9.git
 cd schach9x9
-npm ci --legacy-peer-deps
+npm ci
 ```
-
-`--legacy-peer-deps` ist Pflicht: `eslint@10` und `eslint-plugin-import@2.32`
-vertragen sich nicht, ohne das Flag scheitert `npm ci` an `ERESOLVE`.
 
 ## Befehle
 
@@ -135,7 +132,7 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
   zweiten also rebase und CI neu laufen lassen. Konflikte in `package.json`
   und `package-lock.json`: die neuere Version der geteilten Abhängigkeit aus
   `main` behalten, den Bump des Branches behalten, danach
-  `npm install --legacy-peer-deps` und prüfen, dass `vitest` und
+  `npm install` und prüfen, dass `vitest` und
   `@vitest/coverage-v8` aus derselben Version kommen.
 
 ## CI
