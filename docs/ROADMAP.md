@@ -21,9 +21,9 @@ auffällt.
 
 - **Schwarz in den Modi mit Einkauf** (Anheuern, Verbessern, Kreuz). Deren
   Aufbauphasen setzen voraus, dass Weiß zuerst kauft.
-- **Playtest (#225)** mit 3–5 Spielern nach
-  [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Zurzeit wird nicht öffentlich
-  nach Testern gesucht.
+- **Playtest (#225)** mit eigenen Partien und drei Fremden, je 15 Minuten:
+  [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Zurzeit wird nicht öffentlich nach
+  Testern gesucht.
 - **Spielstärke neu messen.** Die Stockfish-Werte stammen von vor den
   Engine-Korrekturen vom 2026-12-22.
 - Desktop-Hülle (Tauri), Endspieltabellen für 8×8.

@@ -1,5 +1,7 @@
 # Playtest-Kit — Einladung, Ablauf, Auswertung
 
+> Archiviert am 2026-12-23, wird nicht mehr gepflegt. Es gilt [`PLAYTEST_PROTOCOL.md`](../../PLAYTEST_PROTOCOL.md).
+
 Stand: 2026-12-10 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md) und
 [`PLAYTEST_BOBLATT.md`](PLAYTEST_BOBLATT.md). Das Protokoll sagt _warum_ und _was
 gemessen wird_, dieses Blatt ist die operative Hälfte: wie man Spieler
@@ -89,7 +91,7 @@ Regeln für die Durchführung:
 
 ## 4. Auswertung
 
-Pro Spieler eine Zeile in [`PLAYTEST_ERGEBNISSE.md`](PLAYTEST_ERGEBNISSE.md),
+Pro Spieler eine Zeile in [`PLAYTEST_ERGEBNISSE.md`](../../PLAYTEST_ERGEBNISSE.md),
 wie im Blatt vorgegeben, dazu der kopierte Sterne-Text (Durchschnitt je
 Modus, Kommentare wörtlich). Erst ab **drei** Blättern Muster bilden:
 
