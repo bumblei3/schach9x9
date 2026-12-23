@@ -1,5 +1,7 @@
 # Playtest-Blatt — Feedback in Daten, nicht in Gefühle
 
+> Archiviert am 2026-12-23, wird nicht mehr gepflegt. Es gilt [`PLAYTEST_PROTOCOL.md`](../../PLAYTEST_PROTOCOL.md).
+
 Stand: 2026-12-10 · Ergänzt [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Das
 Protokoll beschreibt *warum* und *was*; dieses Blatt ist das Arbeitsblatt, das
 ein Spieler ausfüllt und das die Zahlen in genau das Format bringt, das das

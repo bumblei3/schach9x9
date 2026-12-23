@@ -1,106 +1,49 @@
-# Playtest & Messung — Protokoll für schach9x9
+# Playtest in 15 Minuten
 
-Stand: 2026-11-20 · Für: 3–5 Testspieler · Ziel: Daten statt Spekulation
+Ziel: sehen, wo echte Menschen hängen bleiben. Drei Leute reichen für erste Muster.
+Ergebnisse kommen nach [`PLAYTEST_ERGEBNISSE.md`](PLAYTEST_ERGEBNISSE.md).
 
-## Warum
+## Wen fragen
 
-Die Roadmap nennt Messung als den einzigen Weg, um zu entscheiden, ob Akt I–IV
-den Spielerwert erhöhen. Ohne Daten ist jede weitere Verbesserung Spekulation
-(Roadmap: „Spielerwert kommt aus M2/M3 und der Playtest").
+Leute aus dem eigenen Umfeld, möglichst gemischt: jemand, der Schach kann, jemand, der kaum
+spielt, jemand am Handy. Zurzeit keine öffentlichen Aufrufe.
 
-## Was die Spieler tun (ca. 2× 30 Min pro Spieler)
+## Nachricht zum Verschicken
 
-Solo gegen die KI auf einem Gerät (Hotseat nur, wenn zwei dasselbe Gerät teilen
-wollen — es gibt bewusst keinen Multiplayer/Login).
+> Hast du 15 Minuten? Ich baue ein Schachspiel mit neuen Figuren und will wissen, wo es hakt.
+> Läuft im Browser, ohne Anmeldung: https://bumblei3.github.io/schach9x9/
+>
+> Spiel einfach drauflos. Tipp nach der Partie auf „Wie hat dir die Partie gefallen?“, gib Sterne
+> und schick mir den Text über „Rückmeldungen kopieren“. Ehrlich ist besser als nett.
 
-| #   | Aufgabe                        | Ziel                      | Erfassung                        |
-| --- | ------------------------------ | ------------------------- | -------------------------------- |
-| 1   | Classic 9×9 (3 Runden)         | Regelmäßigkeit spüren     | Kommentar-Journal                |
-| 2   | Standard 8×8 (3 Runden)        | Baseline; 9×9 vergleichen | Kommentar-Journal                |
-| 3   | Kampagne Akt IV, Kapitel 19–25 | Content-Tiefe testen      | Anzahl gespielte Kapitel, Hunger |
-| 4   | Daily Puzzle oder Setup-Modus  | Feeleinzelung testen      | Lösungszahl, Zeit                |
-| 5   | Replay-GIF-Export nutzen       | UI-Flow testen            | Kommentar zu Export              |
-| 6   | (optional) 3D-Modus anschauen  | 3D-Bootszeit + Stabilität | Kommentar                        |
+## Wenn du zuschaust
 
-## Nordstern-Metriken (je Spieler)
+Daneben sitzen oder den Bildschirm teilen lassen. Das bringt mehr als jede Rückmeldung im Nachhinein.
 
-| Metrik                          | Wie erfassen                  | Erwartung          |
-| ------------------------------- | ----------------------------- | ------------------ |
-| Spieldauer (Gesamt)             | Aufzeichnung                  | < 3 Min pro Runde  |
-| Züge bis erster Mal             | Kommentar                     | < 25               |
-| Mal-Warnungen (Visual)          | Kommentar zu „Grober Fehler?" | ≤ 2                |
-| Kapitel-Abschluss-Rate (Akt IV) | Vorher/Nachher                | ≥ 50% in 2× 30 Min |
-| Hunger nach 15 Min              | Selbst-Bewertung 1–5          | ≥ 3                |
-| „Würde ich wieder spielen?"     | 1–5                           | ≥ 4                |
+1. **Nichts erklären, nichts vorgeben.** Auch nicht, welcher Modus gut ist.
+2. **Nicht helfen.** Fragt jemand nach einer Regel, antworten und die Frage notieren.
+3. **Aufschreiben, wo jemand stockt,** falsch klickt oder etwas überliest.
+4. **Aufhören ist erlaubt.** Notieren, wann und wobei.
 
-## Vergleichs-Metrik (Akt IV vs Akt II)
+Danach drei Fragen, Antworten wörtlich notieren:
 
-| Metrik                    | Akt II   | Akt IV | Signal                          |
-| ------------------------- | -------- | ------ | ------------------------------- |
-| Kapitel-Anteil ab Kap. 20 | Baseline | Test   | Mehr haltbar?                   |
-| Mal-Warnungen/Spiel       | Baseline | Test   | Mehr fühlt sich schwieriger an? |
-| Dauer                     | Baseline | Test   | Noch im Rahmen?                 |
+- Was war unklar?
+- Wann wolltest du aufhören?
+- Würdest du nochmal spielen?
 
-## Protokoll-Ablauf (Remote)
+## Wenn jemand allein spielt
 
-1. Aktuellen Stand ausliefern: `npx vite build`, dann `npx http-server dist -p 3000 -s -c-1`,
-   die URL an die Spieler geben (oder `dist/` hosten). Nicht den Dev-Server testen.
-2. 2× 30 Min gleichzeitig spielen: Solo gegen die KI, bei Bedarf zwei Geräte/KI-Seiten.
-3. Nach jeder Runde kurz kommentieren:
-   `„Was hast du gespürt?", „Wann warst du am stärksten?", „Wann wolltest du aufgeben?"`.
-4. Nach 30 Min: Metriken loggen (aufgezeichnete Runden, Kommentare, Hunger).
-5. Ergebnisse zusammenfassen und der Dev-Listen.
+Im Spielende-Fenster steht unten zugeklappt „Wie hat dir die Partie gefallen?“. Darin gibt es 1 bis 5
+Sterne und ein Textfeld. Nach dem ersten Stern erscheint „Rückmeldungen kopieren“. Der Text enthält pro Partie Modus, Stufe, Ergebnis, Zugzahl, Sterne und
+Kommentar. Alles bleibt auf dem Gerät, bis der Spieler es selbst verschickt.
 
-## Automatische Baseline (2026-11-20, vor dem Playtest)
+## Was daraus folgt
 
-Damit die Spieler nicht erst die Grundlagen prüfen: Live-Sweep über 9 Modi
-(Initial-Load, Classic 9×9, Standard 8×8, Opening-Trainer, Puzzle, Cross,
-Daily-Puzzle, Kampagne, Setup/Shop) mit Konsolen-Sammler → **0 `error`/`pageerror`**;
-E2E-Suite `--workers=8` → **159 passed**; `vitest` → **3311 passed**. Ein Konsolenfehler
-im Playtest ist also ein neuer Befund, kein bekanntes Rauschen.
+- **Fehler:** sofort beheben, auch bei nur einer Meldung.
+- **Dieselbe Stelle bei zwei oder mehr Leuten:** als Nächstes angehen.
+- **Einzelne Meinung:** notieren und abwarten.
 
-## KI-Regeln gezielt prüfen (neu seit 2026-11-20)
+Namen gehören nicht ins Repository, „Spieler 1“ genügt.
 
-Die KI sucht jetzt mit den Rochaden-/en-passant-Regeln der Stellung. Zwei
-beobachtbare Kriterien, falls ein Spieler auf die Idee kommt:
-
-- **8×8:** König einmal hin- und zurückziehen, dann die KI Züge machen lassen —
-  sie darf **nicht** mehr rochieren (vorher möglich, jetzt nicht mehr).
-- **9×9:** Ein Bauer zweiziehen, wenn ein gegnerischer Bauer neben dem
-  Landungsfeld steht — die KI darf **en passant** schlagen.
-
-## Rückmeldung im Spiel (seit 2026-12-10)
-
-Nach jeder Partie zeigt das Spielende-Fenster „Wie hat dir die Partie
-gefallen?“: 1–5 Sterne und optional „Was war verwirrend oder störend?“. Ein
-Stern speichert sofort auf dem Gerät (`localStorage`,
-`schach9x9_playtest_feedback`, höchstens 100 Partien); der Text hängt sich an.
-Kein Konto, kein Server.
-
-Am Ende der Sitzung tippt der Tester auf **„Rückmeldungen kopieren“** und
-schickt den Text per Mail oder Messenger. Pro Partie steht dort eine Zeile:
-Zeit, Modus, Brett, Level, Gegner, Ergebnis, Zugzahl, Sterne, darunter der
-Kommentar. Die Sterne sind die Metrik „Würde ich wieder spielen?“ je Partie.
-
-## Speicherung & Datenschutz
-
-- Keine Login-Daten im Protokoll.
-- Nur anonymisierte Metriken (Runden, Kommentare, Hunger) werden gemeldet.
-- Lokale Autosaves sind kein Tracking; der Spieler entscheidet.
-
-## Checkliste
-
-- [ ] 3 Spieler eingeladen
-- [ ] 2× 30 Min gespielt
-- [ ] Kommentare gesammelt
-- [ ] Metriken protokolliert
-- [ ] Ergebnisse in diesem Dokument erfasst
-- [ ] Nächster konkreter Schritt gewählt (Content / SF-Kalibrierung / Merge)
-
-Operativer Ablauf, Einladungstext und Auswertungsregel:
-[`PLAYTEST_KIT.md`](PLAYTEST_KIT.md).
-
-## Nächster konkreter Schritt
-
-Sobald 1+ Spieldaten vorliegen: Metriken miterfassen, Pattern identifizieren,
-dann targeted Merge. Bis dahin keine weiteren Content-Gerüste committen.
+Die frühere Fassung mit zwei mal 30 Minuten und Fragebogen liegt in
+[`archiv/playtest-lang/`](archiv/playtest-lang/PLAYTEST_PROTOCOL.md).

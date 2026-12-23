@@ -190,5 +190,5 @@ lassen, und die Restmenge erst danach.
 ## Fragen
 
 Issue-Templates liegen in `.github/ISSUE_TEMPLATE/`, unter anderem für
-Playtest-Rückmeldungen. Der qualitative Kanal ist `docs/PLAYTEST_PROTOCOL.md`
-mit dem zugehörigen `docs/PLAYTEST_BOBLATT.md`.
+Playtest-Rückmeldungen. Wie ein Playtest abläuft,
+steht in [`docs/PLAYTEST_PROTOCOL.md`](docs/PLAYTEST_PROTOCOL.md).

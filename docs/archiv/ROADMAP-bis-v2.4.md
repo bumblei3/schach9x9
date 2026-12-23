@@ -233,7 +233,7 @@ M0 Freeze v1.8 ──┬── M1 Suche (Zobrist) ── M5-Gates
 
 **Nächster konkreter Schritt:** der Playtest (#225) nach
 [`PLAYTEST_PROTOCOL.md`](../PLAYTEST_PROTOCOL.md) und
-[`PLAYTEST_BOBLATT.md`](../PLAYTEST_BOBLATT.md). Seit #366 bewerten Tester jede
+[`PLAYTEST_BOBLATT.md`](playtest-lang/PLAYTEST_BOBLATT.md). Seit #366 bewerten Tester jede
 Partie im Spielende-Fenster und kopieren die Rückmeldung ohne Konto. Die
 Engine bleibt eingefroren (SF 1600: 0,100 / ≈ −382, die M5-Schwelle bleibt zu).
 Ist-Stand und Zahlen: [`STATUS.md`](../../STATUS.md). Der frühere, lange Absatz
