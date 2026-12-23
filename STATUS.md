@@ -1,4 +1,4 @@
-# schach9x9 — Status (Stand: 2026-12-22)
+# schach9x9 — Status (Stand: 2026-12-23)
 
 Kurze Ist-Seite des Repos `bumblei3/schach9x9`. Planung:
 [`docs/ROADMAP.md`](docs/ROADMAP.md). Verworfene Engine-Hebel:
@@ -13,9 +13,9 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 316 Dateien, **3786/3786**                                                                                                                                        | lokal, 2026-12-22             |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-22             |
-| E2E              | Playwright **257/257**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-22             |
+| Unit-Tests       | `vitest`: 324 Dateien, **3796/3796**                                                                                                                                        | lokal, 2026-12-23             |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-23             |
+| E2E              | Playwright **278/278**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-23             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
 | CI               | `main` `03c7947` (nach #427) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51147837931, 2026-12-22   |
 | Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
@@ -44,7 +44,8 @@ meldete andere Zahlen.
 | v2.5.0     | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | getaggt (2026-12-22)              |
 | v2.6.0     | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | getaggt (2026-12-22)              |
 | v2.6.1     | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23)              |
-| **v2.7.0** | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | **getaggt (2026-12-23), aktuell** |
+| v2.7.0     | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | getaggt (2026-12-23)              |
+| **v2.8.0** | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | **getaggt (2026-12-23), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -85,6 +86,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 ## Erledigt (jüngste Runden)
 
 - 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-23: v2.8.0 getaggt. Tutor prüft vor jedem Zug auf Matt in einem Zug: 1 Fehlalarm bei
+  278 guten Zügen, 35 von 36 groben Fehlern gemeldet.
 - 2026-12-23: v2.7.0 getaggt. Tutor geprüft: keine Warnung mehr bei 245 besten Zügen.
 - 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
 - 2026-12-22: v2.5.0 und v2.6.0 getaggt.
