@@ -109,4 +109,36 @@ describe('Zugprüfung per Suche', () => {
     expect(showWarning).not.toHaveBeenCalled();
     expect(game.stats.accuracies.at(-1)).toBe(100);
   });
+
+  describe('„Rate den Zug!“', () => {
+    async function play(loss: number, tip = false): Promise<any> {
+      const game = hangingQueen(loss);
+      Object.assign(game, { tutorMode: 'guess_the_move', movedAfterTip: tip, evalBeforeMove: 0 });
+      game.board[4][3] = game.board[8][3];
+      game.board[8][3] = null;
+      await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
+        ...queenMove,
+        piece: { type: 'q', color: 'white' },
+        evalScore: 0,
+      } as any);
+      return game;
+    }
+
+    test('zählt den besten Zug als Treffer, auch in der Statistik', async () => {
+      const game = await play(0);
+      expect(game.guesses).toEqual({ hits: 1, total: 1 });
+      expect(game.stats.playerBestMoves).toBe(1);
+    });
+
+    test('zählt einen schwächeren Zug und zeigt den besseren', async () => {
+      const game = await play(40);
+      expect(game.guesses).toEqual({ hits: 0, total: 1 });
+      expect(game.stats.playerBestMoves).toBe(0);
+      expect(document.getElementById('tutor-feedback')!.textContent).toContain('a2');
+    });
+
+    test('zählt nicht, wenn vorher die Tipps offen waren', async () => {
+      expect((await play(0, true)).guesses).toBeUndefined();
+    });
+  });
 });

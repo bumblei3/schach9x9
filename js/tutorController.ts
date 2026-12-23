@@ -19,7 +19,6 @@ import {
   analyzeStrategicValue,
   getScoreDescription,
   analyzeMoveWithExplanation,
-  handlePlayerMove,
   checkBlunder,
   showBlunderWarning,
   analyzePlayerMovePreExecution,
@@ -45,7 +44,6 @@ import type { TutorHint } from './ui/TutorUI.js';
 interface TutorControllerLike {
   showBlunderWarning(_analysis: MoveExplanation, _callback: (() => void) | null): void;
   getSetupTemplates(): SetupTemplate[];
-  handlePlayerMove(_from: { r: number; c: number }, _to: { r: number; c: number }): void;
   analyzePlayerMovePreExecution(_move: {
     from: { r: number; c: number };
     to: { r: number; c: number };
@@ -198,10 +196,6 @@ export class TutorController implements TutorControllerLike {
 
   public showTutorMoveFeedback(analysis: MoveExplanation): void {
     return showTutorMoveFeedback(analysis);
-  }
-
-  public handlePlayerMove(from: { r: number; c: number }, to: { r: number; c: number }): void {
-    return handlePlayerMove(this.game, this, from, to);
   }
 
   public checkBlunder(moveRecord: unknown): Promise<void> {

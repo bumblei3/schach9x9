@@ -527,34 +527,16 @@ describe('MoveController', () => {
       expect(game.validMoves).toBeDefined();
     });
 
-    it('should track player stats for valid move', () => {
-      game.board[6][4] = { type: 'p', color: 'white' } as any;
-      game.turn = 'white';
-      game.selectedSquare = { r: 6, c: 4 };
-      game.validMoves = [{ r: 5, c: 4 }];
-      game.stats = { playerMoves: 0, playerBestMoves: 0 };
-
-      // Mock tutor move check
-      game.isTutorMove = vi.fn(() => true);
-
-      moveController.handlePlayClick(5, 4);
-
-      expect(game.stats.playerMoves).toBe(1);
-      expect(game.stats.playerBestMoves).toBe(1);
-    });
-
     it('mentor warning defers the move until confirmed', async () => {
       game.board[6][4] = { type: 'p', color: 'white', hasMoved: false } as any;
       game.turn = 'white';
       game.selectedSquare = { r: 6, c: 4 };
       game.validMoves = [{ r: 5, c: 4 }];
       game.stats = { playerMoves: 0, playerBestMoves: 0 };
-      game.isTutorMove = vi.fn(() => true);
       const analysis = { category: 'blunder' };
       let finalizeCb: (() => void) | undefined;
       game.kiMentorEnabled = true;
       const tutorMock = {
-        handlePlayerMove: vi.fn(),
         analyzePlayerMovePreExecution: vi.fn().mockResolvedValue(analysis),
         showBlunderWarning: vi.fn((_a: unknown, cb: () => void) => {
           finalizeCb = cb;
@@ -576,13 +558,7 @@ describe('MoveController', () => {
 
       finalizeCb!();
       await vi.waitFor(() => expect(game.moveHistory.length).toBe(1));
-      // Tracking (handlePlayClick) and finishMove each count the move.
-      await vi.waitFor(() => expect(game.stats.playerMoves).toBe(2));
-      expect(game.stats.playerBestMoves).toBe(1);
-      expect(tutorMock.handlePlayerMove).toHaveBeenCalledWith(
-        { r: 6, c: 4 },
-        { r: 5, c: 4 }
-      );
+      await vi.waitFor(() => expect(game.stats.playerMoves).toBe(1));
     });
   });
 

@@ -81,6 +81,8 @@ export async function executeMove(
   document
     .querySelectorAll?.('.cell.better-move-from, .cell.better-move-to')
     .forEach(el => el.classList.remove('better-move-from', 'better-move-to'));
+  // Wer die Tipps gesehen hat, rät nicht mehr.
+  game.movedAfterTip = (game.bestMoves?.length ?? 0) > 0;
   game.bestMoves = [];
 
   const piece = game.board[from.r][from.c] as PieceWithMoved;

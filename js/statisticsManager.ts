@@ -32,7 +32,6 @@ export interface StatsSummary {
 export interface StatisticsData {
   games: GameRecord[];
   stats: StatsSummary;
-  tutorPoints: number;
 }
 
 export interface GameDataInput {
@@ -91,7 +90,6 @@ export class StatisticsManager {
         draws: 0,
         winRate: 0,
       },
-      tutorPoints: 0,
     };
   }
 
@@ -142,24 +140,6 @@ export class StatisticsManager {
 
     this.saveData();
     logger.info(`Game saved: ${game.result} vs ${game.opponent} (${game.moves} moves)`);
-  }
-
-  /**
-   * Saves tutor points to storage
-   * @param points
-   */
-  public saveTutorPoints(points: number): void {
-    this.data.tutorPoints = points;
-    this.saveData();
-    logger.debug(`Tutor points saved: ${points}`);
-  }
-
-  /**
-   * Gets current tutor points
-   * @returns
-   */
-  public getTutorPoints(): number {
-    return this.data.tutorPoints || 0;
   }
 
   /**
@@ -266,12 +246,10 @@ export class StatisticsManager {
             draws: number;
             winRate: number;
           };
-          tutorPoints?: number;
         };
         this.data = {
           games: importDataRaw.games as unknown as GameRecord[],
           stats: importDataRaw.stats || { totalGames: 0, wins: 0, losses: 0, draws: 0, winRate: 0 },
-          tutorPoints: importDataRaw.tutorPoints || 0,
         };
         logger.info(`Imported ${this.data.games.length} games (replaced)`);
       }
@@ -325,7 +303,6 @@ export class StatisticsManager {
         draws: 0,
         winRate: 0,
       },
-      tutorPoints: 0,
     };
 
     this.saveData();

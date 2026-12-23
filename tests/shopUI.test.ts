@@ -33,7 +33,6 @@ describe('ShopUI', () => {
 
     game = {
       points: 200,
-      tutorPoints: 50,
       turn: 'white',
       selectedShopPiece: null,
       phase: 'SETUP_WHITE_PIECES', // Default phase

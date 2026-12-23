@@ -716,48 +716,6 @@ export function getPieceName(type: string): string {
 }
 
 /**
- * Handles player moves for Guess the Move and warnings
- */
-export function handlePlayerMove(
-  game: GameLike,
-  _tutorController: unknown,
-  from: Square,
-  to: Square
-): void {
-  if (game.phase !== PHASES.PLAY) return;
-
-  // Get the move from legal moves
-  const moves = game.getAllLegalMoves?.(game.turn) ?? [];
-  const move = moves.find(
-    (m: MoveInfo) =>
-      m.from.r === from.r && m.from.c === from.c && m.to.r === to.r && m.to.c === to.c
-  );
-
-  if (!move) return;
-
-  // 1. Guess the Move Logic
-  if (game.tutorMode === 'guess_the_move') {
-    const bestMoves = game.bestMoves || [];
-    if (bestMoves.length > 0) {
-      const isBest = (bestMoves as { move: MoveInfo }[]).some(
-        hint =>
-          hint.move.from.r === from.r &&
-          hint.move.from.c === from.c &&
-          hint.move.to.r === to.r &&
-          hint.move.to.c === to.c
-      );
-
-      if (isBest) {
-        if (game.tutorPoints !== undefined) game.tutorPoints += 10;
-        showToast(t('toast.guessCorrect'), 'success');
-      } else {
-        showToast(t('toast.guessNotBest'), 'neutral');
-      }
-    }
-  }
-}
-
-/**
  * After a suboptimal move, reverse it on a copy of the board and search for a
  * better alternative for the side that just moved. The live board stays as it is.
  */
@@ -834,6 +792,17 @@ export async function findBetterAlternative(
 const isSameStep = (a: MoveInfo, b: MoveInfo): boolean =>
   a.from.r === b.from.r && a.from.c === b.from.c && a.to.r === b.to.r && a.to.c === b.to.c;
 
+/** „Rate den Zug!“: Treffer dieser Partie zählen und melden. */
+function countGuess(game: GameLike, hit: boolean): void {
+  const guesses = (game.guesses ??= { hits: 0, total: 0 });
+  guesses.total++;
+  if (hit) guesses.hits++;
+  showToast(
+    t(hit ? 'toast.guessCorrect' : 'toast.guessNotBest', guesses),
+    hit ? 'success' : 'neutral'
+  );
+}
+
 /** Das Brett vor einem einfachen Zug, `null` bei Rochade, En passant und Umwandlung. */
 function boardBefore(game: GameLike, move: MoveRecord): GameLike['board'] | null {
   const mover = game.board?.[move.to.r]?.[move.to.c];
@@ -900,8 +869,9 @@ export async function checkBlunder(
   // Sieht der Zug nach einem Fehler aus, entscheidet die Suche statt der Schätzung.
   let check = wasChecked ? checked.check : null;
   const before = boardBefore(game, moveRecord);
-  if (!check && playerScore - playerBest <= -150) {
-    if (before) check = await searchMove(game, before, null, moveRecord);
+  const guessing = game.tutorMode === 'guess_the_move' && !game.movedAfterTip;
+  if (!check && before && (guessing || playerScore - playerBest <= -150)) {
+    check = await searchMove(game, before, null, moveRecord);
   }
   if (check) playerScore = playerBest - check.loss;
 
@@ -912,6 +882,11 @@ export async function checkBlunder(
     playerBest
   );
 
+  const isBest = analysis.category === 'best' || analysis.category === 'brilliant';
+  if (isBest && game.stats) game.stats.playerBestMoves = (game.stats.playerBestMoves ?? 0) + 1;
+  const missed = guessing && !!check && !isBest;
+  if (guessing && check) countGuess(game, isBest);
+
   if (check?.why && check.loss >= 150) analysis.summary = check.why;
 
   // Suggest a better move when the played one was clearly suboptimal
@@ -919,6 +894,7 @@ export async function checkBlunder(
     analysis.category === 'inaccuracy' ||
     analysis.category === 'mistake' ||
     analysis.category === 'blunder' ||
+    missed ||
     drop >= 150;
 
   if (wantsAlt) {

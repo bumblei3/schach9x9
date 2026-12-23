@@ -6,9 +6,6 @@
  *  - getScoreDescription boundary thresholds (-500, <-900) that were untested
  *  - analyzeStrategicValue "open file" (no pawn on target file) and "outpost"
  *    (knight to rank 3-5 protected by a friendly pawn) branches
- *  - handlePlayerMove "guess the move" path: tutorMode === 'guess_the_move',
- *    bestMoves hit (+10 tutorPoints, success toast) vs miss (neutral toast),
- *    and the no-bestMoves early branch
  *  - showBlunderWarning undo callback dispatch: prefers moveController.undoMove,
  *    falls back to game.undoMove
  *
@@ -19,7 +16,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { BOARD_SIZE, PHASES } from '../js/gameEngine.js';
 import * as MoveAnalyzer from '../js/tutor/MoveAnalyzer.js';
-import { showToast, showModal } from '../js/ui.js';
+import { showModal } from '../js/ui.js';
 
 // Mock the UI side-effect modules so we can assert on calls.
 vi.mock('../js/ui.js', () => ({
@@ -38,7 +35,6 @@ function createTestGame(overrides: Record<string, unknown> = {}) {
       .map(() => Array(BOARD_SIZE).fill(null)),
     moveHistory: [],
     tutorMode: 'standard',
-    tutorPoints: 0,
     bestMoves: [],
     getAllLegalMoves: () => [],
     stats: { accuracies: [] },
@@ -150,60 +146,6 @@ describe('MoveAnalyzer.analyzeStrategicValue — file & outpost heuristics', () 
     const move = { from: { r: 8, c: 1 }, to: { r: 6, c: 4 } }; // rank 7 (index 6) not in 3-5
     const patterns = MoveAnalyzer.analyzeStrategicValue(game, move);
     expect(patterns.some(p => p.type === 'outpost')).toBe(false);
-  });
-});
-
-// ===========================================================================
-// handlePlayerMove — guess-the-move mode (was 0% covered)
-// ===========================================================================
-
-describe('MoveAnalyzer.handlePlayerMove — guess-the-move mode', () => {
-  const mkGame = (overrides: Record<string, unknown>) =>
-    createTestGame({
-      getAllLegalMoves: () => [
-        { from: { r: 6, c: 4 }, to: { r: 5, c: 4 } },
-        { from: { r: 6, c: 0 }, to: { r: 5, c: 0 } },
-      ],
-      ...overrides,
-    });
-
-  test('non-guess tutor mode does nothing (no toast)', () => {
-    const game = mkGame({ tutorMode: 'standard' });
-    MoveAnalyzer.handlePlayerMove(game, {}, { r: 6, c: 4 }, { r: 5, c: 4 });
-    expect(showToast).not.toHaveBeenCalled();
-    expect(game.tutorPoints).toBe(0);
-  });
-
-  test('guess mode with a correct guess awards +10 and shows success toast', () => {
-    const game = mkGame({
-      tutorMode: 'guess_the_move',
-      bestMoves: [{ move: { from: { r: 6, c: 4 }, to: { r: 5, c: 4 } }, score: 100 }],
-    });
-    MoveAnalyzer.handlePlayerMove(game, {}, { r: 6, c: 4 }, { r: 5, c: 4 });
-    expect(game.tutorPoints).toBe(10);
-    expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Richtig geraten'), 'success');
-  });
-
-  test('guess mode with a wrong guess shows neutral toast and awards no points', () => {
-    const game = mkGame({
-      tutorMode: 'guess_the_move',
-      bestMoves: [{ move: { from: { r: 6, c: 4 }, to: { r: 5, c: 4 } }, score: 100 }],
-    });
-    MoveAnalyzer.handlePlayerMove(game, {}, { r: 6, c: 0 }, { r: 5, c: 0 });
-    expect(game.tutorPoints).toBe(0);
-    expect(showToast).toHaveBeenCalledWith(
-      expect.stringContaining('Nicht der beste Zug'),
-      'neutral'
-    );
-  });
-
-  test('guess mode with NO bestMoves does not crash or award points', () => {
-    const game = mkGame({ tutorMode: 'guess_the_move', bestMoves: [] });
-    expect(() =>
-      MoveAnalyzer.handlePlayerMove(game, {}, { r: 6, c: 4 }, { r: 5, c: 4 })
-    ).not.toThrow();
-    expect(game.tutorPoints).toBe(0);
-    expect(showToast).not.toHaveBeenCalled();
   });
 });
 

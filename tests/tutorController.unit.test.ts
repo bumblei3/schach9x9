@@ -19,7 +19,6 @@ vi.mock('../js/tutor/MoveAnalyzer.js', () => ({
   analyzeStrategicValue: vi.fn(),
   getScoreDescription: vi.fn(() => ({ label: 'Test', color: '#000', emoji: '✓' })),
   analyzeMoveWithExplanation: vi.fn(),
-  handlePlayerMove: vi.fn(),
   checkBlunder: vi.fn(),
   showBlunderWarning: vi.fn(),
 }));
@@ -130,10 +129,7 @@ describe('TutorController', () => {
     expect(HintGenerator.placePiece).toHaveBeenCalledWith(game, 0, 0, 'p', true);
   });
 
-  test('should delegate player move and blunder checks', () => {
-    tutorController.handlePlayerMove({ r: 6, c: 4 }, { r: 4, c: 4 });
-    expect(MoveAnalyzer.handlePlayerMove).toHaveBeenCalled();
-
+  test('should delegate blunder checks', () => {
     tutorController.checkBlunder({} as any);
     expect(MoveAnalyzer.checkBlunder).toHaveBeenCalled();
 
