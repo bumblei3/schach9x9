@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.8.0] – 2026-12-23
+
+Tag „Matt voraus“. Changes since `v2.7.0`: Der Tutor warnt jetzt auch vor einem drohenden Matt,
+dazu ein Puzzle mit der schnellsten Falle auf 9×9.
+
 ### Neu
 
 - **Puzzle „Matt im dritten Zug“:** Die schnellste Falle auf 9×9, mit dem Erzbischof aus der
