@@ -42,7 +42,6 @@ describe('TutorController Extra Coverage', () => {
       phase: PHASES.PLAY,
       turn: 'white',
       tutorMode: 'standard',
-      tutorPoints: 0,
       lastEval: 0,
       stats: { accuracies: [] },
       bestMoves: [],
@@ -59,54 +58,6 @@ describe('TutorController Extra Coverage', () => {
     };
     tutor = new TutorController(game as any);
     vi.clearAllMocks();
-  });
-
-  describe('handlePlayerMove', () => {
-    test('should reward points for correct guess in guess_the_move mode', () => {
-      game.tutorMode = 'guess_the_move';
-      const move = { from: { r: 6, c: 4 }, to: { r: 5, c: 4 } };
-      game.bestMoves = [{ move: move }];
-      (game.getAllLegalMoves as any).mockReturnValue([move]);
-
-      tutor.handlePlayerMove(move.from, move.to);
-
-      expect(game.tutorPoints).toBe(10);
-      expect(UI.showToast).toHaveBeenCalledWith(expect.stringContaining('Richtig'), 'success');
-    });
-
-    test('should not reward points for incorrect guess', () => {
-      game.tutorMode = 'guess_the_move';
-      const move = { from: { r: 6, c: 4 }, to: { r: 5, c: 4 } };
-      const bestMove = { from: { r: 6, c: 3 }, to: { r: 5, c: 3 } };
-      game.bestMoves = [{ move: bestMove }];
-      (game.getAllLegalMoves as any).mockReturnValue([move, bestMove]);
-
-      tutor.handlePlayerMove(move.from, move.to);
-
-      expect(game.tutorPoints).toBe(0);
-      expect(UI.showToast).toHaveBeenCalledWith(
-        expect.stringContaining('Nicht der beste'),
-        'neutral'
-      );
-    });
-
-    test('guess mode ignores a move that is not in the legal list', () => {
-      game.tutorMode = 'guess_the_move';
-      game.tutorPoints = 30;
-      (game.getAllLegalMoves as any).mockReturnValue([
-        { from: { r: 0, c: 0 }, to: { r: 1, c: 0 } },
-      ]);
-
-      tutor.handlePlayerMove({ r: 6, c: 4 }, { r: 5, c: 4 });
-
-      expect(game.tutorPoints).toBe(30);
-    });
-
-    test('should do nothing if phase is not PLAY', () => {
-      game.phase = PHASES.SETUP_WHITE_PIECES;
-      tutor.handlePlayerMove({ r: 6, c: 4 }, { r: 5, c: 4 });
-      expect(game.getAllLegalMoves).not.toHaveBeenCalled();
-    });
   });
 
   describe('checkBlunder', () => {

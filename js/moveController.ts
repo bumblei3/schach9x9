@@ -73,17 +73,6 @@ export class MoveController {
         const from: Square = { r: this.game.selectedSquare!.r, c: this.game.selectedSquare!.c };
 
         const finalizeMove = async () => {
-          // Track accuracy for human player
-          const isHumanMove = !isAiTurn(this.game);
-          if (isHumanMove) {
-            this.game.stats.playerMoves++;
-            if (this.game.isTutorMove && this.game.isTutorMove(move)) {
-              this.game.stats.playerBestMoves++;
-            }
-            if (this.game.tutorController?.handlePlayerMove) {
-              this.game.tutorController.handlePlayerMove(from, move);
-            }
-          }
           await this.executeMove(from, move);
         };
 

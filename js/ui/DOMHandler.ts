@@ -409,11 +409,7 @@ export class DOMHandler {
       });
     }
 
-    // Tutor-Modus („Rate den Zug!"). `MoveAnalyzer` wertet
-    // `game.tutorMode === 'guess_the_move'` aus, aber das Select fehlte im
-    // Markup — der Modus war nur über Tests erreichbar. Gleiches Drei-Punkte-
-    // Muster wie KI-Mentor/Schwierigkeit: Init aus dem Speicher, Change
-    // speichern und anwenden.
+    // Tutor-Modus („Rate den Zug!“): aus dem Speicher laden, Änderung merken und anwenden.
     const tutorModeSelect = document.getElementById(
       'tutor-mode-select'
     ) as HTMLSelectElement | null;

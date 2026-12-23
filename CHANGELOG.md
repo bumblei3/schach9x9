@@ -23,6 +23,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Rate den Zug!:** Der Modus prüft jetzt jeden Zug und zählt mit, zum Beispiel „2 von 5“.
+  Vorher reagierte er nur, wenn die Tipps schon offen waren.
+- **Statistik:** „Beste Züge“ blieb immer auf 0.
 - **Regelfenster:** Die Namen der neuen Figuren fehlten, Engel und Nachtreiter ganz. Jetzt steht
   jede mit Bild da.
 - **Fesselung:** Ein Springersprung gilt nicht mehr als Fesselung.

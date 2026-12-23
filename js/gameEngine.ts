@@ -166,7 +166,7 @@ export class Game {
   aiPersonality: string;
   playerColor: Player;
   tutorController?: TutorController;
-  isTutorMove?: (_move: Square) => boolean;
+  isTutorMove?: (_from: Square, _to: Square) => boolean;
   undoMove?: () => void;
   redoMove?: () => void;
   /** Wiederholen spielt gleich auch die alte Antwort der KI. */
@@ -181,6 +181,8 @@ export class Game {
   aiController?: AIController;
   /** Bewertung (aus Sicht von Weiß) direkt vor dem letzten Zug. */
   evalBeforeMove?: number;
+  /** Vor dem letzten Zug waren die Tipps offen. */
+  movedAfterTip?: boolean;
   aiMove?: () => void;
   updateBestMoves?: () => void;
   analysisManager?: AnalysisManager;

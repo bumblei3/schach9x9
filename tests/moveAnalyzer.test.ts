@@ -16,7 +16,6 @@ function createTestGame() {
       .map(() => Array(BOARD_SIZE).fill(null)),
     moveHistory: [],
     tutorMode: 'standard',
-    tutorPoints: 0,
     bestMoves: [],
     getAllLegalMoves: () => [],
     stats: { accuracies: [] },

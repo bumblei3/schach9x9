@@ -134,7 +134,6 @@ export interface Statistics {
 /** Extension methods dynamically added to Game instance */
 export interface GameExtensions {
   tutorController?: {
-    handlePlayerMove?: (_from: Square, _to: Square) => void;
     analyzePlayerMovePreExecution?: (_move: { from: Square; to: Square }) => Promise<unknown>;
     showBlunderWarning?: (_analysis: unknown, _callback: () => void) => void;
   };
@@ -225,7 +224,6 @@ export interface GameLike {
   log?: (_message: string) => void;
   // Points & History
   points: number;
-  tutorPoints?: number;
   moveHistory: MoveRecord[];
   // Tutor-specific
   kiMentorEnabled?: boolean;
@@ -242,7 +240,11 @@ export interface GameLike {
   };
   bestMoves?: unknown[];
   tutorMode?: string;
-  stats?: { accuracies: number[] };
+  /** Vor dem letzten Zug waren die Tipps offen. */
+  movedAfterTip?: boolean;
+  /** „Rate den Zug!“: Treffer in dieser Partie. */
+  guesses?: { hits: number; total: number };
+  stats?: { accuracies: number[]; playerBestMoves?: number };
   // Puzzle-specific
   capturedPieces?: CapturedPieces;
   puzzleState?: PuzzleState | null;
