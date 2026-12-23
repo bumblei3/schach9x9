@@ -253,6 +253,11 @@
   pointer-events: none;
 }
 
+/* Das Spielende-Fenster hat Vorrang, sonst liegt die Meldung auf seinen Knöpfen. */
+body:has(#game-over-overlay:not(.hidden)) .tutor-feedback {
+  visibility: hidden;
+}
+
 .tutor-feedback--fade {
   opacity: 0;
   transition: opacity 0.35s ease;

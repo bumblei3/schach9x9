@@ -29,6 +29,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
   gesehen hatte. Außerdem stimmen jetzt der Preis des Kanzlers und ein Beispiel im Shop.
 - **Niedrige Handys:** Die Zugbewertung verdeckt nicht mehr die eigenen Figuren, sie steht dort jetzt über
   dem Brett. In der Kampagne sitzt das × oben rechts.
+- **Puzzle am Handy:** Der Aufgabenkasten verdeckt nicht mehr die unteren Reihen.
+- **Spielende:** Die letzte Zugbewertung liegt nicht mehr über dem Fenster.
 
 ## [2.9.0] – 2026-12-23
 
