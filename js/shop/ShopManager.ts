@@ -171,7 +171,8 @@ export class ShopManager {
       const currentVal = PIECE_VALUES[piece.type] || 0;
       const targetVal = PIECE_VALUES[up.symbol] || 0;
       const cost = targetVal - currentVal;
-      const canAfford = this.game.points >= cost;
+      const givesCheck = this.wouldStartInCheck(r, c, up.symbol);
+      const canAfford = this.game.points >= cost && !givesCheck;
 
       content += `
         <button class="btn upgrade-btn ${canAfford ? 'btn-primary' : 'btn-disabled'}" 
@@ -185,7 +186,7 @@ export class ShopManager {
               <div style="font-size: 0.8rem; opacity: 0.8;">${t('shop.upgradeCost', { cost })}</div>
             </div>
           </div>
-          ${canAfford ? '<span>Upgrade ➔</span>' : `<span style="color: var(--accent-danger);">${t('shop.tooExpensive')}</span>`}
+          ${canAfford ? '<span>Upgrade ➔</span>' : `<span style="color: var(--accent-danger);">${t(givesCheck ? 'shop.startsInCheck' : 'shop.tooExpensive')}</span>`}
         </button>
       `;
     });
@@ -281,7 +282,8 @@ export class ShopManager {
       const affordable = availableUpgrades.filter(u => {
         const currentVal = PIECE_VALUES[piece.type] || 0;
         const targetVal = PIECE_VALUES[u.symbol] || 0;
-        return targetVal - currentVal <= this.game.points;
+        if (targetVal - currentVal > this.game.points) return false;
+        return !this.wouldStartInCheck(piece.r, piece.c, u.symbol);
       });
 
       if (affordable.length > 0) {
@@ -297,6 +299,22 @@ export class ShopManager {
     }
 
     // Finish phase handled by caller
+  }
+
+  /**
+   * In den Upgrade-Modi stehen beide Heere schon. Eine Aufwertung, die den
+   * gegnerischen König sofort bedroht, würde ihn im ersten Zug verlieren lassen.
+   */
+  private wouldStartInCheck(r: number, c: number, symbol: string): boolean {
+    const { game } = this;
+    if (game.mode !== 'upgrade' && game.mode !== 'upgrade8x8') return false;
+    const piece = game.board[r][c];
+    if (!piece) return false;
+    const before = piece.type;
+    piece.type = symbol as PieceWithMoved['type'];
+    const check = game.isInCheck(piece.color === 'white' ? 'black' : 'white');
+    piece.type = before;
+    return check;
   }
 
   private findPieces(type: string, color: string): { r: number; c: number; type: string }[] {
