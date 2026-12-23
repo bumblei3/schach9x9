@@ -426,7 +426,7 @@ export async function getTopMoves(
   moveNumber?: number,
   rules?: RuleState,
   /** Wird immer bewertet, auch wenn die Vorauswahl den Zug nicht enthält. */
-  include?: { from: Square; to: Square }
+  include?: { from: Square; to: Square; promotion?: string }
 ): Promise<SearchResult[]> {
   const board = convertBoardToInt(uiBoard);
   // Install this position's castling/EP state before any move generation.
@@ -465,9 +465,17 @@ export async function getTopMoves(
     const size = uiBoard.length;
     const from = include.from.r * size + include.from.c;
     const to = include.to.r * size + include.to.c;
-    // Promotions come in several variants; the quick ranking puts the best first.
-    const wanted = quickScores.find(q => q.move.from === from && q.move.to === to)?.move;
-    if (wanted && !candidates.some(m => m.from === from && m.to === to)) {
+    // Promotions come in several variants; without a chosen piece the quick
+    // ranking puts the best first.
+    const wanted = quickScores.find(
+      ({ move: m }) =>
+        m.from === from &&
+        m.to === to &&
+        (!include.promotion || TYPE_INT_TO_STR[m.promotion ?? 0] === include.promotion)
+    )?.move;
+    const known = (m: Move): boolean =>
+      include.promotion ? isSameMove(m, wanted!) : m.from === from && m.to === to;
+    if (wanted && !candidates.some(known)) {
       candidates.splice(1, 0, wanted);
     }
   }

@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
+  „Rate den Zug!“ mit.
+
 ## [2.7.0] – 2026-12-23
 
 Tag „Guter Rat“. Changes since `v2.6.1`: Der Tutor warnt nur noch bei echten Fehlern und

@@ -56,4 +56,43 @@ test.describe('Tutor-Modus', () => {
       page.evaluate(() => (window as any).app.game.tutorMode === 'guess_the_move')
     ).resolves.toBe(true);
   });
+
+  // Aufbau [Reihe, Spalte, Figur, Farbe, schon gezogen], danach der eigene Zug.
+  const kings = [
+    [7, 4, 'k', 'white', false],
+    [0, 4, 'k', 'black', true],
+  ];
+  for (const [name, pieces, from, to, promotion] of [
+    ['Rochade', [...kings, [7, 7, 'r', 'white', false]], [7, 4], [7, 6], ''],
+    ['En passant', [...kings, [3, 0, 'p', 'white', true], [3, 1, 'p', 'black', true]], [3, 0], [2, 1], ''],
+    ['Umwandlung', [...kings, [1, 0, 'p', 'white', true]], [1, 0], [0, 0], 'n'],
+  ] as const) {
+    test(`Rate den Zug! zählt auch: ${name}`, async ({ page }) => {
+      await page.evaluate(() => (window as any).app.init(0, 'standard8x8'));
+      await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
+      const result = await page.evaluate(
+        async ([pieces, from, to, promotion]) => {
+          const game = (window as any).game;
+          game.tutorMode = 'guess_the_move';
+          game.isAI = false;
+          for (const row of game.board) row.fill(null);
+          for (const [r, c, type, color, hasMoved] of pieces as any[])
+            game.board[r][c] = { type, color, hasMoved };
+          game.lastMove = {
+            from: { r: 1, c: 1 },
+            to: { r: 3, c: 1 },
+            piece: { type: 'p', color: 'black' },
+            isDoublePawnPush: game.board[3][1] !== null,
+          };
+          const square = ([r, c]: any) => ({ r, c });
+          await game.moveController.executeMove(square(from), square(to), false, promotion || undefined);
+          const [r, c] = to as any;
+          return { type: game.board[r][c]?.type, total: game.guesses?.total };
+        },
+        [pieces, from, to, promotion] as any
+      );
+      expect(result.total).toBe(1);
+      if (promotion) expect(result.type).toBe(promotion);
+    });
+  }
 });

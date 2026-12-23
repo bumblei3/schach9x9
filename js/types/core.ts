@@ -240,6 +240,8 @@ export interface GameLike {
   };
   bestMoves?: unknown[];
   tutorMode?: string;
+  /** Stellung vor dem letzten Zug, für den Tutor. */
+  beforeMove?: { board: Board; lastMove?: GameLike['lastMove'] };
   /** Vor dem letzten Zug waren die Tipps offen. */
   movedAfterTip?: boolean;
   /** „Rate den Zug!“: Treffer in dieser Partie. */

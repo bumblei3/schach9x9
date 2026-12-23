@@ -37,6 +37,10 @@ function hangingQueen(loss: number): any {
   return game;
 }
 
+const remember = (game: any): void => {
+  game.beforeMove = { board: game.board.map((row: unknown[]) => [...row]), lastMove: null };
+};
+
 describe('Zugprüfung per Suche', () => {
   beforeEach(() => {
     document.body.innerHTML = `
@@ -50,6 +54,49 @@ describe('Zugprüfung per Suche', () => {
     expect(check).toMatchObject({ loss: 900, best: quiet });
     expect(check!.why).toBe('Darauf schlägt e6–d5 deine Dame.');
     expect(game.board[8][3].type).toBe('q');
+  });
+
+  test('Rochade, En passant und Umwandlung: der Gegner rechnet mit der echten Stellung', async () => {
+    const empty = (size: number): any[][] =>
+      Array.from({ length: size }, () => Array(size).fill(null));
+    const replyBoard = async (board: any[][], move: any): Promise<any[][]> => {
+      const search = vi.fn(async (_request: any) => []);
+      await checkMove(search, board, null, move);
+      return search.mock.calls.find(([r]) => r.color === 'black')![0].board;
+    };
+
+    const castle = empty(8);
+    castle[7][4] = { type: 'k', color: 'white' };
+    castle[7][7] = { type: 'r', color: 'white' };
+    const castled = await replyBoard(castle, { from: { r: 7, c: 4 }, to: { r: 7, c: 6 } });
+    expect(castled[7].map(p => p?.type ?? '.').join('')).toBe('.....rk.');
+
+    const passant = empty(8);
+    passant[3][4] = { type: 'p', color: 'white' };
+    passant[3][5] = { type: 'p', color: 'black' };
+    const taken = await replyBoard(passant, { from: { r: 3, c: 4 }, to: { r: 2, c: 5 } });
+    expect(taken.flat().filter(Boolean)).toHaveLength(1);
+
+    const promotion = empty(8);
+    promotion[1][0] = { type: 'p', color: 'white' };
+    const move = { from: { r: 1, c: 0 }, to: { r: 0, c: 0 }, promotion: 'n' };
+    expect((await replyBoard(promotion, move))[0][0].type).toBe('n');
+  });
+
+  test('bei der Umwandlung zählt die gewählte Figur', async () => {
+    const board: any[][] = Array.from({ length: 8 }, () => Array(8).fill(null));
+    board[1][0] = { type: 'p', color: 'white' };
+    const step = { from: { r: 1, c: 0 }, to: { r: 0, c: 0 } };
+    const search = vi.fn(async ({ color }: any) =>
+      color === 'black'
+        ? []
+        : [
+            { move: { ...step, promotion: 'q' }, score: 900 },
+            { move: { ...step, promotion: 'n' }, score: 300 },
+          ]
+    );
+    expect((await checkMove(search as any, board, null, { ...step, promotion: 'n' }))!.loss).toBe(600);
+    expect((await checkMove(search as any, board, null, { ...step, promotion: 'q' }))!.loss).toBe(0);
   });
 
   test('die Suche verhindert Fehlalarme der schnellen Schätzung', async () => {
@@ -78,6 +125,7 @@ describe('Zugprüfung per Suche', () => {
   test('nach „Trotzdem ziehen“ fragt der Tutor nicht noch einmal', async () => {
     const game = hangingQueen(900);
     await analyzePlayerMovePreExecution(game, queenMove);
+    remember(game);
     game.board[4][3] = game.board[8][3];
     game.board[8][3] = null;
     const showWarning = vi.fn();
@@ -113,6 +161,7 @@ describe('Zugprüfung per Suche', () => {
   test('lobt einen Zug nicht nur, weil die Schätzung ihn gut findet', async () => {
     const game = hangingQueen(250);
     game.evalBeforeMove = 0;
+    remember(game);
     game.board[4][3] = game.board[8][3];
     game.board[8][3] = null;
     await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
@@ -128,6 +177,7 @@ describe('Zugprüfung per Suche', () => {
     const quality = async (loss: number, pawn = true): Promise<string> => {
       const game = hangingQueen(loss);
       if (!pawn) game.board[3][4] = null;
+      remember(game);
       game.board[4][3] = game.board[8][3];
       game.board[8][3] = null;
       await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
@@ -146,6 +196,7 @@ describe('Zugprüfung per Suche', () => {
     async function play(loss: number, tip = false): Promise<any> {
       const game = hangingQueen(loss);
       Object.assign(game, { tutorMode: 'guess_the_move', movedAfterTip: tip, evalBeforeMove: 0 });
+      remember(game);
       game.board[4][3] = game.board[8][3];
       game.board[8][3] = null;
       await checkBlunder(game, { showBlunderWarning: vi.fn() }, {
