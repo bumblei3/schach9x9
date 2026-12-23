@@ -26,10 +26,11 @@ Neu gegen alt, Punkte der neuen Fassung (Partien):
 | Anfänger | 54 % ± 6 (240)  | 70 % ± 5 (300)  |
 | Einfach  | 68 % ± 8 (120)  | 75 % ± 6 (200)  |
 | Mittel   | 92 % ± 12 (18)  | 95 % ± 4 (74)   |
+| Schwer   | 90 % ± 10 (24)  | 94 % ± 9 (24)   |
+| Experte  | 96 % ± 7 (28)   | nicht gemessen  |
 
 Die Stufen auf 9×9 liegen weiter auseinander: Anfänger → Einfach 95 % ± 6 (60), Einfach →
-Mittel 97 % ± 5 (59). „Schwer“ und „Experte“ sind nicht neu gemessen. Die Fehlerquoten in
-`AI_MISTAKES` sind unverändert.
+Mittel 97 % ± 5 (59). Die Fehlerquoten in `AI_MISTAKES` sind unverändert.
 
 ## 2026-12-22 — Oberfläche nach v2.5.0
 
