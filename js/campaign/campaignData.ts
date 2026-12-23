@@ -305,7 +305,7 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     setupType: 'budget',
     playerBudget: 30,
     playerColor: 'white',
-    fen: '9/9/9/3ppp3/3pkp3/3ppp3/9/9/9 w - - 0 1',
+    fen: '2rnknr2/1ppppppp1/9/9/9/9/9/9/9 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -348,9 +348,9 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
     opponentPersonality: 'expert',
     difficulty: 'expert',
     setupType: 'budget',
-    playerBudget: 50,
+    playerBudget: 60,
     playerColor: 'white',
-    fen: 'rnbakcbnr/ppppppppp/9/9/9/9/9/9/9 w KQkq - 0 1',
+    fen: 'rnbakcbnr/ppp1ppppp/3p5/9/9/9/9/9/9 w KQkq - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
@@ -746,7 +746,7 @@ const CAMPAIGN_LEVELS_AKT3: Level[] = [
     setupType: 'budget',
     playerBudget: 55,
     playerColor: 'white',
-    fen: 'rnbkcbnrj/ppppppppp/9/9/9/9/9/9/9 w - - 0 1',
+    fen: 'rnbkcnbrj/ppppppppp/9/9/9/9/9/9/9 w - - 0 1',
     winCondition: {
       type: 'checkmate',
       drawCountsAsWin: true,
