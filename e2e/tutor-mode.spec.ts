@@ -95,4 +95,21 @@ test.describe('Tutor-Modus', () => {
       if (promotion) expect(result.type).toBe(promotion);
     });
   }
+
+  test('warnt vor dem erstickten Matt durch den Erzbischof (9×9)', async ({ page }) => {
+    await page.evaluate(() => (window as any).app.init(0, 'classic'));
+    await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
+    await page.evaluate(() => {
+      const game = (window as any).game;
+      const step = (from: number[], to: number[]) => {
+        game.board[to[0]][to[1]] = { ...game.board[from[0]][from[1]], hasMoved: true };
+        game.board[from[0]][from[1]] = null;
+      };
+      step([8, 3], [3, 5]); // Erzbischof d1–f6, es droht g8 matt
+      Object.assign(game, { isAI: false, turn: 'black', kiMentorEnabled: true });
+      (document.querySelector('.cell[data-r="1"][data-c="0"]') as HTMLElement).click();
+      (document.querySelector('.cell[data-r="2"][data-c="0"]') as HTMLElement).click();
+    });
+    await expect(page.locator('#modal-message')).toContainText('Darauf setzt f6–g8 dich matt.');
+  });
 });

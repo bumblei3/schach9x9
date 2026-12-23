@@ -192,6 +192,67 @@ describe('Zugprüfung per Suche', () => {
     expect(await quality(40)).not.toContain('--brilliant');
   });
 
+  describe('drohendes Matt', () => {
+    const h6 = { from: { r: 2, c: 7 }, to: { r: 3, c: 7 } };
+    const flight = { from: { r: 0, c: 4 }, to: { r: 0, c: 3 } };
+    const mate = { from: { r: 7, c: 0 }, to: { r: 0, c: 0 } };
+
+    /** Weiß droht Ta1–a8/a9 matt, Schwarz zieht und kostet dabei keine Figur. */
+    function backRank(size: 8 | 9, loss: number): any {
+      const game = new Game(0, (size === 8 ? 'standard8x8' : 'classic') as any) as any;
+      game.board = game.board.map((row: unknown[]) => row.map(() => null));
+      const put = (r: number, c: number, type: string, color: string) =>
+        (game.board[r][c] = { type, color, hasMoved: true });
+      put(0, 4, 'k', 'black');
+      for (const c of [3, 4, 5]) put(1, c, 'p', 'black');
+      put(2, 7, 'p', 'black');
+      put(7, 0, 'r', 'white');
+      put(7, 6, 'k', 'white');
+      Object.assign(game, { phase: PHASES.PLAY, kiMentorEnabled: true, mentorLevel: 'STANDARD' });
+      game.aiController = {
+        quickSearch: vi.fn(async ({ color }: any) =>
+          color === 'black'
+            ? [
+                { move: flight, score: 0 },
+                { move: h6, score: -loss },
+              ]
+            : [{ move: mate, score: 9000 }]
+        ),
+      };
+      return game;
+    }
+
+    test.each([8, 9] as const)('warnt auf %i×%i vor dem Zug', async size => {
+      const analysis = await analyzePlayerMovePreExecution(backRank(size, 9000), h6);
+      expect(analysis?.check?.why).toMatch(/^Darauf setzt a\d–a\d dich matt\.$/);
+    });
+
+    test('schweigt, wenn das Matt nicht zu verhindern ist', async () => {
+      expect(await analyzePlayerMovePreExecution(backRank(9, 0), h6)).toBeNull();
+    });
+  });
+
+  test('bietet nach dem Zug die Rücknahme an, wenn vorher nur geschätzt wurde', async () => {
+    const warnAfter = async (check: unknown, explained = true): Promise<number> => {
+      const game = hangingQueen(500);
+      if (!explained) game.board[3][4] = null;
+      game.checkedMove = { ...queenMove, check };
+      remember(game);
+      game.board[4][3] = game.board[8][3];
+      game.board[8][3] = null;
+      const showBlunderWarning = vi.fn();
+      await checkBlunder(game, { showBlunderWarning }, {
+        ...queenMove,
+        piece: { type: 'q', color: 'white' },
+        evalScore: 0,
+      } as any);
+      return showBlunderWarning.mock.calls.length;
+    };
+    expect(await warnAfter(null)).toBe(1);
+    expect(await warnAfter(null, false)).toBe(0);
+    expect(await warnAfter({ loss: 500, best: quiet, why: '', taken: true })).toBe(0);
+  });
+
   describe('„Rate den Zug!“', () => {
     async function play(loss: number, tip = false): Promise<any> {
       const game = hangingQueen(loss);
