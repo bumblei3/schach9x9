@@ -5,6 +5,13 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Geändert
+
+- **Tutor-Warnung:** Sie kommt nur noch, wenn der Zug wirklich etwas kostet, und nennt den
+  Grund in einem Satz, zum Beispiel „Darauf schlägt e6–d5 deine Dame.“ Vorher warnte sie auch
+  vor jedem dritten besten Zug.
+- **Zugbewertung:** Was der Gegner vorher geschlagen hat, zählt nicht mehr als dein Fehler.
+
 ## [2.6.1] – 2026-12-23
 
 Tag „Regelfest“. Changes since `v2.6.0`: Fehler in den Spielregeln behoben.

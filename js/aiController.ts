@@ -1,5 +1,6 @@
 import { aiColorOf, playerColorOf } from './playerSide.js';
 import { ReviewWorkers } from './tutor/reviewWorkers.js';
+import type { ReviewRequest } from './tutor/gameReview.js';
 import { PHASES, type Game } from './gameEngine.js';
 import type { Player } from './types/core.js';
 import {
@@ -590,6 +591,14 @@ export class AIController {
     return worker;
   }
 
+  private moveCheckers: ReviewWorkers | null = null;
+
+  /** Kurze Suche für die Zugprüfung des Tutors, blockiert die Oberfläche nicht. */
+  public quickSearch(request: ReviewRequest): Promise<SearchResult[]> {
+    this.moveCheckers ??= this.createReviewWorkers();
+    return this.moveCheckers.search(request);
+  }
+
   /** Eigene Worker für Nachspiel-Analyse und Fehleraufgaben; der Aufrufer räumt auf. */
   public createReviewWorkers(): ReviewWorkers {
     return new ReviewWorkers(() => this.createWorker(false));
@@ -835,6 +844,8 @@ export class AIController {
   }
 
   public terminate(): void {
+    this.moveCheckers?.dispose();
+    this.moveCheckers = null;
     this.cancelHintSearch();
     this.hintWorker?.terminate();
     this.hintWorker = null;

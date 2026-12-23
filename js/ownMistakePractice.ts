@@ -9,17 +9,16 @@ import type { Square } from './types/core.js';
 import type { ReviewSearch } from './tutor/gameReview.js';
 import { ACCEPT_MARGIN, sameMove } from './tutor/gameReview.js';
 import { explainMistake, explainSolution } from './tutor/mistakeReason.js';
+import { DECISIVE_LOSS, describeReason } from './tutor/moveCheck.js';
 import { decodeBoard, ownMistakes, type OwnMistake } from './ownMistakes.js';
 import { rulesFromPosition } from './ai/ruleState.js';
 import { squareName } from './utils/actionLog.js';
-import { pieceAccusative, pieceDefinite } from './utils/pieceGrammar.js';
+import { pieceDefinite } from './utils/pieceGrammar.js';
 import { soundManager } from './sounds.js';
 import { getLocale, t } from './i18n.js';
 import * as UI from './ui.js';
 
 const CHECK = { depth: 6, maxTimeMs: 4000 };
-/** Ab hier (Figurenverlust samt Matt) sagt eine Bauernzahl nichts mehr. */
-const DECISIVE_LOSS = 2000;
 
 export class OwnMistakePractice {
   private queue: OwnMistake[];
@@ -112,16 +111,7 @@ export class OwnMistakePractice {
   /** Was der Gegner auf den Fehler antwortet, leer ohne einfachen Grund. */
   private whyBad(m: OwnMistake): string {
     const reason = explainMistake({ ...m, board: decodeBoard(m.board) });
-    if (!reason) return '';
-    const move = this.notation(reason.reply);
-    if (reason.kind === 'fork') {
-      const [a, b] = reason.pieces;
-      return a === b
-        ? t('mistakes.why.forkSame', { move })
-        : t('mistakes.why.fork', { move, a: pieceAccusative(a), b: pieceAccusative(b) });
-    }
-    if (reason.kind === 'mate') return t('mistakes.why.mate', { move });
-    return t(`mistakes.why.${reason.kind}`, { move, piece: pieceAccusative(reason.piece) });
+    return reason ? describeReason(reason, this.game.boardSize) : '';
   }
 
   /** Nach der Lösung: was der Zug einbringt, sonst, was am Fehler schlecht war. */

@@ -93,6 +93,12 @@ export async function executeMove(
 
   const targetPiece = game.board[to.r][to.c];
 
+  // Rechnet sofort auf dem Brett vor dem Zug, fertig ist es vor der Animation.
+  game.evalBeforeMove = undefined;
+  void Promise.resolve(evaluatePosition(game.board, 'white')).then(
+    score => (game.evalBeforeMove = score)
+  );
+
   // Record move in history (snapshot current state)
   const moveRecord: MoveHistoryEntry = {
     from: { r: from.r, c: from.c },
@@ -343,7 +349,14 @@ async function completeMoveExecution(
       evalScore: moveRecord.evalScore,
       captured: (moveRecord.captured as Piece | null | undefined) ?? null,
     };
-    await game.tutorController.checkBlunder(moveRecordForTutor);
+    // Der Tutor sucht kurz, und bis dahin ist noch derselbe Spieler am Zug.
+    // Ohne Sperre könnte er in dieser Zeit noch einmal ziehen.
+    game.isAnimating = true;
+    try {
+      await game.tutorController.checkBlunder(moveRecordForTutor);
+    } finally {
+      game.isAnimating = false;
+    }
   }
 
   // Puzzle Logic Check
