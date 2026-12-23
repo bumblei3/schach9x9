@@ -92,6 +92,13 @@ export class App {
     await import('./ui/AchievementUI'); // Initialize achievements UI (only once via dynamic import)
 
     this.Game_Class = Game;
+    // Die alte Partie stilllegen: Ihre laufenden Züge und Suchen brechen dann ab.
+    if (this.game) {
+      this.game.phase = 'GAME_OVER';
+      this.game.moveHistory = [];
+      this.aiController?.terminate?.();
+      document.getElementById('spinner-overlay')?.classList.add('hidden');
+    }
     this.game = new Game(initialPoints, mode as GameMode);
     window.game = this.game;
 
@@ -423,6 +430,8 @@ export class App {
       return app.aiController!.aiSetupUpgrades();
     };
     GP.aiMove = function () {
+      // Der Auftrag einer verlassenen Partie darf nicht in der neuen ziehen.
+      if (this !== app.game) return Promise.resolve();
       return app.aiController!.aiMove();
     };
     // evaluatePosition is a dynamic method on AIController

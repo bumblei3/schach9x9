@@ -172,7 +172,10 @@ export async function executeMove(
 
   // Animate move BEFORE updating board state
   if (game.phase === PHASES.PLAY) {
+    const { board, moveHistory } = game;
     await UI.animateMove(game, from, to, piece);
+    // Während der Animation wurde eine andere Partie geladen oder begonnen.
+    if (game.board !== board || game.moveHistory !== moveHistory) return;
   }
 
   // Move the piece
@@ -365,11 +368,13 @@ async function completeMoveExecution(
     // Der Tutor sucht kurz, und bis dahin ist noch derselbe Spieler am Zug.
     // Ohne Sperre könnte er in dieser Zeit noch einmal ziehen.
     game.isAnimating = true;
+    const { moveHistory } = game;
     try {
       await game.tutorController.checkBlunder(moveRecordForTutor);
     } finally {
       game.isAnimating = false;
     }
+    if (game.moveHistory !== moveHistory) return;
   }
 
   // Puzzle Logic Check
@@ -656,8 +661,8 @@ export function finishMove(game: Game, lastTo?: Square): void {
   ) {
     const lastPly = game.moveHistory.at(-1);
     afterDom(() => {
-      // Inzwischen zurückgenommen: Dann ist der Spieler wieder am Zug.
-      if (!isAiTurn(game) || game.moveHistory.at(-1) !== lastPly) return;
+      // Inzwischen zurückgenommen oder aufgegeben: Dann zieht der Computer nicht mehr.
+      if (game.phase !== PHASES.PLAY || !isAiTurn(game) || game.moveHistory.at(-1) !== lastPly) return;
       // Use prototype method directly to bypass any own property override
       const proto = Object.getPrototypeOf(game);
       if (typeof proto.aiMove === 'function') {
