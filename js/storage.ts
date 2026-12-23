@@ -9,7 +9,32 @@ import type { Player, Piece, Square } from './types/core.js';
 import type { Phase, AIDifficulty, BoardShape } from './config.js';
 import { setCurrentBoardShape } from './config.js';
 
-export interface SavedGameState {
+/** Kam mit v2.8.1 dazu, fehlt in älteren Ständen. */
+interface SavedExtras {
+  /** Für Remis durch Stellungswiederholung und die 50-Züge-Regel. */
+  positionHistory?: string[];
+  halfMoveClock?: number;
+  winner?: string | null;
+  timeControl?: { base: number; increment: number };
+  /** Zugzahl, sie entscheidet in der Kampagne über die Sterne. */
+  stats?: unknown;
+  /** Ausgangsstellung der Partie für die Auswertung. */
+  initialBoard?: (Piece | null)[][] | null;
+  campaignMode?: boolean;
+  currentLevelId?: string | null;
+}
+const EXTRA_KEYS = [
+  'positionHistory',
+  'halfMoveClock',
+  'winner',
+  'timeControl',
+  'stats',
+  'initialBoard',
+  'campaignMode',
+  'currentLevelId',
+] as const satisfies readonly (keyof SavedExtras)[];
+
+export interface SavedGameState extends SavedExtras {
   timestamp: number;
   mode: string;
   boardShape?: BoardShape;
@@ -22,7 +47,7 @@ export interface SavedGameState {
   turn: Player;
   phase: Phase;
   points: number;
-  /** Fehlt in Ständen vor v2.9.0. */
+  /** Fehlt in Ständen vor v2.8.1. */
   initialPoints?: number;
   moveHistory: unknown[];
   capturedPieces: { white: Piece[]; black: Piece[] };
@@ -32,7 +57,7 @@ export interface SavedGameState {
   lastMove: { from: Square; to: Square; piece: Piece } | null;
 }
 
-export interface GameLike {
+export interface GameLike extends SavedExtras {
   mode: string;
   boardShape?: BoardShape;
   difficulty: AIDifficulty;
@@ -91,6 +116,7 @@ export class StorageManager {
         blackTime: game.blackTime,
         clockEnabled: game.clockEnabled,
         lastMove: game.lastMove,
+        ...Object.fromEntries(EXTRA_KEYS.map(key => [key, game[key]])),
       };
 
       const key = this.storageKey + slotName;
@@ -166,6 +192,14 @@ export class StorageManager {
     game.clockEnabled = state.clockEnabled;
 
     game.lastMove = state.lastMove || null;
+
+    // Ohne Angabe von vorn zählen, nicht mit den Werten der vorigen Partie.
+    game.positionHistory = [];
+    game.halfMoveClock = 0;
+    game.winner = null;
+    for (const key of EXTRA_KEYS) {
+      if (state[key] !== undefined) Object.assign(game, { [key]: state[key] });
+    }
 
     // Reset specialized state
     game.selectedSquare = null;

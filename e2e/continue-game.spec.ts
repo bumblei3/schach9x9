@@ -76,3 +76,73 @@ test('nach einem falschen Zug gilt „Falscher Zug!“ nicht für das nächste P
   await page.waitForTimeout(1200);
   await expect(page.locator('#puzzle-status')).toHaveText('Weiß am Zug');
 });
+
+test('Kampagne: der Sieg zählt auch nach dem Fortsetzen', async ({ page }) => {
+  await page.evaluate(async () => {
+    await (window as any).app.startCampaignLevel('peasant_revolt');
+    const game = (window as any).game;
+    game.board = game.board.map((row: unknown[]) => row.map(() => null));
+    const put = (r: number, c: number, type: string, color: string) =>
+      (game.board[r][c] = { type, color, hasMoved: true });
+    put(0, 0, 'k', 'black');
+    put(2, 1, 'k', 'white');
+    put(8, 8, 'r', 'white');
+    game.stats.totalMoves = 200;
+  });
+  await saveAndContinue(page);
+  await page.waitForFunction(() => (window as any).game?.currentLevelId === 'peasant_revolt');
+  await page.locator('#generic-modal #modal-actions button').last().click();
+  expect(await page.evaluate(() => (window as any).game.stats.totalMoves)).toBe(200);
+  await click(page, 8, 8);
+  await click(page, 0, 8);
+  await expect(page.locator('#generic-modal')).toContainText('Mission', { timeout: 10000 });
+  await phase(page, 'GAME_OVER');
+  const progress = await page.evaluate(() => localStorage.getItem('schach_campaign_state'));
+  expect(JSON.parse(progress!).completedLevels).toContain('peasant_revolt');
+});
+
+test('Remis-Zählung und Uhr überstehen das Neuladen', async ({ page }) => {
+  await page.evaluate(async () => {
+    localStorage.setItem('chess_clock_enabled', 'true');
+    localStorage.setItem('chess_ai_opponent', 'false');
+    await (window as any).app.init(0, 'standard8x8');
+    const game = (window as any).game;
+    game.halfMoveClock = 42;
+    game.positionHistory = ['a', 'b', 'a'];
+    localStorage.setItem('chess_clock_enabled', 'false');
+  });
+  await saveAndContinue(page);
+  await expect(page.locator('#board .cell')).toHaveCount(64);
+  await expect(page.locator('#clock-white')).not.toHaveClass(/hidden/);
+  const saved = await page.evaluate(() => {
+    const { halfMoveClock, positionHistory } = (window as any).game;
+    return { halfMoveClock, positionHistory };
+  });
+  expect(saved).toEqual({ halfMoveClock: 42, positionHistory: ['a', 'b', 'a'] });
+});
+
+test('beendete Partie zeigt nach dem Laden den richtigen Gewinner', async ({ page }) => {
+  await page.evaluate(async () => {
+    localStorage.setItem('chess_ai_opponent', 'false');
+    await (window as any).app.init(0, 'standard8x8');
+  });
+  // Narrenmatt
+  const moves = [
+    [6, 5, 5, 5],
+    [1, 4, 3, 4],
+    [6, 6, 4, 6],
+    [0, 3, 4, 7],
+  ];
+  for (const [i, [fr, fc, tr, tc]] of moves.entries()) {
+    await click(page, fr, fc);
+    await click(page, tr, tc);
+    await page.waitForFunction(
+      n => (window as any).game.moveHistory.length === n && !(window as any).game.isAnimating,
+      i + 1
+    );
+  }
+  await phase(page, 'GAME_OVER');
+  await saveAndContinue(page);
+  await phase(page, 'GAME_OVER');
+  await expect(page.locator('#status-display')).toContainText('Schwarz hat gewonnen');
+});
