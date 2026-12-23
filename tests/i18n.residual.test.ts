@@ -130,7 +130,6 @@ const GRUPPE: string[] = [
   'review.label.great',
   'settings.clockHeader',
   'settings.clockLabel',
-  'setup.chancellorMoves',
   'setup.continue',
   'setup.unusedPoints',
   'setup.unusedPointsMsg',

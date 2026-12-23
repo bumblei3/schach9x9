@@ -791,3 +791,60 @@ button.gamemode-card:focus-visible {
 .level-stars {
   color: #ffd700;
 }
+
+/* --- Lernen --- */
+@media (min-width: 900px) {
+  #view-learn .gamemode-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* --- Regelfenster --- */
+/* Liegt auch über dem Hauptmenü, „Lernen“ öffnet es von dort. */
+#help-overlay {
+  z-index: 9100;
+}
+
+.help-body h3 {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.help-body ol {
+  padding-left: 1.25rem;
+  line-height: 1.7;
+}
+
+.rules-pieces {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-pieces li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rules-piece {
+  flex: 0 0 40px;
+  height: 40px;
+}
+
+/* --- Einstellungen --- */
+.volume-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.volume-field #volume-value {
+  text-align: right;
+}
+
+.setting-hint {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
