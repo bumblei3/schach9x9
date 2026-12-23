@@ -14,6 +14,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 ### Behoben
 
 - **Tutor:** Auf langsamen oder ausgelasteten Geräten fehlte manchmal die Bewertung des eigenen Zugs.
+- **Tipps:** Bei laufender Live-Analyse stürzte die Anzeige der Tipps ab.
+- **Tipps im Endspiel:** Sie drehen sich nicht mehr im Kreis und führen bei Dame und Turm zum Matt, bei
+  zwei Läufern fast immer.
 - **Stellungswiederholung:** Sie zählt nur noch, wenn auch dieselbe Seite am Zug ist.
 
 ### Intern

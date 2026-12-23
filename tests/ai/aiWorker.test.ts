@@ -142,10 +142,10 @@ describe('aiWorker protocol', () => {
     expect(aiEngine.getPlausibleMistake).not.toHaveBeenCalled();
   });
 
-  test('getTopMoves forwards the position rules (castling/EP) to the engine', async () => {
+  test('getTopMoves forwards the position rules (castling/EP) and game history to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
-    await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, rules });
-    expect(aiEngine.getTopMoves).toHaveBeenCalledWith([], 'white', 1, 2, undefined, undefined, rules, undefined);
+    await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, rules, positionHistory: ['a'] });
+    expect(aiEngine.getTopMoves).toHaveBeenCalledWith([], 'white', 1, 2, undefined, undefined, rules, undefined, ['a']);
   });
 
   test('getTopMoves reicht den mitzubewertenden Zug weiter', async () => {

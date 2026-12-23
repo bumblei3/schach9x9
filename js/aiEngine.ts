@@ -426,8 +426,11 @@ export async function getTopMoves(
   moveNumber?: number,
   rules?: RuleState,
   /** Wird immer bewertet, auch wenn die Vorauswahl den Zug nicht enthält. */
-  include?: { from: Square; to: Square; promotion?: string }
+  include?: { from: Square; to: Square; promotion?: string },
+  /** Bisherige Stellungen der Partie: Wer sie wiederholt, kommt nicht voran. */
+  positionHistory?: readonly string[]
 ): Promise<SearchResult[]> {
+  const seen = new Set(positionHistory);
   const board = convertBoardToInt(uiBoard);
   // Install this position's castling/EP state before any move generation.
   if (rules) setRules(rules);
@@ -454,7 +457,7 @@ export async function getTopMoves(
   // only sees captures and centre squares and would miss quiet best moves.
   let candidates = quickScores.slice(0, 8).map(q => q.move);
   try {
-    const root = await runJsSearch(board, turnColor, loopDepth, 0, 'NORMAL', maxTimeMs / 4, rules);
+    const root = await runJsSearch(board, turnColor, loopDepth, 0, 'NORMAL', maxTimeMs / 4, rules, positionHistory);
     const best = root.move && legalMoves.find(m => isSameMove(m, root.move!));
     if (best) candidates = [best, ...candidates.filter(m => !isSameMove(m, best))].slice(0, 8);
   } catch {
@@ -495,6 +498,8 @@ export async function getTopMoves(
       if (genLegalInt(board, opponent).length === 0) {
         const mate = checkInt(board, opponent === 'white' ? COLOR_WHITE : COLOR_BLACK);
         moveScores.push({ move, score: mate ? MATE_SCORE : 0, nodes: 1 });
+      } else if (seen.has(positionKey(board))) {
+        moveScores.push({ move, score: 0, nodes: 1 });
       } else {
         const budget = Math.max(50, remaining() / (candidates.length - i));
         const reply = await runJsSearch(
@@ -504,7 +509,8 @@ export async function getTopMoves(
           0,
           'NORMAL',
           budget,
-          rulesAfter
+          rulesAfter,
+          positionHistory
         );
         moveScores.push({ move, score: -reply.score, nodes: reply.nodes });
       }

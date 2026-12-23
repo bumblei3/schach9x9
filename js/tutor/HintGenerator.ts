@@ -42,6 +42,10 @@ interface SetupTemplate {
 
 export type { SetupTemplate };
 
+/** Bis zu so vielen Figuren rechnen Tipps mindestens `ENDGAME_DEPTH` Halbzüge tief. */
+const ENDGAME_PIECES = 5;
+const ENDGAME_DEPTH = 7;
+
 /**
  * Gets tutor hints by calling the AI engine
  * @param _tutorController - Tutor controller (unused, kept for API consistency)
@@ -70,7 +74,12 @@ export async function getTutorHints(game: Game, _tutorController: unknown): Prom
   }
   // Tutor depth is centrally guaranteed to exceed the opponent AI depth
   // (see getTutorDepth in config.ts). In tests use a shallow depth for speed.
-  const tutorDepth = isTestEnv ? 2 : getTutorDepth(game.difficulty as string);
+  // Mit wenigen Figuren gibt es wenige Züge, aber das Matt liegt weiter weg.
+  const pieces = game.board.flat().filter(Boolean).length;
+  const minDepth = pieces <= ENDGAME_PIECES ? ENDGAME_DEPTH : 0;
+  const tutorDepth = isTestEnv
+    ? 2
+    : Math.max(getTutorDepth(game.difficulty as string), minDepth);
   // Give the tutor at least as much time as the toughest opponent (expert
   // uses 8000ms) so its deeper search can actually complete; short in tests.
   const maxTimeMs = isTestEnv ? 1000 : 8000;
@@ -201,6 +210,11 @@ export function updateBestMoves(_game: Game, _tutorController: unknown): void {
   */
 }
 
+/** Nur echte Tipps: Die Live-Analyse legt in `bestMoves` auch Züge ohne Erklärung ab. */
+export function explained(moves: unknown[] | null | undefined): TutorHint[] {
+  return ((moves ?? []) as TutorHint[]).filter(hint => hint?.analysis);
+}
+
 /**
  * Shows tutor suggestions in the UI
  */
@@ -218,7 +232,7 @@ export async function showTutorSuggestions(
   const hints =
     providedHints && providedHints.length > 0
       ? providedHints
-      : (game.bestMoves as TutorHint[] | null | undefined);
+      : explained(game.bestMoves);
   await showTutorSuggestionsUI(game, hints);
 }
 

@@ -31,6 +31,7 @@ import {
   updateBestMoves,
   isTutorMove,
   getTutorHints,
+  explained,
   showTutorSuggestions,
   getSetupTemplates,
   applySetupTemplate,
@@ -102,9 +103,11 @@ export class TutorController implements TutorControllerLike {
   }
 
   public async showHint(): Promise<void> {
+    // Die Live-Analyse legt hier Züge ohne Erklärung ab, das sind keine Tipps.
     // Force calculation if no hints available. Pass the result through so the
     // overlay does not run a second full search before it can open.
-    if (!this.game.bestMoves || this.game.bestMoves.length === 0) {
+    let tips = explained(this.game.bestMoves);
+    if (tips.length === 0) {
       const movesBefore = this.game.moveHistory?.length;
       const startedAt = Date.now();
       const hints = (await this.getTutorHints()) as Game['bestMoves'];
@@ -116,9 +119,10 @@ export class TutorController implements TutorControllerLike {
       // Inzwischen gezogen: Der Tipp gilt für eine alte Stellung.
       if (outdated) return;
       this.game.bestMoves = hints;
+      tips = explained(hints);
     }
-    await this.showTutorSuggestions((this.game.bestMoves ?? []) as TutorHint[]);
-    if (this.game.bestMoves && this.game.bestMoves.length > 0) {
+    await this.showTutorSuggestions(tips);
+    if (tips.length > 0) {
       soundManager.playHint();
     }
   }

@@ -23,7 +23,8 @@ vi.mock('../js/tutor/MoveAnalyzer.js', () => ({
   showBlunderWarning: vi.fn(),
 }));
 
-vi.mock('../js/tutor/HintGenerator.js', () => ({
+vi.mock('../js/tutor/HintGenerator.js', async original => ({
+  explained: (await original<typeof import('../js/tutor/HintGenerator.js')>()).explained,
   updateBestMoves: vi.fn(),
   isTutorMove: vi.fn(),
   getTutorHints: vi.fn(() => []),
@@ -168,11 +169,20 @@ describe('TutorController', () => {
   });
 
   test('showHint reuses the computed hints instead of searching again', async () => {
-    const hints = [{ notation: 'a4', score: 12 }];
+    const hints = [{ notation: 'a4', score: 12, analysis: {} }];
     vi.mocked(HintGenerator.getTutorHints).mockResolvedValueOnce(hints as never);
     game.bestMoves = [];
     await tutorController.showHint();
     expect(HintGenerator.getTutorHints).toHaveBeenCalledTimes(1);
     expect(HintGenerator.showTutorSuggestions).toHaveBeenCalledWith(game, hints);
+  });
+
+  test('showHint nimmt Züge der Live-Analyse nicht als Tipps', async () => {
+    const hints = [{ notation: 'a4', score: 12, analysis: {} }];
+    vi.mocked(HintGenerator.getTutorHints).mockClear().mockResolvedValueOnce(hints as never);
+    game.bestMoves = [{ notation: 'b4', score: 3 }];
+    await tutorController.showHint();
+    expect(HintGenerator.getTutorHints).toHaveBeenCalledTimes(1);
+    expect(HintGenerator.showTutorSuggestions).toHaveBeenLastCalledWith(game, hints);
   });
 });

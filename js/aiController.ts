@@ -655,6 +655,7 @@ export class AIController {
       maxTimeMs,
       moveNumber,
       rules: this.positionRules(),
+      positionHistory: this.game.positionHistory,
     };
     const key = JSON.stringify([this.game.mode, this.game.boardShape, data]);
     if (this.pendingHint?.key === key) return this.pendingHint.promise;
