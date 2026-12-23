@@ -22,8 +22,6 @@ import {
 } from './move/MoveExecutor.js';
 import {
   undoMove as undoMoveFromManager,
-  saveGame as saveGameFromManager,
-  loadGame as loadGameFromManager,
   reconstructBoardAtMove as reconstructBoardAtMoveFromManager,
   undoMoveForReplay as undoMoveForReplayFromManager,
 } from './move/GameStateManager.js';
@@ -297,20 +295,6 @@ export class MoveController {
    */
   public getBoardHash(): string {
     return getBoardHash(this.game);
-  }
-
-  /**
-   * Saves the current game state
-   */
-  public saveGame(): void {
-    return saveGameFromManager(this.game);
-  }
-
-  /**
-   * Loads a saved game state
-   */
-  public loadGame(): boolean {
-    return loadGameFromManager(this.game);
   }
 
   /**

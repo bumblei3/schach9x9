@@ -5,6 +5,14 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Tutor:** Auf langsamen oder ausgelasteten Geräten fehlte manchmal die Bewertung des eigenen Zugs.
+
+### Intern
+
+- Zweite, ungenutzte Fassung von Speichern und Laden entfernt.
+
 ## [2.8.1] – 2026-12-23
 
 Tag „Weiterspielen“. Changes since `v2.8.0`: Gespeicherte Partien lassen sich in jedem Modus

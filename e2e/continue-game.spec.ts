@@ -101,7 +101,7 @@ test('Kampagne: der Sieg zählt auch nach dem Fortsetzen', async ({ page }) => {
   expect(JSON.parse(progress!).completedLevels).toContain('peasant_revolt');
 });
 
-test('Remis-Zählung und Uhr überstehen das Neuladen', async ({ page }) => {
+test('Remis-Zählung, Uhr und Gegner überstehen das Neuladen', async ({ page }) => {
   await page.evaluate(async () => {
     localStorage.setItem('chess_clock_enabled', 'true');
     localStorage.setItem('chess_ai_opponent', 'false');
@@ -110,10 +110,12 @@ test('Remis-Zählung und Uhr überstehen das Neuladen', async ({ page }) => {
     game.halfMoveClock = 42;
     game.positionHistory = ['a', 'b', 'a'];
     localStorage.setItem('chess_clock_enabled', 'false');
+    localStorage.setItem('chess_ai_opponent', 'true');
   });
   await saveAndContinue(page);
   await expect(page.locator('#board .cell')).toHaveCount(64);
   await expect(page.locator('#clock-white')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#ai-opponent-toggle')).not.toBeChecked();
   const saved = await page.evaluate(() => {
     const { halfMoveClock, positionHistory } = (window as any).game;
     return { halfMoveClock, positionHistory };
