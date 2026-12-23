@@ -70,7 +70,7 @@ describe('MoveValidator - Unit Tests', () => {
     // Setting clean board state for hash:
     game.board[0][0] = { type: 'k', color: 'white', hasMoved: false };
     const expectedHash = 'wk00;';
-    game.positionHistory = [expectedHash, expectedHash, expectedHash];
+    game.positionHistory = [expectedHash, 'x', expectedHash, 'x', expectedHash];
 
     document.body.innerHTML = '<div id="game-over-overlay"></div><div id="winner-text"></div>';
 

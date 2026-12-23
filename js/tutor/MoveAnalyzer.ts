@@ -20,7 +20,7 @@ import {
 } from '../aiEngine.js';
 import { rulesFromPosition } from '../ai/ruleState.js';
 import { MENTOR_LEVELS } from '../config.js';
-import { allowsMate } from './mistakeReason.js';
+import { allowsMate, givesAwayDraw } from './mistakeReason.js';
 import { checkMove, DECISIVE_LOSS, type MoveCheck } from './moveCheck.js';
 import { afterDom } from '../domTimer.js';
 
@@ -60,6 +60,8 @@ export interface MoveExplanation {
   notation: string;
   /** Ergebnis der kurzen Suche; dann nennt das Warnfenster nur diesen Grund. */
   check?: MoveCheck;
+  /** Der Zug macht eine gewonnene Partie remis; dann nennt das Warnfenster nur das. */
+  draw?: 'stalemate' | 'repetition';
   /** Engine alternative when the played move was inaccurate or worse */
   betterMove?: BetterMoveSuggestion | null;
 }
@@ -90,6 +92,12 @@ export async function analyzePlayerMovePreExecution(
   move: { from: Square; to: Square }
 ): Promise<MoveExplanation | null> {
   if (!game.kiMentorEnabled || game.phase !== PHASES.PLAY) return Promise.resolve(null);
+
+  const draw = givesAwayDraw(game.board, game.lastMove ?? null, move, game.positionHistory);
+  if (draw) {
+    const analysis = analyzeMoveWithExplanation(game, move, 0, 0);
+    return { ...analysis, draw };
+  }
 
   // Der Bedrohungsteil (int-Board, X-Ray, Fesselungen, Eval) ist auf das
   // 9×9-Raster festgelegt. In den 8×8-Modi erfindet er Warnungen ("Dame ist
@@ -1011,6 +1019,17 @@ export function showBlunderWarning(
   analysis: MoveExplanation,
   proceedCallback: (() => void) | null = null
 ): void {
+  if (analysis.draw && proceedCallback) {
+    showModal(
+      t('tutor.drawTitle'),
+      `<div class="tutor-warning"><p><strong>${escapeHtml(t(`tutor.draw.${analysis.draw}`))}</strong></p></div>`,
+      [
+        { text: t('tutor.otherMove'), class: 'btn-primary' },
+        { text: t('tutor.playAnyway'), class: 'btn-secondary', callback: proceedCallback },
+      ]
+    );
+    return;
+  }
   if (analysis.check) {
     showCheckedWarning(game, analysis.check, proceedCallback);
     return;

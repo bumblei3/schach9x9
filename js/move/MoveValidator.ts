@@ -1,3 +1,4 @@
+import { timesSeen } from './repetition.js';
 import { PHASES, PIECE_VALUES } from '../gameEngine.js';
 import * as UI from '../ui.js';
 import type { Game } from '../gameEngine.js';
@@ -48,8 +49,8 @@ export function checkDraw(game: Game): boolean {
   }
 
   const currentHash = getBoardHash(game);
-  const occurrences = game.positionHistory.filter(h => h === currentHash).length;
-  if (occurrences >= 3) {
+  // Der letzte Eintrag ist die Stellung selbst.
+  if (timesSeen(game.positionHistory.slice(0, -1), currentHash) >= 2) {
     game.phase = PHASES.GAME_OVER as unknown as (typeof PHASES)[keyof typeof PHASES];
     game.winner = 'draw';
     UI.renderBoard(game);

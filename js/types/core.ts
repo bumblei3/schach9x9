@@ -233,6 +233,7 @@ export interface GameLike {
   evalBeforeMove?: number;
   aiController?: { quickSearch?: import('../tutor/gameReview.js').ReviewSearch };
   /** Vom Tutor vor dem Ziehen geprüfter Zug; `check` fehlt, wenn er unauffällig war. */
+  positionHistory?: string[];
   checkedMove?: {
     from: Square;
     to: Square;
