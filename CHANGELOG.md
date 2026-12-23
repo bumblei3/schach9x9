@@ -5,8 +5,19 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Puzzle „Matt im dritten Zug“:** Die schnellste Falle auf 9×9, mit dem Erzbischof aus der
+  Grundstellung.
+
 ### Behoben
 
+- **Rückgängig:** Wer seinen Zug zurücknimmt, bevor der Computer geantwortet hat, ist wieder am
+  Zug. Vorher zog der Computer trotzdem, manchmal sogar zweimal. Ein Klick, während der Tutor den
+  Zug noch prüft, geht auch nicht mehr verloren.
+- **Neue Partie, Laden und Aufgeben:** Direkt nach einem eigenen Zug zog der Computer noch weiter, in der
+  neuen Partie sogar zweimal für Schwarz.
+- **Puzzle:** Nach dem Matt steht oben „SCHACHMATT!“ statt „SCHACH — Schwarz am Zug“.
 - **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
   „Rate den Zug!“ mit.
 - **Tutor-Warnung:** Sie kommt jetzt auch, wenn der Gegner danach sofort mattsetzen kann, auf 9×9

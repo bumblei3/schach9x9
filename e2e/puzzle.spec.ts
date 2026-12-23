@@ -136,4 +136,16 @@ test.describe('Puzzle Mode @puzzle', () => {
     await cell(0, 0).click();
     await expect(status).toHaveClass(/success/);
   });
+
+  test('„Matt im dritten Zug“ lösen zeigt oben Schachmatt', async ({ page }) => {
+    await page.locator('.gamemode-card[data-mode="puzzle"]').click();
+    await page.locator('.puzzle-card', { hasText: 'Matt im dritten Zug' }).click();
+    const status = page.locator('#status-display');
+    await expect(status).toContainText('Weiß am Zug');
+    await page.locator('#board .cell[data-r="3"][data-c="5"]').click();
+    await page.locator('#board .cell[data-r="1"][data-c="6"]').click();
+    await expect(page.locator('#puzzle-overlay')).toContainText('Puzzle gelöst');
+    await expect(status).toHaveText('SCHACHMATT! Weiß gewinnt!');
+    await expect(status).not.toHaveClass(/status-check-active/);
+  });
 });

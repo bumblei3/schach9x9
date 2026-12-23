@@ -68,6 +68,7 @@ export async function executeMove(
   promotionType?: string
 ): Promise<void> {
   const moveStartTime = Date.now();
+  moveController.undoRequested = false;
   // Clear redo stack if this is a new move
   if (!isUndoRedo) {
     moveController.redoStack = [];
@@ -171,7 +172,10 @@ export async function executeMove(
 
   // Animate move BEFORE updating board state
   if (game.phase === PHASES.PLAY) {
+    const { board, moveHistory } = game;
     await UI.animateMove(game, from, to, piece);
+    // Während der Animation wurde eine andere Partie geladen oder begonnen.
+    if (game.board !== board || game.moveHistory !== moveHistory) return;
   }
 
   // Move the piece
@@ -299,7 +303,9 @@ export async function executeMove(
                 notificationUI.show(t('xp.promotionBonus'), 'success', t('xp.promotionBonusTitle'));
               }
             }
-            completeMoveExecution(game, moveController, moveRecord);
+            void completeMoveExecution(game, moveController, moveRecord).then(() =>
+              moveController.runRequestedUndo?.()
+            );
           });
           return;
         } else {
@@ -324,6 +330,7 @@ export async function executeMove(
   moveRecord.timeUsed = Date.now() - moveStartTime;
 
   await completeMoveExecution(game, moveController, moveRecord);
+  moveController.runRequestedUndo?.();
 }
 
 /**
@@ -361,11 +368,13 @@ async function completeMoveExecution(
     // Der Tutor sucht kurz, und bis dahin ist noch derselbe Spieler am Zug.
     // Ohne Sperre könnte er in dieser Zeit noch einmal ziehen.
     game.isAnimating = true;
+    const { moveHistory } = game;
     try {
       await game.tutorController.checkBlunder(moveRecordForTutor);
     } finally {
       game.isAnimating = false;
     }
+    if (game.moveHistory !== moveHistory) return;
   }
 
   // Puzzle Logic Check
@@ -650,7 +659,10 @@ export function finishMove(game: Game, lastTo?: Square): void {
     game.phase === PHASES.PLAY &&
     !game.replayingReply
   ) {
+    const lastPly = game.moveHistory.at(-1);
     afterDom(() => {
+      // Inzwischen zurückgenommen oder aufgegeben: Dann zieht der Computer nicht mehr.
+      if (game.phase !== PHASES.PLAY || !isAiTurn(game) || game.moveHistory.at(-1) !== lastPly) return;
       // Use prototype method directly to bypass any own property override
       const proto = Object.getPrototypeOf(game);
       if (typeof proto.aiMove === 'function') {

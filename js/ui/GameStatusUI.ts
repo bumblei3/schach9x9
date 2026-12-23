@@ -232,6 +232,13 @@ export function updateStatus(game: Game): void {
       text = t('game.statusSetupBlackUpgrades');
       break;
     case PHASES.PLAY: {
+      // Ein gelöstes Puzzle endet mit Matt, bleibt aber in der Spielphase.
+      if (game.puzzleState?.solved && game.isCheckmate(game.turn)) {
+        const winner = t(game.turn === 'white' ? 'game.sideBlack' : 'game.sideWhite');
+        text = t('log.checkmateWin', { side: winner });
+        statusEl.classList.remove('status-check-active');
+        break;
+      }
       const inCheck = typeof game.isInCheck === 'function' ? game.isInCheck(game.turn) : false;
       text = inCheck ? t('game.statusCheck', { side }) : t('game.statusPlay', { side });
       statusEl.classList.toggle('status-check-active', !!inCheck);

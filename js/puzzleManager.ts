@@ -39,6 +39,7 @@ const PUZZLE_I18N: Record<string, { title: I18nKey; description: I18nKey }> = {
   'fairy-chancellor-mirror': { title: 'puzzle.fairy-chancellor-mirror.title', description: 'puzzle.fairy-chancellor-mirror.description' },
   'mate-in-1-backrank': { title: 'puzzle.mate-in-1-backrank.title', description: 'puzzle.mate-in-1-backrank.description' },
   'mate-in-1-backrank2': { title: 'puzzle.mate-in-1-backrank2.title', description: 'puzzle.mate-in-1-backrank2.description' },
+  'fairy-archbishop-trap': { title: 'puzzle.fairy-archbishop-trap.title', description: 'puzzle.fairy-archbishop-trap.description' },
 };
 
 const MATE_KEY: Record<number, I18nKey> = { 1: 'puzzle.mateIn1', 2: 'puzzle.mateIn2' };
@@ -370,6 +371,27 @@ export class PuzzleManager {
           'w',
         fen: '',
         solution: [{ from: { r: 7, c: 8 }, to: { r: 0, c: 8 } }],
+      },
+      {
+        // Aus der Grundstellung: 1. Ed1–c3 Sb9–c7 2. Ec3–f6 a8–a7
+        id: 'fairy-archbishop-trap',
+        title: 'Feenpuzzle 9: Matt im dritten Zug',
+        description:
+          'Beide Seiten haben erst zweimal gezogen. Wo setzt der Erzbischof schon matt?',
+        difficulty: 'Mittel',
+        setupStr:
+          'br..bbbabkbcbbbnbr' +
+          '..bpbpbpbpbpbpbpbp' +
+          'bp..bn............' +
+          '..........wa......' +
+          '..................' +
+          '..................' +
+          '..................' +
+          'wpwpwpwpwpwpwpwpwp' +
+          'wrwnwb..wkwcwbwnwr' +
+          'w',
+        fen: '',
+        solution: [{ from: { r: 3, c: 5 }, to: { r: 1, c: 6 } }],
       },
     ];
   }
