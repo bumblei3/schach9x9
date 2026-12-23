@@ -18,6 +18,12 @@ fortsetzen, und die Aufbauphase kommt nicht mehr durcheinander.
   Punkte liegen, anders als auf 9×9.
 - **Weiterspielen:** Nach dem Neuladen der Seite lassen sich 8×8-Partien und begonnene Aufbauphasen
   fortsetzen. Vorher stürzte 8×8 ab, und im Aufbau ging es nicht weiter.
+- **Weiterspielen in der Kampagne:** Eine fortgesetzte Mission bleibt eine Mission. Vorher zählte der
+  Sieg nicht.
+- **Remis nach dem Laden:** Stellungswiederholung und 50-Züge-Regel zählen weiter, statt von vorn zu
+  beginnen.
+- **Beendete Partie laden:** Es steht wieder der richtige Gewinner da.
+- **Uhr nach dem Laden:** Sie ist wieder zu sehen, wenn die Partie mit Uhr gespielt wird.
 - **Puzzle:** „Falscher Zug!“ erscheint nicht mehr im nächsten Puzzle.
 
 ## [2.8.0] – 2026-12-23

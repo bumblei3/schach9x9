@@ -721,6 +721,14 @@ export class GameController {
     // Brettgröße und Ablauf gehören zum Modus: Ein Stand aus einem anderen Modus
     // startet erst diesen. `state` bleibt im Speicher, der Start überschreibt den Autosave.
     const saved = state;
+    const level = saved.mode === 'campaign' ? saved.currentLevelId : null;
+    if (level && level !== this.game.currentLevelId && window.app?.init) {
+      void window.app.init(0, 'campaign').then(() => {
+        window.app?.gameController?.startCampaignLevel(level);
+        window.app?.gameController?.restoreSave(saved);
+      });
+      return;
+    }
     if (saved.mode !== this.game.mode && RESUMABLE_MODES.has(saved.mode) && window.app?.init) {
       const points = saved.initialPoints ?? (SETUP_MODES.has(saved.mode) ? 15 : 0);
       void window.app
@@ -756,6 +764,7 @@ export class GameController {
     UI.updateStatus(this.game);
     UI.updateShopUI(this.game);
     UI.updateStatistics(this.game);
+    this.timeManager.updateClockVisibility();
     UI.updateClockUI(this.game);
     UI.updateClockDisplay(this.game);
 
