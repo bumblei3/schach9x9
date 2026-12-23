@@ -1,5 +1,4 @@
 import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
 import globals from 'globals';
 
 export default tseslint.config(
@@ -48,16 +47,6 @@ export default tseslint.config(
         project: './tsconfig.json',
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    settings: {
-      'import/resolver': {
-        typescript: {
-          project: './tsconfig.json',
-        },
-      },
-    },
-    plugins: {
-      import: importPlugin,
     },
     rules: {
       indent: 'off',
