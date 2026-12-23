@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.7.0] – 2026-12-23
+
+Tag „Guter Rat“. Changes since `v2.6.1`: Der Tutor warnt nur noch bei echten Fehlern und
+erklärt sie, dazu übersichtlichere Fenster.
+
 ### Geändert
 
 - **Tutor-Warnung:** Sie kommt nur noch, wenn der Zug wirklich etwas kostet, und nennt den
