@@ -9,6 +9,13 @@ import { deepCopy } from './utils.js';
 import type { Board, Player, Piece, PieceType } from './types/core.js';
 import type { MoveResult } from './aiEngine.js';
 
+/** Die Figur auf dem Zielfeld: Ein Bauer am letzten Rand steht dort umgewandelt. */
+function landed(piece: Board[number][number], move: MoveResult): Board[number][number] {
+  return piece && move.promotion
+    ? { ...piece, type: move.promotion as typeof piece.type }
+    : piece;
+}
+
 export class PuzzleGenerator {
   /**
    * Converts a 9x9 board to a string representation (81 chars + turn)
@@ -75,7 +82,7 @@ export class PuzzleGenerator {
     if (depth < 1 || replies.length === 0) return this.isMate(board, opponent);
     return replies.every(reply => {
       const next = deepCopy(board);
-      next[reply.to.r][reply.to.c] = next[reply.from.r][reply.from.c];
+      next[reply.to.r][reply.to.c] = landed(next[reply.from.r][reply.from.c], reply);
       next[reply.from.r][reply.from.c] = null;
       return this.findMateSequence(next, solver, depth) !== null;
     });
@@ -89,7 +96,7 @@ export class PuzzleGenerator {
       // Apply move
       const fromPiece = board[move.from.r][move.from.c];
       const targetPiece = board[move.to.r][move.to.c];
-      board[move.to.r][move.to.c] = fromPiece;
+      board[move.to.r][move.to.c] = landed(fromPiece, move);
       board[move.from.r][move.from.c] = null;
 
       // Check if checkmate
@@ -115,7 +122,7 @@ export class PuzzleGenerator {
           // Apply response
           const rPiece = board[response.from.r][response.from.c];
           const rtPiece = board[response.to.r][response.to.c];
-          board[response.to.r][response.to.c] = rPiece;
+          board[response.to.r][response.to.c] = landed(rPiece, response);
           board[response.from.r][response.from.c] = null;
 
           const followUp = this._searchMate(board, turn, ply - 2);
