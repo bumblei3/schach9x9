@@ -21,7 +21,7 @@ auffällt.
 
 - **Schwarz in den Modi mit Einkauf** (Anheuern, Verbessern, Kreuz). Deren
   Aufbauphasen setzen voraus, dass Weiß zuerst kauft.
-- **Playtest (#225)** mit drei Leuten aus dem Umfeld, je 15 Minuten:
+- **Playtest (#225)** mit eigenen Partien und drei Fremden, je 15 Minuten:
   [`PLAYTEST_PROTOCOL.md`](PLAYTEST_PROTOCOL.md). Zurzeit wird nicht öffentlich nach
   Testern gesucht.
 - **Spielstärke neu messen.** Die Stockfish-Werte stammen von vor den

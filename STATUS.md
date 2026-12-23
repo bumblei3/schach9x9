@@ -73,8 +73,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 ## Offene Punkte
 
 - **Playtest (Issue #225):** noch **keine Daten**. Der Ablauf dauert jetzt nur noch
-  15 Minuten: [`docs/PLAYTEST_PROTOCOL.md`](docs/PLAYTEST_PROTOCOL.md). Drei Leute aus dem
-  Umfeld reichen, Ergebnisse nach [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md).
+  15 Minuten: [`docs/PLAYTEST_PROTOCOL.md`](docs/PLAYTEST_PROTOCOL.md). Eigene Partien
+  zählen mit, drei Fremde reichen. Ergebnisse nach [`docs/PLAYTEST_ERGEBNISSE.md`](docs/PLAYTEST_ERGEBNISSE.md).
 - **Ungenutztes JavaScript:** App nutzt beim Start 40 von 176 KiB,
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu

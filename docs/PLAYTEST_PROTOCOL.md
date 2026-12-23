@@ -3,10 +3,14 @@
 Ziel: sehen, wo echte Menschen hängen bleiben. Drei Leute reichen für erste Muster.
 Ergebnisse kommen nach [`PLAYTEST_ERGEBNISSE.md`](PLAYTEST_ERGEBNISSE.md).
 
-## Wen fragen
+## Wer testet
 
-Leute aus dem eigenen Umfeld, möglichst gemischt: jemand, der Schach kann, jemand, der kaum
-spielt, jemand am Handy. Zurzeit keine öffentlichen Aufrufe.
+- **Du selbst.** Beim Spielen sofort notieren, wo etwas hakt oder unklar ist, bevor du dich daran
+  gewöhnst. So fiel auf, dass „Zwei Läufer“ nicht erklärt war und den Weg zu Akt II versperrte.
+- **Fremde.** Sie beschönigen weniger als Bekannte. Möglich sind ein Schachverein in der Nähe oder
+  ein Tausch mit anderen Hobby-Entwicklern: Du testest ihr Spiel, sie testen deins.
+
+Öffentliche Aufrufe gibt es zurzeit nicht.
 
 ## Nachricht zum Verschicken
 
