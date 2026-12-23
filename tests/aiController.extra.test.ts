@@ -97,6 +97,7 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
       arrowRenderer: { clearArrows: vi.fn(), drawArrow: vi.fn() },
       halfMoveClock: 0,
       findKing: vi.fn(() => ({ r: 1, c: 4 })),
+      isInCheck: vi.fn(() => false),
       gameController: {
         placeKing: (r: number, c: number, color: string) => game.placeKing(r, c, color),
         placeShopPiece: (r: number, c: number) => game.placeShopPiece(r, c),

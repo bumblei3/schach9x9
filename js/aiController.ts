@@ -227,8 +227,45 @@ export class AIController {
         this.game.gameController.placeShopPiece(spot.r, spot.c);
       }
     }
+    this.shieldSetupKing(colStart);
     if (this.game.gameController) {
       this.game.gameController.finishSetupPhase();
+    }
+  }
+
+  /**
+   * Weiß zieht zuerst: Stünde der eigene König schon im Schach, wäre er im ersten
+   * Zug geschlagen. Dann tauschen zwei Felder der Aufstellung, möglichst ohne den
+   * König zu versetzen. Bauern bleiben von der Grundreihe weg.
+   */
+  private shieldSetupKing(colStart: number): void {
+    const { board, boardShape } = this.game;
+    if (!this.game.findKing('black') || !this.game.isInCheck('black')) return;
+
+    const squares: { r: number; c: number }[] = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = colStart; c < colStart + 3; c++) {
+        if (!isBlockedCell(r, c, boardShape)) squares.push({ r, c });
+      }
+    }
+    const swaps = squares.flatMap((a, i) => squares.slice(i + 1).map(b => ({ a, b })));
+    const movesKing = ({ a, b }: (typeof swaps)[number]) =>
+      board[a.r][a.c]?.type === 'k' || board[b.r][b.c]?.type === 'k';
+    swaps.sort((x, y) => Number(movesKing(x)) - Number(movesKing(y)));
+
+    for (const { a, b } of swaps) {
+      const pieceA = board[a.r][a.c];
+      const pieceB = board[b.r][b.c];
+      if (!pieceA && !pieceB) continue;
+      if ((b.r === 0 && pieceA?.type === 'p') || (a.r === 0 && pieceB?.type === 'p')) continue;
+      board[a.r][a.c] = pieceB;
+      board[b.r][b.c] = pieceA;
+      if (!this.game.isInCheck('black')) {
+        if (window.battleChess3D?.enabled) window.battleChess3D.updateFromGameState(this.game);
+        return;
+      }
+      board[a.r][a.c] = pieceA;
+      board[b.r][b.c] = pieceB;
     }
   }
 

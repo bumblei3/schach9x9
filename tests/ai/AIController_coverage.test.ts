@@ -125,6 +125,7 @@ describe('AIController Coverage Boost', () => {
       log: vi.fn(),
       arrowRenderer: { clearArrows: vi.fn(), drawArrow: vi.fn() },
       findKing: vi.fn().mockReturnValue({ r: 0, c: 4 }),
+      isInCheck: vi.fn().mockReturnValue(false),
       getAllLegalMoves: vi.fn().mockReturnValue([]),
       renderBoard: vi.fn(),
       finishSetupPhase: vi.fn(),

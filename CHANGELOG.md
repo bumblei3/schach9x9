@@ -5,6 +5,13 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **König im ersten Zug weg:** In „Aufstellung“ und „Kreuz“ stand der König des Computers
+  manchmal schon beim Start im Schach. In „8×8 Upgrade“ ging das sogar mit Absicht. Der
+  Computer stellt seinen König jetzt geschützt auf, und Aufwertungen mit sofortigem
+  Schach sind gesperrt.
+
 ## [2.6.0] – 2026-12-22
 
 Tag „Klare Sicht“. Changes since `v2.5.0`: übersichtlichere Oberfläche, fairere
