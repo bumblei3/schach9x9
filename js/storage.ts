@@ -22,6 +22,8 @@ export interface SavedGameState {
   turn: Player;
   phase: Phase;
   points: number;
+  /** Fehlt in Ständen vor v2.9.0. */
+  initialPoints?: number;
   moveHistory: unknown[];
   capturedPieces: { white: Piece[]; black: Piece[] };
   whiteTime: number;
@@ -40,6 +42,9 @@ export interface GameLike {
   turn: Player;
   phase: Phase;
   points: number;
+  initialPoints?: number;
+  whiteCorridor?: number | null;
+  blackCorridor?: number | null;
   moveHistory: unknown[];
   capturedPieces: { white: Piece[]; black: Piece[] };
   whiteTime: number;
@@ -48,6 +53,15 @@ export interface GameLike {
   lastMove: { from: Square; to: Square; piece: Piece } | null;
   selectedSquare: Square | null;
   validMoves: Square[] | null;
+}
+
+/** Erste Spalte des 3×3-Bereichs, in dem der König dieser Farbe steht. */
+function corridorOf(board: (Piece | null)[][], color: Player): number | null {
+  for (const row of board) {
+    const c = row.findIndex(p => p?.type === 'k' && p.color === color);
+    if (c >= 0) return Math.floor(c / 3) * 3;
+  }
+  return null;
 }
 
 export class StorageManager {
@@ -70,6 +84,7 @@ export class StorageManager {
         turn: game.turn,
         phase: game.phase,
         points: game.points,
+        initialPoints: game.initialPoints,
         moveHistory: game.moveHistory,
         capturedPieces: game.capturedPieces,
         whiteTime: game.whiteTime,
@@ -138,6 +153,10 @@ export class StorageManager {
 
     // Restore deep structures
     game.board = state.board;
+    // Der Aufbaubereich steht nicht im Stand, der König steht aber immer darin.
+    game.whiteCorridor = corridorOf(state.board, 'white');
+    game.blackCorridor = corridorOf(state.board, 'black');
+    if (state.initialPoints !== undefined) game.initialPoints = state.initialPoints;
     game.moveHistory = state.moveHistory || [];
     game.capturedPieces = state.capturedPieces || { white: [], black: [] };
 

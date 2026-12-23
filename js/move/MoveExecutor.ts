@@ -389,7 +389,9 @@ async function completeMoveExecution(
     };
     const result = puzzleManager.checkMove(game, moveRecordForPuzzle);
     if (result === 'wrong') {
+      const state = game.puzzleState;
       afterDom(() => {
+        if (game.puzzleState !== state) return;
         moveController.undoMove();
         UI.updatePuzzleStatus('error', t('puzzle.wrongMove'));
         soundManager.playError();

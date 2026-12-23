@@ -428,6 +428,7 @@ export class DOMHandler {
     const finishSetupBtn = document.getElementById('finish-setup-btn');
     if (finishSetupBtn) {
       finishSetupBtn.addEventListener('click', () => {
+        if (this.gameController?.isAiSetup?.()) return;
         if (this.gameController && this.gameController.finishSetupPhase) {
           this.gameController.finishSetupPhase();
         }

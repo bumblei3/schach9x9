@@ -5,6 +5,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Aufbauphase:** Während der Computer einkauft und verbessert, sind „Fertig“ und das Brett gesperrt.
+  Vorher begann die Partie bei ungeduldigen Klicks, bevor seine Figuren standen.
+- **8×8 mit Upgrades:** Der Computer verbessert jetzt auch seine Figuren. Bisher ließ er seine
+  Punkte liegen, anders als auf 9×9.
+- **Weiterspielen:** Nach dem Neuladen der Seite lassen sich 8×8-Partien und begonnene Aufbauphasen
+  fortsetzen. Vorher stürzte 8×8 ab, und im Aufbau ging es nicht weiter.
+- **Puzzle:** „Falscher Zug!“ erscheint nicht mehr im nächsten Puzzle.
+
 ## [2.8.0] – 2026-12-23
 
 Tag „Matt voraus“. Changes since `v2.7.0`: Der Tutor warnt jetzt auch vor einem drohenden Matt,
