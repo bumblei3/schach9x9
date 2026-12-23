@@ -22,7 +22,7 @@ export interface SavedGameState {
   turn: Player;
   phase: Phase;
   points: number;
-  /** Fehlt in Ständen vor v2.9.0. */
+  /** Fehlt in Ständen vor v2.8.1. */
   initialPoints?: number;
   moveHistory: unknown[];
   capturedPieces: { white: Piece[]; black: Piece[] };

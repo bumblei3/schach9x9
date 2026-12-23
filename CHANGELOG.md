@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.8.1] – 2026-12-23
+
+Tag „Weiterspielen“. Changes since `v2.8.0`: Gespeicherte Partien lassen sich in jedem Modus
+fortsetzen, und die Aufbauphase kommt nicht mehr durcheinander.
+
 ### Behoben
 
 - **Aufbauphase:** Während der Computer einkauft und verbessert, sind „Fertig“ und das Brett gesperrt.
