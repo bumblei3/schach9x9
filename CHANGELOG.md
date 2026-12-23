@@ -10,7 +10,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Tutor-Warnung:** Sie kommt nur noch, wenn der Zug wirklich etwas kostet, und nennt den
   Grund in einem Satz, zum Beispiel „Darauf schlägt e6–d5 deine Dame.“ Vorher warnte sie auch
   vor jedem dritten besten Zug.
-- **Zugbewertung:** Was der Gegner vorher geschlagen hat, zählt nicht mehr als dein Fehler.
+- **Zugbewertung:** Jeder Zug wird kurz nachgerechnet. Vorher hießen auf 8×8 auch zufällige Züge
+  meist „Bester Zug“. Was der Gegner vorher geschlagen hat, zählt nicht mehr als dein Fehler.
 - **Aufwerten-Fenster:** Karten nebeneinander, nach Preis sortiert, statt einer Liste über die
   ganze Bildschirmhöhe.
 - **KI-Tipps:** Jeder Grund steht nur einmal da, die Tipps sind klar getrennt und auch mit der
