@@ -38,6 +38,7 @@ import { t } from './i18n.js';
 export class MoveController {
   public game: Game;
   public redoStack: MoveHistoryEntry[];
+  private checkingMove = false;
   // Dynamic delegate methods set by App.applyDelegates()
   public autoSave?: (_show: boolean) => void;
 
@@ -47,6 +48,9 @@ export class MoveController {
   }
 
   public async handlePlayClick(r: number, c: number): Promise<void> {
+    // Der Tutor prüft gerade einen Zug: Ein zweiter Klick würde ihn doppelt ausführen.
+    if (this.checkingMove) return;
+
     const clickedPiece = this.game.board[r][c];
     const isCurrentPlayersPiece = clickedPiece && clickedPiece.color === this.game.turn;
     if (isCurrentPlayersPiece) {
@@ -85,10 +89,18 @@ export class MoveController {
 
         // 🎯 KI-Mentor (Coach) - Proaktive Warnung vor Fehlern
         if (this.game.kiMentorEnabled && this.game.tutorController?.analyzePlayerMovePreExecution) {
-          const analysis = await this.game.tutorController.analyzePlayerMovePreExecution({
-            from,
-            to: move,
-          });
+          let analysis: Awaited<
+            ReturnType<typeof this.game.tutorController.analyzePlayerMovePreExecution>
+          >;
+          this.checkingMove = true;
+          try {
+            analysis = await this.game.tutorController.analyzePlayerMovePreExecution({
+              from,
+              to: move,
+            });
+          } finally {
+            this.checkingMove = false;
+          }
           if (analysis && this.game.tutorController.showBlunderWarning) {
             this.game.tutorController.showBlunderWarning(analysis, finalizeMove);
             return;

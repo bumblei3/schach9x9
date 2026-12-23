@@ -7,6 +7,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Verbotene Computerzüge:** Bauern des Computers zogen manchmal zwei Felder, obwohl sie
+  schon gezogen hatten. Auch „Bester Zug“ und das Eröffnungsbuch schlugen das vor.
+- **En passant:** Der geschlagene Bauer konnte wieder auftauchen, und ein Bauer durfte danach
+  noch einmal zwei Felder ziehen.
+- **Zufällige Puzzles:** Einzelne „Matt in 2“ gingen nicht auf, weil sich ein Bauer des Gegners
+  umwandeln konnte.
+- **Doppelte Figuren:** Klickte man noch einmal, während der Tutor einen Zug prüfte, konnte
+  die Figur zweimal auf dem Brett stehen.
+- **Kampagne mit Einkauf:** Man konnte Figuren so aufstellen, dass der gegnerische König im
+  ersten Zug fiel. Das Spiel startet jetzt erst, wenn er nicht im Schach steht.
 - **König im ersten Zug weg:** In „Aufstellung“ und „Kreuz“ stand der König des Computers
   manchmal schon beim Start im Schach. In „8×8 Upgrade“ ging das sogar mit Absicht. Der
   Computer stellt seinen König jetzt geschützt auf, und Aufwertungen mit sofortigem

@@ -206,6 +206,8 @@ describe('AIController Coverage Boost', () => {
   });
 
   test('aiMove - handles successful worker results', async () => {
+    (mockGame as any).board[6][4] = { type: 'p', color: 'black' };
+    (mockGame as any).getValidMoves = vi.fn(() => [{ r: 4, c: 4 }]);
     controller.initWorkerPool();
     const worker = controller.aiWorkers[0] as any;
     (mockEval as any).mockResolvedValue(0);

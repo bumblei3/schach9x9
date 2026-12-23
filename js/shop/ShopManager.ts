@@ -302,12 +302,12 @@ export class ShopManager {
   }
 
   /**
-   * In den Upgrade-Modi stehen beide Heere schon. Eine Aufwertung, die den
+   * In den Upgrade-Modi und in der Kampagne stehen beide Heere schon. Eine Aufwertung, die den
    * gegnerischen König sofort bedroht, würde ihn im ersten Zug verlieren lassen.
    */
   private wouldStartInCheck(r: number, c: number, symbol: string): boolean {
     const { game } = this;
-    if (game.mode !== 'upgrade' && game.mode !== 'upgrade8x8') return false;
+    if (game.mode !== 'upgrade' && game.mode !== 'upgrade8x8' && !game.campaignMode) return false;
     const piece = game.board[r][c];
     if (!piece) return false;
     const before = piece.type;

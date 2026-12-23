@@ -58,6 +58,7 @@ import { createJsSearch } from './search';
 
 export { computeZobristHash };
 
+import { thirdRankPawns } from './ai/ruleState.js';
 export { rulesFromPosition } from './ai/ruleState.js';
 export type { RuleState } from './ai/ruleState.js';
 
@@ -568,7 +569,10 @@ export async function evaluatePosition(uiBoard: UiBoard, forColor: Player): Prom
 
 export function getAllLegalMoves(uiBoard: UiBoard, turnColor: Player): MoveResult[] {
   const board = convertBoardToInt(uiBoard);
+  const before = getRules();
+  setRules({ ...before, thirdRank: thirdRankPawns(uiBoard) });
   const intMoves = genLegalInt(board, turnColor);
+  setRules(before);
   return intMoves
     .map(m => convertMoveToResult(m as unknown as { from: number; to: number }, uiBoard.length))
     .filter(Boolean) as MoveResult[];

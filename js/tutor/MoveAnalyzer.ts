@@ -104,24 +104,21 @@ export async function analyzePlayerMovePreExecution(
 
   // 2. Simulate the move first — the penalty has to be measured on the position
   //    the player actually reaches, not on the one they come from.
-  const originalTarget = game.board[to.r][to.c];
-  game.board[to.r][to.c] = piece;
-  game.board[from.r][from.c] = null;
+  //    Auf einer Kopie: Während der Bewertung kann der Spieler weiterklicken.
+  const board = game.board.map(row => [...row]);
+  board[to.r][to.c] = piece;
+  board[from.r][from.c] = null;
 
   // 🎯 Material the opponent actually wins by capturing (static exchange
   //    evaluation). A piece that is merely attacked — or attacked but defended
   //    with equal value — costs nothing and must not count as a blunder.
-  const penalty = staticExchangePenalty(game, turn);
+  const penalty = staticExchangePenalty(board, turn);
 
   // 3. Evaluate resulting position
-  let newEval = await evaluatePosition(game.board, 'white');
+  let newEval = await evaluatePosition(board, 'white');
 
   if (turn === 'white') newEval -= penalty;
   else newEval += penalty;
-
-  // Restore board
-  game.board[from.r][from.c] = piece;
-  game.board[to.r][to.c] = originalTarget;
 
   // 4. Calculate drop from perspective of moving player
   const drop = turn === 'white' ? currentEval - newEval : newEval - currentEval;
@@ -153,9 +150,9 @@ export async function analyzePlayerMovePreExecution(
  * fired on ordinary developing moves. SEE resolves the capture sequence: a
  * defended piece costs nothing, a hanging one costs what it is really worth.
  */
-function staticExchangePenalty(game: GameLike, moverColor: Player): number {
+function staticExchangePenalty(board: GameLike['board'], moverColor: Player): number {
   const aiOpponentColor = moverColor === 'white' ? COLOR_BLACK : COLOR_WHITE;
-  const intBoard = convertBoardToInt(game.board);
+  const intBoard = convertBoardToInt(board);
   const threats = getAllThreats(intBoard, aiOpponentColor);
 
   // Several attackers can hit the same square; SEE already resolves the whole
@@ -165,15 +162,15 @@ function staticExchangePenalty(game: GameLike, moverColor: Player): number {
   for (const threat of threats) {
     const targetR = Math.floor(threat.targetSquare / BOARD_SIZE);
     const targetC = threat.targetSquare % BOARD_SIZE;
-    const target = game.board[targetR]?.[targetC];
+    const target = board[targetR]?.[targetC];
     // Only our own, non-royal pieces can be won.
     if (!target || target.color !== moverColor || target.type === 'k') continue;
 
     const attackerR = Math.floor(threat.attackerSquare / BOARD_SIZE);
     const attackerC = threat.attackerSquare % BOARD_SIZE;
-    if (!game.board[attackerR]?.[attackerC]) continue;
+    if (!board[attackerR]?.[attackerC]) continue;
 
-    const gain = see(game.board, { r: attackerR, c: attackerC }, { r: targetR, c: targetC });
+    const gain = see(board, { r: attackerR, c: attackerC }, { r: targetR, c: targetC });
     if (gain <= 0) continue;
 
     const previous = worstPerSquare.get(threat.targetSquare) ?? 0;
@@ -743,8 +740,8 @@ export function handlePlayerMove(
 }
 
 /**
- * After a suboptimal move, reverse it on the live board briefly and search for
- * a better alternative for the side that just moved. Restores the board always.
+ * After a suboptimal move, reverse it on a copy of the board and search for a
+ * better alternative for the side that just moved. The live board stays as it is.
  */
 export async function findBetterAlternative(
   game: GameLike,
@@ -752,8 +749,8 @@ export async function findBetterAlternative(
   turn: Player,
   captured: Piece | null | undefined
 ): Promise<BetterMoveSuggestion | null> {
-  const board = game.board;
-  if (!board) return null;
+  if (!game.board) return null;
+  const board = game.board.map(row => [...row]);
 
   const mover = board[played.to.r]?.[played.to.c];
   if (!mover) return null;
@@ -764,6 +761,8 @@ export async function findBetterAlternative(
 
   board[played.from.r][played.from.c] = mover;
   board[played.to.r][played.to.c] = captured ?? null;
+  // Notation braucht die Stellung vor dem Zug, aber sonst alles vom Spiel.
+  const before = Object.create(game, { board: { value: board } }) as GameLike;
 
   try {
     const isTestEnv =
@@ -793,7 +792,7 @@ export async function findBetterAlternative(
       // Same as played — try second candidate
       const second = top[1]?.move as MoveInfo | undefined;
       if (!second) return null;
-      const notation = getMoveNotation(game, second);
+      const notation = getMoveNotation(before, second);
       return {
         from: second.from,
         to: second.to,
@@ -802,7 +801,7 @@ export async function findBetterAlternative(
       };
     }
 
-    const notation = getMoveNotation(game, best);
+    const notation = getMoveNotation(before, best);
     return {
       from: best.from,
       to: best.to,
@@ -811,10 +810,6 @@ export async function findBetterAlternative(
     };
   } catch {
     return null;
-  } finally {
-    // Restore post-move board
-    board[played.to.r][played.to.c] = mover;
-    board[played.from.r][played.from.c] = null;
   }
 }
 
@@ -861,7 +856,7 @@ export async function checkBlunder(
   const hanging =
     game.mode === 'standard8x8' || game.mode === 'upgrade8x8' || !game.board
       ? 0
-      : staticExchangePenalty(game, turn);
+      : staticExchangePenalty(game.board, turn);
   const playerScore = (turn === 'white' ? currentEvalNum : -currentEvalNum) - hanging;
 
   const analysis = analyzeMoveWithExplanation(

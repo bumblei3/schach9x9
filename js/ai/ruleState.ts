@@ -9,7 +9,7 @@
  * `aiEngine` sollen nicht diesen reinen Helfer zwingen zu hoeren.
  */
 import type { Piece, Square } from '../types/core.js';
-import { CR_WK, CR_WQ, CR_BK, CR_BQ, type RuleState } from './MoveGenerator.js';
+import { CR_WK, CR_WQ, CR_BK, CR_BQ, thirdRankBit, type RuleState } from './MoveGenerator.js';
 
 export type { RuleState } from './MoveGenerator.js';
 
@@ -52,5 +52,18 @@ export function rulesFromPosition(board: UiBoard, lastMove?: LastMoveInput | nul
       ep = skippedRow * size + lastMove.to.c;
     }
   }
-  return { castling, ep };
+  return { castling, ep, thirdRank: thirdRankPawns(board) };
+}
+
+/** Ungezogene Bauern auf der dritten Reihe, siehe `RuleState.thirdRank`. */
+export function thirdRankPawns(board: UiBoard): number {
+  let mask = 0;
+  for (const [row, color] of [[6, 'white'], [2, 'black']] as const) {
+    board[row]?.forEach((piece, col) => {
+      if (piece?.type === 'p' && piece.color === color && !piece.hasMoved) {
+        mask |= thirdRankBit(color === 'white', col);
+      }
+    });
+  }
+  return mask;
 }

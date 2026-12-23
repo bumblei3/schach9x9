@@ -100,6 +100,7 @@ export class RulesEngine {
       if (piece.type === 'p' && move.c !== c && !targetPiece && Math.abs(move.r - r) === 1) {
         enPassantCapture = { r: r, c: move.c };
       }
+      const enPassantPawn = enPassantCapture && this.board[r][move.c];
 
       this.board[move.r][move.c] = piece;
       this.board[r][c] = null;
@@ -135,10 +136,9 @@ export class RulesEngine {
       this.board[r][c] = piece;
       this.board[move.r][move.c] = targetPiece;
       if (enPassantCapture) {
-        this.board[enPassantCapture.r][enPassantCapture.c] = {
-          type: 'p',
-          color: piece.color === 'white' ? 'black' : 'white',
-        };
+        // Dieselbe Figur zurück: Eine neue wäre „ungezogen“, und während der
+        // Schlag-Animation käme der geschlagene Bauer wieder.
+        this.board[enPassantCapture.r][enPassantCapture.c] = enPassantPawn;
       }
       if (castlingRook && castlingRookFrom && castlingRookTo) {
         this.board[castlingRookFrom.r][castlingRookFrom.c] = castlingRook;
