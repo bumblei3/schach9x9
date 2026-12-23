@@ -43,7 +43,8 @@ meldete andere Zahlen.
 | v2.4.0     | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22)              |
 | v2.5.0     | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | getaggt (2026-12-22)              |
 | v2.6.0     | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | getaggt (2026-12-22)              |
-| **v2.6.1** | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | **getaggt (2026-12-23), aktuell** |
+| v2.6.1     | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23)              |
+| **v2.7.0** | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | **getaggt (2026-12-23), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -84,6 +85,7 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 ## Erledigt (jüngste Runden)
 
 - 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-23: v2.7.0 getaggt. Tutor geprüft: keine Warnung mehr bei 245 besten Zügen.
 - 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
 - 2026-12-22: v2.5.0 und v2.6.0 getaggt.
 - 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
