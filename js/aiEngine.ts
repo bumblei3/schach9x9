@@ -475,14 +475,17 @@ export async function getTopMoves(
     )?.move;
     const known = (m: Move): boolean =>
       include.promotion ? isSameMove(m, wanted!) : m.from === from && m.to === to;
-    if (wanted && !candidates.some(known)) {
-      candidates.splice(1, 0, wanted);
+    const own = candidates.find(known) ?? wanted;
+    if (own && candidates[0] !== own) {
+      candidates = candidates.filter(m => m !== own);
+      candidates.splice(1, 0, own);
     }
   }
 
   const opponent: Player = turnColor === 'white' ? 'black' : 'white';
   for (let i = 0; i < candidates.length; i++) {
-    if (remaining() < 50) break;
+    // Der gespielte Zug (Platz 0 oder 1) wird auch nach Ablauf noch kurz bewertet.
+    if (remaining() < 50 && !(include && i <= 1)) break;
     const move = candidates[i];
     // Score the position AFTER the move. Searching the unchanged board gave
     // every candidate the same score, so a hint could hang the queen.

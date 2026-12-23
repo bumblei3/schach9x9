@@ -13,7 +13,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 324 Dateien, **3796/3796**                                                                                                                                        | lokal, 2026-12-23             |
+| Unit-Tests       | `vitest`: 324 Dateien, **3785/3785**                                                                                                                                        | lokal, 2026-12-23             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-23             |
 | E2E              | Playwright **294/294**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-23             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |

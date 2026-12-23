@@ -132,6 +132,27 @@ describe('mit der echten Engine', () => {
     expect(out[0].score - own!.score).toBeGreaterThan(500);
   });
 
+  test('bewertet den gespielten Zug auch, wenn die Zeit schon um ist', async () => {
+    const rules = { castling: 0, ep: -1 };
+    // Jeder Blick auf die Uhr kostet gleich viel, unabhängig vom Rechner.
+    let now = 0;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += 120));
+    try {
+      const played = [
+        move([8, 4], [8, 3]),
+        move([8, 4], [7, 4]),
+        move([8, 7], [4, 7]),
+        move([8, 7], [8, 8]),
+      ];
+      for (const own of played) {
+        const out = await getTopMoves(position(), 'white', 99, 3, 1000, undefined, rules, own);
+        expect(out.map(r => r.move)).toContainEqual(expect.objectContaining(own));
+      }
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   test('erkennt den verpassten Damengewinn', async () => {
     const history = [entry('white', move([8, 4], [8, 3]), 'k')];
     const search = (r: ReviewRequest) =>
