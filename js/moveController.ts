@@ -39,6 +39,8 @@ export class MoveController {
   public game: Game;
   public redoStack: MoveHistoryEntry[];
   private checkingMove = false;
+  /** „Rückgängig“ kam, während der Zug noch lief. */
+  public undoRequested = false;
   // Dynamic delegate methods set by App.applyDelegates()
   public autoSave?: (_show: boolean) => void;
 
@@ -157,8 +159,19 @@ export class MoveController {
    * Undoes the last move
    */
   public undoMove(): void {
-    if (this.game.isAnimating || onlyAiHasMoved(this.game)) return;
+    if (this.game.isAnimating) {
+      this.undoRequested = true;
+      return;
+    }
+    if (onlyAiHasMoved(this.game)) return;
     return undoMoveFromManager(this.game, this);
+  }
+
+  /** Holt ein „Rückgängig“ nach, sobald der laufende Zug fertig ist. */
+  public runRequestedUndo(): void {
+    if (!this.undoRequested) return;
+    this.undoRequested = false;
+    this.undoMove();
   }
 
   /**
