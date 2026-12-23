@@ -29,7 +29,6 @@ import {
   // Note: Piece constants (PIECE_*, COLOR_*) are re-exported from BoardDefinitions below
 } from './ai/MoveGenerator';
 import {
-  SQUARE_COUNT,
   PIECE_NONE,
   PIECE_PAWN,
   PIECE_KNIGHT,
@@ -393,15 +392,17 @@ function rankByQuickEval(
   turnColor: Player
 ): { move: Move; score: number }[] {
   const color = turnColor === 'white' ? COLOR_WHITE : COLOR_BLACK;
+  const size = getCurrentBoardSize();
+  const mid = (size - 1) / 2;
   const quickEval = (b: IntBoard): number => {
     let s = 0;
-    for (let i = 0; i < SQUARE_COUNT; i++) {
+    for (let i = 0; i < b.length; i++) {
       const p = b[i];
       if (p !== PIECE_NONE) {
         const val = EVAL_VALUES[p & TYPE_MASK] || 0;
-        const row = Math.floor(i / 9),
-          col = i % 9;
-        const cb = 4 - Math.abs(row - 4) + (4 - Math.abs(col - 4));
+        const row = Math.floor(i / size);
+        const col = i % size;
+        const cb = 2 * mid - Math.abs(row - mid) - Math.abs(col - mid);
         s += (p & COLOR_MASK) === color ? val + cb * 5 : -(val + cb * 5);
       }
     }

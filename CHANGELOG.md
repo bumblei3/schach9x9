@@ -13,6 +13,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Spielstärke:** Der Computer bewertete Stellungen je nach Farbe verschieden und hielt eigene
+  Freibauern teils für schlecht. Auf 8×8 sah er die weißen Figuren zusätzlich eine Reihe zu weit vorn.
+  Er spielt jetzt deutlich stärker, am meisten auf „Mittel“.
+- **Nachtreiter:** Die Suche verwechselt Stellungen nicht mehr, die sich nur durch ihn unterscheiden.
 - **Tutor:** Auf langsamen oder ausgelasteten Geräten fehlte manchmal die Bewertung des eigenen Zugs.
 - **Tipps:** Bei laufender Live-Analyse stürzte die Anzeige der Tipps ab.
 - **Tipps im Endspiel:** Sie drehen sich nicht mehr im Kreis und führen bei Dame und Turm zum Matt, bei

@@ -90,10 +90,10 @@ describe('evaluate — symmetric position is balanced', () => {
 
     const fromWhite = evaluate(b, COLOR_WHITE);
     const fromBlack = evaluate(b, COLOR_BLACK);
-    // Material is balanced => both near 0, and opposite signs.
+    // Ausgeglichen, bis auf den Bonus von 10 für den, der am Zug ist.
     expect(Math.abs(fromWhite)).toBeLessThan(50);
     expect(Math.abs(fromBlack)).toBeLessThan(50);
-    expect(fromBlack).toBeCloseTo(-fromWhite, -1);
+    expect(fromBlack - 10).toBe(-(fromWhite - 10));
   });
 });
 
@@ -195,6 +195,7 @@ describe('evaluate — personality weights', () => {
     const b = emptyBoard();
     b[idx(4, 4)] = WHITE_KING;
     b[idx(0, 0)] = BLACK_KING; // black king exposed
+    b[idx(5, 4)] = WHITE_PAWN; // schützt nur den weißen König
     b[idx(2, 2)] = WHITE_ROOK;
     b[idx(6, 6)] = BLACK_ROOK;
 
