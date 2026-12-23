@@ -15,11 +15,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
   ganze Bildschirmhöhe.
 - **KI-Tipps:** Jeder Grund steht nur einmal da, die Tipps sind klar getrennt und auch mit der
   Tastatur wählbar. Das × sitzt wieder im Fenster.
+- **Lernen:** Neben dem Tutorial stehen dort jetzt auch Regeln, Puzzle und Eröffnungs-Trainer.
+- **Einstellungen:** Der Tutor hat einen eigenen Bereich, „KI-Mentor“ heißt verständlicher
+  „Vor Fehlern warnen“, und die Lautstärke steht neben dem Regler.
 - **KI-Vorlagen:** Alle Vorlagen untereinander statt rechts abgeschnitten. Sie erscheinen nur
   noch, wenn sie auch etwas bewirken.
 
 ### Behoben
 
+- **Regelfenster:** Die Namen der neuen Figuren fehlten, Engel und Nachtreiter ganz. Jetzt steht
+  jede mit Bild da.
 - **Fesselung:** Ein Springersprung gilt nicht mehr als Fesselung.
 
 ## [2.6.1] – 2026-12-23

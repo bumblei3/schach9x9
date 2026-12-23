@@ -1087,24 +1087,21 @@
               <h2 id="help-title" data-i18n="menu.helpAndRules">Hilfe & Regeln</h2>
               <button id="close-help-btn" class="close-icon-btn">×</button>
             </div>
-            <div class="help-body" style="padding: 20px; overflow-y: auto; max-height: 70vh">
-              <h3 data-i18n="settings.gameFlow">Spielablauf</h3>
+            <div class="help-body">
               <p data-i18n="setup.introVariant">Schach 9x9 ist eine Variante auf einem größeren Brett mit neuen Figuren.</p>
-              <h4 data-i18n="tutorial.setupPhase">1. Setup-Phase</h4>
-              <ul>
-                <li data-i18n="setup.chooseKingArea">
-                  <strong data-i18n="setup.placeKing">König platzieren:</strong> Wähle einen 3x3 Bereich für deinen König.
-                </li>
-                <li data-i18n="modes.shopHint"><strong data-i18n="shop.buyPieces">Truppen kaufen:</strong> Nutze deine Punkte, um Figuren zu kaufen.</li>
-                <li data-i18n="modes.placePiecesHint">
-                  <strong data-i18n="setup.placementLabel">Aufstellung:</strong> Platziere deine gekauften Figuren in deinem Bereich.
-                </li>
+              <h3 data-i18n="setup.newPieces">Neue Figuren</h3>
+              <ul class="rules-pieces">
+                <li><span class="rules-piece" data-piece="a" aria-hidden="true"></span><span data-i18n="pieceHint.a">Erzbischof: zieht wie Läufer oder Springer</span></li>
+                <li><span class="rules-piece" data-piece="c" aria-hidden="true"></span><span data-i18n="pieceHint.c">Kanzler: zieht wie Turm oder Springer</span></li>
+                <li><span class="rules-piece" data-piece="e" aria-hidden="true"></span><span data-i18n="pieceHint.e">Engel: zieht wie Dame oder Springer</span></li>
+                <li><span class="rules-piece" data-piece="j" aria-hidden="true"></span><span data-i18n="pieceHint.j">Nachtreiter: mehrere Springerzüge in einer Linie</span></li>
               </ul>
-              <h4 data-i18n="setup.newPieces">2. Neue Figuren</h4>
-              <ul>
-                <li data-i18n="setup.chancellorMoves"><strong>Kanzler (C):</strong> Zieht wie Turm + Springer.</li>
-                <li data-i18n="setup.movesLike"><strong data-i18n="setup.archbishopLabel">Erzbischof (A):</strong> Zieht wie Läufer + Springer.</li>
-              </ul>
+              <h3 data-i18n="tutorial.setupPhase">Truppen anheuern</h3>
+              <ol>
+                <li data-i18n="setup.chooseKingArea">Wähle einen 3x3 Bereich für deinen König.</li>
+                <li data-i18n="modes.shopHint">Nutze deine Punkte, um Figuren zu kaufen.</li>
+                <li data-i18n="modes.placePiecesHint">Platziere deine gekauften Figuren in deinem Bereich.</li>
+              </ol>
             </div>
           </div>
         </div>
@@ -1458,13 +1455,26 @@
               <div id="view-learn" class="menu-view">
                 <h2 class="section-title" data-i18n="menu.learnAndRules">Lernen & Regeln</h2>
                 <div class="gamemode-grid">
-                  <div class="gamemode-card" id="start-tutorial-btn">
-                    <div class="card-icon">🎓</div>
-                    <div class="card-title" data-i18n="menu.interactiveTutorial">Interaktives Tutorial</div>
-                    <div class="card-desc" data-i18n="modes.tutorialDesc">
-                      Lerne die Regeln, Figuren und Special Moves in einer geführten Tour.
-                    </div>
-                  </div>
+                  <button type="button" class="gamemode-card" id="start-tutorial-btn">
+                    <span class="card-icon">🎓</span>
+                    <span class="card-title" data-i18n="menu.interactiveTutorial">Interaktives Tutorial</span>
+                    <span class="card-desc" data-i18n="modes.tutorialDesc">Lerne die Regeln, Figuren und Special Moves in einer geführten Tour.</span>
+                  </button>
+                  <button type="button" class="gamemode-card" id="open-rules-btn">
+                    <span class="card-icon">📜</span>
+                    <span class="card-title" data-i18n="help.rulesCard">Regeln und Figuren</span>
+                    <span class="card-desc" data-i18n="help.rulesCardDesc">Alle neuen Figuren und der Ablauf auf einen Blick.</span>
+                  </button>
+                  <button type="button" class="gamemode-card" data-init-mode="puzzle" data-init-points="0">
+                    <span class="card-icon">🧩</span>
+                    <span class="card-title" data-i18n="modes.puzzleMode">Puzzle-Modus</span>
+                    <span class="card-desc" data-i18n="modes.puzzleDesc">Löse taktische Aufgaben und verbessere dein Spiel.</span>
+                  </button>
+                  <button type="button" class="gamemode-card" data-init-mode="opening-trainer" data-init-points="0">
+                    <span class="card-icon">📖</span>
+                    <span class="card-title" data-i18n="modes.openingTrainer">Eröffnungs-Trainer</span>
+                    <span class="card-desc" data-i18n="modes.trainerDesc">Trainiere Eröffnungen aus dem Buch – finde den richtigen Zug.</span>
+                  </button>
                 </div>
               </div>
 
@@ -1526,6 +1536,7 @@
                     </div>
                     <div class="setting-row" style="margin-top: 10px">
                       <label data-i18n="settings.volume">Lautstärke</label>
+                      <span class="volume-field">
                       <input
                         type="range"
                         id="volume-slider"
@@ -1535,8 +1546,9 @@
                         value="30"
                         class="volume-slider"
                       />
+                        <span id="volume-value" class="volume-value" aria-live="polite">30%</span>
+                      </span>
                     </div>
-                    <span id="volume-value" class="volume-value" aria-live="polite">30%</span>
                   </div>
 
                   <div class="setting-group">
@@ -1591,14 +1603,19 @@
                         <option value="trapper" data-i18n="settings.trapper">🪤 Der Fallensteller</option>
                       </select>
                     </div>
-                    <div class="setting-row" style="margin-top: 10px">
-                      <label data-i18n="settings.mentorLabel">KI-Mentor</label>
-                      <select id="ki-mentor-level-select" class="menu-select" aria-label="KI-Mentor-Level" data-i18n-aria-label="settings.mentorLevel">
+                  </div>
+
+                  <div class="setting-group">
+                    <h3 data-i18n="settings.tutorHeader">Tutor</h3>
+                    <div class="setting-row">
+                      <label for="ki-mentor-level-select" data-i18n="settings.mentorLabel">Vor Fehlern warnen</label>
+                      <select id="ki-mentor-level-select" class="menu-select" aria-label="Vor Fehlern warnen" data-i18n-aria-label="settings.mentorLevel">
                         <option value="OFF" data-i18n="tutorMode.off">Aus</option>
-                        <option value="STANDARD" selected data-i18n="mentor.standard">Standard (Nur Patzer)</option>
-                        <option value="STRICT" data-i18n="mentor.strict">Streng (Auch Fehler)</option>
+                        <option value="STANDARD" selected data-i18n="mentor.standard">Bei Patzern</option>
+                        <option value="STRICT" data-i18n="mentor.strict">Bei jedem Fehler</option>
                       </select>
                     </div>
+                    <p class="setting-hint" data-i18n="settings.mentorHint">Fragt nach, bevor ein schlechter Zug gespielt wird.</p>
                     <!-- Tutor-Modus: `MoveAnalyzer` wertet `game.tutorMode ===
                          'guess_the_move'` aus (+10 Punkte für den besten Zug), aber
                          das Select fehlte im Markup — der Modus war ohne UI

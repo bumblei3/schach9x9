@@ -1,3 +1,4 @@
+import { PIECE_SVGS } from '../chess-pieces.js';
 import { loadColorChoice, saveColorChoice } from '../playerSide.js';
 /**
  * DOMHandler.ts
@@ -1007,6 +1008,11 @@ export class DOMHandler {
     // Escape Key Handler
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        const help = document.getElementById('help-overlay');
+        if (help && !help.classList.contains('hidden')) {
+          help.classList.add('hidden');
+          return;
+        }
         // Toggle menu if game is running, otherwise ignore (or always toggle?)
         // Better: if menu is setup-only (initial state), maybe prevent closing?
         // But for now, simple toggle is good.
@@ -1119,10 +1125,18 @@ export class DOMHandler {
     const helpOverlay = document.getElementById('help-overlay');
     const closeHelpBtn = document.getElementById('close-help-btn');
     if (helpBtn && helpOverlay) {
-      helpBtn.addEventListener('click', () => {
+      const openHelp = (): void => {
+        helpOverlay.querySelectorAll<HTMLElement>('.rules-piece').forEach(el => {
+          el.innerHTML = PIECE_SVGS.white[el.dataset.piece ?? ''] ?? '';
+        });
         helpOverlay.classList.remove('hidden');
+      };
+      helpBtn.addEventListener('click', () => {
+        openHelp();
         if (mainMenu) mainMenu.classList.remove('active');
       });
+      // Aus „Lernen“ bleibt das Menü dahinter offen.
+      document.getElementById('open-rules-btn')?.addEventListener('click', openHelp);
       if (closeHelpBtn) {
         closeHelpBtn.addEventListener('click', () => {
           helpOverlay.classList.add('hidden');
