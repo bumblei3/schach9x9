@@ -221,10 +221,10 @@ export function campaignOpponentName(level: Level): string {
 /** Abschnitte der Kampagne. Jeder reicht von `firstLevel` bis zum nächsten Abschnitt. */
 export const CAMPAIGN_ACTS: { title: Parameters<typeof t>[0]; firstLevel: string }[] = [
   { title: 'campaign.act1', firstLevel: 'peasant_revolt' },
-  { title: 'campaign.actEndgames', firstLevel: 'endgame_rook' },
   { title: 'campaign.act2', firstLevel: 'archbishop_gabel' },
   { title: 'campaign.act3', firstLevel: 'archbishop_solo' },
   { title: 'campaign.act4', firstLevel: 'archbishop_fork' },
+  { title: 'campaign.actEndgames', firstLevel: 'endgame_rook' },
 ];
 
 const CAMPAIGN_LEVELS_BASE: Level[] = [
@@ -355,13 +355,17 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
       type: 'checkmate',
       drawCountsAsWin: true,
     },
-    unlocks: ['endgame_rook', 'archbishop_gabel'],
+    unlocks: ['archbishop_gabel', 'endgame_rook'],
     goals: {
       2: { type: 'moves', value: 30 },
       3: { type: 'promotion', value: 1, piece: 'c' },
     },
     goldReward: 150,
   },
+];
+
+// Endspiel-Schule: nach Akt I offen, neben Akt II. Steht in der Liste ganz unten.
+const CAMPAIGN_LEVELS_ENDGAMES: Level[] = [
   {
     id: 'endgame_rook',
     title: 'Endspiel 1: Turm-Matt',
@@ -431,7 +435,8 @@ const CAMPAIGN_LEVELS_BASE: Level[] = [
   {
     id: 'endgame_bishops',
     title: 'Endspiel 4: Zwei Läufer',
-    description: 'Zwei Läufer können den König mattsetzen. Koordiniere sie geschickt!',
+    description:
+      'Stell die Läufer nebeneinander: Zusammen sperren sie zwei Diagonalen, über die der König nicht kommt. Hol deinen König dazu und mach den Raum enger, bis der andere in einer Ecke steht. Dort gibt erst der eine Läufer Schach, dann setzt der andere matt. Ein Feld muss ihm bis dahin bleiben, sonst ist es Patt.',
     opponentName: 'Trainer',
     opponentPersonality: 'defensive',
     difficulty: 'hard',
@@ -605,7 +610,7 @@ const CAMPAIGN_LEVELS_AKT2: Level[] = [
       type: 'checkmate',
       drawCountsAsWin: true,
     },
-    unlocks: [],
+    unlocks: ['archbishop_solo'],
     goals: {
       2: { type: 'moves', value: 35 },
       3: { type: 'promotion', value: 1, piece: 'a' },
@@ -895,6 +900,7 @@ export const CAMPAIGN_LEVELS: Level[] = [
   ...CAMPAIGN_LEVELS_AKT2,
   ...CAMPAIGN_LEVELS_AKT3,
   ...CAMPAIGN_LEVELS_AKT4,
+  ...CAMPAIGN_LEVELS_ENDGAMES,
 ];
 
 export const CAMPAIGN_PERKS: Perk[] = [

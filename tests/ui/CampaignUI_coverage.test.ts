@@ -289,13 +289,13 @@ describe('CampaignUI', () => {
 
     const acts = [...document.querySelectorAll<HTMLDetailsElement>('.campaign-act')];
     expect(acts.map(a => a.querySelectorAll('.campaign-level-card').length)).toEqual([
-      6, 5, 6, 6, 7,
+      6, 6, 6, 7, 5,
     ]);
     expect(acts.map(a => a.open)).toEqual([false, true, false, false, false]);
-    expect(acts[1].querySelector('.campaign-act-progress')!.textContent).toBe('1 / 5');
+    expect(acts[1].querySelector('.campaign-act-progress')!.textContent).toBe('1 / 6');
     const next = document.querySelectorAll('.is-next');
     expect(next).toHaveLength(1);
-    expect(next[0].querySelector('.level-name')!.textContent).toBe('Damen-Matt');
+    expect(next[0].querySelector('.level-name')!.textContent).toBe('Der Stachel der Kanzlerin');
   });
 
   it('should switch to army view', () => {
