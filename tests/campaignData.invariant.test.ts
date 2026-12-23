@@ -82,6 +82,14 @@ describe('CAMPAIGN_LEVELS unlock graph', () => {
       expect(l.unlocks ?? []).not.toContain(l.id);
     }
   });
+
+  test('every level can be reached from the first one', () => {
+    const open = new Set(['peasant_revolt']);
+    for (const id of open) {
+      for (const next of CAMPAIGN_LEVELS.find(l => l.id === id)!.unlocks) open.add(next);
+    }
+    expect(ids.filter(id => !open.has(id))).toEqual([]);
+  });
 });
 
 describe('opponentPersonality resolves to a valid runtime config (regression: final_battle)', () => {

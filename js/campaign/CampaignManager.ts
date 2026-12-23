@@ -9,6 +9,18 @@ export class CampaignManager {
 
   constructor() {
     this.state = this.loadState();
+    // Bis v2.9.0 öffnete jede Mission nur die nächste in der Liste. Was seitdem
+    // zusätzlich offen ist, bekommen auch alte Spielstände.
+    for (const id of this.state.completedLevels ?? []) this.unlockSuccessors(id);
+  }
+
+  /** Öffnet die Missionen, die auf `levelId` folgen. Gibt die neu geöffneten zurück. */
+  private unlockSuccessors(levelId: string): string[] {
+    const opened = (this.getLevel(levelId)?.unlocks ?? []).filter(
+      id => !this.state.unlockedLevels.includes(id)
+    );
+    this.state.unlockedLevels.push(...opened);
+    return opened;
   }
 
   // Public getter for read-only access to state
@@ -254,16 +266,8 @@ export class CampaignManager {
       this.state.unlockedRewards.push(level.reward);
     }
 
-    // Unlock next level logic
-    const allLevels = this.getAllLevels();
-    const currentIndex = allLevels.findIndex(l => l.id === levelId);
-    if (currentIndex !== -1 && currentIndex < allLevels.length - 1) {
-      const nextLevel = allLevels[currentIndex + 1];
-      if (!this.state.unlockedLevels.includes(nextLevel.id)) {
-        this.state.unlockedLevels.push(nextLevel.id);
-        this.state.currentLevelId = nextLevel.id;
-      }
-    }
+    const [next] = this.unlockSuccessors(levelId);
+    if (next) this.state.currentLevelId = next;
     this.saveGame();
     return stars;
   }

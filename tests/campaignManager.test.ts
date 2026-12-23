@@ -19,8 +19,8 @@ Object.defineProperty(global, 'localStorage', { value: localStorageMock });
 // Mock data for testing
 const { mockLevels } = vi.hoisted(() => ({
   mockLevels: [
-    { id: 'peasant_revolt', reward: null },
-    { id: 'level_2', reward: null },
+    { id: 'peasant_revolt', reward: null, unlocks: ['level_2'] },
+    { id: 'level_2', reward: null, unlocks: ['level_3'] },
     { id: 'level_3', reward: 'angel' },
   ],
 }));
@@ -75,6 +75,21 @@ describe('CampaignManager', () => {
 
     // Check if Level 2 is now unlocked
     expect(manager.isLevelUnlocked(level2)).toBe(true);
+  });
+
+  test('should open missing successors in an old save', () => {
+    const old = {
+      ...manager.getState(),
+      completedLevels: ['peasant_revolt'],
+      unlockedLevels: ['peasant_revolt', 'level_3'],
+    };
+    (localStorage.getItem as any).mockReturnValueOnce(JSON.stringify(old));
+
+    expect(new CampaignManager().getState().unlockedLevels).toEqual([
+      'peasant_revolt',
+      'level_3',
+      'level_2',
+    ]);
   });
 
   test('should unlock rewards upon completion', () => {

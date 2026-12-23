@@ -53,6 +53,13 @@ describe('level + reward unlocking', () => {
     expect(cm.getState().unlockedLevels.length).toBeGreaterThan(1);
   });
 
+  test('after act I both act II and the endgames are open', () => {
+    cm.completeLevel('final_battle', 1);
+    expect(cm.isLevelUnlocked('archbishop_gabel')).toBe(true);
+    expect(cm.isLevelUnlocked('endgame_rook')).toBe(true);
+    expect(cm.getCurrentLevelId()).toBe('archbishop_gabel');
+  });
+
   test('isRewardUnlocked / isPerkUnlocked default false', () => {
     expect(cm.isRewardUnlocked('angel')).toBe(false);
     expect(cm.isPerkUnlocked('some_perk')).toBe(false);

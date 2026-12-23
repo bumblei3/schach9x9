@@ -26,8 +26,8 @@ Object.defineProperty(global, 'localStorage', { value: localStorageMock });
 
 const { mockLevels } = vi.hoisted(() => ({
   mockLevels: [
-    { id: 'peasant_revolt', reward: null },
-    { id: 'level_2', reward: null },
+    { id: 'peasant_revolt', reward: null, unlocks: ['level_2'] },
+    { id: 'level_2', reward: null, unlocks: ['level_3'] },
     { id: 'level_3', reward: 'angel' },
   ],
 }));
