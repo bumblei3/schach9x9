@@ -989,3 +989,20 @@ input:checked + .toggle-slider:before {
   font-size: 0.85rem;
   color: var(--accent-success);
 }
+
+/* Tutor-Warnung: erst der Grund, darunter kleiner der Preis */
+.tutor-warning {
+  margin: 0.75rem 0 1.25rem;
+  text-align: center;
+}
+
+.tutor-warning p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.tutor-warning p + p {
+  margin-top: 0.5rem;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.95rem;
+}

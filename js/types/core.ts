@@ -231,6 +231,15 @@ export interface GameLike {
   kiMentorEnabled?: boolean;
   mentorLevel?: string;
   lastEval?: number;
+  /** Bewertung (aus Sicht von Weiß) direkt vor dem letzten Zug. */
+  evalBeforeMove?: number;
+  aiController?: { quickSearch?: import('../tutor/gameReview.js').ReviewSearch };
+  /** Vom Tutor vor dem Ziehen geprüfter Zug; `check` fehlt, wenn er unauffällig war. */
+  checkedMove?: {
+    from: Square;
+    to: Square;
+    check: import('../tutor/moveCheck.js').MoveCheck | null;
+  };
   bestMoves?: unknown[];
   tutorMode?: string;
   stats?: { accuracies: number[] };

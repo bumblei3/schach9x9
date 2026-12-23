@@ -43,7 +43,7 @@ import type { SetupTemplate } from './tutor/HintGenerator.js';
 import type { TutorHint } from './ui/TutorUI.js';
 
 interface TutorControllerLike {
-  showBlunderWarning(_analysis: MoveExplanation, _callback: () => void): void;
+  showBlunderWarning(_analysis: MoveExplanation, _callback: (() => void) | null): void;
   getSetupTemplates(): SetupTemplate[];
   handlePlayerMove(_from: { r: number; c: number }, _to: { r: number; c: number }): void;
   analyzePlayerMovePreExecution(_move: {
@@ -208,7 +208,7 @@ export class TutorController implements TutorControllerLike {
     return checkBlunder(this.game, this, moveRecord as MoveRecord);
   }
 
-  public showBlunderWarning(analysis: MoveExplanation, callback: () => void): void {
+  public showBlunderWarning(analysis: MoveExplanation, callback: (() => void) | null): void {
     return showBlunderWarning(
       this.game as Game & {
         moveController?: { undoMove: () => void };

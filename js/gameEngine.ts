@@ -179,6 +179,8 @@ export class Game {
     reconstructBoardAtMove?: (_moveIndex: number) => void;
   };
   aiController?: AIController;
+  /** Bewertung (aus Sicht von Weiß) direkt vor dem letzten Zug. */
+  evalBeforeMove?: number;
   aiMove?: () => void;
   updateBestMoves?: () => void;
   analysisManager?: AnalysisManager;

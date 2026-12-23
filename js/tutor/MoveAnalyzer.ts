@@ -20,6 +20,7 @@ import {
 } from '../aiEngine.js';
 import { rulesFromPosition } from '../ai/ruleState.js';
 import { MENTOR_LEVELS } from '../config.js';
+import { checkMove, DECISIVE_LOSS, type MoveCheck } from './moveCheck.js';
 import { afterDom } from '../domTimer.js';
 
 // --- Type definitions ---
@@ -56,6 +57,8 @@ export interface MoveExplanation {
   questions: string[];
   scoreDiff: number;
   notation: string;
+  /** Ergebnis der kurzen Suche; dann nennt das Warnfenster nur diesen Grund. */
+  check?: MoveCheck;
   /** Engine alternative when the played move was inaccurate or worse */
   betterMove?: BetterMoveSuggestion | null;
 }
@@ -128,17 +131,33 @@ export async function analyzePlayerMovePreExecution(
     : MENTOR_LEVELS.STANDARD;
   const threshold = currentLevel.threshold;
 
-  if (drop >= threshold) {
-    // Generate full analysis for the warning
-    return analyzeMoveWithExplanation(
-      game,
-      move,
-      newEval,
-      turn === 'white' ? currentEval : -currentEval
-    );
-  }
+  game.checkedMove = { from, to, check: null };
+  if (drop < threshold) return null;
 
-  return null;
+  // Die Schätzung zählt alles Angegriffene zusammen. Erst eine kurze Suche zeigt,
+  // ob der Zug wirklich etwas kostet.
+  const check = await searchMove(game, game.board, game.lastMove ?? null, move);
+  game.checkedMove = { from, to, check };
+  if (check && check.loss < threshold) return null;
+
+  const analysis = analyzeMoveWithExplanation(
+    game,
+    move,
+    newEval,
+    turn === 'white' ? currentEval : -currentEval
+  );
+  return check ? { ...analysis, check, scoreDiff: -check.loss } : analysis;
+}
+
+function searchMove(
+  game: GameLike,
+  board: GameLike['board'],
+  lastMove: GameLike['lastMove'],
+  move: MoveInfo
+): Promise<MoveCheck | null> {
+  const search = game.aiController?.quickSearch?.bind(game.aiController);
+  if (!search) return Promise.resolve(null);
+  return checkMove(search, board, lastMove ?? null, move).catch(() => null);
 }
 
 /**
@@ -330,7 +349,6 @@ function renderTutorFeedbackPanel(analysis: MoveExplanation, summary?: string): 
     ? `<div class="tutor-feedback-better">
          <span class="tutor-feedback-better-label">${t('tutor.betterWas')}</span>
          <span class="tutor-feedback-better-move">${escapeHtml(analysis.betterMove.notation)}</span>
-         <span class="tutor-feedback-better-hint">${t('tutor.greenArrow')}</span>
        </div>`
     : '';
 
@@ -813,6 +831,21 @@ export async function findBetterAlternative(
   }
 }
 
+const isSameStep = (a: MoveInfo, b: MoveInfo): boolean =>
+  a.from.r === b.from.r && a.from.c === b.from.c && a.to.r === b.to.r && a.to.c === b.to.c;
+
+/** Das Brett vor einem einfachen Zug, `null` bei Rochade, En passant und Umwandlung. */
+function boardBefore(game: GameLike, move: MoveRecord): GameLike['board'] | null {
+  const mover = game.board?.[move.to.r]?.[move.to.c];
+  if (!mover || mover.type !== move.piece?.type) return null;
+  if (mover.type === 'k' && Math.abs(move.to.c - move.from.c) > 1) return null;
+  if (mover.type === 'p' && move.to.c !== move.from.c && !move.captured) return null;
+  const board = game.board.map(row => [...row]);
+  board[move.from.r][move.from.c] = mover;
+  board[move.to.r][move.to.c] = move.captured ?? null;
+  return board;
+}
+
 /**
  * Checks move quality after a human move: quality badge + tutor explanation toast.
  * On inaccuracy/mistake/blunder, searches a better alternative and draws an arrow.
@@ -821,7 +854,7 @@ export async function findBetterAlternative(
 export async function checkBlunder(
   game: GameLike,
   tutorController: {
-    showBlunderWarning: (_analysis: MoveExplanation, _callback: () => void) => void;
+    showBlunderWarning: (_analysis: MoveExplanation, _callback: (() => void) | null) => void;
   },
   moveRecord: MoveRecord
 ): Promise<void> {
@@ -830,7 +863,12 @@ export async function checkBlunder(
   if (game.isAI && moveRecord.piece?.color === aiColorOf(game)) return;
 
   const currentEval = moveRecord.evalScore;
-  const prevEval = game.lastEval || 0;
+  // Stellung direkt vor dem Zug. `lastEval` stammt von vor dem Zug des Gegners und
+  // schob dessen Schlagen dem Spieler unter.
+  const prevEval = game.evalBeforeMove ?? game.lastEval ?? 0;
+  const checked = game.checkedMove;
+  game.checkedMove = undefined;
+  const wasChecked = !!checked && isSameStep(checked, moveRecord);
   const turn = (moveRecord.piece?.color || game.turn) as Player;
 
   // Advantage drop (from perspective of current player)
@@ -857,7 +895,15 @@ export async function checkBlunder(
     game.mode === 'standard8x8' || game.mode === 'upgrade8x8' || !game.board
       ? 0
       : staticExchangePenalty(game.board, turn);
-  const playerScore = (turn === 'white' ? currentEvalNum : -currentEvalNum) - hanging;
+  let playerScore = (turn === 'white' ? currentEvalNum : -currentEvalNum) - hanging;
+
+  // Sieht der Zug nach einem Fehler aus, entscheidet die Suche statt der Schätzung.
+  let check = wasChecked ? checked.check : null;
+  const before = boardBefore(game, moveRecord);
+  if (!check && playerScore - playerBest <= -150) {
+    if (before) check = await searchMove(game, before, null, moveRecord);
+  }
+  if (check) playerScore = playerBest - check.loss;
 
   const analysis = analyzeMoveWithExplanation(
     game,
@@ -865,6 +911,8 @@ export async function checkBlunder(
     playerScore,
     playerBest
   );
+
+  if (check?.why && check.loss >= 150) analysis.summary = check.why;
 
   // Suggest a better move when the played one was clearly suboptimal
   const wantsAlt =
@@ -874,12 +922,23 @@ export async function checkBlunder(
     drop >= 150;
 
   if (wantsAlt) {
-    const better = await findBetterAlternative(
-      game,
-      { from: moveRecord.from, to: moveRecord.to },
-      turn,
-      moveRecord.captured
-    );
+    // Den besten Zug kennt die Zugprüfung schon, sonst wird er gesucht.
+    const better =
+      check && before
+        ? {
+            ...check.best,
+            score: playerBest,
+            notation: getMoveNotation(
+              Object.create(game, { board: { value: before } }) as GameLike,
+              check.best
+            ),
+          }
+        : await findBetterAlternative(
+            game,
+            { from: moveRecord.from, to: moveRecord.to },
+            turn,
+            moveRecord.captured
+          );
     if (better) {
       analysis.betterMove = better;
       showBetterMoveArrow(game, better);
@@ -896,9 +955,9 @@ export async function checkBlunder(
     showTutorMoveFeedback(analysis);
   }
 
-  // Modal only for serious blunders when KI-Mentor is enabled
-  if (drop >= 300 && game.kiMentorEnabled) {
-    tutorController.showBlunderWarning(analysis, () => {});
+  // Rücknahme anbieten, wenn vor dem Zug niemand gewarnt hat (8×8)
+  if ((check?.loss ?? drop) >= 300 && game.kiMentorEnabled && !wasChecked) {
+    tutorController.showBlunderWarning(check ? { ...analysis, check } : analysis, null);
   }
 
   // Auto-hint after a blunder (M3.3): proactive tutor tip with the better
@@ -920,6 +979,35 @@ export async function checkBlunder(
   game.lastEval = currentEval;
 }
 
+/** Kurzes Warnfenster: ein Grund, der Preis, zwei Knöpfe. */
+function showCheckedWarning(
+  game: { moveController?: { undoMove: () => void }; undoMove?: () => void },
+  { loss, why }: MoveCheck,
+  proceed: (() => void) | null
+): void {
+  const cost =
+    loss >= DECISIVE_LOSS
+      ? t('tutor.costDecisive')
+      : loss < 150
+        ? t('tutor.costOnePawn')
+        : t('tutor.costPawns', { pawns: Math.round(loss / 100) });
+  const lines = [why && `<strong>${escapeHtml(why)}</strong>`, escapeHtml(cost)].filter(Boolean);
+  const undo = (): void => (game.moveController ?? game).undoMove?.();
+  showModal(
+    t(proceed ? 'tutor.checkTitle' : 'tutor.checkTitleAfter'),
+    `<div class="tutor-warning">${lines.map(l => `<p>${l}</p>`).join('')}</div>`,
+    proceed
+      ? [
+          { text: t('tutor.otherMove'), class: 'btn-primary' },
+          { text: t('tutor.playAnyway'), class: 'btn-secondary', callback: proceed },
+        ]
+      : [
+          { text: t('tutor.confirmUndoYes'), class: 'btn-primary', callback: undo },
+          { text: t('tutor.noContinue'), class: 'btn-secondary' },
+        ]
+  );
+}
+
 /**
  * Shows a blunder warning (can be post-move or pre-move)
  */
@@ -932,6 +1020,10 @@ export function showBlunderWarning(
   analysis: MoveExplanation,
   proceedCallback: (() => void) | null = null
 ): void {
+  if (analysis.check) {
+    showCheckedWarning(game, analysis.check, proceedCallback);
+    return;
+  }
   const warnings = uniqueReasons(analysis.warnings).join('\n');
   const tactical = uniqueReasons(analysis.tacticalExplanations);
   // The reasons are listed verbatim below, so a summary line would repeat them.

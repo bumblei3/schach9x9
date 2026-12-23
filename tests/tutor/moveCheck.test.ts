@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { checkMove } from '../../js/tutor/moveCheck.js';
+import {
+  analyzePlayerMovePreExecution,
+  checkBlunder,
+  showBlunderWarning,
+} from '../../js/tutor/MoveAnalyzer.js';
+import { Game } from '../../js/gameEngine.js';
+import { PHASES } from '../../js/config.js';
+
+const queenMove = { from: { r: 8, c: 3 }, to: { r: 4, c: 3 } };
+const quiet = { from: { r: 7, c: 0 }, to: { r: 6, c: 0 } };
+const takesQueen = { from: { r: 3, c: 4 }, to: { r: 4, c: 3 } };
+
+/** Dd1–d5 stellt die Dame auf ein Feld, das der Bauer e6 schlägt. */
+function hangingQueen(loss: number): any {
+  const game = new Game(0, 'classic' as any) as any;
+  game.board = game.board.map((row: unknown[]) => row.map(() => null));
+  const put = (r: number, c: number, type: string, color: string) =>
+    (game.board[r][c] = { type, color, hasMoved: true });
+  put(8, 4, 'k', 'white');
+  put(8, 3, 'q', 'white');
+  put(7, 0, 'p', 'white');
+  put(0, 4, 'k', 'black');
+  put(3, 4, 'p', 'black');
+  Object.assign(game, { phase: PHASES.PLAY, kiMentorEnabled: true, mentorLevel: 'STANDARD' });
+  game.aiController = {
+    quickSearch: vi.fn(async ({ color }: any) =>
+      color === 'white'
+        ? [
+            { move: quiet, score: 500 },
+            { move: queenMove, score: 500 - loss },
+          ]
+        : [{ move: takesQueen, score: 400 }]
+    ),
+  };
+  return game;
+}
+
+describe('Zugprüfung per Suche', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <div id="generic-modal" class="hidden"><h2 id="modal-title"></h2>
+      <div id="modal-message"></div><div id="modal-actions"></div></div>`;
+  });
+
+  test('nennt Verlust, besten Zug und Grund', async () => {
+    const game = hangingQueen(900);
+    const check = await checkMove(game.aiController.quickSearch, game.board, null, queenMove);
+    expect(check).toMatchObject({ loss: 900, best: quiet });
+    expect(check!.why).toBe('Darauf schlägt e6–d5 deine Dame.');
+    expect(game.board[8][3].type).toBe('q');
+  });
+
+  test('die Suche verhindert Fehlalarme der schnellen Schätzung', async () => {
+    const game = hangingQueen(0);
+    expect(await analyzePlayerMovePreExecution(game, queenMove)).toBeNull();
+    expect(game.aiController.quickSearch).toHaveBeenCalled();
+  });
+
+  test('das Fenster zeigt nur Grund und Preis, „Anderen Zug suchen“ zuerst', async () => {
+    const game = hangingQueen(900);
+    const analysis = await analyzePlayerMovePreExecution(game, queenMove);
+    const proceed = vi.fn();
+    showBlunderWarning(game, analysis!, proceed);
+
+    const text = [...document.querySelectorAll('#modal-message p')].map(p => p.textContent);
+    expect(text).toEqual([
+      'Darauf schlägt e6–d5 deine Dame.',
+      'Gegenüber dem besten Zug kostet das etwa 9 Bauern.',
+    ]);
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('#modal-actions button')];
+    expect(buttons.map(b => b.textContent)).toEqual(['Anderen Zug suchen', 'Trotzdem ziehen']);
+    buttons[1].click();
+    expect(proceed).toHaveBeenCalledTimes(1);
+  });
+
+  test('nach „Trotzdem ziehen“ fragt der Tutor nicht noch einmal', async () => {
+    const game = hangingQueen(900);
+    await analyzePlayerMovePreExecution(game, queenMove);
+    game.board[4][3] = game.board[8][3];
+    game.board[8][3] = null;
+    const showWarning = vi.fn();
+    await checkBlunder(game, { showBlunderWarning: showWarning }, {
+      ...queenMove,
+      piece: { type: 'q', color: 'white' },
+      evalScore: -500,
+    } as any);
+    expect(showWarning).not.toHaveBeenCalled();
+    // Das Feld neben dem Brett nennt denselben Grund und den besten Zug.
+    const panel = document.getElementById('tutor-feedback')!.textContent!;
+    expect(panel).toContain('Darauf schlägt e6–d5 deine Dame.');
+    expect(panel).toContain('a2');
+  });
+
+  test('was der Gegner vorher geschlagen hat, zählt nicht als eigener Fehler', async () => {
+    const game = hangingQueen(0);
+    game.aiController = undefined;
+    game.lastEval = 900;
+    game.evalBeforeMove = 0;
+    game.board[6][0] = game.board[7][0];
+    game.board[7][0] = null;
+    const showWarning = vi.fn();
+    await checkBlunder(game, { showBlunderWarning: showWarning }, {
+      ...quiet,
+      piece: { type: 'p', color: 'white' },
+      evalScore: 0,
+    } as any);
+    expect(showWarning).not.toHaveBeenCalled();
+    expect(game.stats.accuracies.at(-1)).toBe(100);
+  });
+});

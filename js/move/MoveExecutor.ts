@@ -93,6 +93,12 @@ export async function executeMove(
 
   const targetPiece = game.board[to.r][to.c];
 
+  // Rechnet sofort auf dem Brett vor dem Zug, fertig ist es vor der Animation.
+  game.evalBeforeMove = undefined;
+  void Promise.resolve(evaluatePosition(game.board, 'white')).then(
+    score => (game.evalBeforeMove = score)
+  );
+
   // Record move in history (snapshot current state)
   const moveRecord: MoveHistoryEntry = {
     from: { r: from.r, c: from.c },
