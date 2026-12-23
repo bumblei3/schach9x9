@@ -192,3 +192,30 @@ test('Spielende: Die Zugbewertung liegt nicht über dem Fenster', async ({ page 
   await expect(page.locator('#game-over-overlay')).toBeVisible();
   expect(await feedback.evaluate(el => getComputedStyle(el).visibility)).toBe('hidden');
 });
+
+for (const next of ['classic', 'campaign']) {
+  test(`Puzzle über das Menü verlassen: ${next} startet ohne Puzzle-Kasten`, async ({ page }) => {
+    await startMode(page, 'daily-puzzle');
+    await expect(page.locator('#puzzle-overlay')).toBeVisible();
+    await page.locator('#menu-btn').tap();
+    if (next === 'classic') {
+      await startMode(page, 'classic');
+      await page.locator('#modal-actions .btn-primary').tap();
+    } else {
+      await page.locator('#campaign-start-btn').tap();
+      await page.locator('.campaign-level-card').first().tap();
+      await page.getByRole('button', { name: 'Mission starten' }).tap();
+    }
+    await expect(page.locator('#puzzle-overlay')).toBeHidden();
+    await expect(page.locator('.player-info.opponent')).toBeVisible();
+    await expect(page.locator('#action-more-btn')).toBeVisible();
+  });
+}
+
+test('Zwei Puzzles nacheinander: Der Kasten ist beim zweiten wieder da', async ({ page }) => {
+  await startMode(page, 'daily-puzzle');
+  await expect(page.locator('#puzzle-overlay')).toBeVisible();
+  await page.locator('#menu-btn').tap();
+  await startMode(page, 'daily-puzzle');
+  await expect(page.locator('#puzzle-overlay')).toBeVisible();
+});

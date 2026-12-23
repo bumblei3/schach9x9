@@ -263,6 +263,8 @@ export class GameController {
     this.game.updateUndoRedoButtons?.();
     this.game.evaluationBar?.update(0);
     document.getElementById('tutor-feedback')?.remove?.();
+    // Ein über das Menü verlassenes Puzzle ließ seinen Kasten stehen, die Knopfleiste blieb weg.
+    document.getElementById('puzzle-overlay')?.classList?.add('hidden');
 
     // Opening-trainer mode must render AFTER the board cells exist
     if (mode === 'opening-trainer') {

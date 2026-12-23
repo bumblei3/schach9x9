@@ -15,6 +15,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Neue Partie nach einem Puzzle:** Wer das Puzzle über das Menü verließ, hatte in der nächsten Partie noch
+  den Puzzle-Kasten und keine Knopfleiste.
 - **Umwandlung in Engel, Kanzler oder Erzbischof:** Der Zug wird jetzt bewertet, auch unter „Fehler
   ansehen“. Vorher brach die Berechnung ab.
 - **Kampagne nach 8×8 oder Kreuz:** Die Mission übernahm Brettgröße und Zugliste der alten Partie. Der
