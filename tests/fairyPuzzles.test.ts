@@ -2,6 +2,8 @@
 import { describe, expect, test } from 'vitest';
 import { PuzzleManager } from '../js/puzzleManager.js';
 import { PuzzleGenerator } from '../js/puzzleGenerator.js';
+import { Game } from '../js/gameEngine.js';
+import { getAllLegalMoves } from '../js/aiEngine.js';
 import type { GameLike } from '../js/types/core.js';
 
 const FAIRY_IDS = [
@@ -13,6 +15,7 @@ const FAIRY_IDS = [
   'fairy-angel-shield',
   'fairy-chancellor-rookline',
   'fairy-chancellor-mirror',
+  'fairy-archbishop-trap',
 ];
 
 function makeGameLike(setupStr: string): GameLike {
@@ -32,7 +35,7 @@ function makeGameLike(setupStr: string): GameLike {
 describe('Fairy puzzles (M2.2) — engine-verified mate in 1', () => {
   const pm = new PuzzleManager();
 
-  test('all 8 fairy puzzles exist', () => {
+  test('all fairy puzzles exist', () => {
     for (const id of FAIRY_IDS) {
       expect(pm.getPuzzle(id)).toBeDefined();
     }
@@ -60,5 +63,27 @@ describe('Fairy puzzles (M2.2) — engine-verified mate in 1', () => {
     expect(typeof loaded).not.toBe(false);
     const sol = pm2.puzzles[index].solution[0];
     expect(pm2.checkMove(game, { from: sol.from, to: sol.to } as never)).toBe('solved');
+  });
+
+  test('„Matt im dritten Zug“ entsteht mit erlaubten Zügen aus der Grundstellung', () => {
+    const { board } = new Game(0, 'classic') as unknown as GameLike;
+    const line = [
+      ['white', 8, 3, 6, 2],
+      ['black', 0, 1, 2, 2],
+      ['white', 6, 2, 3, 5],
+      ['black', 1, 0, 2, 0],
+    ] as const;
+    for (const [color, r, c, toR, toC] of line) {
+      const legal = getAllLegalMoves(board, color).some(
+        m => m.from.r === r && m.from.c === c && m.to.r === toR && m.to.c === toC
+      );
+      expect(legal, `${color} ${r},${c}`).toBe(true);
+      board[toR][toC] = board[r][c];
+      board[r][c] = null;
+    }
+    const placed = (b: GameLike['board']): string[][] =>
+      b.map(row => row.map(p => (p ? p.color[0] + p.type : '')));
+    const puzzle = PuzzleGenerator.stringToBoard(pm.getPuzzle('fairy-archbishop-trap')!.setupStr!);
+    expect(placed(board)).toEqual(placed(puzzle.board));
   });
 });

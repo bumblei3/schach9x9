@@ -125,7 +125,7 @@ Erlaubte Typen: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
   absichtlich nicht geht. Eine Zahl aus einem einzelnen Lauf ist keine
   Aussage — die Performance korrumpiert zwischen Läufen, siehe
   `STATUS.md`.
-- **Merge:** Squash, danach Branch löschen.
+- **Merge:** normaler Merge-Commit, danach Branch löschen.
 - **Abhängigkeiten:** Dependabot-PRs einzeln mergen. Einer gemergten PR
   verschiebt `main` und hinterlässt die anderen Branches mit alten, grün
   wirkenden Checks, die den neuen Stand nie geprüft haben. Vor dem Merge eines

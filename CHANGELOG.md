@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Puzzle „Matt im dritten Zug“:** Die schnellste Falle auf 9×9, mit dem Erzbischof aus der
+  Grundstellung.
+
 ### Behoben
 
 - **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
