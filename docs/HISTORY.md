@@ -9,6 +9,28 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-23 — Bewertung für beide Farben gleich
+
+Die Suche fragt `evaluate` mal für Weiß, mal für Schwarz. Läuferpaar, Doppel- und
+Freibauern, Königsschutz und Tempo hatten aber feste Vorzeichen für Weiß. Auf 8×8 wurden
+außerdem Freibauern und Türme auf Feldern des 9×9-Bretts gesucht, und die weißen Figuren
+standen in den Tabellen eine Reihe zu weit vorn. Nachtreiter fehlten im Suchspeicher.
+
+Jetzt rechnet `evaluate` immer aus Sicht von Weiß und tauscht am Ende das Vorzeichen.
+`tests/evaluate.symmetry.test.ts` vergleicht getauschte Farben auf beiden Brettern.
+
+Neu gegen alt, Punkte der neuen Fassung (Partien):
+
+| Stufe    | 9×9             | 8×8             |
+| -------- | --------------- | --------------- |
+| Anfänger | 54 % ± 6 (240)  | 70 % ± 5 (300)  |
+| Einfach  | 68 % ± 8 (120)  | 75 % ± 6 (200)  |
+| Mittel   | 92 % ± 12 (18)  | 95 % ± 4 (74)   |
+
+Die Stufen auf 9×9 liegen weiter auseinander: Anfänger → Einfach 95 % ± 6 (60), Einfach →
+Mittel 97 % ± 5 (59). „Schwer“ und „Experte“ sind nicht neu gemessen. Die Fehlerquoten in
+`AI_MISTAKES` sind unverändert.
+
 ## 2026-12-22 — Oberfläche nach v2.5.0
 
 Vier PRs (#425–#428). Der Pfeil des letzten Zuges hing außerhalb von `#board-wrapper`

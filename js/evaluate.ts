@@ -6,7 +6,6 @@
  */
 
 import {
-  SQUARE_COUNT,
   PIECE_NONE,
   PIECE_PAWN,
   PIECE_KNIGHT,
@@ -25,6 +24,7 @@ import {
   indexToRow,
   indexToCol,
 } from './ai/BoardDefinitions';
+import { getCurrentBoardSize } from './config';
 
 export type IntBoard = Int8Array;
 
@@ -104,7 +104,7 @@ export const EVAL_VALUES: Record<number, number> = {
 // Piece-Square Tables (9x9 board, from white's perspective)
 // Row 0 = top of board (white pawn promotion rank)
 // Row 8 = bottom of board (black pawn promotion rank)
-// Black pieces use mirrored lookup: (8 - row) * 9 + col
+// Black pieces use mirrored lookup, see `tableIndex` in `evaluate`
 //
 // NOTE (2026-07-31): H-P1 geometric center-PSTs (buildCenteredPST) were
 // measured weaker than these hand-tuned tables on tactical FEN matchRefs
@@ -213,13 +213,6 @@ const DOUBLED_PAWN_PENALTY = -15;
 const ISOLATED_PAWN_PENALTY = -20;
 
 // =====================================================================
-// Direction vectors for mobility calculation (9x9 board)
-// =====================================================================
-
-const BISHOP_DIRS = [-10, -8, 8, 10];
-const ROOK_DIRS = [-9, 9, -1, 1];
-
-// =====================================================================
 // Main evaluation function
 // =====================================================================
 
@@ -228,8 +221,17 @@ export function evaluate(
   c: number,
   evalConfig: EvalConfig = { personality: 'NORMAL' }
 ): number {
+  // Alles aus Sicht von Weiß, erst am Ende wird für Schwarz das Vorzeichen getauscht.
+  // Nur so bewertet die Suche beide Farben gleich (`evaluate.symmetry.test.ts`).
+  const side = c === COLOR_WHITE ? 1 : -1;
   const winning = evaluateWonEndgame(b);
-  if (winning !== null) return c === COLOR_WHITE ? winning : -winning;
+  if (winning !== null) return side * winning;
+
+  // Die Tabellen haben 9 Reihen und Spalten. Auf 8×8 fällt für jede Farbe die hinterste
+  // Reihe vor der Umwandlung weg und die mittlere Spalte.
+  const size = getCurrentBoardSize();
+  const tableIndex = (row: number, col: number, white: boolean): number =>
+    (white ? row + 9 - size : 8 - row) * 9 + (size === 8 && col >= 4 ? col + 1 : col);
 
   let mgScore = 0;
   let egScore = 0;
@@ -245,11 +247,15 @@ export function evaluate(
   let whiteBishops = 0;
   let blackBishops = 0;
 
+  const bishopDirs = [-size - 1, -size + 1, size - 1, size + 1];
+  const rookDirs = [-size, size, -1, 1];
+  const queenDirs = [...bishopDirs, ...rookDirs];
+
   // Personality weights
   const weights = getPersonalityWeights(evalConfig.personality);
 
   // --- Pass 1: Material + Positional + Phase + Mobility ---
-  for (let i = 0; i < SQUARE_COUNT; i++) {
+  for (let i = 0; i < b.length; i++) {
     const p = b[i];
     if (p === PIECE_NONE) continue;
 
@@ -258,10 +264,9 @@ export function evaluate(
     const val = EVAL_VALUES[type] || 0;
     const row = indexToRow(i);
     const col = indexToCol(i);
-    const isUs = pColor === c;
     const isWhitePiece = pColor === COLOR_WHITE;
-    const pstRow = isWhitePiece ? row : 8 - row;
-    const sqIdx = pstRow * 9 + col;
+    const sign = isWhitePiece ? 1 : -1;
+    const sqIdx = tableIndex(row, col, isWhitePiece);
 
     const phaseValue: Record<number, number> = {
       [PIECE_PAWN]: 0,
@@ -276,10 +281,8 @@ export function evaluate(
     };
     phase += phaseValue[type] || 0;
 
-    if (isUs) mgScore += val;
-    else mgScore -= val;
-    if (isUs) egScore += val;
-    else egScore -= val;
+    mgScore += sign * val;
+    egScore += sign * val;
 
     let mgPos = 0;
     let egPos = 0;
@@ -336,24 +339,19 @@ export function evaluate(
         break;
     }
 
-    if (isUs) {
-      mgScore += mgPos;
-      egScore += egPos;
-    } else {
-      mgScore -= mgPos;
-      egScore -= egPos;
-    }
+    mgScore += sign * mgPos;
+    egScore += sign * egPos;
 
     // --- Mobility (non-pawn, non-king pieces) ---
     if (type !== PIECE_PAWN && type !== PIECE_KING) {
       let mobility = 0;
       const directions =
         type === PIECE_BISHOP || type === PIECE_ARCHBISHOP
-          ? BISHOP_DIRS
+          ? bishopDirs
           : type === PIECE_ROOK || type === PIECE_CHANCELLOR
-            ? ROOK_DIRS
+            ? rookDirs
             : type === PIECE_QUEEN || type === PIECE_ANGEL
-              ? [...BISHOP_DIRS, ...ROOK_DIRS]
+              ? queenDirs
               : type === PIECE_KNIGHT || type === PIECE_NIGHTRIDER
                 ? [] // Knight mobility handled separately if needed
                 : [];
@@ -383,13 +381,8 @@ export function evaluate(
       const mgMobWeight = 3 * weights.mobilityWeight;
       const egMobWeight = 5 * weights.mobilityWeight;
 
-      if (isUs) {
-        mgScore += mobility * mgMobWeight;
-        egScore += mobility * egMobWeight;
-      } else {
-        mgScore -= mobility * mgMobWeight;
-        egScore -= mobility * egMobWeight;
-      }
+      mgScore += sign * mobility * mgMobWeight;
+      egScore += sign * mobility * egMobWeight;
     }
   }
 
@@ -406,28 +399,14 @@ export function evaluate(
 
   // --- King positional (tapered) ---
   if (whiteKingSq >= 0) {
-    const wkr = indexToRow(whiteKingSq);
-    const wkc = indexToCol(whiteKingSq);
-    const wIdx = wkr * 9 + wkc;
-    if (c === COLOR_WHITE) {
-      mgScore += KING_MIDGAME_TABLE[wIdx];
-      egScore += KING_ENDGAME_TABLE[wIdx];
-    } else {
-      mgScore -= KING_MIDGAME_TABLE[wIdx];
-      egScore -= KING_ENDGAME_TABLE[wIdx];
-    }
+    const idx = tableIndex(indexToRow(whiteKingSq), indexToCol(whiteKingSq), true);
+    mgScore += KING_MIDGAME_TABLE[idx];
+    egScore += KING_ENDGAME_TABLE[idx];
   }
   if (blackKingSq >= 0) {
-    const bkr = indexToRow(blackKingSq);
-    const bkc = indexToCol(blackKingSq);
-    const bIdx = (8 - bkr) * 9 + bkc;
-    if (c === COLOR_BLACK) {
-      mgScore += KING_MIDGAME_TABLE[bIdx];
-      egScore += KING_ENDGAME_TABLE[bIdx];
-    } else {
-      mgScore -= KING_MIDGAME_TABLE[bIdx];
-      egScore -= KING_ENDGAME_TABLE[bIdx];
-    }
+    const idx = tableIndex(indexToRow(blackKingSq), indexToCol(blackKingSq), false);
+    mgScore -= KING_MIDGAME_TABLE[idx];
+    egScore -= KING_ENDGAME_TABLE[idx];
   }
 
   // --- Pass 2: Pawn structure ---
@@ -444,134 +423,52 @@ export function evaluate(
       mgScore -= ISOLATED_PAWN_PENALTY;
   }
   // Passed pawns
-  for (let i = 0; i < SQUARE_COUNT; i++) {
-    const p = b[i];
-    if (p === PIECE_NONE || (p & TYPE_MASK) !== PIECE_PAWN) continue;
-    const pColor = p & COLOR_MASK;
-    const row = indexToRow(i);
-    const col = indexToCol(i);
-    if (pColor === c) {
-      let passed = true;
-      for (let r2 = row - 1; r2 >= 0; r2--) {
-        for (let dc2 = -1; dc2 <= 1; dc2++) {
-          const cc = col + dc2;
-          if (cc < 0 || cc > 8) continue;
-          const t = b[r2 * 9 + cc];
-          if (t !== PIECE_NONE && (t & TYPE_MASK) === PIECE_PAWN && (t & COLOR_MASK) !== c) {
-            passed = false;
-            break;
-          }
-        }
-        if (!passed) break;
-      }
-      if (passed) {
-        const PP_EG_MULT = 2.0;
-        mgScore += PASSED_PAWN_BONUS[row] * 0.8 * weights.pawnStructureWeight;
-        egScore += PASSED_PAWN_BONUS[row] * PP_EG_MULT * weights.pawnStructureWeight;
-      }
-    } else {
-      let passed = true;
-      for (let r2 = row + 1; r2 <= 8; r2++) {
-        for (let dc2 = -1; dc2 <= 1; dc2++) {
-          const cc = col + dc2;
-          if (cc < 0 || cc > 8) continue;
-          const t = b[r2 * 9 + cc];
-          if (t !== PIECE_NONE && (t & TYPE_MASK) === PIECE_PAWN && (t & COLOR_MASK) === c) {
-            passed = false;
-            break;
-          }
-        }
-        if (!passed) break;
-      }
-      if (passed) {
-        mgScore -= PASSED_PAWN_BONUS[8 - row] * 0.8 * weights.pawnStructureWeight;
-        egScore -= PASSED_PAWN_BONUS[8 - row] * 2.0 * weights.pawnStructureWeight;
+  const isPassed = (row: number, col: number, white: boolean): boolean => {
+    const step = white ? -1 : 1;
+    const enemyPawn = PIECE_PAWN | (white ? COLOR_BLACK : COLOR_WHITE);
+    for (let r = row + step; r >= 0 && r < size; r += step) {
+      for (let f = Math.max(0, col - 1); f <= Math.min(size - 1, col + 1); f++) {
+        if (b[r * size + f] === enemyPawn) return false;
       }
     }
+    return true;
+  };
+  for (let i = 0; i < b.length; i++) {
+    if ((b[i] & TYPE_MASK) !== PIECE_PAWN) continue;
+    const white = (b[i] & COLOR_MASK) === COLOR_WHITE;
+    const row = indexToRow(i);
+    if (!isPassed(row, indexToCol(i), white)) continue;
+    const bonus =
+      (white ? 1 : -1) *
+      PASSED_PAWN_BONUS[white ? row : size - 1 - row] *
+      weights.pawnStructureWeight;
+    mgScore += bonus * 0.8;
+    egScore += bonus * 2.0;
   }
 
   // --- Pass 3: King safety (pawn shield) ---
   const shieldPenalty = 15 * weights.kingSafetyWeight;
-  if (c === COLOR_WHITE && whiteKingSq >= 0) {
-    const wkc = indexToCol(whiteKingSq);
-    if (whitePawnsPerFile[wkc] === 0) {
-      mgScore -= shieldPenalty;
-      egScore -= shieldPenalty * 0.5;
-    }
+  if (whiteKingSq >= 0 && whitePawnsPerFile[indexToCol(whiteKingSq)] === 0) {
+    mgScore -= shieldPenalty;
+    egScore -= shieldPenalty * 0.5;
   }
-  if (c === COLOR_BLACK && blackKingSq >= 0) {
-    const bkc = indexToCol(blackKingSq);
-    if (blackPawnsPerFile[bkc] === 0) {
-      mgScore += shieldPenalty;
-      egScore += shieldPenalty * 0.5;
-    }
+  if (blackKingSq >= 0 && blackPawnsPerFile[indexToCol(blackKingSq)] === 0) {
+    mgScore += shieldPenalty;
+    egScore += shieldPenalty * 0.5;
   }
 
-  // --- Rook activity in endgame: rooks on 7th rank (2nd rank from own side) ---
-  // White: row 1 (2. rank from white's side); Black: row 7 (2nd rank from black's side)
+  // --- Rook on the opponent's second rank, more on an open file ---
   const ROOK_7TH_BONUS = 50;
-  if (c === COLOR_WHITE) {
-    for (let c2 = 0; c2 < 9; c2++) {
-      const sq = 1 * 9 + c2; // row 1
-      const p = b[sq];
-      if (p === (PIECE_ROOK | COLOR_WHITE)) {
-        // Check if file is open (no pawn on this file)
-        let fileOpen = true;
-        for (let r2 = 2; r2 <= 7; r2++) {
-          if (b[r2 * 9 + c2] !== PIECE_NONE && (b[r2 * 9 + c2] & TYPE_MASK) === PIECE_PAWN) {
-            fileOpen = false;
-            break;
-          }
-        }
-        mgScore += fileOpen ? ROOK_7TH_BONUS + 40 : ROOK_7TH_BONUS;
-        egScore += fileOpen ? (ROOK_7TH_BONUS + 40) * 2 : ROOK_7TH_BONUS * 2;
-      }
+  for (let f = 0; f < size; f++) {
+    const open = whitePawnsPerFile[f] === 0 && blackPawnsPerFile[f] === 0;
+    const bonus = open ? ROOK_7TH_BONUS + 40 : ROOK_7TH_BONUS;
+    if (b[size + f] === (PIECE_ROOK | COLOR_WHITE)) {
+      mgScore += bonus;
+      egScore += bonus * 2;
     }
-    for (let c2 = 0; c2 < 9; c2++) {
-      const sq = 7 * 9 + c2; // row 7 (black rook on opponent's 7th)
-      const p = b[sq];
-      if (p === (PIECE_ROOK | COLOR_BLACK)) {
-        let fileOpen = true;
-        for (let r2 = 0; r2 <= 6; r2++) {
-          if (b[r2 * 9 + c2] !== PIECE_NONE && (b[r2 * 9 + c2] & TYPE_MASK) === PIECE_PAWN) {
-            fileOpen = false;
-            break;
-          }
-        }
-        mgScore -= fileOpen ? ROOK_7TH_BONUS + 40 : ROOK_7TH_BONUS;
-        egScore -= fileOpen ? (ROOK_7TH_BONUS + 40) * 2 : ROOK_7TH_BONUS * 2;
-      }
-    }
-  } else {
-    for (let c2 = 0; c2 < 9; c2++) {
-      const sq = 7 * 9 + c2; // row 7 (black rook on 7th from black's perspective)
-      const p = b[sq];
-      if (p === (PIECE_ROOK | COLOR_BLACK)) {
-        let fileOpen = true;
-        for (let r2 = 0; r2 <= 6; r2++) {
-          if (b[r2 * 9 + c2] !== PIECE_NONE && (b[r2 * 9 + c2] & TYPE_MASK) === PIECE_PAWN) {
-            fileOpen = false;
-            break;
-          }
-        }
-        mgScore += fileOpen ? ROOK_7TH_BONUS + 40 : ROOK_7TH_BONUS;
-        egScore += fileOpen ? (ROOK_7TH_BONUS + 40) * 2 : ROOK_7TH_BONUS * 2;
-      }
-    }
-    for (let c2 = 0; c2 < 9; c2++) {
-      const sq = 1 * 9 + c2; // row 1 (white rook on opponent's 7th)
-      const p = b[sq];
-      if (p === (PIECE_ROOK | COLOR_WHITE)) {
-        let fileOpen = true;
-        for (let r2 = 2; r2 <= 7; r2++) {
-          if (b[r2 * 9 + c2] !== PIECE_NONE && (b[r2 * 9 + c2] & TYPE_MASK) === PIECE_PAWN) {
-            fileOpen = false;
-            break;
-          }
-        }
-        mgScore -= fileOpen ? ROOK_7TH_BONUS + 40 : ROOK_7TH_BONUS;
-        egScore -= fileOpen ? (ROOK_7TH_BONUS + 40) * 2 : ROOK_7TH_BONUS * 2;
-      }
+    if (b[(size - 2) * size + f] === (PIECE_ROOK | COLOR_BLACK)) {
+      mgScore -= bonus;
+      egScore -= bonus * 2;
     }
   }
 
@@ -581,15 +478,9 @@ export function evaluate(
 
   // Tempo bonus: small advantage for side to move
   const TEMPO_BONUS = 10;
-  if (c === COLOR_WHITE) {
-    mgScore += TEMPO_BONUS;
-    egScore += TEMPO_BONUS;
-  } else {
-    mgScore -= TEMPO_BONUS;
-    egScore -= TEMPO_BONUS;
-  }
-
-  return Math.round((mgScore * phase + egScore * (maxPhase - phase)) / maxPhase);
+  const score = (mgScore * phase + egScore * (maxPhase - phase)) / maxPhase;
+  // `trunc` statt `round`: rundet für beide Farben gleich.
+  return side * Math.trunc(score) + TEMPO_BONUS;
 }
 
 // =====================================================================
@@ -671,7 +562,7 @@ function countMobility(board: IntBoard, square: number, offsets: number[], color
       // Diagonal wrap check
       if (offset === 1 || offset === -1) {
         if (cr !== r) break;
-      } else if (offset === 9 || offset === -9) {
+      } else if (Math.abs(offset) === getCurrentBoardSize()) {
         if (cc !== c) break;
       } else {
         const prev = curr - offset;
@@ -694,7 +585,8 @@ function countMobility(board: IntBoard, square: number, offsets: number[], color
 
 function countKnightMobility(board: IntBoard, square: number, color: number): number {
   let count = 0;
-  const KNIGHT_OFFSETS = [-19, -17, -11, -7, 7, 11, 17, 19];
+  const n = getCurrentBoardSize();
+  const KNIGHT_OFFSETS = [-2 * n - 1, -2 * n + 1, -n - 2, -n + 2, n - 2, n + 2, 2 * n - 1, 2 * n + 1];
   const r = indexToRow(square);
   const c = indexToCol(square);
 

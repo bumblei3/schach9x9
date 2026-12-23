@@ -18,6 +18,7 @@ import {
   PIECE_ARCHBISHOP,
   PIECE_CHANCELLOR,
   PIECE_ANGEL,
+  PIECE_NIGHTRIDER,
   TYPE_MASK,
   COLOR_MASK,
   COLOR_WHITE,
@@ -37,8 +38,9 @@ const PIECE_TYPES = [
   PIECE_ARCHBISHOP,
   PIECE_CHANCELLOR,
   PIECE_ANGEL,
+  PIECE_NIGHTRIDER,
 ];
-const PIECE_TYPE_COUNT = PIECE_TYPES.length; // 9
+const PIECE_TYPE_COUNT = PIECE_TYPES.length;
 const COLOR_COUNT = 2; // white, black
 
 /** A 64-bit hash split into two unsigned 32-bit halves. */
