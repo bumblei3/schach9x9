@@ -135,6 +135,25 @@ describe('TutorUI Component', () => {
       expect(toggleBtn?.textContent).toContain('anzeigen');
     });
 
+    test.each(['SETUP_WHITE_KING', 'SETUP_WHITE_UPGRADES'])(
+      'offers no templates in %s, where they would do nothing',
+      phase => {
+        game.phase = phase;
+        TutorUI.updateTutorRecommendations(game);
+        const section = document.getElementById('tutor-recommendations-section');
+        expect(section?.classList.contains('hidden')).toBe(true);
+      }
+    );
+
+    test('folds the list again after choosing a template', () => {
+      game.phase = 'SETUP_WHITE_PIECES';
+      TutorUI.updateTutorRecommendations(game);
+      const container = document.getElementById('tutor-recommendations-container')!;
+      container.querySelector<HTMLElement>('.setup-template-card')!.click();
+      expect(game.tutorController.applySetupTemplate).toHaveBeenCalledWith('template1');
+      expect(container.classList.contains('hidden')).toBe(true);
+    });
+
     test('should render templates correctly for black pieces', () => {
       game.phase = 'SETUP_BLACK_PIECES';
       TutorUI.updateTutorRecommendations(game);
@@ -183,7 +202,7 @@ describe('TutorUI Component', () => {
       expect(overlay?.classList.contains('hidden')).toBe(false);
 
       const hintsBody = document.getElementById('tutor-hints-body');
-      expect(hintsBody?.children.length).toBe(1);
+      expect(hintsBody?.querySelectorAll('.tutor-hint-item').length).toBe(1);
       expect(hintsBody?.textContent).toContain('a1');
     });
 
@@ -195,6 +214,25 @@ describe('TutorUI Component', () => {
       expect(document.querySelector('#toast-container')?.textContent).toContain(
         'Tutor nicht verfügbar!'
       );
+    });
+
+    test('names every reason once and keeps the title in step with the content', async () => {
+      game.phase = 'SETUP_WHITE_PIECES';
+      await TutorUI.showTutorSuggestions(game);
+      game.phase = 'PLAY';
+      await TutorUI.showTutorSuggestions(game, [
+        {
+          move: { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } },
+          notation: 'a1',
+          score: 0,
+          pv: null,
+          tacticsHighlight: ['Gabel'],
+          analysis: { category: 'best', tacticalExplanations: ['Gabel'] } as any,
+        },
+      ]);
+      expect(document.querySelector('#tutor-overlay h2')!.textContent).toBe(t('tutor.hintsTitle'));
+      const reasons = [...document.querySelectorAll('.tutor-hint-reason')].map(e => e.textContent);
+      expect(reasons).toEqual(['Gabel']);
     });
 
     test('says so in a toast if no hints are available', async () => {

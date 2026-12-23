@@ -511,6 +511,11 @@ export function detectPins(
     const targetPiece = game.board[move.r][move.c];
     if (!targetPiece || targetPiece.color !== opponentColor) continue;
 
+    // Springersprünge (Erzbischof, Kanzler, Engel) fesseln nicht.
+    const rows = Math.abs(move.r - pos.r);
+    const cols = Math.abs(move.c - pos.c);
+    if (rows && cols && rows !== cols) continue;
+
     // Check if there's a more valuable piece behind this one in the same line
     const dr = Math.sign(move.r - pos.r);
     const dc = Math.sign(move.c - pos.c);
@@ -518,7 +523,7 @@ export function detectPins(
     let r = move.r + dr;
     let c = move.c + dc;
 
-    while (r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE) {
+    while (r >= 0 && r < game.board.length && c >= 0 && c < game.board.length) {
       if (isBlockedCell(r, c, game.boardShape as BoardShape)) break;
       const behindPiece = game.board[r][c];
       if (behindPiece) {

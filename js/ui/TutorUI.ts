@@ -56,7 +56,9 @@ export function updateTutorRecommendations(game: Game): void {
   }
 
   const g = game as GameWithExtensions;
-  const inSetupPhase = g.phase && String(g.phase).startsWith('SETUP');
+  // Vorlagen brauchen einen gesetzten König und den Laden, nicht das Aufwerten.
+  const inSetupPhase =
+    g.phase === PHASES.SETUP_WHITE_PIECES || g.phase === PHASES.SETUP_BLACK_PIECES;
   const tutorSection = document.getElementById('tutor-recommendations-section');
 
   if (!inSetupPhase || !g.tutorController || !g.tutorController.getSetupTemplates) {
@@ -71,8 +73,8 @@ export function updateTutorRecommendations(game: Game): void {
       const isHidden = container.classList.contains('hidden');
       container.classList.toggle('hidden');
       toggleBtn.textContent = isHidden
-        ? '💡 KI-Empfehlungen ausblenden'
-        : '💡 KI-Empfehlungen anzeigen';
+        ? t('analysis.hideAiHints')
+        : t('analysis.showAiHints');
     });
     toggleBtn.dataset.initialized = 'true';
   }
@@ -130,10 +132,95 @@ export function updateTutorRecommendations(game: Game): void {
       card.addEventListener('click', () => {
         g.tutorController!.applySetupTemplate(template.id);
         updateShopUI(game);
+        // Wieder einklappen, damit Figuren und „Fertig“ sichtbar sind.
+        container.classList.add('hidden');
+        toggleBtn.textContent = t('analysis.showAiHints');
       });
       container.appendChild(card);
     });
   }
+}
+
+/** Fenster für Vorlagen und Tipps; der Titel gilt immer für den aktuellen Inhalt. */
+function openTutorOverlay(title: string, icon = ''): HTMLElement {
+  let overlay = document.getElementById('tutor-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'tutor-overlay';
+    overlay.className = 'modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <div class="modal-content tutor-dialog">
+        <div class="menu-header">
+          <h2></h2>
+          <button id="close-tutor-btn" class="close-icon-btn">×</button>
+        </div>
+        <div id="tutor-hints-body"></div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const created = overlay;
+    overlay
+      .querySelector('#close-tutor-btn')!
+      .addEventListener('click', () => created.classList.add('hidden'));
+  }
+  overlay.setAttribute('aria-label', title);
+  const heading = overlay.querySelector('h2');
+  if (heading) heading.textContent = icon + title;
+  return overlay;
+}
+
+const HINT_CATEGORIES = [
+  'brilliant',
+  'best',
+  'excellent',
+  'good',
+  'inaccuracy',
+  'mistake',
+  'blunder',
+];
+
+/** Ein Tipp: Zug, Güte und höchstens zwei Gründe, jeder nur einmal. */
+function hintButton(
+  { move, notation, analysis, tacticsHighlight }: TutorHint,
+  rank: number,
+  play: (_move: NonNullable<TutorHint['move']>) => void
+): HTMLElement {
+  const known = HINT_CATEGORIES.includes(analysis.category);
+  const reasons = [
+    ...new Set([
+      ...(tacticsHighlight || []),
+      ...(analysis.tacticalExplanations || []),
+      ...(analysis.strategicExplanations || []),
+    ]),
+  ].slice(0, 2);
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tutor-hint-item';
+  const line = (className: string, text: string): HTMLElement => {
+    const span = document.createElement('span');
+    span.className = className;
+    span.textContent = text;
+    return span;
+  };
+  button.append(
+    line('tutor-hint-move', `${rank}. ${notation}`),
+    line(
+      `tutor-hint-badge ${known ? analysis.category : ''}`,
+      t(`tutor.shortLabel.${known ? analysis.category : 'normal'}` as Parameters<typeof t>[0])
+    ),
+    ...reasons.map(reason => line('tutor-hint-reason', reason))
+  );
+  button.addEventListener('click', () => play(move!));
+  return button;
+}
+
+function hintNote(): HTMLElement {
+  const note = document.createElement('p');
+  note.className = 'tutor-hint-note';
+  note.textContent = t('tutor.hintClickPlays');
+  return note;
 }
 
 /**
@@ -165,27 +252,7 @@ export async function showTutorSuggestions(
 
   if (inSetup) {
     const templates = g.tutorController.getSetupTemplates();
-    let overlay = document.getElementById('tutor-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'tutor-overlay';
-      overlay.className = 'modal-overlay';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', t('tutor.setupTemplatesTitle'));
-      overlay.innerHTML = `
-          <div class="modal-content" style="max-width: 600px; text-align: left;">
-            <div class="menu-header">
-              <h2>🏗️ ${t('tutor.setupTemplatesTitle')}</h2>
-              <button id="close-tutor-btn" class="close-icon-btn">×</button>
-            </div>
-            <div id="tutor-hints-body" class="templates-overlay-grid" style="max-height: 60vh; overflow-y: auto; padding: 1rem;"></div>
-          </div>
-        `;
-      document.body.appendChild(overlay);
-      const closeBtn = document.getElementById('close-tutor-btn');
-      if (closeBtn) closeBtn.addEventListener('click', () => overlay!.classList.add('hidden'));
-    }
+    const overlay = openTutorOverlay(t('tutor.setupTemplatesTitle'), '🏗️ ');
 
     const body = document.getElementById('tutor-hints-body');
     if (body) {
@@ -227,7 +294,7 @@ export async function showTutorSuggestions(
               class: 'btn-primary',
               callback: () => {
                 g.tutorController!.applySetupTemplate(template.id);
-                overlay!.classList.add('hidden');
+                overlay.classList.add('hidden');
                 updateShopUI(game);
               },
             },
@@ -245,91 +312,19 @@ export async function showTutorSuggestions(
       return;
     }
 
-    let overlay = document.getElementById('tutor-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'tutor-overlay';
-      overlay.className = 'modal-overlay';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.setAttribute('aria-label', t('tutor.hintsTitle'));
-      overlay.innerHTML = `
-      <div class="modal-content" style="max-width: 500px; text-align: left;">
-        <div class="menu-header">
-          <h2>${t('tutor.hintsTitle')}</h2>
-          <button id="close-tutor-btn" class="close-icon-btn">×</button>
-        </div>
-        <div id="tutor-hints-body" style="max-height: 60vh; overflow-y: auto;"></div>
-      </div>
-    `;
-      document.body.appendChild(overlay);
-      const closeBtn = document.getElementById('close-tutor-btn');
-      if (closeBtn) closeBtn.addEventListener('click', () => overlay!.classList.add('hidden'));
-    }
+    const overlay = openTutorOverlay(t('tutor.hintsTitle'));
+    const play = (move: NonNullable<TutorHint['move']>): void => {
+      overlay.classList.add('hidden');
+      g.executeMove(move.from, move.to);
+    };
 
     const body = document.getElementById('tutor-hints-body');
     if (body) {
-      body.innerHTML = '';
-      (hints as TutorHint[]).forEach((hint: TutorHint, index: number) => {
-        if (!hint.move) return;
-        const move = hint.move!;
-        const div = document.createElement('div');
-        div.className = 'tutor-hint-item';
-        const getQualityColor = (cat: string) => {
-          const colors: Record<string, string> = {
-            brilliant: '#a855f7',
-            best: '#22c55e',
-            excellent: '#10b981',
-            good: '#3b82f6',
-            inaccuracy: '#f59e0b',
-            mistake: '#ef4444',
-            blunder: '#b91c1c',
-          };
-          return colors[cat] || '#94a3b8';
-        };
-
-        const badgeColor = getQualityColor(hint.analysis.category);
-        const knownCategories = [
-          'brilliant',
-          'best',
-          'excellent',
-          'good',
-          'inaccuracy',
-          'mistake',
-          'blunder',
-        ];
-        const categoryLabel = knownCategories.includes(hint.analysis.category)
-          ? t(`tutor.shortLabel.${hint.analysis.category}` as Parameters<typeof t>[0])
-          : t('tutor.shortLabel.normal');
-
-        div.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <strong style="font-size: 1.1em;">${index + 1}. ${hint.notation}</strong>
-          <span style="font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: ${badgeColor}22; color: ${badgeColor}; border: 1px solid ${badgeColor}44; font-weight: 600;">
-            ${categoryLabel}
-          </span>
-        </div>
-        ${
-          hint.tacticsHighlight && hint.tacticsHighlight.length > 0
-            ? `
-        <div style="background: linear-gradient(90deg, #a855f711, transparent); border-left: 3px solid #a855f7; padding: 6px 10px; margin-bottom: 8px; border-radius: 4px;">
-          ${hint.tacticsHighlight.map((t: string) => `<div style="color: #e879f9; font-weight: 600;">${t}</div>`).join('')}
-        </div>
-        `
-            : ''
-        }
-        <div style="font-size: 0.9em; color: ${badgeColor}; margin-bottom: 4px;">${hint.analysis.qualityLabel}</div>
-        <div style="font-size: 0.9em; color: #ccc;">
-          ${(hint.analysis.tacticalExplanations || []).map((e: string) => `<div>${e}</div>`).join('')}
-          ${(hint.analysis.strategicExplanations || []).map((e: string) => `<div>${e}</div>`).join('')}
-        </div>
-      `;
-        div.addEventListener('click', () => {
-          overlay!.classList.add('hidden');
-          g.executeMove(move.from, move.to);
-        });
-        body.appendChild(div);
-      });
+      body.className = 'tutor-hints';
+      body.replaceChildren(
+        ...(hints as TutorHint[]).filter(hint => hint.move).map((hint, i) => hintButton(hint, i + 1, play)),
+        hintNote()
+      );
     }
     overlay.classList.remove('hidden');
   }

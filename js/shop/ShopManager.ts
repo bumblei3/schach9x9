@@ -164,33 +164,26 @@ export class ShopManager {
       piece: pieceInfo ? t(`piece.${piece.type}` as Parameters<typeof t>[0]) : piece.type,
     });
 
-    let content =
-      '<div class="upgrade-options" style="display: flex; flex-direction: column; gap: 1rem;">';
-
-    upgrades.forEach(up => {
-      const currentVal = PIECE_VALUES[piece.type] || 0;
-      const targetVal = PIECE_VALUES[up.symbol] || 0;
-      const cost = targetVal - currentVal;
-      const givesCheck = this.wouldStartInCheck(r, c, up.symbol);
-      const canAfford = this.game.points >= cost && !givesCheck;
-
-      content += `
-        <button class="btn upgrade-btn ${canAfford ? 'btn-primary' : 'btn-disabled'}" 
-                style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; text-align: left;"
-                ${!canAfford ? 'disabled' : ''}
-                data-r="${r}" data-c="${c}" data-symbol="${up.symbol}">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div style="width: 32px; height: 32px;">${PIECE_SVGS[piece.color as 'white' | 'black'][up.symbol]}</div>
-            <div>
-              <div style="font-weight: bold;">${t(`piece.${up.symbol}` as Parameters<typeof t>[0])}</div>
-              <div style="font-size: 0.8rem; opacity: 0.8;">${t('shop.upgradeCost', { cost })}</div>
-            </div>
-          </div>
-          ${canAfford ? '<span>Upgrade ➔</span>' : `<span style="color: var(--accent-danger);">${t(givesCheck ? 'shop.startsInCheck' : 'shop.tooExpensive')}</span>`}
-        </button>
-      `;
-    });
-    content += '</div>';
+    const cards = upgrades
+      .map(up => ({ symbol: up.symbol, cost: PIECE_VALUES[up.symbol] - PIECE_VALUES[piece.type] }))
+      .sort((a, b) => a.cost - b.cost)
+      .map(({ symbol, cost }) => {
+        const givesCheck = this.wouldStartInCheck(r, c, symbol);
+        const blocked = givesCheck
+          ? t('shop.startsInCheck')
+          : this.game.points < cost
+            ? t('shop.tooExpensive')
+            : '';
+        return `
+        <button type="button" class="upgrade-btn" ${blocked ? 'disabled' : ''}
+                data-r="${r}" data-c="${c}" data-symbol="${symbol}">
+          <span class="upgrade-icon">${PIECE_SVGS[piece.color as 'white' | 'black'][symbol]}</span>
+          <strong>${t(`piece.${symbol}` as Parameters<typeof t>[0])}</strong>
+          <span class="upgrade-cost">${t('shop.upgradeCost', { cost })}</span>
+          ${blocked ? `<span class="upgrade-blocked">${blocked}</span>` : ''}
+        </button>`;
+      });
+    const content = `<div class="upgrade-options">${cards.join('')}</div>`;
 
     UI.showModal(modalTitle, content, [
       { text: t('cancel'), class: 'btn-secondary', callback: () => {} },

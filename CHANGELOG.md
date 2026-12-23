@@ -11,6 +11,16 @@ Generiert aus den Git-Commits via `npm run changelog`.
   Grund in einem Satz, zum Beispiel „Darauf schlägt e6–d5 deine Dame.“ Vorher warnte sie auch
   vor jedem dritten besten Zug.
 - **Zugbewertung:** Was der Gegner vorher geschlagen hat, zählt nicht mehr als dein Fehler.
+- **Aufwerten-Fenster:** Karten nebeneinander, nach Preis sortiert, statt einer Liste über die
+  ganze Bildschirmhöhe.
+- **KI-Tipps:** Jeder Grund steht nur einmal da, die Tipps sind klar getrennt und auch mit der
+  Tastatur wählbar. Das × sitzt wieder im Fenster.
+- **KI-Vorlagen:** Alle Vorlagen untereinander statt rechts abgeschnitten. Sie erscheinen nur
+  noch, wenn sie auch etwas bewirken.
+
+### Behoben
+
+- **Fesselung:** Ein Springersprung gilt nicht mehr als Fesselung.
 
 ## [2.6.1] – 2026-12-23
 
