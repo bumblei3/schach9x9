@@ -7,6 +7,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Geändert
 
+- **Einführung vor der ersten Partie:** Eine Seite statt vier. Sie zeigt nur die neuen Figuren, die im
+  gewählten Modus vorkommen. Auf 8×8 entfällt sie.
 - **Kampagne:** Nach Akt I sind Akt II und die Endspiel-Schule beide offen. Wer in einem Endspiel
   festhängt, kommt jetzt trotzdem weiter. Die Endspiel-Schule steht am Ende der Liste.
 - **Endspiel „Zwei Läufer“:** Die Aufgabe erklärt jetzt Schritt für Schritt, wie das Matt gelingt.
@@ -20,6 +22,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 - **Nachtreiter-Missionen:** Der Gegner spielt wieder leichter, seit v2.9.0 war er dort zu stark.
 - **Tipps bei „Zwei Läufer“:** Sie führen jetzt zuverlässig zum Matt. Vorher endete manche
   Partie nach der 50-Züge-Regel remis.
+- **Interaktives Tutorial:** Es schloss sich nach der ersten Seite, wenn man vorher die Einführung
+  gesehen hatte. Außerdem stimmen jetzt der Preis des Kanzlers und ein Beispiel im Shop.
 
 ## [2.9.0] – 2026-12-23
 
