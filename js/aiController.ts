@@ -58,6 +58,21 @@ export class AIController {
     return rulesFromPosition(this.game.board, this.game.lastMove);
   }
 
+  /** Der Computer zieht nur, was die Spielregeln erlauben, sonst irgendeinen gültigen Zug. */
+  private legalResult(result: SearchResult | null | undefined): SearchResult | null | undefined {
+    if (!result?.move) return result;
+    const { from, to } = result.move;
+    const piece = this.game.board[from.r]?.[from.c];
+    const legal = piece && this.game.getValidMoves(from.r, from.c, piece);
+    if (legal?.some(m => m.r === to.r && m.c === to.c)) return result;
+
+    logger.error(`[AI] Verbotener Zug verworfen: ${from.r},${from.c} -> ${to.r},${to.c}`);
+    const moves = this.game.getAllLegalMoves(aiColorOf(this.game));
+    if (moves.length === 0) return null;
+    const move = moves[Math.floor(Math.random() * moves.length)];
+    return { ...result, move: move as SearchResult['move'], pv: undefined };
+  }
+
   private hintWorker: Worker | null = null;
   private pendingHint: {
     key: string;
@@ -366,7 +381,7 @@ export class AIController {
         }
 
         // Find best result
-        const bestResult = workerResults.find(r => r && r.move);
+        const bestResult = this.legalResult(workerResults.find(r => r && r.move));
         logger.debug(
           '[AI] Worker results:',
           workerResults.map(r =>

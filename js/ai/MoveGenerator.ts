@@ -59,7 +59,16 @@ export interface RuleState {
   castling: number;
   /** EP target square (landing square for the capturer), or -1. */
   ep: number;
+  /**
+   * Bauern auf der dritten Reihe, die noch nicht gezogen haben und deshalb zwei
+   * Felder gehen dürfen (Aufstellungs-Modi). Bit = Spalte, bei Schwarz plus 9.
+   * Fehlt der Wert, gilt jeder Bauer dort als ungezogen (alte Test-Bretter).
+   */
+  thirdRank?: number;
 }
+
+/** Bit eines Bauern in `RuleState.thirdRank`. */
+export const thirdRankBit = (white: boolean, col: number): number => 1 << (white ? col : col + 9);
 
 let rules: RuleState = { castling: 0, ep: -1 };
 
@@ -68,7 +77,7 @@ export function getRules(): RuleState {
 }
 
 export function setRules(next: RuleState): void {
-  rules = { castling: next.castling | 0, ep: next.ep | 0 };
+  rules = { castling: next.castling | 0, ep: next.ep | 0, thirdRank: next.thirdRank };
 }
 
 export function resetRules(): void {
@@ -217,9 +226,14 @@ function generatePawnMoves(board: BoardStorage, from: number, color: number, mov
   const promoRank = color === COLOR_WHITE ? 0 : size - 1;
 
   // gameEngine / standard chess: white pawns on size-2, black on 1.
-  // Historical AI test boards also use white@6 / black@2 on 9×9 search boards.
+  // In den Aufstellungs-Modi stehen Bauern auch auf der dritten Reihe. Dort darf nur
+  // ein ungezogener zwei Felder gehen, sonst zöge er nach e8–e7 noch einmal doppelt.
+  const white = color === COLOR_WHITE;
   const isStartRank =
-    color === COLOR_WHITE ? rank === size - 2 || rank === 6 : rank === 1 || rank === 2;
+    rank === (white ? size - 2 : 1) ||
+    (rank === (white ? 6 : 2) &&
+      (rules.thirdRank === undefined ||
+        (rules.thirdRank & thirdRankBit(white, indexToCol(from))) !== 0));
 
   const pushMove = (to: number, flags?: string): void => {
     if (indexToRow(to) === promoRank) {

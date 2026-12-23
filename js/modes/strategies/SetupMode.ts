@@ -69,6 +69,17 @@ export class SetupModeStrategy implements GameModeStrategy {
   }
 
   onPhaseEnd(game: GameExtended, controller: GameController): void {
+    // Kampagne: Das gegnerische Heer steht fest. Weiß zieht zuerst und hätte den
+    // König sonst im ersten Zug geschlagen.
+    if (
+      game.campaignMode &&
+      game.phase === PHASES.SETUP_WHITE_PIECES &&
+      game.isInCheck('black')
+    ) {
+      UI.showToast(t('setup.enemyKingInCheck'), 'warning');
+      return;
+    }
+
     const handleTransition = () => {
       if (game.phase === PHASES.SETUP_WHITE_PIECES) {
         game.phase = PHASES.SETUP_WHITE_UPGRADES;

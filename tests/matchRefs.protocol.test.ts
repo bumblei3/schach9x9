@@ -457,7 +457,7 @@ describe('playGame — verdict', () => {
 
     await playGame(newH, oldH, 1600, true, 2);
 
-    expect(seen[0].rules).toEqual({ castling: 0, ep: -1 });
+    expect(seen[0].rules).toEqual({ castling: 0, ep: -1, thirdRank: 0 });
     expect(seen[1].turn).toBe('black');
     expect(seen[1].rules?.ep).toBe(6 * 9 + 4); // e3 (skipped square)
   });

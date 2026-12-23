@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { AIController } from '../js/aiController.js';
 import { Game } from '../js/gameEngine.js';
+import { SetupModeStrategy } from '../js/modes/strategies/SetupMode.js';
 import { ShopManager } from '../js/shop/ShopManager.js';
 import * as UI from '../js/ui.js';
 
@@ -9,6 +10,8 @@ vi.mock('../js/ui.js', () => ({
   renderBoard: vi.fn(),
   showModal: vi.fn(),
   closeModal: vi.fn(),
+  showToast: vi.fn(),
+  updateStatus: vi.fn(),
 }));
 
 type Placed = { r: number; c: number; type: string };
@@ -97,5 +100,28 @@ describe('König steht beim Start nicht im Schach', () => {
       new ShopManager(game).aiPerformUpgrades();
       expect(game.isInCheck('white')).toBe(false);
     }
+  });
+
+  test('Kampagne: Start ist gesperrt, solange der gegnerische König im Schach steht', () => {
+    const game = setupGame(
+      'setup',
+      [
+        { r: 7, c: 4, type: 'k' },
+        { r: 6, c: 3, type: 'n' },
+      ],
+      [{ r: 4, c: 4, type: 'k' }]
+    );
+    Object.assign(game, { campaignMode: true, phase: 'SETUP_WHITE_PIECES', log: vi.fn() });
+    const strategy = new SetupModeStrategy();
+    const controller = { updateShopUI: vi.fn() } as any;
+
+    strategy.onPhaseEnd(game, controller);
+    expect(game.phase).toBe('SETUP_WHITE_PIECES');
+    expect(UI.showToast).toHaveBeenCalledTimes(1);
+
+    game.board[8][3] = game.board[6][3];
+    game.board[6][3] = null;
+    strategy.onPhaseEnd(game, controller);
+    expect(game.phase).toBe('SETUP_WHITE_UPGRADES');
   });
 });

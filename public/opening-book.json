@@ -6274,23 +6274,6 @@
       ],
       "seenCount": 2
     },
-    "br..bb..bkbb..brbabp..bp..bpbpbpbpbp....bp....bn............bq..................................wp..............wp........wp..wpwp....wpwpwp..wpwrwnwbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bb..bkbb..brbabp..bp..bpbpbpbpbp....bp....bn............bq..............wp..................wp........................wp..wpwp....wpwpwp..wpwrwnwbwqwkwbwnwr..b": {
       "moves": [
         {
@@ -8274,23 +8257,6 @@
             "c": 3
           },
           "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbn..bqbkbb..brbabp..bpbp..bpbpbpbp........bp....bn........bb..................................................wp..wp....wp..wpwp..wp..wpwp..wpwrwnwbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 3,
           "games": 2
         }
       ],
@@ -11831,23 +11797,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..............bn..........bn................................................wnwpwp....wp..wpwpwp....wpwp..wpwr..wbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..............bn..........bn................wp..............................wnwp......wp..wpwpwp....wpwp..wpwr..wbwqwkwbwnwr..b": {
       "moves": [
         {
@@ -11858,23 +11807,6 @@
           "to": {
             "r": 4,
             "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..............bn........................bn..wp..............................wnwp......wp..wpwpwp....wpwp..wpwr..wbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
           },
           "weight": 1,
           "games": 2
@@ -12298,23 +12230,6 @@
             "c": 3
           },
           "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbk..bb..br..bpbpbpbpbpbpbpbpbp..........bn..ba..................................................................wp..wp..wpwpwpwpwp..wp..wpwrwnwbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 5
-          },
-          "to": {
-            "r": 4,
-            "c": 5
-          },
-          "weight": 0,
           "games": 2
         }
       ],
@@ -13732,23 +13647,6 @@
           "to": {
             "r": 0,
             "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbn..bqbkbb..brbabp..bpbp..bpbpbpbp........bb....bn............................................................wnwpwp....wp..wpwpwp....wpwp..wpwr....wqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
           },
           "weight": 1,
           "games": 2
@@ -17087,23 +16985,6 @@
       ],
       "seenCount": 2
     },
-    "br..bb......bnbr..bpbpbpbpbbbkbpbpbpbn......bp....ba..............................................................wp....wp....wpwpwp..wpwp..wp..wrwnwbwqwk......wrw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bb......bnbr..bpbpbpbpbbbkbpbpbpbn......bp....ba..........................wp........................................wp....wpwpwp..wpwp..wp..wrwnwbwqwk......wrb": {
       "moves": [
         {
@@ -17196,23 +17077,6 @@
             "c": 5
           },
           "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..br..bpbpbpbpbpbpbp..bp..........bnbabp................................................................wpwnwp....wpwpwpwp..wp..wpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
-          },
-          "weight": 3,
           "games": 2
         }
       ],
@@ -18279,18 +18143,6 @@
           },
           "weight": 49,
           "games": 2
-        },
-        {
-          "from": {
-            "r": 2,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 3,
-          "games": 2
         }
       ],
       "seenCount": 6
@@ -18307,23 +18159,6 @@
             "c": 2
           },
           "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..brbabpbpbpbpbnbpbpbpbp........bp......................................................wa..........wn............wpwpwpwpwpwpwpwpwpwr..wbwqwkwbwnwr..b": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 3,
           "games": 2
         }
       ],
@@ -19702,18 +19537,6 @@
       "moves": [
         {
           "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 99,
-          "games": 2
-        },
-        {
-          "from": {
             "r": 7,
             "c": 7
           },
@@ -20762,23 +20585,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbbbnbrbabpbpbpbp..bpbpbpbp........bp............................................................................wp..wpwpwpwpwpwpwp..wpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbbbnbrbabpbpbpbp..bpbpbpbp........bp........................................wp......................................wpwpwpwpwpwpwp..wpwrwnwbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -21532,18 +21338,6 @@
         },
         {
           "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        },
-        {
-          "from": {
             "r": 8,
             "c": 3
           },
@@ -21585,23 +21379,6 @@
         }
       ],
       "seenCount": 4
-    },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn....bn....................................................................wpwn......wpwpwpwp..wpwpwpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
     },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn....bn................................wp....................................wn......wpwpwpwp..wpwpwpwpwrwnwbwqwkwb..wrwab": {
       "moves": [
@@ -22535,23 +22312,6 @@
         }
       ],
       "seenCount": 6
-    },
-    "brbnbbbqbkbbbnbrbabpbpbpbpbpbp..bpbp............bp..................................................................wp........wpwpwpwp..wpwpwpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
     },
     "brbnbbbqbkbbbnbrbabpbpbpbpbpbp..bpbp............bp..............................wp............................................wpwpwpwp..wpwpwpwpwrwnwbwqwkwbwnwrwab": {
       "moves": [
@@ -24296,23 +24056,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbbbnbr..bpbpbpbpbpbpbpbpbp..............ba......................bn........................................wp....wa..wpwpwpwpwnwpwpwpwpwrwnwbwqwkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbbbnbr..bpbpbpbpbpbpbpbpbp..............ba......................bn....wp........................................wa..wpwpwpwpwnwpwpwpwpwrwnwbwqwkwb..wr..b": {
       "moves": [
         {
@@ -25290,23 +25033,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbb..bkbb..brbabpbp..bpbpbpbpbpbp....bp....bn................................................wn................wq....wp....wpwpwpwp..wp..wpwpwrwnwb..wk....wrwab": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbb..bkbb..brbabpbp..bpbpbpbpbpbp..........bn............................bp..................wn................wq....wp....wpwpwpwp..wp..wpwpwrwnwb..wk....wrwaw": {
       "moves": [
         {
@@ -25606,23 +25332,6 @@
         }
       ],
       "seenCount": 3
-    },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbpbn............bn..................................................................wnwp....wpwpwpwpwpwp..wpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
     },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbpbn............bn................................wp................................wn......wpwpwpwpwpwp..wpwpwrwnwbwqwkwb..wrwab": {
       "moves": [
@@ -26170,23 +25879,6 @@
           "to": {
             "r": 4,
             "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..br..bpbp..bpbpbp....bp....bp........bp............................wp..................wn........................wpwp..wpwpwpwpwpwpwrwnwb..wkwb..wrwab": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -26834,23 +26526,6 @@
           "to": {
             "r": 2,
             "c": 5
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..brbabpbp..bpbpbpbpbpbp....bp....bn..........................................................................wpwpwpwpwpwpwpwpwp....wrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -27544,23 +27219,6 @@
             "c": 3
           },
           "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "......brbkbbbnbr..bpbpbpbqbpbpbabpbp....bnbpbb................................................wn..................wp..........wpwpwp..wpwpwpwpwpwr..wbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 3,
           "games": 2
         }
       ],
@@ -28635,23 +28293,6 @@
       ],
       "seenCount": 2
     },
-    "br..bb..bkbbbnbr..bqbpbp..bpbpbp..bp....bp........bp..........bn........................................................wp....wp..wpwpwpwp..wpwpwr....wqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bb..bkbbbnbr..bqbpbp..bpbpbp..bp....bp........bp..........bn....................wp........................................wp..wpwpwpwp..wpwpwr....wqwkwbwnwr..b": {
       "moves": [
         {
@@ -28717,18 +28358,6 @@
     },
     "brbnbbbqbkbbbnbr..bpbpbpbpbpbpbpbpbp..............ba............................................................wp............wpwp..wpwpwpwpwpwpwrwnwbwqwkwbwnwrwaw": {
       "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 98,
-          "games": 12
-        },
         {
           "from": {
             "r": 8,
@@ -28806,18 +28435,6 @@
       "moves": [
         {
           "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 100,
-          "games": 2
-        },
-        {
-          "from": {
             "r": 7,
             "c": 4
           },
@@ -28877,23 +28494,6 @@
             "c": 5
           },
           "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbbbnbr..bpbpbpbpbpbpbpbpbp..............................................ba............................wp..wp........wpwp..wpwnwpwpwpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 0,
           "games": 2
         }
       ],
@@ -30306,23 +29906,6 @@
       ],
       "seenCount": 2
     },
-    "br..bb..bkbb..br..bpbpbqbpbpbpbpbpbpbn..bp....bn..ba..................................................wn........wp..wp........wpwp..wp..wpwpwpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bb..bkbb..br..bpbpbqbpbpbpbpbpbpbn..bp....bn..ba........................wp........................wn............wp........wpwp..wp..wpwpwpwpwrwnwbwqwkwb..wrwab": {
       "moves": [
         {
@@ -31663,23 +31246,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbbbnbr..bpbp..bpbpbpbp..bp....bp........bp..............................................................wp..........wpwbwp..wpwpwpwpwpwr....wqwkwb..wr..b": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbbbnbr..bpbp..bpbpbpbp..bp....bp............................................bp..........................wp..........wpwbwp..wpwpwpwpwpwr....wqwkwb..wr..w": {
       "moves": [
         {
@@ -32844,23 +32410,6 @@
       ],
       "seenCount": 2
     },
-    "br......bkbbbnbrbabpbbbpbp..bpbpbpbp........bp................bn..................................................wp..........wpwpwp..wpwpwbwpwpwr....wqwk..wnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br......bkbbbnbrbabpbbbpbp..bpbpbpbp........bp................bn..............wp..............................................wpwpwp..wpwpwbwpwpwr....wqwk..wnwr..b": {
       "moves": [
         {
@@ -32907,23 +32456,6 @@
             "c": 4
           },
           "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..brbabpbpbpbpbpbpbpbpbp............................................bn..................................wp..wp....wpwpwpwp..wp..wpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
-          },
-          "weight": 0,
           "games": 2
         }
       ],
@@ -33492,23 +33024,6 @@
       ],
       "seenCount": 2
     },
-    "br..bq..bkbb..brbabpbbbpbpbpbpbpbpbp..............................................................bn............wp........wp..wpwp..wpwpwpwp..wpwrwnwbwqwkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bq..bkbb..brbabpbbbpbpbpbpbpbpbp..................................................wp..........bn............wp............wpwp..wpwpwpwp..wpwrwnwbwqwkwb..wr..b": {
       "moves": [
         {
@@ -33808,23 +33323,6 @@
           "to": {
             "r": 2,
             "c": 5
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbb..bkbb..brbabpbpbpbp..bpbpbpbp........bpbq..bn........................................................wp......wp....wp....wpwpwp..wpwp..wpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 0
-          },
-          "to": {
-            "r": 4,
-            "c": 0
           },
           "weight": 1,
           "games": 2
@@ -34203,23 +33701,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbbbnbrbabpbpbpbpbpbpbp..bp..............bp........................wb..................................wnwp..........wpwpwp..wpwpwpwpwpwr....wqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbbbnbrbabpbpbpbpbpbpbp..bp..............bp........................wbwp................................wn............wpwpwp..wpwpwpwpwpwr....wqwkwbwnwrwab": {
       "moves": [
         {
@@ -34349,23 +33830,6 @@
           "to": {
             "r": 6,
             "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "..brbbbq..bbbnbr..bpbpbpbpbpbkbp..bp..............bp..........................wp................................wn..wp....wp..wpwpwp....wpwp..wpwr....wqwkwbwn..wrb": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -34826,23 +34290,6 @@
           "to": {
             "r": 2,
             "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbbbn..br..bpbpbpbpbpbpbpbpbp..bn........ba............................................................wn..wpwn....wpwpwpwpwp..wpwpwp..wr..wbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
           },
           "weight": 1,
           "games": 2
@@ -35563,23 +35010,6 @@
           "to": {
             "r": 1,
             "c": 6
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbk........bpbpbpbpbpbpbbbpbp..............bp............bn..........................................wp..wp..wp..........wp..wpwnwpwawpwpwrwnwb..wkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 0
-          },
-          "to": {
-            "r": 4,
-            "c": 0
           },
           "weight": 1,
           "games": 2
@@ -36524,23 +35954,6 @@
           },
           "weight": 50,
           "games": 1
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbbbnbrbabpbpbpbpbpbpbpbpbpbn................................................................................wp......wpwpwpwpwp..wpwpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 5
-          },
-          "to": {
-            "r": 4,
-            "c": 5
-          },
-          "weight": 1,
-          "games": 2
         }
       ],
       "seenCount": 2
@@ -38690,23 +38103,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbbbnbrbabpbpbpbpbpbpbpbpbpbn........................................................................wp..............wp..wpwpwpwpwpwpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 1
-          },
-          "to": {
-            "r": 4,
-            "c": 1
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbbbnbrbabpbpbpbpbpbpbpbpbpbn....................................wp..................................................wp..wpwpwpwpwpwpwpwrwnwbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -39228,23 +38624,6 @@
             "c": 5
           },
           "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbb..br..bpbpbpbpbpbpbpbpbp..........bn..ba........................................................wp..wp..............wp..wpwpwpwpwpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 3,
           "games": 2
         }
       ],
@@ -40044,23 +39423,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbbbr..babpbpbpbpbpbpbpbpbp..........bn..................................................................wp........wpwpwpwp..wpwpwpwp..wrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbbbr..babpbpbpbpbpbpbpbpbp..........bn..............................wp............................................wpwpwpwp..wpwpwpwp..wrwnwbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -40459,23 +39821,6 @@
           "to": {
             "r": 2,
             "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbb..bkbb..br..bpbp..bpbpbpbpbpbp..bqbp....bn..ba........................................................wp..wp..wpwn........wp..wp..wpwpwpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 0
-          },
-          "to": {
-            "r": 4,
-            "c": 0
           },
           "weight": 1,
           "games": 2
@@ -40985,23 +40330,6 @@
       ],
       "seenCount": 2
     },
-    "brbq....bkbb..brbabp..bpbpbpbpbpbpbpbn......................bbbn................................wp..............wp..wpwn..wp..wpwp......wpwp..wpwrwnwbwqwkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbq....bkbb..brbabp..bpbpbpbpbpbpbpbn......................bbbn............wp..................wp..................wpwn..wp..wpwp......wpwp..wpwrwnwbwqwkwb..wr..b": {
       "moves": [
         {
@@ -41182,23 +40510,6 @@
           "to": {
             "r": 3,
             "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bb..bk..bnbrbabpbpbpbp..bpbpbpbp....bn..bp............bb..................................wb............wp......wp....wp....wpwpwp..wkwp..wpwrwnwbwq....wnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 0
-          },
-          "to": {
-            "r": 4,
-            "c": 0
           },
           "weight": 1,
           "games": 2
@@ -42009,23 +41320,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn........bn............................................................wn..wp........wpwpwpwp..wpwpwpwpwr..wbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn........bn............................wp..............................wn............wpwpwpwp..wpwpwpwpwr..wbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -42257,18 +41551,6 @@
           "to": {
             "r": 1,
             "c": 0
-          },
-          "weight": 50,
-          "games": 1
-        },
-        {
-          "from": {
-            "r": 2,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
           },
           "weight": 50,
           "games": 1
@@ -42686,23 +41968,6 @@
           "to": {
             "r": 1,
             "c": 5
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbq..bb..br..bpbpbpbpbpbk..bpbp............bp......................................................................wp....wpwpwpwpwpwp....wpwrwnwbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
           },
           "weight": 1,
           "games": 2
@@ -44550,23 +43815,6 @@
       ],
       "seenCount": 3
     },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..........bn..........................bnwb....................................wp..........wpwpwp..wpwpwpwpwpwrwn..wqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 3
-          },
-          "to": {
-            "r": 4,
-            "c": 3
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..........bn..........................bnwbwp..............................................wpwpwp..wpwpwpwpwpwrwn..wqwkwbwnwrwab": {
       "moves": [
         {
@@ -44987,23 +44235,6 @@
           "to": {
             "r": 4,
             "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbbbr....bpbpbpbpbpbpbp..bp....bn....bn..bp............................ba................wp........wp..wnwp............wpwp....wpwpwpwpwr..wbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 0
-          },
-          "to": {
-            "r": 4,
-            "c": 0
           },
           "weight": 1,
           "games": 2
@@ -46183,23 +45414,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbbbr....bpbpbpbpbpbpbpbp............bn..bp..........bn................................................wnwpwp........wpwpwp....wpwpwpwpwr..wbwqwkwbwnwr..b": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbbbr....bpbpbpbpbpbpbpbp............bn..............bn......................bp........................wnwpwp........wpwpwp....wpwpwpwpwr..wbwqwkwbwnwr..w": {
       "moves": [
         {
@@ -46319,23 +45533,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbbbnbr..bpbpbpbpbpbpbp..bp..............bp............................wn..........................................wpwpwpwpwpwpwpwpwp..wrwnwbwqwkwb..wrwab": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbbbnbr..bpbpbpbpbpbpbp..bp............................................wn....bp....................................wpwpwpwpwpwpwpwpwp..wrwnwbwqwkwb..wrwaw": {
       "moves": [
         {
@@ -46363,23 +45560,6 @@
           "to": {
             "r": 3,
             "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbbbn....bpbpbpbpbpbpbp..bp................................br..........wn....bp........................wp..........wpwpwp..wpwpwpwpwp..wrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 8
-          },
-          "to": {
-            "r": 4,
-            "c": 8
           },
           "weight": 1,
           "games": 2
@@ -47727,23 +46907,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbb..brbabpbpbpbpbpbp..bpbp............bpbn..........................................................wp..........wa..wp..wpwpwpwpwpwpwpwrwnwbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 1
-          },
-          "to": {
-            "r": 4,
-            "c": 1
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbb..brbabpbpbpbpbpbp..bpbp............bpbn......................wp..............................................wa..wp..wpwpwpwpwpwpwpwrwnwbwqwkwbwnwr..b": {
       "moves": [
         {
@@ -48093,23 +47256,6 @@
           },
           "to": {
             "r": 2,
-            "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br....bqbkbbbnbr..bpbpbp..bpbpbpbpbp....bp..bb....ba..........bn............................................wp......wp..........wpwpwp..wpwpwpwpwr..wbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
             "c": 4
           },
           "weight": 1,
@@ -49159,23 +48305,6 @@
           "to": {
             "r": 6,
             "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbnbbbqbkbbbnbr..bpbpbpbpbpbpbp..bp..............bp..........................................................wpwp............wp..wp..wpwpwpwpwpwr..wbwqwkwbwnwrwab": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -50442,23 +49571,6 @@
           "to": {
             "r": 6,
             "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbbbnbr..bpbp..bpbpbpbp..bp....bp........bp..........................wbwn..............................wp..wb........wpwp....wpwp..wpwpwrwn..wqwk....wr..b": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -52085,23 +51197,6 @@
       ],
       "seenCount": 2
     },
-    "brbnbbbqbkbbbn..brbpbpbpbpbpbpbpbpbp............................ba..........wp......................................wp........wpwp..wp..wpwpwpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 4
-          },
-          "to": {
-            "r": 4,
-            "c": 4
-          },
-          "weight": 0,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbnbbbqbkbbbn..brbpbpbpbpbpbpbpbpbp............................ba..........wp..wp............................................wpwp..wp..wpwpwpwpwrwnwbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -52265,23 +51360,6 @@
           "to": {
             "r": 2,
             "c": 2
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bb..bkbbbnbr..bpbp..bpbpbpbpbpbp....bn......................ba..............................................wp......wp....wpwp..wpwpwp..wpwnwrwnwbwqwkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
           },
           "weight": 1,
           "games": 2
@@ -53748,23 +52826,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn....bn......................................................................wnwp....wpwpwpwpwpwp..wpwpwrwnwbwqwkwb..wrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 6
-          },
-          "to": {
-            "r": 4,
-            "c": 6
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp....bn....bn....................................wp................................wn......wpwpwpwpwpwp..wpwpwrwnwbwqwkwb..wrwab": {
       "moves": [
         {
@@ -54066,23 +53127,6 @@
       ],
       "seenCount": 2
     },
-    "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..........bn..............................bn................................wp..wp..wp....wpwp..wp..wp..wpwpwrwnwbwqwkwbwnwrwaw": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 2
-          },
-          "to": {
-            "r": 4,
-            "c": 2
-          },
-          "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "br..bbbqbkbb..brbabpbpbpbpbpbpbpbpbp..........bn............................wpbn....................................wp..wp....wpwp..wp..wp..wpwpwrwnwbwqwkwbwnwrwab": {
       "moves": [
         {
@@ -54180,23 +53224,6 @@
             "c": 2
           },
           "weight": 3,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "br..bbbqbkbb..br..bpbpbpbpbpbpbp..bp..........bn..bp........................wp..................................wp..wp..wp....wp........wp..wpwpwr..wbwqwkwbwnwrwab": {
-      "moves": [
-        {
-          "from": {
-            "r": 2,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 0,
           "games": 2
         }
       ],
@@ -54365,23 +53392,6 @@
           "to": {
             "r": 3,
             "c": 4
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
-    "brbn..bqbkbb..br..bpbbbpbpbpbpbpbpbp..........bn..............ba..................................wp..................wn..wp..wpwpwpwp..wpwp..wpwrwnwbwqwkwb..wr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
           },
           "weight": 1,
           "games": 2
@@ -55646,23 +54656,6 @@
       ],
       "seenCount": 2
     },
-    "brbn....bkbb..brbabp..bp....bpbpbpbp........bp..............bb....bq....................bn................................wp..wpwpwpwpwpwpwp..wpwr..wbwqwkwbwnwr..w": {
-      "moves": [
-        {
-          "from": {
-            "r": 6,
-            "c": 7
-          },
-          "to": {
-            "r": 4,
-            "c": 7
-          },
-          "weight": 1,
-          "games": 2
-        }
-      ],
-      "seenCount": 2
-    },
     "brbn....bkbb..brbabp..bp....bpbpbpbp........bp..............bb....bq..................wpbn....................................wpwpwpwpwpwpwp..wpwr..wbwqwkwbwnwr..b": {
       "moves": [
         {
@@ -56802,8 +55795,8 @@
     "type": "self-play-engine",
     "description": "Expanded multi-personality self-play (balanced/aggressive/defensive/positional/trapper), elo 1100 blunder-RNG diversity + prior book merge; solvability-filtered",
     "generatedAt": "2026-07-19T16:02:46.333Z",
-    "totalPositions": 2604,
-    "totalMoves": 3648,
+    "totalPositions": 2549,
+    "totalMoves": 3587,
     "config": {
       "numGames": 125,
       "depth": 5,
@@ -56819,8 +55812,8 @@
       "drawMoveLimit": 200,
       "quiet": true
     },
-    "whiteToMove": 1271,
-    "blackToMove": 1333,
+    "whiteToMove": 1226,
+    "blackToMove": 1323,
     "training": {
       "batches": 5,
       "gamesPerPersonality": 25,

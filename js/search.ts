@@ -722,6 +722,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         },
         rulesAtEntry.ep >= 0 ? rulesAtEntry.ep : null
       );
+      // Wer von der dritten Reihe doppelt ziehen darf, gehört ebenso zur Stellung.
+      if (rulesAtEntry.thirdRank) rootHash.low ^= Math.imul(rulesAtEntry.thirdRank, 0x9e3779b1);
 
       for (let d = 1; d <= maxDepth; d++) {
         if (performance.now() - start > timeCap * 0.8) break;

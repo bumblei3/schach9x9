@@ -470,6 +470,8 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
   });
 
   test('aiMove displays the PV line from the worker reply', async () => {
+    game.board[1][4] = { type: 'p', color: 'black' };
+    game.getValidMoves = vi.fn(() => [{ r: 3, c: 4 }]);
     (aiEngine.evaluatePosition as any).mockResolvedValue(0);
     const movePromise = controller.aiMove();
     await new Promise(resolve => setTimeout(resolve, 0));
