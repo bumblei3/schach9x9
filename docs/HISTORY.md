@@ -9,6 +9,39 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-23 — Kurzliste aus STATUS.md
+
+Bisherige Zeilen aus „Erledigt“, aus [`STATUS.md`](../STATUS.md) hierher verschoben.
+
+- 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-22: v2.5.0 und v2.6.0 getaggt.
+- 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
+- 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
+- 2026-12-22: Totes CSS, doppelte Icons und ungenutzte Texte entfernt, Roadmap gekürzt.
+- 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
+- 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
+  entfernt, alte Pläne nach `docs/archiv/`.
+- 2026-12-22: v2.4.0 getaggt.
+- 2026-12-18: v2.3.1 getaggt.
+- 2026-12-16: v2.3.0 getaggt.
+- 2026-12-12: v2.2.3 getaggt.
+- 2026-12-11: Wörterbücher (`js/i18n.ts`) aus dem Einstiegs-Chunk: `main.js`
+  132 → 6 KiB. Die CI misst Lighthouse jetzt komprimiert wie GitHub Pages
+  (vorher 713 KiB unkomprimiert statt ~200 KiB). Alle Lighthouse-Warnwerte
+  eingehalten.
+- 2026-12-10: Rückmeldung nach jeder Partie (Sterne und Text, lokal,
+  kopierbar) für den Playtest (#366).
+- 2026-12-10: v2.2.2 getaggt.
+- 2026-12-10: Lazy-Chunks (App, OverlayManager, views.css, AchievementUI)
+  starten erst nach dem ersten Paint (`js/utils/afterFirstPaint.ts`).
+  Lighthouse 12.6.1: 0,75 → 0,96. Für echte Nutzer neutral (gemessen).
+- 2026-12-10: Die Tagespuzzle-Karte wird nicht mehr nach dem Laden umgehängt
+  (PR #362). Das LCP-Element ist damit stabil; die CI-Zahl bleibt 0,75
+  (die zuerst gemeldeten 0,82 → 1,00 kamen von Lighthouse 13, siehe Historie).
+- 2026-12-07 – 12-08: Coverage-Runden 3–19 (#342–#361), Touch-Drag-E2E pollt
+  statt fester Wartezeit (#359), Konsolen-Gate als E2E-Spec.
+- 2026-12-07: v2.2.1 und v2.2.0 getaggt.
+
 ## 2026-12-23 — Bewertung für beide Farben gleich
 
 Die Suche fragt `evaluate` mal für Weiß, mal für Schwarz. Läuferpaar, Doppel- und

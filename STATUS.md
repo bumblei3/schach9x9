@@ -13,12 +13,12 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 326 Dateien, **3796/3796**                                                                                                                                        | lokal, 2026-12-23             |
+| Unit-Tests       | `vitest`: 326 Dateien, **3800/3800**                                                                                                                                        | lokal, 2026-12-23             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-23             |
 | E2E              | Playwright **296/296**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | lokal, 2026-12-23             |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
-| CI               | `main` `03c7947` (nach #427) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | Run 51147837931, 2026-12-22   |
-| Coverage         | Kernmodule (Engine, Controller, Tutor, UI) bei 100 % Statements; Runden 3–19 in der Historie                                                                                | 2026-12-08                    |
+| CI               | `main` `33a811e` (nach #476) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | 2026-12-23                    |
+| Coverage         | 95,2 % Zeilen, 94,2 % Statements, 93,8 % Funktionen, 86,9 % Branches                                                                                                        | lokal, 2026-12-23             |
 
 `lighthouse` läuft in CI mit `continue-on-error`; seine Zahl steht im Artifact.
 Ein Einzellauf ist keine Aussage. `tools/lighthouse-local.mjs` misst seit
@@ -65,8 +65,8 @@ meldete andere Zahlen.
 
 ## Spiel
 
-9×9 Classic, Standard 8×8, Setup/Shop, Upgrade, Kreuz, Kampagne (Akt II und
-Akt IV, Kapitel 19–25; Kapitel 26 gibt es nicht), Puzzles mit Fairy-Set,
+9×9 Classic, Standard 8×8, Setup/Shop, Upgrade, Kreuz, Kampagne (25 Kapitel in
+vier Akten, dazu fünf Endspiele, die nach Akt I offen sind), Puzzles mit Fairy-Set,
 Tagespuzzle als Sitzungseinstieg, Opening-Trainer, Analyse, Tutor, 3D-Ansicht,
 Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
@@ -82,12 +82,13 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
   schneiden.
-- **Geparkt:** Multiplayer, Tauri, Branch-Coverage-Ziel 85 %, Eval-Knöpfe
+- **Geparkt:** Multiplayer, Tauri, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
 
-- 2026-12-22: Oberfläche: Menü, Shop, Aktionsleiste, Dialoge, Stufe im Startdialog.
+- 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
+- 2026-12-23: README neu geschrieben, alte Abschnitte im Archiv.
 - 2026-12-23: v2.9.0 getaggt. Bewertung für beide Farben gleich: „Experte“ holt 96 % ± 7 gegen
   die alte Fassung (28 Partien, 9×9).
 - 2026-12-23: v2.8.1 getaggt. „Weiterspielen“ in 15 Fällen nachgespielt, vorher klappten 2.
@@ -95,33 +96,6 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   278 guten Zügen, 35 von 36 groben Fehlern gemeldet.
 - 2026-12-23: v2.7.0 getaggt. Tutor geprüft: keine Warnung mehr bei 245 besten Zügen.
 - 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
-- 2026-12-22: v2.5.0 und v2.6.0 getaggt.
-- 2026-12-22: CI schneller (5 E2E-Shards, weniger jsdom) und mit kleinerem Cache.
-- 2026-12-22: Mit Schwarz spielen (9×9 Classic und 8×8), Pfeile wieder sichtbar.
-- 2026-12-22: Totes CSS, doppelte Icons und ungenutzte Texte entfernt, Roadmap gekürzt.
-- 2026-12-22: Nachspiel-Analyse rechnet mit der Engine, Fehler werden zu Aufgaben.
-- 2026-12-22: Aufgeräumt: ungenutzte Zugsortierung und doppelte Eröffnungsbücher
-  entfernt, alte Pläne nach `docs/archiv/`.
-- 2026-12-22: v2.4.0 getaggt.
-- 2026-12-18: v2.3.1 getaggt.
-- 2026-12-16: v2.3.0 getaggt.
-- 2026-12-12: v2.2.3 getaggt.
-- 2026-12-11: Wörterbücher (`js/i18n.ts`) aus dem Einstiegs-Chunk: `main.js`
-  132 → 6 KiB. Die CI misst Lighthouse jetzt komprimiert wie GitHub Pages
-  (vorher 713 KiB unkomprimiert statt ~200 KiB). Alle Lighthouse-Warnwerte
-  eingehalten.
-- 2026-12-10: Rückmeldung nach jeder Partie (Sterne und Text, lokal,
-  kopierbar) für den Playtest (#366).
-- 2026-12-10: v2.2.2 getaggt.
-- 2026-12-10: Lazy-Chunks (App, OverlayManager, views.css, AchievementUI)
-  starten erst nach dem ersten Paint (`js/utils/afterFirstPaint.ts`).
-  Lighthouse 12.6.1: 0,75 → 0,96. Für echte Nutzer neutral (gemessen).
-- 2026-12-10: Die Tagespuzzle-Karte wird nicht mehr nach dem Laden umgehängt
-  (PR #362). Das LCP-Element ist damit stabil; die CI-Zahl bleibt 0,75
-  (die zuerst gemeldeten 0,82 → 1,00 kamen von Lighthouse 13, siehe Historie).
-- 2026-12-07 – 12-08: Coverage-Runden 3–19 (#342–#361), Touch-Drag-E2E pollt
-  statt fester Wartezeit (#359), Konsolen-Gate als E2E-Spec.
-- 2026-12-07: v2.2.1 und v2.2.0 getaggt.
 
 Älteres und die Details: [`docs/HISTORY.md`](docs/HISTORY.md).
 
