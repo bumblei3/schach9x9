@@ -567,7 +567,7 @@ export const de = {
     'Ein einzelner Bauer kann das Spiel entscheiden. Geh mit dem König voran, dann wandelt er um.',
   'campaign.level.endgame_bishops.title': 'Endspiel 4: Zwei Läufer',
   'campaign.level.endgame_bishops.description':
-    'Zwei Läufer können den König mattsetzen. Koordiniere sie geschickt!',
+    'Stell die Läufer nebeneinander: Zusammen sperren sie zwei Diagonalen, über die der König nicht kommt. Hol deinen König dazu und mach den Raum enger, bis der andere in einer Ecke steht. Dort gibt erst der eine Läufer Schach, dann setzt der andere matt. Ein Feld muss ihm bis dahin bleiben, sonst ist es Patt.',
   'campaign.level.endgame_exchange.title': 'Endspiel 5: Turm gegen Läufer',
   'campaign.level.endgame_exchange.description':
     'Du hast einen Turm, der Gegner einen Läufer. Nutze deinen Materialvorteil zum Sieg!',
@@ -1856,7 +1856,7 @@ export const en: Record<keyof typeof de, string> = {
     'A single pawn can decide the game. Lead with your king, then it will promote.',
   'campaign.level.endgame_bishops.title': 'Endgame 4: Two Bishops',
   'campaign.level.endgame_bishops.description':
-    'Two bishops can mate the king. Coordinate them skilfully!',
+    'Place the bishops side by side: together they block two diagonals the king cannot cross. Bring your own king and shrink the space until the other one stands in a corner. There one bishop gives check, then the other gives mate. Until then he needs one free square, or it is stalemate.',
   'campaign.level.endgame_exchange.title': 'Endgame 5: Rook vs Bishop',
   'campaign.level.endgame_exchange.description':
     'You have a rook, the opponent a bishop. Use your material advantage to win!',

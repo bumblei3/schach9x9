@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Geändert
+
+- **Kampagne:** Nach Akt I sind Akt II und die Endspiel-Schule beide offen. Wer in einem Endspiel
+  festhängt, kommt jetzt trotzdem weiter. Die Endspiel-Schule steht am Ende der Liste.
+- **Endspiel „Zwei Läufer“:** Die Aufgabe erklärt jetzt Schritt für Schritt, wie das Matt gelingt.
+
 ## [2.9.0] – 2026-12-23
 
 Tag „Starker Gegner“. Changes since `v2.8.1`: Der Computer spielt deutlich stärker, das Spiel warnt vor
