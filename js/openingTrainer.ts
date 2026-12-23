@@ -82,10 +82,6 @@ export class OpeningTrainerManager {
     this.progress = progress ?? loadTrainerProgress();
   }
 
-  saveProgress(): void {
-    saveTrainerProgress(this.progress);
-  }
-
   listPositions(): TrainerPosition[] {
     const positions = this.book.data?.positions ?? {};
     const result: TrainerPosition[] = [];

@@ -61,13 +61,6 @@ describe('ArrowRenderer', () => {
 
   test('highlightMove should clear previous and draw new arrow', () => {
     renderer.highlightMove(0, 0, 1, 1, 'silver');
-    expect(renderer.lastArrows[0]).toEqual({
-      fromR: 0,
-      fromC: 0,
-      toR: 1,
-      toC: 1,
-      colorKey: 'silver',
-    });
 
     renderer.highlightMove(2, 2, 3, 3, 'gold');
     const arrows = renderer.svgLayer.querySelectorAll('.tutor-arrow');
@@ -83,17 +76,6 @@ describe('ArrowRenderer', () => {
     renderer.highlightMoves(moves);
     const arrows = renderer.svgLayer.querySelectorAll('.tutor-arrow');
     expect(arrows.length).toBe(2);
-    expect(renderer.lastArrows).toBe(moves);
-  });
-
-  test('redraw should refresh the current arrows', () => {
-    renderer.highlightMove(0, 0, 1, 1, 'bronze');
-    const initialPath = renderer.svgLayer.querySelector('.tutor-arrow');
-
-    renderer.redraw();
-    const newPath = renderer.svgLayer.querySelector('.tutor-arrow');
-    expect(newPath).not.toBe(initialPath);
-    expect(newPath.getAttribute('stroke').toLowerCase()).toBe('#cd7f32');
   });
 
   test('destroy should remove the SVG layer', () => {

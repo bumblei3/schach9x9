@@ -1,7 +1,6 @@
 /**
  * Engine Analysis UI Component
  */
-import { showModal } from '../ui.js';
 import * as PostGameAnalyzer from '../tutor/PostGameAnalyzer.js';
 import type { Game, Piece } from '../gameEngine.js';
 import type { MoveHistoryEntry } from '../gameEngine.js';
@@ -20,11 +19,6 @@ interface AnalysisResult {
   topMoves?: TopMove[];
   depth?: number;
   nodes?: number;
-}
-
-interface PlayerStats {
-  accuracy: number;
-  counts: Record<string, number>;
 }
 
 interface AppWithGame {
@@ -238,37 +232,6 @@ export class AnalysisUI {
         board[to.r][to.c] = null;
       }
     }
-  }
-
-  showSummaryModal(white: PlayerStats, black: PlayerStats): void {
-    const getAccuracyClass = (acc: number) =>
-      acc >= 85 ? 'accuracy-high' : acc >= 60 ? 'accuracy-mid' : 'accuracy-low';
-
-    const content = `
-        <div class="analysis-summary">
-          <div class="player-stats">
-            <h3>${t('piece.colorWhite')}</h3>
-            <div class="accuracy ${getAccuracyClass(white.accuracy)}">${white.accuracy}%</div>
-            ${this.renderStatCounts(white.counts)}
-          </div>
-          <div class="player-stats">
-            <h3>${t('piece.colorBlack')}</h3>
-            <div class="accuracy ${getAccuracyClass(black.accuracy)}">${black.accuracy}%</div>
-            ${this.renderStatCounts(black.counts)}
-          </div>
-        </div>
-      `;
-
-    showModal(t('analysis.modalTitle'), content, [
-      { text: t('analysis.close'), class: 'btn-secondary' },
-      {
-        text: t('analysis.reviewGame'),
-        class: 'btn-primary',
-        callback: () => {
-          this.enterReplayMode();
-        },
-      },
-    ]);
   }
 
   renderStatCounts(counts: Record<string, number>): string {

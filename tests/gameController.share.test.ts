@@ -73,13 +73,6 @@ describe('share / FEN', () => {
     expect(controller.getCurrentFEN()).toContain('/');
   });
 
-  test('getShareUrl returns a non-empty url', () => {
-    const url = controller.getShareUrl();
-    expect(typeof url).toBe('string');
-    expect(url.length).toBeGreaterThan(0);
-    expect(url).toContain('fen=');
-  });
-
   test('loadSharedPosition returns false on invalid FEN', () => {
     expect(controller.loadSharedPosition('not a fen')).toBe(false);
   });

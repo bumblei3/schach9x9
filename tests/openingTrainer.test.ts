@@ -3,6 +3,7 @@ import { describe, test, expect, beforeEach } from 'vitest';
 import {
   OpeningTrainerManager,
   loadTrainerProgress,
+  saveTrainerProgress,
   moveToAlgebraic,
   squareToAlgebraic,
 } from '../js/openingTrainer.js';
@@ -248,7 +249,7 @@ describe('OpeningTrainerManager storage', () => {
     expect(mgr.progress.solvedHashes).toEqual(['h1']);
   });
 
-  test('saveProgress persists current progress to localStorage', () => {
+  test('saveTrainerProgress persists current progress to localStorage', () => {
     const book = new OpeningBook();
     book.load({
       positions: {
@@ -261,7 +262,7 @@ describe('OpeningTrainerManager storage', () => {
     const mgr = new OpeningTrainerManager(book);
     const pos = mgr.getNextPosition()!;
     mgr.submitMove(pos, { from: { r: 0, c: 0 }, to: { r: 1, c: 1 } });
-    mgr.saveProgress();
+    saveTrainerProgress(mgr.progress);
     const raw = localStorage.getItem('openingTrainer.progress');
     expect(raw).not.toBeNull();
     const saved = JSON.parse(raw!) as TrainerProgress;

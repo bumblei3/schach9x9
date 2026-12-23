@@ -1,6 +1,5 @@
 import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { setupJSDOM, createMockGame } from '../test-utils.js';
-import { setLocale } from '../../js/i18n.js';
 
 // Mock UI module
 vi.mock('../../js/ui.js', () => ({
@@ -63,7 +62,6 @@ vi.mock('../../js/logger.js', () => ({
   },
 }));
 
-import * as UI from '../../js/ui.js';
 import '../../js/tutor/PostGameAnalyzer.js';
 import { AnalysisUI } from '../../js/ui/AnalysisUI.js';
 
@@ -195,71 +193,5 @@ describe('AnalysisUI', () => {
     expect(board[3][4]).toEqual({ type: 'p', color: 'white', hasMoved: true });
     expect(board[3][3]).toEqual({ type: 'p', color: 'black', hasMoved: true });
     expect(board[2][3]).toBeNull();
-  });
-
-  test('showSummaryModal should call UI.showModal with accuracy classes', async () => {
-    const white = { accuracy: 95, counts: {} };
-    const black = { accuracy: 50, counts: {} };
-
-    (analysisUI as any).showSummaryModal(white, black);
-    // Wait for async logic
-    await new Promise(resolve => setTimeout(resolve, 50));
-
-    expect(UI.showModal).toHaveBeenCalledWith(
-      'Analyse abgeschlossen',
-      expect.stringContaining('accuracy-high'),
-      expect.any(Array)
-    );
-  });
-
-  test('showSummaryModal should render stat counts for both players', async () => {
-    const white = { accuracy: 95, counts: { brilliant: 2, best: 3, mistake: 1 } };
-    const black = { accuracy: 50, counts: { blunder: 2, good: 5 } };
-
-    (analysisUI as any).showSummaryModal(white, black);
-    await new Promise(resolve => setTimeout(resolve, 50));
-
-    expect(UI.showModal).toHaveBeenCalledWith(
-      'Analyse abgeschlossen',
-      expect.stringContaining('accuracy-low'),
-      expect.any(Array)
-    );
-  });
-
-  test('showSummaryModal should include review button', async () => {
-    const white = { accuracy: 80, counts: {} };
-    const black = { accuracy: 70, counts: {} };
-
-    (analysisUI as any).showSummaryModal(white, black);
-    await new Promise(resolve => setTimeout(resolve, 50));
-
-    expect(UI.showModal).toHaveBeenCalledWith(
-      'Analyse abgeschlossen',
-      expect.any(String),
-      expect.arrayContaining([expect.objectContaining({ text: 'Partie durchsehen' })])
-    );
-  });
-
-  test('showSummaryModal follows the locale (en)', async () => {
-    setLocale('en');
-    try {
-      const white = { accuracy: 95, counts: {} };
-      const black = { accuracy: 50, counts: {} };
-
-      (analysisUI as any).showSummaryModal(white, black);
-      await new Promise(resolve => setTimeout(resolve, 50));
-
-      expect(UI.showModal).toHaveBeenCalledWith(
-        'Analysis complete',
-        expect.stringContaining('<h3>White</h3>'),
-        expect.any(Array)
-      );
-      const content = vi.mocked(UI.showModal).mock.calls.at(-1)?.[1] as string;
-      expect(content).toContain('<h3>Black</h3>');
-      expect(content).not.toContain('Weiß');
-      expect(content).not.toContain('Schwarz');
-    } finally {
-      setLocale('de');
-    }
   });
 });
