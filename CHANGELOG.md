@@ -13,6 +13,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Kampagne nach 8×8 oder Kreuz:** Die Mission übernahm Brettgröße und Zugliste der alten Partie. Der
+  Computer zog dann zufällig, und Tipps blieben leer. Jetzt beginnt jede Mission mit einer neuen Partie.
+- **Kapitel 5 „Der Ritt der Gerechten“:** Weiß hat jetzt fünf Bauern dazu. Vorher war die Mission kaum zu
+  gewinnen. Für den zweiten Stern gelten 40 statt 20 Züge.
+- **Nachtreiter-Missionen:** Der Gegner spielt wieder leichter, seit v2.9.0 war er dort zu stark.
 - **Tipps bei „Zwei Läufer“:** Sie führen jetzt zuverlässig zum Matt. Vorher endete manche
   Partie nach der 50-Züge-Regel remis.
 

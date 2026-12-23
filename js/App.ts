@@ -44,9 +44,9 @@ export class App {
   }
 
   public async startCampaignLevel(levelId: string): Promise<void> {
-    if (!this.gameController) {
-      await this.init(0, 'campaign');
-    }
+    // Immer eine neue Partie: Sonst blieben Brettgröße, Brettform und Zugliste der alten,
+    // und der Computer rechnete nach 8×8 auf dem falschen Brett.
+    await this.init(0, 'campaign');
     this.gameController!.startCampaignLevel(levelId);
   }
 
