@@ -17,6 +17,8 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Neue Partie nach einem Puzzle:** Wer das Puzzle über das Menü verließ, hatte in der nächsten Partie noch
   den Puzzle-Kasten und keine Knopfleiste.
+- **Neue Partie aus dem Shop heraus:** Der Shop blieb offen und verdeckte Gegner und Menü.
+- **Gegnername:** Nach einer Mission hieß der Gegner auch in anderen Partien wie in der Kampagne.
 - **Umwandlung in Engel, Kanzler oder Erzbischof:** Der Zug wird jetzt bewertet, auch unter „Fehler
   ansehen“. Vorher brach die Berechnung ab.
 - **Kampagne nach 8×8 oder Kreuz:** Die Mission übernahm Brettgröße und Zugliste der alten Partie. Der
