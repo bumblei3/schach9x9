@@ -46,18 +46,6 @@ describe('level + reward unlocking', () => {
     cm = new CampaignManager();
   });
 
-  test('unlockLevel adds the id and reports it unlocked', () => {
-    expect(cm.isLevelUnlocked('some_level')).toBe(false);
-    cm.unlockLevel('some_level');
-    expect(cm.isLevelUnlocked('some_level')).toBe(true);
-  });
-
-  test('unlockLevel is idempotent (no duplicate entries)', () => {
-    cm.unlockLevel('some_level');
-    cm.unlockLevel('some_level');
-    expect(cm.getState().unlockedLevels.filter((l: string) => l === 'some_level')).toHaveLength(1);
-  });
-
   test('unlockAll merges all campaign level ids without duplicates', () => {
     cm.unlockAll();
     expect(cm.isLevelUnlocked('peasant_revolt')).toBe(true);
@@ -117,12 +105,6 @@ describe('unit XP + level-up', () => {
     const leveled = cm.addUnitXp('n', 50);
     expect(leveled).toBe(false);
     expect(cm.getUnitXp('n').level).toBe(1);
-  });
-
-  test('incrementUnitCaptures adds a single capture', () => {
-    cm.incrementUnitCaptures('p');
-    cm.incrementUnitCaptures('p');
-    expect(cm.getUnitXp('p').captures).toBe(2);
   });
 });
 

@@ -34,11 +34,9 @@ export interface Level {
 
   // Custom Rules
   winCondition: {
-    type: 'checkmate' | 'survival' | 'capture_target';
-    requiredMoves?: number;
+    type: 'checkmate';
     drawCountsAsWin?: boolean;
   };
-  targetPiece?: { r: number; c: number }; // For capture_target
 
   unlocks: string[];
   goals: {

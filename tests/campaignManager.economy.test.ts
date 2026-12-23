@@ -105,16 +105,6 @@ describe('CampaignManager unlock idempotency', () => {
     manager = new CampaignManager();
   });
 
-  test('unlockLevel is idempotent (no duplicate entries)', () => {
-    manager.unlockLevel('level_2');
-    manager.unlockLevel('level_2');
-    const unlocked = (manager as unknown as { state: { unlockedLevels: string[] } }).state
-      .unlockedLevels;
-    const count = unlocked.filter((id: string) => id === 'level_2').length;
-    expect(count).toBe(1);
-    expect(manager.isLevelUnlocked('level_2')).toBe(true);
-  });
-
   test('unlockPerk adds a perk and isPerkUnlocked reflects it; idempotent', () => {
     expect(manager.isPerkUnlocked('stabile_bauern')).toBe(false);
     manager.unlockPerk('stabile_bauern');

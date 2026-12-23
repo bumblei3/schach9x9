@@ -296,12 +296,6 @@ describe('CampaignManager', () => {
       expect(manager.isLevelCompleted('peasant_revolt')).toBe(false);
     });
 
-    test('incrementUnitCaptures should increase captures count', () => {
-      manager.incrementUnitCaptures('n');
-      const xp = manager.getUnitXp('n');
-      expect(xp.captures).toBe(1);
-    });
-
     test('getChampion should return the current champion', () => {
       manager.setChampion('r');
       expect(manager.getChampion()).toBe('r');

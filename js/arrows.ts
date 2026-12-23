@@ -15,7 +15,6 @@ export class ArrowRenderer {
   public boardElement: HTMLElement;
   public cellSize: number;
   public svgLayer: SVGSVGElement;
-  public lastArrows: ArrowData[] | null = null;
 
   constructor(boardElement: HTMLElement) {
     this.boardElement = boardElement;
@@ -164,25 +163,13 @@ export class ArrowRenderer {
     toC: number,
     colorKey: string = 'gold'
   ): void {
-    this.lastArrows = [{ fromR, fromC, toR, toC, colorKey }];
     this.clearArrows();
     this.drawArrow(fromR, fromC, toR, toC, colorKey);
   }
 
   public highlightMoves(moves: ArrowData[]): void {
-    this.lastArrows = moves;
     this.clearArrows();
     moves.forEach(m => this.drawArrow(m.fromR, m.fromC, m.toR, m.toC, m.colorKey));
-  }
-
-  public redraw(): void {
-    this.updateCellSize();
-    if (this.lastArrows) {
-      this.clearArrows();
-      this.lastArrows.forEach(m =>
-        this.drawArrow(m.fromR, m.fromC, m.toR, m.toC, m.colorKey || m.quality)
-      );
-    }
   }
 
   public destroy(): void {
