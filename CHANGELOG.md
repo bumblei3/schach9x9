@@ -12,6 +12,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Rückgängig:** Wer seinen Zug zurücknimmt, bevor der Computer geantwortet hat, ist wieder am
+  Zug. Vorher zog der Computer trotzdem, manchmal sogar zweimal. Ein Klick, während der Tutor den
+  Zug noch prüft, geht auch nicht mehr verloren.
 - **Puzzle:** Nach dem Matt steht oben „SCHACHMATT!“ statt „SCHACH — Schwarz am Zug“.
 - **Tutor:** Rochade, En passant und Umwandlung werden jetzt auch nachgerechnet und zählen bei
   „Rate den Zug!“ mit.

@@ -68,6 +68,7 @@ export async function executeMove(
   promotionType?: string
 ): Promise<void> {
   const moveStartTime = Date.now();
+  moveController.undoRequested = false;
   // Clear redo stack if this is a new move
   if (!isUndoRedo) {
     moveController.redoStack = [];
@@ -299,7 +300,9 @@ export async function executeMove(
                 notificationUI.show(t('xp.promotionBonus'), 'success', t('xp.promotionBonusTitle'));
               }
             }
-            completeMoveExecution(game, moveController, moveRecord);
+            void completeMoveExecution(game, moveController, moveRecord).then(() =>
+              moveController.runRequestedUndo?.()
+            );
           });
           return;
         } else {
@@ -324,6 +327,7 @@ export async function executeMove(
   moveRecord.timeUsed = Date.now() - moveStartTime;
 
   await completeMoveExecution(game, moveController, moveRecord);
+  moveController.runRequestedUndo?.();
 }
 
 /**
@@ -650,7 +654,10 @@ export function finishMove(game: Game, lastTo?: Square): void {
     game.phase === PHASES.PLAY &&
     !game.replayingReply
   ) {
+    const lastPly = game.moveHistory.at(-1);
     afterDom(() => {
+      // Inzwischen zurückgenommen: Dann ist der Spieler wieder am Zug.
+      if (!isAiTurn(game) || game.moveHistory.at(-1) !== lastPly) return;
       // Use prototype method directly to bypass any own property override
       const proto = Object.getPrototypeOf(game);
       if (typeof proto.aiMove === 'function') {

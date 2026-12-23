@@ -48,6 +48,8 @@ export class AIController {
   public evaluatePosition?: (_color: Player) => number;
   public requestPositionAnalysis?: () => void;
   private _aiMoveStartTime: number;
+  /** Kennung der laufenden Zugsuche. */
+  private searching: object | null = null;
 
   /**
    * Castling/EP state for the integer engine, derived from the live position.
@@ -301,6 +303,14 @@ export class AIController {
     logger.info('[AI] Starting aiMove...');
     this._aiMoveStartTime = Date.now();
 
+    // Nimmt der Spieler inzwischen zurück oder lädt eine Partie, gilt die Antwort nicht mehr.
+    const { turn, phase } = this.game;
+    const lastPly = this.game.moveHistory?.at(-1);
+    const isStale = (): boolean =>
+      this.game.turn !== turn ||
+      this.game.phase !== phase ||
+      this.game.moveHistory?.at(-1) !== lastPly;
+
     // Check if AI should resign
     if (await this.aiShouldResign()) {
       if (this.game.gameController) {
@@ -325,6 +335,11 @@ export class AIController {
         return;
       }
     }
+
+    if (isStale()) return;
+
+    // Eine überholte Suche beenden, sonst käme ihre Antwort hier an.
+    if (this.searching) this.terminate();
 
     const spinner = document.getElementById('spinner-overlay');
     if (spinner) {
@@ -369,8 +384,11 @@ export class AIController {
     let completedWorkers = 0;
     const numWorkers = this.aiWorkers.length;
 
+    const search = {};
+    this.searching = search;
     return new Promise<void>(resolve => {
       const processResults = () => {
+        if (this.searching === search) this.searching = null;
         logger.context('AIController').debug('[DEBUG] AI processResults started');
         const elapsed = Date.now() - this._aiMoveStartTime;
         logger.info(`[AI] Processing results after ${elapsed}ms`);
@@ -379,6 +397,11 @@ export class AIController {
           spinner.classList.add('hidden');
           const status = spinner.querySelector<HTMLSpanElement>('#ai-status');
           if (status) status.textContent = '';
+        }
+
+        if (isStale()) {
+          resolve();
+          return;
         }
 
         // Find best result
@@ -435,6 +458,11 @@ export class AIController {
       const timeoutId = afterDom(() => {
         if (!hasProcessed) {
           hasProcessed = true;
+          if (this.searching !== search || isStale()) {
+            resolve();
+            return;
+          }
+          this.searching = null;
           logger.error('[AI] Worker timeout after 30 seconds! Making fallback move.');
           if (spinner) {
             spinner.classList.add('hidden');

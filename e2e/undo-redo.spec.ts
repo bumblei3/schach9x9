@@ -46,8 +46,9 @@ test.describe('Rückgängig / Wiederholen', () => {
     expect((await state()).redoDisabled).toBe(true);
 
     // Zurücknehmen: der Bauer steht wieder auf e2, Redo wird freigegeben.
+    // Rechnet der Tutor noch, geschieht das erst danach.
     await page.locator('#undo-btn').click();
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => (window as any).app.game.moveHistory.length === 0);
     const undone = await state();
     expect(undone.moves).toBe(0);
     expect(undone.e2).toBe(true);
@@ -57,7 +58,7 @@ test.describe('Rückgängig / Wiederholen', () => {
     // Wiederholen über den neuen Button. Der Zug geht danach an die KI — die
     // antwortet asynchron, deshalb die Stellung prüfen, nicht die Zugzahl.
     await page.locator('#redo-btn').click();
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => (window as any).app.game.moveHistory.length >= 1);
     const redone = await state();
     expect(redone.moves).toBeGreaterThanOrEqual(1);
     expect(redone.e4).toBe(true);
