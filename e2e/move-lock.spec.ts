@@ -106,3 +106,61 @@ for (const delay of [300, 1100]) {
     expect(moves[1]).toMatch(/^black/);
   });
 }
+
+for (const action of ['neue Partie', 'Aufgeben'] as const) {
+  test(`${action} direkt nach dem Zug: der Computer zieht nicht mehr`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ki_mentor_level', 'OFF'));
+    await page.goto('/?disable-sw');
+    await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+    await page.evaluate(() => (window as any).app.init(0, 'classic'));
+    await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
+    await page.evaluate(() => {
+      for (const [r, c] of [[7, 4], [5, 4]])
+        document
+          .querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!
+          .click();
+    });
+    await page.waitForFunction(() => (window as any).game.turn === 'black');
+    await page.evaluate(name => {
+      const { app, game } = window as any;
+      if (name === 'Aufgeben') game.gameController.resign('white');
+      else app.init(0, 'classic');
+    }, action);
+    await page.waitForTimeout(3500);
+    const moves = await page.evaluate(() => (window as any).game.moveHistory.length);
+    expect(moves).toBe(action === 'Aufgeben' ? 1 : 0);
+  });
+}
+
+test('neue Partie während der Computer gerade zieht: sein Zug bleibt in der alten', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('ki_mentor_level', 'OFF'));
+  await page.goto('/?disable-sw');
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'));
+  await page.evaluate(() => (window as any).app.init(0, 'classic'));
+  await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
+  await page.evaluate(async () => {
+    const { app, game } = window as any;
+    for (const [r, c] of [[7, 4], [5, 4]])
+      document.querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!.click();
+    while (game.turn !== 'black' || !game.isAnimating)
+      await new Promise(resolve => setTimeout(resolve, 5));
+    await app.init(0, 'classic');
+  });
+  await page.waitForTimeout(3000);
+  const state = await page.evaluate(() => {
+    const { game } = window as any;
+    const cells = [...document.querySelectorAll<HTMLElement>('#board .cell')];
+    return {
+      moves: game.moveHistory.length,
+      drawn: cells.every(
+        cell =>
+          (cell.dataset.piece ?? '') ===
+          (game.board[Number(cell.dataset.r)][Number(cell.dataset.c)]?.type ?? '')
+      ),
+      thinking: !document.getElementById('spinner-overlay')!.classList.contains('hidden'),
+    };
+  });
+  expect(state).toEqual({ moves: 0, drawn: true, thinking: false });
+});
