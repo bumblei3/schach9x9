@@ -99,14 +99,10 @@ export async function analyzePlayerMovePreExecution(
     return { ...analysis, draw };
   }
 
-  // Der Bedrohungsteil (int-Board, X-Ray, Fesselungen, Eval) ist auf das
-  // 9×9-Raster festgelegt. In den 8×8-Modi erfindet er Warnungen ("Dame ist
-  // GEFESSELT", "8.9 Bauern"), die jeden Zug blockieren — dann lieber keine
-  // Vorab-Warnung. `BOARD_SIZE` geht hier nicht, das liegt in 8×8 ebenfalls auf 8.
-  // Nur ein drohendes Matt wird auch dort vorab gemeldet.
+  // Ohne Suche bleibt es in 8×8 bei der Warnung vor Matt: Die Schätzung ist dort
+  // nicht geprüft.
   const small = game.mode === 'standard8x8' || game.mode === 'upgrade8x8';
   const mated = allowsMate(game.board, game.lastMove ?? null, move);
-  if (small && !mated) return null;
 
   const from = move.from;
   const to = move.to;
@@ -149,7 +145,7 @@ export async function analyzePlayerMovePreExecution(
   // angegriffene Figuren übersah jeden dritten groben Fehler, sie ist nur der Ersatz.
   if (!mated) {
     const glance = await glanceMove(game, move);
-    if (glance === null ? drop < threshold : glance < threshold / 2) return null;
+    if (glance === null ? small || drop < threshold : glance < threshold / 2) return null;
   }
 
   // Erst die gründliche Prüfung zeigt, ob der Zug wirklich etwas kostet.
@@ -959,8 +955,8 @@ export async function checkBlunder(
     showTutorMoveFeedback(analysis);
   }
 
-  // Rücknahme anbieten, wenn die Suche vor dem Zug nicht lief: in 8×8 und wenn die
-  // Schätzung nichts Auffälliges sah. Dann aber nur mit einem Grund, sonst fragt der
+  // Rücknahme anbieten, wenn die Suche vor dem Zug nicht lief, weil der
+  // kurze Blick nichts Auffälliges sah. Dann aber nur mit einem Grund, sonst fragt der
   // Tutor auch nach guten Königszügen, die die kurze Suche falsch einschätzt.
   const settled = wasChecked && (!!checked.check || !check?.why);
   if ((check?.loss ?? drop) >= 300 && game.kiMentorEnabled && !settled) {
