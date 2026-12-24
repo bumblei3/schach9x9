@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.9.2] – 2026-12-24
+
+Tag „Klare Worte“. Changes since `v2.9.1`: Was der Tutor in Tipps und Warnungen sagt, stimmt jetzt mit dem
+Brett überein.
+
 ### Behoben
 
 - **Tutor:** Er meldet keinen Spieß mehr, wenn Erzbischof, Kanzler oder Engel per Springersprung angreifen.
