@@ -1,5 +1,5 @@
 /**
- * matchRefs.ts — measure a real strength delta between two engine builds.
+ * match-refs.ts — measure a real strength delta between two engine builds.
  *
  * Schach 9x9's engine is deterministic, so self-play (both sides same build)
  * is useless. This runs TWO engine builds (two git Refs in two worktrees) as
@@ -15,7 +15,7 @@
  *    FEN with alternating colors — sensitive to Quiescence/eval levers.
  *
  * Usage:
- *   NEW_REF=<worktree> OLD_REF=<worktree> npx tsx js/matchRefs.ts
+ *   NEW_REF=<worktree> OLD_REF=<worktree> npx tsx tools/match-refs.ts
  *   env: MATCH_GAMES (default 6 => 12 w/ alt colors), MATCH_ELO (1600),
  *        MATCH_MAXMOVES (200), MATCH_FENS (if set, use tactical FENs)
  *
@@ -25,12 +25,12 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { parseFEN } from './utils.js';
-import { pieceToCode, codeToPiece } from './pieceCodes.js';
-import { rulesFromPosition } from './ai/ruleState.js';
-import type { Piece } from './types/core.js';
+import { parseFEN } from '../js/utils.js';
+import { pieceToCode, codeToPiece } from '../js/pieceCodes.js';
+import { rulesFromPosition } from '../js/ai/ruleState.js';
+import type { Piece } from '../js/types/core.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 interface NodeResponse {
   gameNumber: number;
@@ -311,7 +311,7 @@ function positiveIntOr(raw: string | undefined, fallback: number): number {
  */
 export function matchConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MatchConfig {
   return {
-    newDir: env.NEW_REF || __dirname,
+    newDir: env.NEW_REF || REPO_ROOT,
     oldDir: env.OLD_REF || '/tmp/s9-baseline',
     numGames: positiveIntOr(env.MATCH_GAMES, 6),
     elo: positiveIntOr(env.MATCH_ELO, 1600),

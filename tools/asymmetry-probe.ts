@@ -11,10 +11,10 @@
  * randomness), alternateColors => plays numGames*2 games. Aggregate white/black
  * win totals across all games = the asymmetry measure.
  *
- * Usage: npx tsx js/asymmetryProbe.ts
+ * Usage: npx tsx tools/asymmetry-probe.ts
  */
 
-import { runEngineMatch, type GameResult } from './engineMatch.js';
+import { runEngineMatch, type GameResult } from '../js/engineMatch.js';
 
 async function main(): Promise<void> {
   const numGames = Number(process.env.PROBE_GAMES ?? 14); // 14 => 28 games total

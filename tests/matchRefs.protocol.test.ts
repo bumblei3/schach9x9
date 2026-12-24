@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Protocol tests for js/matchRefs.ts — the Track-A strength harness.
+ * Protocol tests for tools/match-refs.ts — the Track-A strength harness.
  *
  * The exported board helpers (`startingBoard`, `materialDiff`) are covered by
  * matchRefs.test.ts and matchRefs.invariant.test.ts. What was NOT covered is
@@ -22,7 +22,7 @@ import {
   startEngine,
   verdict,
   applyMove,
-} from '../js/matchRefs.js';
+} from '../tools/match-refs.js';
 
 const sw = vi.hoisted(() => {
   type Listener = (chunk: string) => void;

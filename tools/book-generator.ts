@@ -1,11 +1,11 @@
 import fs from 'fs';
-import { PGNParser } from './PGNParser.js';
-import { OpeningBook } from '../ai/OpeningBook.js';
-import { Game, type GameMode } from '../gameEngine.js';
+import { PGNParser } from '../js/utils/PGNParser.js';
+import { OpeningBook } from '../js/ai/OpeningBook.js';
+import { Game, type GameMode } from '../js/gameEngine.js';
 
 /**
  * Opening Book Generator
- * Usage: node js/utils/BookGenerator.js [pgnFile] [outputFile]
+ * Usage: npx tsx tools/book-generator.ts [pgnFile] [outputFile]
  */
 
 interface BookPosition {

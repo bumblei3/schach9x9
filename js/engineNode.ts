@@ -8,10 +8,10 @@
  * (two git Refs in two worktrees) head-to-head and count the result.
  *
  * This module exposes a single `evaluatePosition(boardNum, turn, elo)` that
- * calls the LOCAL (import-time) engine. matchRefs.ts runs two node processes,
+ * calls the LOCAL (import-time) engine. tools/match-refs.ts runs two node processes,
  * one per worktree, and drives the same game state through both.
  *
- * Usage is driven by matchRefs.ts; this file just answers "what is the best
+ * Usage is driven by tools/match-refs.ts; this file just answers "what is the best
  * move from this exact board position under the engine compiled HERE".
  */
 

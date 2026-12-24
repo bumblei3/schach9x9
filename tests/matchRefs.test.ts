@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Invariant tests for js/matchRefs.ts — the engine strength-measurement gate.
+ * Invariant tests for tools/match-refs.ts — the engine strength-measurement gate.
  *
  * These lock in the bug fix from PR (fix/matchrefs-fen-gate):
  *   - A start FEN must be played for real (not silently replaced by the
@@ -12,13 +12,15 @@
  * All FENs are VALID 9x9 (9 ranks, each rank sums to 9 files a..i).
  */
 
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   startingBoard,
   materialDiff,
   fenToBoardTurn,
   matchConfigFromEnv,
-} from '../js/matchRefs.js';
+} from '../tools/match-refs.js';
 import { parseFEN } from '../js/utils.js';
 
 /** piece letter -> internal code, mirror of engine code mapping. */
@@ -107,7 +109,7 @@ describe('matchConfigFromEnv — measurement config defaults and hardening', () 
   it('falls back to the documented defaults on an empty env', () => {
     const cfg = matchConfigFromEnv({});
     expect(cfg.oldDir).toBe('/tmp/s9-baseline');
-    expect(cfg.newDir.endsWith('/js')).toBe(true);
+    expect(existsSync(resolve(cfg.newDir, 'js/engineNode.ts'))).toBe(true);
     expect(cfg.numGames).toBe(6);
     expect(cfg.elo).toBe(1600);
     expect(cfg.maxMoves).toBe(200);
@@ -146,7 +148,7 @@ describe('matchConfigFromEnv — measurement config defaults and hardening', () 
 
   it('treats empty strings as unset', () => {
     const cfg = matchConfigFromEnv({ NEW_REF: '', OLD_REF: '', MATCH_FENS: '' });
-    expect(cfg.newDir.endsWith('/js')).toBe(true);
+    expect(existsSync(resolve(cfg.newDir, 'js/engineNode.ts'))).toBe(true);
     expect(cfg.oldDir).toBe('/tmp/s9-baseline');
     expect(cfg.useFens).toBe(false);
   });

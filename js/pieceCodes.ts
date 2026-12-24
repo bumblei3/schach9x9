@@ -3,7 +3,7 @@
  * match harness.
  *
  * This mapping used to exist twice: once private in `engineNode.ts` and once as
- * a comment-labelled "mirror" in `matchRefs.ts`. Two copies drift — and a
+ * a comment-labelled "mirror" in `tools/match-refs.ts`. Two copies drift — and a
  * drifted code mapping silently corrupts every position the harness feeds to
  * the engines, i.e. every strength number derived from them.
  *
