@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Vor Fehlern warnen:** Das Warnfenster übersieht auf 9×9 kaum noch grobe Fehler. Vorher blieb etwa jeder
+  vierte bis dritte ungemeldet. Bei guten Zügen wartet man außerdem seltener.
+
 ## [2.9.2] – 2026-12-24
 
 Tag „Klare Worte“. Changes since `v2.9.1`: Was der Tutor in Tipps und Warnungen sagt, stimmt jetzt mit dem
