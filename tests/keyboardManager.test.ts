@@ -395,12 +395,12 @@ describe('KeyboardManager', () => {
     const ev1 = new KeyboardEvent('keydown', { key: 'e', shiftKey: true });
     Object.defineProperty(ev1, 'target', { value: document.body });
     await keyboardManager.handleKeyDown(ev1);
+    expect((keyboardManager as any).pendingFile).toBe('e');
     // Then escape
     const ev2 = new KeyboardEvent('keydown', { key: 'Escape' });
     Object.defineProperty(ev2, 'target', { value: document.body });
     await keyboardManager.handleKeyDown(ev2);
-    // Should not throw
-    expect(true).toBe(true);
+    expect((keyboardManager as any).pendingFile).toBeNull();
   });
 
   it('should not crash if game is missing during emergency recovery', () => {

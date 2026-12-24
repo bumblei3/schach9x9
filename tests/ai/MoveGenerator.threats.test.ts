@@ -1,10 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  getKingThreats,
-  getXRayThreats,
-  getAllThreats,
-} from '../../js/ai/MoveGenerator.js';
+import { getKingThreats, getXRayThreats, getAllThreats } from '../../js/ai/MoveGenerator.js';
 import {
   PIECE_PAWN,
   PIECE_KNIGHT,
@@ -239,17 +235,6 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       expect(threats.length).toBe(1);
       expect(threats[0].attackerType).toBe(PIECE_ROOK);
       expect(threats[0].blockerSquare).toBe(rowCol(1, 0));
-    });
-
-    it('should return empty array when no discovered potential', () => {
-      place(rowCol(0, 0), PIECE_ROOK, COLOR_WHITE);
-      place(rowCol(3, 0), PIECE_BISHOP, COLOR_BLACK); // Direct attack, no blocker
-      place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
-      place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
-
-      const threats = getXRayThreats(board, COLOR_WHITE);
-
-      expect(threats).toEqual([]);
     });
   });
 

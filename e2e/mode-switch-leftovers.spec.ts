@@ -2,9 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 
 /** Moduswechsel über das ☰-Menü: Von der alten Partie darf nichts stehen bleiben. */
 async function open(page: Page, mode: string) {
-  const card = page.locator(`.gamemode-card[data-mode="${mode}"]`);
-  if (!(await card.isVisible())) await page.locator('#toggle-more-modes').click();
-  await card.click();
+  // „Mehr Modi“ ist im Testbrowser immer offen, ein Klick darauf würde es schließen.
+  await page.locator(`.gamemode-card[data-mode="${mode}"]`).click();
 }
 
 async function startMission(page: Page) {

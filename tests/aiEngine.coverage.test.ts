@@ -269,16 +269,6 @@ describe('AI Engine - Coverage for Untested Paths', () => {
       const result = await AIEngine.getBestMoveDetailed(testBoard, 'white', 1, { elo: 1000 });
       expect(result).not.toBeNull();
     });
-
-    test('should handle WASM fallback failure and use JS', async () => {
-      const testBoard = createMinimalBoard();
-      testBoard[4][4] = { type: 'r', color: 'white', hasMoved: false };
-      testBoard[4][6] = { type: 'p', color: 'black', hasMoved: false };
-
-      const result = await AIEngine.getBestMoveDetailed(testBoard, 'white', 1, { elo: 1000 });
-      expect(result).not.toBeNull();
-      expect(result?.move).toBeDefined();
-    });
   });
 
   // ============================================================

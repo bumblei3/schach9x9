@@ -242,11 +242,6 @@ describe('TranspositionTable - Branch Coverage', () => {
       expect(tt.size()).toBe(1);
     });
 
-    test('should increment entry count on first store', () => {
-      tt.store(100, 100, 5, 100, 'exact', null);
-      expect(tt.size()).toBe(1);
-    });
-
     test('should not increment entry count on same hash replacement', () => {
       tt.store(100, 100, 5, 100, 'exact', null);
       tt.store(100, 100, 5, 100, 'exact', null); // same hash
@@ -323,12 +318,6 @@ describe('TranspositionTable - Branch Coverage', () => {
       expect(result!.bestMove).toEqual(bestMove);
     });
 
-    test('should handle null bestMove', () => {
-      tt.store(100, 100, 5, 100, 'exact', null);
-      const result = tt.probe(100, 100, 1);
-      expect(result!.bestMove).toBeNull();
-    });
-
     test('should store negative scores', () => {
       tt.store(100, 100, 5, -500, 'exact', null);
       const result = tt.probe(100, 100, 1);
@@ -379,12 +368,6 @@ describe('TranspositionTable - Branch Coverage', () => {
       tt.store(200, 200, 5, 100, 'exact', null);
       tt.store(300, 300, 5, 100, 'exact', null);
       expect(tt.size()).toBe(3);
-    });
-
-    test('should not count replacements', () => {
-      tt.store(100, 100, 5, 100, 'exact', null);
-      tt.store(100, 100, 5, 100, 'exact', null); // replacement
-      expect(tt.size()).toBe(1);
     });
 
     test('should return 0 after clear', () => {

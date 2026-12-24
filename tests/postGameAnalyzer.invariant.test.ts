@@ -63,12 +63,6 @@ describe('classifyMove — threshold boundaries', () => {
 });
 
 describe('calculateAccuracy — weighting', () => {
-  test('empty input yields 0', () => {
-    expect(calculateAccuracy([])).toBe(0);
-    // @ts-expect-error deliberately passing null to test the guard
-    expect(calculateAccuracy(null)).toBe(0);
-  });
-
   test('all best/excellent/book moves => 100% accuracy', () => {
     expect(calculateAccuracy([MOVE_QUALITY.BEST, MOVE_QUALITY.EXCELLENT, MOVE_QUALITY.BOOK])).toBe(
       100

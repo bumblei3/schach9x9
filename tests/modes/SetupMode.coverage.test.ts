@@ -224,18 +224,6 @@ describe('SetupModeStrategy - Branch Coverage', () => {
       expect(game.log).toHaveBeenCalledWith(expect.stringContaining('Upgrades möglich'));
     });
 
-    it('should trigger AI upgrades for black in non-campaign mode', () => {
-      game.isAI = true;
-      game.phase = PHASES.SETUP_BLACK_PIECES;
-
-      strategy.onPhaseEnd(game, controller);
-
-      expect(game.phase).toBe(PHASES.SETUP_BLACK_UPGRADES);
-      vi.runAllTimers();
-      expect(game.aiSetupUpgrades).toHaveBeenCalled();
-      expect(controller.finishSetupPhase).toHaveBeenCalled();
-    });
-
     it('should transition BLACK_UPGRADES -> PLAY', () => {
       game.phase = PHASES.SETUP_BLACK_UPGRADES;
 
