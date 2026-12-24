@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.9.1] – 2026-12-24
+
+Tag „Freie Bahn“. Changes since `v2.9.0`: In der Kampagne bleibt niemand mehr hängen, neue Partien
+beginnen ohne Reste der alten, und am Handy bleibt das Brett frei.
+
 ### Geändert
 
 - **Einführung vor der ersten Partie:** Eine Seite statt vier. Sie zeigt nur die neuen Figuren, die im
