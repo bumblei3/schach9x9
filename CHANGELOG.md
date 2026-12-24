@@ -7,6 +7,9 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ### Behoben
 
+- **Strategische Hinweise:** „Entwickelt eine Figur“ kommt auf 8×8 jetzt auch für Weiß, das Zentrum hat dort vier
+  Felder, und „Territoriumsgewinn“ gibt es auch für Schwarz. „Starker Springer-Vorposten“ erscheint nur noch,
+  wenn kein Bauer den Springer vertreiben kann.
 - **Rochade am Brettrand:** Steht der König dicht neben einem unbewegten Turm, galt ein Zug auf den Turm oder
   neben das Brett als erlaubt. Betroffen waren die Shop-Modi. In 8×8 konnte außerdem eine Tutor-Erklärung zu
   Ke1–f1 den Turm h1 durch einen zweiten König ersetzen.

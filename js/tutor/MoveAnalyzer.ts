@@ -570,9 +570,14 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
   // We need to simulate the board state
   // Simplification: We look at static features of the move
 
-  // 1. Center Control
-  // Center is 3,3 to 5,5
-  if (to.r >= 3 && to.r <= 5 && to.c >= 3 && to.c <= 5) {
+  const size = game.board.length;
+  const isWhite = piece.color === 'white';
+  /** Reihen vor der eigenen Grundreihe, für beide Farben gleich gezählt. */
+  const advance = isWhite ? size - 1 - to.r : to.r;
+
+  // 1. Center Control: 3×3 Felder auf 9×9, 2×2 auf 8×8
+  const isCentral = (i: number): boolean => i >= 3 && i <= size - 4;
+  if (isCentral(to.r) && isCentral(to.c)) {
     patterns.push({
       type: 'center_control',
       explanation: t('tutor.centerControl'),
@@ -580,9 +585,9 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
   }
 
   // 2. Development (Minor Pieces)
-  const homeRow = piece.color === 'white' ? 8 : 0;
+  const homeRow = isWhite ? size - 1 : 0;
   if (
-    (piece.type === 'n' || piece.type === 'b' || piece.type === 'a' || piece.type === 'c') &&
+    ['n', 'b', 'a', 'c', 'j'].includes(piece.type) &&
     from.r === homeRow &&
     to.r !== homeRow
   ) {
@@ -606,8 +611,8 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
 
   // 4. Pawn Structure
   if (piece.type === 'p') {
-    // Check for passed pawn creation (simplified)
-    if (piece.color === 'white' && to.r < 4) {
+    // Jenseits der Brettmitte
+    if (advance > size - 5) {
       patterns.push({
         type: 'space',
         explanation: t('tutor.spaceGain'),
@@ -621,9 +626,10 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
     // or semi-open (no friendly pawns).
     // Simplified: Check if file has NO pawns
     let hasPawn = false;
-    for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let r = 0; r < size; r++) {
       const p = game.board[r][to.c];
-      if (p && p.type === 'p') {
+      // Ein Bauer auf dem Zielfeld wird gerade geschlagen.
+      if (p && p.type === 'p' && r !== to.r) {
         hasPawn = true;
         break;
       }
@@ -636,31 +642,24 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
     }
   }
 
-  // 6. Knight Outpost
-  if (piece.type === 'n') {
-    // Outpost: Rank 4-6 (indices 3-5 for center, relative to side?)
-    // Let's say central-ish ranks 3,4,5 (indices).
-    if (to.r >= 3 && to.r <= 5) {
-      // Protected by pawn?
-      const pawnOffset = piece.color === 'white' ? 1 : -1; // Pawns are "below" or "above"
-      const rPawn = to.r + pawnOffset;
-      let protectedByPawn = false;
-      if (rPawn >= 0 && rPawn < BOARD_SIZE) {
-        const pLeft = game.board[rPawn][to.c - 1];
-        const pRight = game.board[rPawn][to.c + 1];
-        if (
-          (pLeft && pLeft.type === 'p' && pLeft.color === piece.color) ||
-          (pRight && pRight.type === 'p' && pRight.color === piece.color)
-        ) {
-          protectedByPawn = true;
-        }
-      }
-      if (protectedByPawn) {
-        patterns.push({
-          type: 'outpost',
-          explanation: t('tutor.knightOutpost'),
-        });
-      }
+  // 6. Knight Outpost: vorgerückt, vom Bauern gedeckt, von keinem Bauern zu vertreiben
+  if (piece.type === 'n' && advance >= 3 && advance <= 5) {
+    const forward = isWhite ? -1 : 1;
+    const isPawn = (r: number, c: number, own: boolean): boolean => {
+      const p = game.board[r]?.[c];
+      return p?.type === 'p' && (p.color === piece.color) === own;
+    };
+    const sides = [to.c - 1, to.c + 1];
+    const isProtected = sides.some(c => isPawn(to.r - forward, c, true));
+    let canBeChased = false;
+    for (let r = to.r + forward; r >= 0 && r < size; r += forward) {
+      if (sides.some(c => isPawn(r, c, false))) canBeChased = true;
+    }
+    if (isProtected && !canBeChased) {
+      patterns.push({
+        type: 'outpost',
+        explanation: t('tutor.knightOutpost'),
+      });
     }
   }
 
