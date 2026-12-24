@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.9.3] – 2026-12-25
+
+Tag „Wacher Blick“. Changes since `v2.9.2`: Der Tutor warnt zuverlässiger vor groben Fehlern, und eine Lücke
+bei der Rochade ist geschlossen.
+
 ### Behoben
 
 - **Strategische Hinweise:** „Entwickelt eine Figur“ kommt auf 8×8 jetzt auch für Weiß, das Zentrum hat dort vier

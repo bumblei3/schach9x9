@@ -13,8 +13,8 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 325 Dateien, **3783/3783**                                                                                                                                        | lokal, 2026-12-23             |
-| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-23             |
+| Unit-Tests       | `vitest`: 327 Dateien, **3804/3804**                                                                                                                                        | lokal, 2026-12-25             |
+| Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-25             |
 | E2E              | Playwright **313/313**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | CI zu #484, 2026-12-24        |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
 | CI               | `main` `33a811e` (nach #476) grün (CI/CD inklusive E2E, CodeQL)                                                                                                             | 2026-12-23                    |
@@ -49,7 +49,8 @@ meldete andere Zahlen.
 | v2.8.1     | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | getaggt (2026-12-23)              |
 | v2.9.0     | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt             | getaggt (2026-12-23)              |
 | v2.9.1     | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy          | getaggt (2026-12-24)              |
-| **v2.9.2** | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                                 | **getaggt (2026-12-24), aktuell** |
+| v2.9.2     | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                                 | getaggt (2026-12-24)              |
+| **v2.9.3** | „Wacher Blick“: Tutor übersieht kaum noch grobe Fehler, Rochade am Brettrand                 | **getaggt (2026-12-25), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -86,6 +87,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-25: v2.9.3 getaggt. Warnfenster auf 9×9: 176 von 181 groben Fehlern gemeldet statt 126 (#493).
+  Rochade am Brettrand (#494) und strategische Hinweise (#495) korrigiert.
 - 2026-12-24: v2.9.2 getaggt. Jede Tutor-Meldung in Zufallspartien nachgerechnet: vorher viele falsch,
   danach keine in 364 Partien (#490).
 - 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
