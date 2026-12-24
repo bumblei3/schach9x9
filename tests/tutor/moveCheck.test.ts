@@ -99,6 +99,25 @@ describe('Zugprüfung per Suche', () => {
     expect((await checkMove(search as any, board, null, { ...step, promotion: 'q' }))!.loss).toBe(0);
   });
 
+  test('ein kurzer Blick findet Fehler, die auf dem Brett harmlos aussehen', async () => {
+    // Der Bauernzug lässt nichts hängen, die Schätzung sieht keinen Verlust.
+    const game = hangingQueen(0);
+    const scores = [
+      { move: queenMove, score: 500 },
+      { move: quiet, score: 0 },
+    ];
+    game.aiController.quickSearch = vi.fn(async () => scores);
+    expect(await analyzePlayerMovePreExecution(game, quiet)).toMatchObject({
+      check: { loss: 500, best: queenMove },
+    });
+  });
+
+  test('sieht der kurze Blick keinen Verlust, bleibt es bei einer Suche', async () => {
+    const game = hangingQueen(0);
+    expect(await analyzePlayerMovePreExecution(game, queenMove)).toBeNull();
+    expect(game.aiController.quickSearch).toHaveBeenCalledTimes(1);
+  });
+
   test('die Suche verhindert Fehlalarme der schnellen Schätzung', async () => {
     const game = hangingQueen(0);
     expect(await analyzePlayerMovePreExecution(game, queenMove)).toBeNull();

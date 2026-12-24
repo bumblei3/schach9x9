@@ -21,7 +21,7 @@ import {
 import { rulesFromPosition } from '../ai/ruleState.js';
 import { MENTOR_LEVELS } from '../config.js';
 import { allowsMate, givesAwayDraw } from './mistakeReason.js';
-import { checkMove, DECISIVE_LOSS, type MoveCheck } from './moveCheck.js';
+import { checkMove, glanceLoss, DECISIVE_LOSS, type MoveCheck } from './moveCheck.js';
 import { afterDom } from '../domTimer.js';
 
 // --- Type definitions ---
@@ -145,11 +145,14 @@ export async function analyzePlayerMovePreExecution(
   const threshold = currentLevel.threshold;
 
   game.checkedMove = { from, to, check: null };
-  // Ein Matt kostet keine Figur, die Schätzung sieht es nicht.
-  if (drop < threshold && !mated) return null;
+  // Ein kurzer Blick entscheidet, ob die gründliche Prüfung lohnt. Die Schätzung über
+  // angegriffene Figuren übersah jeden dritten groben Fehler, sie ist nur der Ersatz.
+  if (!mated) {
+    const glance = await glanceMove(game, move);
+    if (glance === null ? drop < threshold : glance < threshold / 2) return null;
+  }
 
-  // Die Schätzung zählt alles Angegriffene zusammen. Erst eine kurze Suche zeigt,
-  // ob der Zug wirklich etwas kostet.
+  // Erst die gründliche Prüfung zeigt, ob der Zug wirklich etwas kostet.
   const check = await searchMove(game, game.board, game.lastMove ?? null, move);
   game.checkedMove = { from, to, check };
   if (check ? check.loss < threshold : small) return null;
@@ -161,6 +164,12 @@ export async function analyzePlayerMovePreExecution(
     turn === 'white' ? currentEval : -currentEval
   );
   return check ? { ...analysis, check, scoreDiff: -check.loss } : analysis;
+}
+
+function glanceMove(game: GameLike, move: MoveInfo): Promise<number | null> {
+  const search = game.aiController?.quickSearch?.bind(game.aiController);
+  if (!search) return Promise.resolve(null);
+  return glanceLoss(search, game.board, game.lastMove ?? null, move).catch(() => null);
 }
 
 function searchMove(
