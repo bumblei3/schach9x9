@@ -79,11 +79,12 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   OverlayManager 120 von 199 KiB. Lighthouse meldet das als Hinweis, kein
   Warnwert ist gerissen. Hebel wäre, Ansichten aus `App` in eigene Chunks zu
   schneiden.
-- **Geparkt:** Multiplayer, Tauri, Eval-Knöpfe
+- **Geparkt:** Multiplayer, Eval-Knöpfe
   aus `NEGATIVE_RESULTS.md`, Opening-Book auf Engine-PV.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-24: Desktop-Hülle (Tauri) und zwei alte Messskripte entfernt.
 - 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
 - 2026-12-23: README neu geschrieben, alte Abschnitte im Archiv.
 - 2026-12-23: v2.9.0 getaggt. Bewertung für beide Farben gleich: „Experte“ holt 96 % ± 7 gegen
