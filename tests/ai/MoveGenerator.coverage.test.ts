@@ -127,7 +127,7 @@ describe('MoveGenerator.getAllThreats — edge and cross-shape guards', () => {
     expect(threats.some(t => t.targetSquare === rc(2, 0))).toBe(false);
   });
 
-  test('pin scan: enemy queen behind the enemy piece yields a pin threat via the blocker', () => {
+  test('own blocker plus enemy piece: nothing threatens the queen behind them', () => {
     board[rc(4, 0)] = WHITE_ROOK;
     board[rc(4, 2)] = WHITE_PAWN; // own blocker
     board[rc(4, 4)] = BLACK_PAWN; // enemy piece in between
@@ -138,9 +138,9 @@ describe('MoveGenerator.getAllThreats — edge and cross-shape guards', () => {
     expect(threats.some(t => t.blockerSquare === rc(4, 2) && t.xrayTargetSquare === rc(4, 4))).toBe(
       true
     );
-    expect(threats.some(t => t.blockerSquare === rc(4, 2) && t.xrayTargetSquare === rc(4, 6))).toBe(
-      true
-    );
+    expect(threats.some(t => t.targetSquare === rc(4, 6))).toBe(false);
+    // Der Bauer steht hinter der eigenen Figur, direkt angegriffen ist er nicht.
+    expect(threats.filter(t => t.isDirect && t.attackerSquare === rc(4, 0))).toEqual([]);
   });
 
   test('pin scan: blocked beyond-square stops the scan (cross shape)', () => {

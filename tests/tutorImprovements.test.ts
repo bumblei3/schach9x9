@@ -119,8 +119,7 @@ describe('Tutor Improvements', () => {
       // White captures Knight d6 with some piece, leaving Rook e8 undefended.
       // Let's say White Bishop at f4 (4,5) captures d6.
 
-      mockGame.board[4][5] = { type: 'b', color: 'white' }; // Attacker
-      mockGame.board[2][3] = { type: 'n', color: 'black' }; // Pinned/Defender (target of capture)
+      mockGame.board[2][3] = { type: 'b', color: 'white' }; // hat den Springer schon geschlagen
       mockGame.board[0][4] = { type: 'r', color: 'black' }; // Victim of removing guard
       mockGame.board[8][4] = { type: 'r', color: 'white' }; // piece attacking Victim
 

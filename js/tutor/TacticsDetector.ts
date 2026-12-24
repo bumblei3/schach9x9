@@ -113,6 +113,9 @@ export function detectTacticalPatterns(
 
   // Simulate the move temporarily
   const capturedPiece = game.board[to.r][to.c];
+  // Vor dem Zug rechnen: Danach steht auf `from` nichts mehr, das schlagen könnte.
+  const seeScore = capturedPiece ? aiEngine.see(game.board, from, to) : 0;
+  const defendedBefore = getDefendedPieces(game, analyzer, from, piece.color);
   game.board[to.r][to.c] = piece;
   game.board[from.r][from.c] = null;
 
@@ -139,7 +142,6 @@ export function detectTacticalPatterns(
       const pieceName = analyzer.getPieceName(capturedPiece.type);
 
       // Use SEE to check if capture is profitable
-      const seeScore = aiEngine.see(game.board, from, to);
       const isProfitable = seeScore >= 0;
 
       patterns.push({
@@ -202,28 +204,28 @@ export function detectTacticalPatterns(
         type: 'discovered',
         severity: 'high',
         explanation: t('tactic.discovered', { piece: target.name }),
-        question:
-          t('tactic.discoveredQuestion'),
+        question: t('tactic.discoveredQuestion'),
         targets: target.targetPos ? [target.targetPos] : [],
       });
     }
 
     // 6. DEFENSE - Defending a threatened piece
-    const defendedPieces = getDefendedPieces(game, analyzer, to, piece.color);
-    if (
-      defendedPieces.length > 0 &&
-      defendedPieces.some((d: { wasThreatened?: boolean }) => d.wasThreatened)
-    ) {
-      const defended = defendedPieces.find((d: { wasThreatened?: boolean }) => d.wasThreatened);
-      if (defended) {
-        patterns.push({
-          type: 'defense',
-          severity: 'medium',
-          explanation: t('tactic.defense', { piece: defended.name }),
-          question: t('tactic.defenseQuestion'),
-          targets: [defended.pos],
-        });
-      }
+    // Nur melden, was vorher ungedeckt war: Der gezogene Stein ist der einzige Verteidiger.
+    const defended = getDefendedPieces(game, analyzer, to, piece.color).find(
+      d =>
+        d.wasThreatened &&
+        d.type !== 'k' &&
+        countDefenders(game, d.pos.r, d.pos.c, piece.color) === 1 &&
+        !defendedBefore.some(b => b.pos.r === d.pos.r && b.pos.c === d.pos.c)
+    );
+    if (defended) {
+      patterns.push({
+        type: 'defense',
+        severity: 'medium',
+        explanation: t('tactic.defense', { piece: defended.name }),
+        question: t('tactic.defenseQuestion'),
+        targets: [defended.pos],
+      });
     }
     // 7. SKEWER - Valuable piece forced to move, exposing something behind
     const skewers = detectSkewers(game, analyzer, to, piece.color);
@@ -233,8 +235,7 @@ export function detectTacticalPatterns(
         type: 'skewer',
         severity: 'high',
         explanation: t('tactic.skewer', { front: skewer.frontName, behind: skewer.behindName }),
-        question:
-          t('tactic.skewerQuestion'),
+        question: t('tactic.skewerQuestion'),
         targets: [skewer.frontPos, skewer.behindPos], // For arrows
       });
     }
@@ -247,8 +248,7 @@ export function detectTacticalPatterns(
         type: 'battery',
         severity: 'medium',
         explanation: t('tactic.battery', { front: b.frontName, behind: b.behindName }),
-        question:
-          t('tactic.batteryQuestion'),
+        question: t('tactic.batteryQuestion'),
         targets: [b.behindPos], // Point to the supporting piece
       });
     }
@@ -370,7 +370,7 @@ export function detectRemovingGuard(
   for (let r = 0; r < BOARD_SIZE; r++) {
     for (let c = 0; c < BOARD_SIZE; c++) {
       const p = game.board[r][c];
-      if (!p || p.color !== defenderColor) continue;
+      if (!p || p.color !== defenderColor || p.type === 'k') continue;
 
       // Is it under attack now?
       // Wait, attackerColor is 'our' color (the one moving). defenderColor is victim.
@@ -426,10 +426,11 @@ function canPieceAttackSquare(
   const absDc = Math.abs(dc);
   const signDr = Math.sign(dr);
   const signDc = Math.sign(dc);
+  if (dr === 0 && dc === 0) return false;
 
-  if (piece.type === 'n') {
-    return (absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2);
-  }
+  const isKnightMove = (absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2);
+  if (isKnightMove && ['n', 'a', 'c', 'e'].includes(piece.type)) return true;
+  if (piece.type === 'n') return false;
   if (piece.type === 'p') {
     // Pawns capture diagonally
     const forward = piece.color === 'white' ? -1 : 1;
@@ -439,29 +440,26 @@ function canPieceAttackSquare(
     return absDr <= 1 && absDc <= 1;
   }
 
-  // Sliding pieces logic
-  let validDir = false;
-  if (['r', 'c', 'q'].includes(piece.type) && (dr === 0 || dc === 0)) validDir = true;
-  if (['b', 'a', 'q'].includes(piece.type) && absDr === absDc) validDir = true;
-  if (piece.type === 'a' && ((absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2)))
-    validDir = true; // Archbishop is B+N
-  if (piece.type === 'c' && ((absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2)))
-    validDir = true; // Chancellor is R+N
+  // Schrittweite auf der Linie; der Nachtreiter läuft in Springersprüngen.
+  let stepR = signDr;
+  let stepC = signDc;
+  if (piece.type === 'j') {
+    if (absDr !== 2 * absDc && absDc !== 2 * absDr) return false;
+    stepR = absDr > absDc ? 2 * signDr : signDr;
+    stepC = absDc > absDr ? 2 * signDc : signDc;
+  } else {
+    const straight = (dr === 0 || dc === 0) && ['r', 'c', 'q', 'e'].includes(piece.type);
+    const diagonal = absDr === absDc && ['b', 'a', 'q', 'e'].includes(piece.type);
+    if (!straight && !diagonal) return false;
+  }
 
-  if (!validDir) return false;
-
-  // Check path for obstruction
-  // For knight/jump parts of A/C, no obstruction check needed.
-  const isKnightMove = (absDr === 2 && absDc === 1) || (absDr === 1 && absDc === 2);
-  if (isKnightMove) return true;
-
-  let r = from.r + signDr;
-  let c = from.c + signDc;
+  let r = from.r + stepR;
+  let c = from.c + stepC;
   while (r !== to.r || c !== to.c) {
     if (isBlockedCell(r, c, game.boardShape as BoardShape)) return false; // Path blocked by boundary
     if (game.board[r][c]) return false; // Blocked by piece
-    r += signDr;
-    c += signDc;
+    r += stepR;
+    c += stepC;
   }
   return true;
 }
@@ -560,7 +558,7 @@ export function detectDiscoveredAttacks(
   game: GameLike,
   analyzer: Analyzer,
   from: Pos,
-  _to: Pos,
+  to: Pos,
   attackerColor: string
 ): DiscoveredAttack[] {
   const discovered: DiscoveredAttack[] = [];
@@ -573,7 +571,8 @@ export function detectDiscoveredAttacks(
       const piece = game.board[r][c];
       if (!piece || piece.color !== attackerColor) continue;
       if (!['r', 'b', 'q', 'a', 'c', 'e'].includes(piece.type)) continue;
-      if (r === from.r && c === from.c) continue; // Skip the moving piece
+      // Die gezogene Figur greift selbst an, das ist kein Abzug.
+      if ((r === from.r && c === from.c) || (r === to.r && c === to.c)) continue;
 
       // Check if 'from' is blocking this piece's attack
       const dr = Math.sign(from.r - r);
@@ -698,84 +697,40 @@ export function detectThreatsAfterMove(
 
     // For each of our pieces, check if it's threatened
     for (const [sq, { piece: ownPiece }] of ourPieces) {
+      if (ownPiece.type === 'k') continue; // eigener Absatz unten
       // The threatened piece's own square — NOT the square the analysed move
       // started from, which is empty after the simulation above.
-      const pieceR = Math.floor(sq / BOARD_SIZE);
-      const pieceC = sq % BOARD_SIZE;
-
-      // Direct attacks on this piece
+      const pos = { r: Math.floor(sq / BOARD_SIZE), c: sq % BOARD_SIZE };
       const directAttacks = directThreats.filter(t => t.targetSquare === sq);
-      // X-ray attacks on this piece (through another of our pieces)
       const xrayAttacks = xrayThreats.filter(t => t.targetSquare === sq);
+      if (directAttacks.length === 0 && xrayAttacks.length === 0) continue;
 
-      const allAttacksOnThisPiece = [...directAttacks, ...xrayAttacks];
-
-      if (allAttacksOnThisPiece.length > 0) {
-        // Is the piece really at risk? `countDefenders` cannot answer that for
-        // an occupied square (no piece may move onto a square of its own
-        // colour), so ask the attack detector plus a static exchange evaluation
-        // — the same notion the "Drohungen" overlay uses (js/AnalysisManager.ts).
-        const defended = aiEngine.isSquareAttacked(game.board, pieceR, pieceC, playerColor);
-        const worstGain = allAttacksOnThisPiece.reduce((worst, t) => {
-          const attackerR = Math.floor(t.attackerSquare / BOARD_SIZE);
-          const attackerC = t.attackerSquare % BOARD_SIZE;
-          if (!game.board[attackerR]?.[attackerC]) return worst;
-          const gain = aiEngine.see(
-            game.board,
-            { r: attackerR, c: attackerC },
-            { r: pieceR, c: pieceC }
-          );
-          return gain > worst ? gain : worst;
+      const worstGain = (attacks: typeof allThreats): number =>
+        attacks.reduce((worst, t) => {
+          const r = Math.floor(t.attackerSquare / BOARD_SIZE);
+          const c = t.attackerSquare % BOARD_SIZE;
+          if (!game.board[r]?.[c]) return worst;
+          return Math.max(worst, aiEngine.see(game.board, { r, c }, pos));
         }, 0);
 
-        // Determine threat severity and type
-        const isXray = xrayAttacks.length > 0;
-        const isDirect = directAttacks.length > 0;
-        const isDiscovered = xrayAttacks.some(t => t.blockerSquare !== undefined);
-
-        // Check if this is a PIN (our piece is blocking attack on king/queen behind it)
-        const pinThreats = allAttacksOnThisPiece.filter(
-          t => t.xrayTargetType === aiEngine.PIECE_KING || t.xrayTargetType === aiEngine.PIECE_QUEEN
-        );
-        const isPinned = pinThreats.length > 0;
-
-        // Only warn when the piece is really hanging, profitably attacked or pinned.
-        if (!defended || worstGain > 0 || isPinned) {
-          let warning = '';
-          const pieceName = analyzer.getPieceName(ownPiece.type);
-
-          if (isPinned) {
-            const pinTargetType =
-              pinThreats[0].xrayTargetType === aiEngine.PIECE_KING
-                ? t('piece.k')
-                : t('piece.q');
-            warning = t('tactic.pinnedTo', { piece: pieceName, target: pinTargetType });
-          } else if (isDiscovered) {
-            warning = t('tactic.discoveredThreat', {
-              piece: pieceName,
-              via:
-                xrayAttacks[0].blockerSquare !== undefined
-                  ? t('tactic.viaMove')
-                  : t('tactic.viaXray'),
-            });
-          } else if (isXray) {
-            warning = t('tactic.xray', { piece: pieceName });
-          } else {
-            warning = t('tactic.hanging', { piece: pieceName });
-          }
-
-          // Add move-specific context
-          if (isPinned && isDirect) {
-            warning += t('tactic.directPinned');
-          }
-
-          threats.push({
-            piece: ownPiece,
-            pos: { r: pieceR, c: pieceC },
-            warning,
-          });
+      const name = analyzer.getPieceName(ownPiece.type);
+      let warning = '';
+      if (directAttacks.length > 0) {
+        const defended = aiEngine.isSquareAttacked(game.board, pos.r, pos.c, playerColor);
+        const losing = !defended || worstGain(directAttacks) > 0;
+        if (isPinnedToKing(game, pos, playerColor)) {
+          warning = t('tactic.pinnedTo', { piece: name, target: t('piece.k') });
+          if (losing) warning += t('tactic.directPinned');
+        } else if (!defended) {
+          warning = t('tactic.hanging', { piece: name });
+        } else if (losing) {
+          warning = t('tactic.losing', { piece: name });
         }
+      } else if (ownPiece.type !== 'p' && worstGain(xrayAttacks) > 0) {
+        // Der Gegner müsste erst seine eigene Figur wegziehen. Bei Bauern wäre das nur Lärm.
+        warning = t('tactic.discoveredThreat', { piece: name });
       }
+      if (warning) threats.push({ piece: ownPiece, pos, warning });
     }
 
     // Also check: did our move expose our king to check? (Standard check detection)
@@ -842,6 +797,18 @@ function convertUiBoardToIntBoard(board: (Piece | null)[][]): Int8Array {
   return intBoard;
 }
 
+/** Steht der König ohne die Figur auf `pos` im Schach, ist sie gefesselt. */
+function isPinnedToKing(game: GameLike, pos: Pos, color: 'white' | 'black'): boolean {
+  if (aiEngine.isInCheck(game.board, color)) return false;
+  const piece = game.board[pos.r][pos.c];
+  game.board[pos.r][pos.c] = null;
+  try {
+    return aiEngine.isInCheck(game.board, color);
+  } finally {
+    game.board[pos.r][pos.c] = piece;
+  }
+}
+
 /**
  * Find own king position
  */
@@ -872,10 +839,8 @@ export function countDefenders(
       const piece = game.board[pr][pc];
       if (!piece || piece.color !== defenderColor) continue;
 
-      const moves = game.getValidMoves(pr, pc, piece);
-      if (moves.some((m: Pos) => m.r === r && m.c === c)) {
-        count++;
-      }
+      // Nicht über getValidMoves: Auf ein Feld mit eigener Figur darf niemand ziehen.
+      if (canPieceAttackSquare(game, piece, { r: pr, c: pc }, { r, c })) count++;
     }
   }
   return count;
@@ -947,25 +912,22 @@ export function getDefendedPieces(
   const defended: DefendedPiece[] = [];
   const piece = game.board[pos.r][pos.c];
   if (!piece) return defended;
+  const opponentColor = defenderColor === 'white' ? 'black' : 'white';
 
-  const moves = game.getValidMoves(pos.r, pos.c, piece);
-
-  moves.forEach((move: Pos) => {
-    const targetPiece = game.board[move.r][move.c];
-    if (targetPiece && targetPiece.color === defenderColor) {
-      // Check if this piece is threatened by opponent
-      const opponentColor = defenderColor === 'white' ? 'black' : 'white';
-      const wasThreatened = game.isSquareUnderAttack?.(move.r, move.c, opponentColor) ?? false;
-
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      const target = game.board[r][c];
+      if (!target || target.color !== defenderColor) continue;
+      if (!canPieceAttackSquare(game, piece, pos, { r, c })) continue;
       defended.push({
-        piece: targetPiece,
-        pos: { r: move.r, c: move.c },
-        type: targetPiece.type,
-        name: analyzer.getPieceName(targetPiece.type),
-        wasThreatened,
+        piece: target,
+        pos: { r, c },
+        type: target.type,
+        name: analyzer.getPieceName(target.type),
+        wasThreatened: game.isSquareUnderAttack?.(r, c, opponentColor) ?? false,
       });
     }
-  });
+  }
 
   return defended;
 }
