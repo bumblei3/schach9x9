@@ -2,10 +2,10 @@
 
 ## Two measurement tracks
 
-| Track                 | Board        | Opponent                             | Purpose                                     |
-| --------------------- | ------------ | ------------------------------------ | ------------------------------------------- |
-| **A. Relative (9×9)** | 9×9 fairy    | frozen git ref via `js/matchRefs.ts` | Did a lever help/hurt vs previous build?    |
-| **B. Absolute (8×8)** | standard 8×8 | Stockfish WASM (`stockfish@18`)      | How strong is the engine in absolute terms? |
+| Track                 | Board        | Opponent                                 | Purpose                                     |
+| --------------------- | ------------ | ---------------------------------------- | ------------------------------------------- |
+| **A. Relative (9×9)** | 9×9 fairy    | frozen git ref via `tools/match-refs.ts` | Did a lever help/hurt vs previous build?    |
+| **B. Absolute (8×8)** | standard 8×8 | Stockfish WASM (`stockfish@18`)          | How strong is the engine in absolute terms? |
 
 9×9 cannot use Stockfish fairly (Archbishop / Chancellor / Engel). Absolute
 Elo only makes sense after the **size-aware 8×8 move gen** repair (2026-08-02)
@@ -118,7 +118,7 @@ ln -sfn "$(pwd)/node_modules" /tmp/s9-old/node_modules
 cd /tmp/s9-new
 NEW_REF=/tmp/s9-new OLD_REF=/tmp/s9-old \
   MATCH_GAMES=6 MATCH_FENS=1 MATCH_ELO=1600 MATCH_MAXMOVES=40 \
-  npx tsx js/matchRefs.ts
+  npx tsx tools/match-refs.ts
 ```
 
 ### Historical relative results (2026-07-31)

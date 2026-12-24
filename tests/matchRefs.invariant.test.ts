@@ -5,10 +5,10 @@ import {
   materialDiff,
   fenToBoardTurn,
   TACTICAL_FENS,
-} from '../js/matchRefs.js';
+} from '../tools/match-refs.js';
 
 // ============================================================================
-// Invariant suite for the DOM-free exports of js/matchRefs.ts — the A/B
+// Invariant suite for the DOM-free exports of tools/match-refs.ts — the A/B
 // engine-match harness. The board helpers are the measurement foundation:
 // a wrong startingBoard/materialDiff silently invalidates every match verdict.
 // ============================================================================
