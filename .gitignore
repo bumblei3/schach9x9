@@ -52,7 +52,8 @@ build/
 **/*.spec.js
 **/*.spec.js.map
 **/*.spec.d.ts
-src-tauri/target/
+# Lokale Build-Reste der entfernten Desktop-Hülle
+src-tauri/
 
 # husky install erzeugt Laufzeitdateien
 .husky/_

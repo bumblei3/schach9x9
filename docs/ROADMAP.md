@@ -26,7 +26,7 @@ auffällt.
   Testern gesucht.
 - **Spielstärke neu messen.** Die Stockfish-Werte stammen von vor den
   Engine-Korrekturen vom 2026-12-22.
-- Desktop-Hülle (Tauri), Endspieltabellen für 8×8.
+- Endspieltabellen für 8×8.
 
 ## Regeln für Engine-Änderungen
 
@@ -41,6 +41,7 @@ auffällt.
 | ---------------------------------------- | ------------------------------------- |
 | Multiplayer, Cloud-Sync                  | Es bleibt ein Solo-Spiel              |
 | Bewertung nachstellen (Mobilität, Tempo) | In Messungen mit 40 Partien schwächer |
+| Desktop-Hülle (Tauri)                    | Entfernt, das Spiel läuft im Browser  |
 | NNUE                                     | −132 Elo, entfernt                    |
 | Eröffnungsbuch auf Engine-Züge trimmen   | Das Buch soll Vielfalt liefern (#146) |
 | Coverage-Ziel 85 % Branches              | Viel Aufwand, wenig Nutzen            |
