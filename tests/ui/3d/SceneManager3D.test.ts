@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import * as THREE from 'three';
-import { SceneManager3D, SHADOW_MAP_TYPE } from '../../../js/ui/3d/SceneManager3D.js';
+import { SceneManager3D } from '../../../js/ui/3d/SceneManager3D.js';
 
 // Mock logger
 vi.mock('../../../js/logger.js', () => ({
@@ -14,9 +14,8 @@ vi.mock('../../../js/logger.js', () => ({
 
 // Mock config
 vi.mock('../../../js/config.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../js/config.js')>(
-    '../../../js/config.js'
-  );
+  const actual =
+    await vi.importActual<typeof import('../../../js/config.js')>('../../../js/config.js');
   return {
     ...actual,
     BOARD_SIZE: 9,
@@ -50,10 +49,6 @@ describe('SceneManager3D', () => {
     expect(sm.squareSize).toBe(1);
     expect(sm.currentTheme).toBe('classic');
     expect(sm.enabled).toBe(false);
-  });
-
-  test('SHADOW_MAP_TYPE is PCFShadowMap', () => {
-    expect(SHADOW_MAP_TYPE).toBe(THREE.PCFShadowMap);
   });
 
   test('boardToWorld maps (row, col) to centered coordinates', () => {

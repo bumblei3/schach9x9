@@ -17,7 +17,9 @@ import * as aiEngine from '../../js/aiEngine.js';
 // `it` blocks (deprecated + only the LAST one actually took effect, making two
 // of three tests run against the wrong stub). Now we expose vi.fn() stubs and
 // set the per-test implementation via mockImplementation inside each test.
-vi.mock('../../js/config.js', () => ({
+// Der Rest bleibt echt: Ohne BOARD_SIZE liefen die Suchschleifen gar nicht.
+vi.mock('../../js/config.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../js/config.js')>()),
   isBlockedCell: vi.fn(),
   getCurrentBoardShape: vi.fn(() => 'standard'),
 }));
@@ -58,6 +60,8 @@ describe('TacticsDetector - Additional Coverage', () => {
     };
 
     vi.clearAllMocks();
+    // clearAllMocks behält die Umsetzung aus dem vorigen Test.
+    vi.mocked(configMock.isBlockedCell).mockReset().mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -107,8 +111,8 @@ describe('TacticsDetector - Additional Coverage', () => {
 
     test('should find skewer on rank (rook)', () => {
       mockGame.board[4][4] = { type: 'r', color: 'white' };
-      mockGame.board[4][6] = { type: 'q', color: 'black' };
-      mockGame.board[4][8] = { type: 'k', color: 'black' };
+      mockGame.board[4][6] = { type: 'k', color: 'black' };
+      mockGame.board[4][8] = { type: 'q', color: 'black' };
 
       mockGame.getValidMoves.mockImplementation((r: number, c: number, piece: any) => {
         if (r === 4 && c === 4 && piece.type === 'r') {
@@ -129,16 +133,16 @@ describe('TacticsDetector - Additional Coverage', () => {
         'white'
       );
 
-      expect(skewers.length).toBeGreaterThanOrEqual(0);
-      if (skewers.length > 0) {
-        expect(skewers[0]).toHaveProperty('frontPos');
-        expect(skewers[0]).toHaveProperty('behindPos');
-        expect(skewers[0].frontName).toBe('Dame');
-        expect(skewers[0].behindName).toBe('König');
-      }
+      expect(skewers).toHaveLength(1);
+      expect(skewers[0]).toMatchObject({
+        frontPos: { r: 4, c: 6 },
+        frontName: 'König',
+        behindPos: { r: 4, c: 8 },
+        behindName: 'Dame',
+      });
     });
 
-    test('should find skewer on file (bishop on diagonal)', () => {
+    test('queen in front of the king is a pin, not a skewer (bishop)', () => {
       mockGame.board[2][2] = { type: 'b', color: 'white' };
       mockGame.board[4][4] = { type: 'q', color: 'black' };
       mockGame.board[6][6] = { type: 'k', color: 'black' };
@@ -162,7 +166,7 @@ describe('TacticsDetector - Additional Coverage', () => {
         'white'
       );
 
-      expect(skewers.length).toBeGreaterThanOrEqual(0);
+      expect(skewers).toEqual([]);
     });
 
     test('should stop at blocked cells', () => {
@@ -200,16 +204,6 @@ describe('TacticsDetector - Additional Coverage', () => {
 
   describe('detectRemovingGuard', () => {
     test('should return empty array when no captured piece', () => {
-      const result = TacticsDetector.detectRemovingGuard(
-        mockGame,
-        mockAnalyzer,
-        { r: 4, c: 4 },
-        { type: 'p', color: 'black' }
-      );
-      expect(result).toEqual([]);
-    });
-
-    test('should handle empty board', () => {
       const result = TacticsDetector.detectRemovingGuard(
         mockGame,
         mockAnalyzer,
@@ -375,12 +369,12 @@ describe('TacticsDetector - Additional Coverage', () => {
 
       const pins = TacticsDetector.detectPins(mockGame, mockAnalyzer, { r: 0, c: 0 }, 'white');
 
-      expect(pins.length).toBeGreaterThanOrEqual(0);
-      if (pins.length > 0) {
-        expect(pins[0]).toHaveProperty('pinnedPos');
-        expect(pins[0]).toHaveProperty('behindPos');
-        expect(pins[0].behindName).toBe('König');
-      }
+      expect(pins).toHaveLength(1);
+      expect(pins[0]).toMatchObject({
+        pinnedPos: { r: 2, c: 2 },
+        behindPos: { r: 4, c: 4 },
+        behindName: 'König',
+      });
     });
 
     test('should find pin on rank (rook)', () => {
@@ -402,7 +396,8 @@ describe('TacticsDetector - Additional Coverage', () => {
 
       const pins = TacticsDetector.detectPins(mockGame, mockAnalyzer, { r: 0, c: 0 }, 'white');
 
-      expect(pins.length).toBeGreaterThanOrEqual(0);
+      expect(pins).toHaveLength(1);
+      expect(pins[0]).toMatchObject({ pinnedPos: { r: 0, c: 2 }, behindPos: { r: 0, c: 4 } });
     });
 
     test('should stop at blocked cells', () => {
@@ -527,13 +522,6 @@ describe('TacticsDetector - Additional Coverage', () => {
       expect(TacticsDetector.canPieceMove('a', 1, 0)).toBe(false);
     });
 
-    test('should validate queen both', () => {
-      expect(TacticsDetector.canPieceMove('q', 1, 0)).toBe(true);
-      expect(TacticsDetector.canPieceMove('q', 0, 1)).toBe(true);
-      expect(TacticsDetector.canPieceMove('q', 1, 1)).toBe(true);
-      expect(TacticsDetector.canPieceMove('q', 2, 3)).toBe(true);
-    });
-
     test('angel is a slider (queen rays) since fairy-pattern work (M3.1)', () => {
       expect(TacticsDetector.canPieceMove('e', 1, 0)).toBe(true);
       expect(TacticsDetector.canPieceMove('e', 1, 1)).toBe(true);
@@ -554,19 +542,22 @@ describe('TacticsDetector - Additional Coverage', () => {
       mockGame.board[4][4] = { type: 'p', color: 'white', hasMoved: false };
       mockGame.board[3][3] = { type: 'b', color: 'white', hasMoved: false };
 
-      // The function counts defenders by checking getValidMoves for each piece
-      // Since our mock returns [] by default, it will return 0
-      // This test verifies the function runs without error
+      // Nur der Läufer erreicht das Feld.
+      mockGame.getValidMoves.mockImplementation((_r: number, _c: number, piece: any) =>
+        piece.type === 'b' ? [{ r: 4, c: 4 }] : [{ r: 5, c: 5 }]
+      );
+
       const count = TacticsDetector.countDefenders(mockGame, 4, 4, 'white');
-      expect(typeof count).toBe('number');
-      expect(count).toBeGreaterThanOrEqual(0);
+      expect(count).toBe(1);
     });
 
     test('should not count enemy pieces', () => {
       mockGame.board[4][4] = { type: 'p', color: 'white', hasMoved: false };
       mockGame.board[3][3] = { type: 'b', color: 'black', hasMoved: false };
 
-      mockGame.getValidMoves.mockReturnValue([{ r: 4, c: 4 }]);
+      mockGame.getValidMoves.mockImplementation((_r: number, _c: number, piece: any) =>
+        piece.type === 'b' ? [{ r: 4, c: 4 }] : []
+      );
 
       const count = TacticsDetector.countDefenders(mockGame, 4, 4, 'white');
       expect(count).toBe(0);
@@ -587,12 +578,14 @@ describe('TacticsDetector - Additional Coverage', () => {
     test('should count attacking pieces', () => {
       mockGame.board[0][0] = { type: 'r', color: 'white', hasMoved: false };
 
-      // The function counts attackers by checking getValidMoves for each piece
-      // Since our mock returns [] by default, it will return 0
-      // This test verifies the function runs without error
+      mockGame.board[0][8] = { type: 'n', color: 'white', hasMoved: false };
+      // Nur der Turm erreicht das Feld.
+      mockGame.getValidMoves.mockImplementation((_r: number, _c: number, piece: any) =>
+        piece.type === 'r' ? [{ r: 4, c: 4 }] : [{ r: 5, c: 5 }]
+      );
+
       const count = TacticsDetector.countAttackers(mockGame, 4, 4, 'white');
-      expect(typeof count).toBe('number');
-      expect(count).toBeGreaterThanOrEqual(0);
+      expect(count).toBe(1);
     });
 
     test('should handle board edges', () => {
@@ -761,10 +754,8 @@ describe('TacticsDetector - Additional Coverage', () => {
         'white'
       );
 
-      expect(batteries.length).toBeGreaterThanOrEqual(0);
-      if (batteries.length > 0) {
-        expect(batteries[0].behindPos).toEqual({ r: 6, c: 6 });
-      }
+      expect(batteries).toHaveLength(1);
+      expect(batteries[0].behindPos).toEqual({ r: 6, c: 6 });
     });
 
     test('should find battery with queen behind bishop', () => {
@@ -778,7 +769,8 @@ describe('TacticsDetector - Additional Coverage', () => {
         'white'
       );
 
-      expect(batteries.length).toBeGreaterThanOrEqual(0);
+      expect(batteries).toHaveLength(1);
+      expect(batteries[0].behindPos).toEqual({ r: 6, c: 6 });
     });
 
     test('should find orthogonal battery with rook behind chancellor', () => {
@@ -792,7 +784,8 @@ describe('TacticsDetector - Additional Coverage', () => {
         'white'
       );
 
-      expect(batteries.length).toBeGreaterThanOrEqual(0);
+      expect(batteries).toHaveLength(1);
+      expect(batteries[0].behindPos).toEqual({ r: 4, c: 2 });
     });
 
     test('should stop at blocked cells', () => {

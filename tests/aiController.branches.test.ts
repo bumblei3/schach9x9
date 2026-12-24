@@ -143,8 +143,9 @@ describe('AIController branch coverage (setup king/pieces/upgrades)', () => {
 
   test('aiMove: puzzle mode skips move', async () => {
     game.mode = 'puzzle';
+    const resign = vi.spyOn(ac, 'aiShouldResign');
     await ac.aiMove();
-    // no crash, no move attempted
-    expect(true).toBe(true);
+    // Danach käme als Erstes die Frage nach dem Aufgeben.
+    expect(resign).not.toHaveBeenCalled();
   });
 });
