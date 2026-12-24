@@ -35,11 +35,7 @@ export {
   COLOR_BLACK,
 };
 
-import {
-  isBlockedSquare,
-  getCurrentBoardShape,
-  getCurrentBoardSize,
-} from '../config.js';
+import { isBlockedSquare, getCurrentBoardShape, getCurrentBoardSize } from '../config.js';
 
 export type BoardStorage = number[] | Int8Array;
 
@@ -1273,9 +1269,8 @@ export function getAllThreats(board: BoardStorage, color: number): ThreatInfo[] 
           // So we break here for direct, but we already recorded it.
           break;
         } else {
-          // Our own piece blocking the ray - potential X-RAY target behind it!
-          // We don't need to track it here; the SECOND PASS handles X-ray detection properly
-          continue;
+          // Eigene Figur im Weg: kein direkter Angriff. Den Röntgenblick sucht der zweite Durchlauf.
+          break;
         }
       }
 
@@ -1324,10 +1319,9 @@ export function getAllThreats(board: BoardStorage, color: number): ThreatInfo[] 
 
         if (targetColor === color) {
           // Our own piece - potential blocker for X-ray
-          if (ourBlockerSquare === null) {
-            ourBlockerSquare = curr;
-          }
-          // If we already have a blocker, this is a second own piece - no X-ray through two own pieces
+          // Durch zwei eigene Figuren hindurch droht nichts.
+          if (ourBlockerSquare !== null) break;
+          ourBlockerSquare = curr;
           continue;
         } else {
           // Enemy piece
@@ -1346,57 +1340,6 @@ export function getAllThreats(board: BoardStorage, color: number): ThreatInfo[] 
               xrayTargetSquare: curr,
               xrayTargetType: targetType,
             });
-
-            // Also check if the blocker itself is pinned to something valuable behind it
-            // (i.e., moving blocker exposes king or queen behind it)
-            // We scan BEYOND the enemy piece to see if there's a king/queen
-            let beyond = curr + offset;
-            while (isValidSquare(beyond)) {
-              const br = indexToRow(beyond);
-              const bc = indexToCol(beyond);
-              const bprev = beyond - offset;
-              const bpr = indexToRow(bprev);
-              const bpc = indexToCol(bprev);
-
-              if (knightOffsets().includes(offset)) {
-                const dr = Math.abs(br - bpr);
-                const dc = Math.abs(bc - bpc);
-                if (!((dr === 2 && dc === 1) || (dr === 1 && dc === 2))) break;
-              } else {
-                if (Math.abs(br - bpr) > 1 || Math.abs(bc - bpc) > 1) break;
-              }
-
-              const shape = getCurrentBoardShape();
-              if (shape !== 'standard' && isBlockedSquare(beyond, shape)) break;
-
-              const beyondPiece = board[beyond];
-              if (beyondPiece !== PIECE_NONE) {
-                const beyondColor = beyondPiece & COLOR_MASK;
-                const beyondType = beyondPiece & TYPE_MASK;
-                if (
-                  beyondColor === enemyColor &&
-                  (beyondType === PIECE_KING || beyondType === PIECE_QUEEN)
-                ) {
-                  // PIN THREAT: Our blocker is PINNED to the enemy king/queen behind!
-                  const blockerPiece = board[ourBlockerSquare];
-                  const blockerType = blockerPiece !== PIECE_NONE ? blockerPiece & TYPE_MASK : 0;
-                  threats.push({
-                    targetSquare: beyond,
-                    attackerSquare: ourBlockerSquare,
-                    attackerType: blockerType,
-                    attackerColor: color,
-                    targetType: beyondType,
-                    targetColor: enemyColor,
-                    isDirect: false,
-                    blockerSquare: ourBlockerSquare,
-                    xrayTargetSquare: beyond,
-                    xrayTargetType: beyondType,
-                  });
-                }
-                break;
-              }
-              beyond += offset;
-            }
           }
           // Enemy piece blocks the ray regardless
           break;

@@ -270,7 +270,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       expect(discCheck).toBeDefined();
 
       // All threats should be present in allThreats
-      expect(allThreats.length).toBeGreaterThanOrEqual(kingThreats.length + xrayThreats.length);
+      expect(allThreats).toEqual(expect.arrayContaining([...kingThreats, ...xrayThreats]));
     });
 
     it('should detect nightrider X-ray attacks', () => {

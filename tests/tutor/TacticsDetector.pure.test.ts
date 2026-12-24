@@ -181,7 +181,7 @@ describe('TacticsDetector.detectDiscoveredAttacks', () => {
     board[0][1] = { type: 'b', color: 'white', hasMoved: false }; // the moving piece (blocks)
     board[0][2] = { type: 'q', color: 'black', hasMoved: false }; // target behind blocker
     const g = gameWith(board);
-    const da = detectDiscoveredAttacks(g, analyzer, { r: 0, c: 1 }, { r: 0, c: 0 }, 'white');
+    const da = detectDiscoveredAttacks(g, analyzer, { r: 0, c: 1 }, { r: 1, c: 2 }, 'white');
     expect(da.length).toBe(1);
     expect(da[0].targetPos).toEqual({ r: 0, c: 2 });
   });
@@ -201,14 +201,11 @@ describe('TacticsDetector.detectDiscoveredAttacks', () => {
 describe('TacticsDetector.countDefenders / countAttackers', () => {
   test('countDefenders counts friendly pieces that can reach the square', () => {
     const board = emptyBoard();
-    board[4][4] = { type: 'r', color: 'white', hasMoved: false }; // defender
-    board[2][4] = { type: 'r', color: 'white', hasMoved: false }; // another defender (same file)
+    board[4][4] = { type: 'p', color: 'white', hasMoved: false }; // deckt sich nicht selbst
+    board[2][4] = { type: 'r', color: 'white', hasMoved: false }; // defender (same file)
+    board[0][2] = { type: 'j', color: 'white', hasMoved: false }; // (0,2)-(2,3)-(4,4)
     board[4][6] = { type: 'r', color: 'black', hasMoved: false }; // not a defender
-    const g = gameWith(board, {
-      getValidMoves: vi.fn((r: number, c: number) =>
-        (r === 4 && c === 4) || (r === 2 && c === 4) ? [{ r: 4, c: 4 }] : []
-      ),
-    });
+    const g = gameWith(board);
     expect(countDefenders(g, 4, 4, 'white')).toBe(2);
   });
 
@@ -430,14 +427,13 @@ describe('TacticsDetector blocked scans and pattern pushes', () => {
 
   test('defense pattern fires when the move covers a threatened piece', () => {
     const board = emptyBoard();
-    board[6][4] = { type: 'r', color: 'white', hasMoved: false };
+    board[5][0] = { type: 'r', color: 'white', hasMoved: false };
     board[4][4] = { type: 'q', color: 'white', hasMoved: false };
     const g = gameWith(board, {
       isSquareUnderAttack: vi.fn((r: number, c: number) => r === 4 && c === 4),
-      getValidMoves: vi.fn((r: number, c: number) => (r === 5 && c === 4 ? [{ r: 4, c: 4 }] : [])),
     });
     const patterns = detectTacticalPatterns(g, analyzer, {
-      from: { r: 6, c: 4 },
+      from: { r: 5, c: 0 },
       to: { r: 5, c: 4 },
     });
     const defense = patterns.find(p => p.type === 'defense');

@@ -8,6 +8,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 ### Behoben
 
 - **Tutor:** Er meldet keinen Spieß mehr, wenn Erzbischof, Kanzler oder Engel per Springersprung angreifen.
+- **Tipps und Warnfenster:** Die Begründungen stimmen jetzt mit dem Brett überein. Vorher meldete der Tutor
+  oft Schach oder Fesselungen, die es nicht gab, und nannte jeden Schlagzug vorteilhaft.
+- **Tipps:** Der Tutor nennt jetzt auch, wenn ein Zug eine angegriffene Figur deckt.
+- **Drohungen anzeigen:** Gut gedeckte Figuren bekommen keinen roten Pfeil mehr.
 
 ## [2.9.1] – 2026-12-24
 

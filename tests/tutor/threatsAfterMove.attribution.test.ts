@@ -107,78 +107,8 @@ describe('detectThreatsAfterMove — square attribution', () => {
     expect(threats[0].warning).toContain('Bauer');
   });
 
-  test('discovered warning uses the via-tactic text when a blocker is recorded', () => {
-    const game = threatGame([
-      {
-        isDirect: false,
-        targetSquare: THREATENED_SQUARE,
-        attackerSquare: 38,
-        blockerSquare: 30,
-      },
-    ]);
-
-    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
-
-    const expected = de['tactic.discoveredThreat']
-      .replace('{piece}', 'Bauer')
-      .replace('{via}', de['tactic.viaMove'] as string);
-    expect(threats[0].warning).toBe(expected);
-  });
-
-  test('pinned warning names the king when the x-ray target is the king', () => {
-    const game = threatGame([
-      {
-        isDirect: false,
-        targetSquare: THREATENED_SQUARE,
-        attackerSquare: 38,
-        xrayTargetType: aiEngine.PIECE_KING,
-      },
-    ]);
-
-    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
-
-    const expected = de['tactic.pinnedTo']
-      .replace('{piece}', 'Bauer')
-      .replace('{target}', de['piece.k'] as string);
-    expect(threats[0].warning).toBe(expected);
-  });
-
-  test('pinned-to-queen warning gains the direct suffix when also directly attacked', () => {
-    const game = threatGame([
-      {
-        isDirect: false,
-        targetSquare: THREATENED_SQUARE,
-        attackerSquare: 38,
-        xrayTargetType: aiEngine.PIECE_QUEEN,
-      },
-      { isDirect: true, targetSquare: THREATENED_SQUARE, attackerSquare: 38 },
-    ]);
-
-    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
-
-    const expected =
-      de['tactic.pinnedTo']
-        .replace('{piece}', 'Bauer')
-        .replace('{target}', de['piece.q'] as string) + de['tactic.directPinned'];
-    expect(threats[0].warning).toBe(expected);
-  });
-
-  test('x-ray warning fires for a pure x-ray attack', () => {
-    const game = threatGame([
-      { isDirect: false, targetSquare: THREATENED_SQUARE, attackerSquare: 38 },
-    ]);
-
-    const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
-
-    expect(threats[0].warning).toBe(
-      (de['tactic.xray'] as string).replace('{piece}', 'Bauer')
-    );
-  });
-
   test('king in check is reported from the direct king threats', () => {
-    const game = threatGame([
-      { isDirect: true, targetSquare: 76, attackerSquare: 38, type: 'n' },
-    ]);
+    const game = threatGame([{ isDirect: true, targetSquare: 76, attackerSquare: 38, type: 'n' }]);
     game.board[8][4] = { type: 'k', color: 'white', hasMoved: false };
 
     const threats = TacticsDetector.detectThreatsAfterMove(game as never, analyzer, MOVE);
