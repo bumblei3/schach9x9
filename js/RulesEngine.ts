@@ -299,9 +299,12 @@ export class RulesEngine {
     const opponentColor: Player = piece.color === 'white' ? 'black' : 'white';
 
     const size = this.board.length;
+    // Der König muss zwischen sich und dem Turm landen. Steht er näher am Rand, läge
+    // sein Ziel auf dem Turm oder neben dem Brett.
     // Kingside
     const rookRight = this.board[r][size - 1];
     if (
+      c + 2 < size - 1 &&
       rookRight &&
       rookRight.type === 'r' &&
       !(rookRight as Piece & { hasMoved?: boolean }).hasMoved
@@ -325,6 +328,7 @@ export class RulesEngine {
     // Queenside
     const rookLeft = this.board[r][0];
     if (
+      c - 2 > 0 &&
       rookLeft &&
       rookLeft.type === 'r' &&
       !(rookLeft as Piece & { hasMoved?: boolean }).hasMoved
