@@ -263,6 +263,13 @@ export class GameController {
     this.game.updateUndoRedoButtons?.();
     this.game.evaluationBar?.update(0);
     document.getElementById('tutor-feedback')?.remove?.();
+    // Über das Menü verlassen: Puzzle-Kasten und Shop blieben stehen und verdeckten Brett
+    // oder Knopfleiste. Der neue Modus öffnet, was er braucht.
+    document.getElementById('puzzle-overlay')?.classList?.add('hidden');
+    document.getElementById('shop-panel')?.classList?.add('hidden');
+    // Kampagnen-Missionen setzen danach ihren eigenen Gegner ein.
+    const opponentName = document.getElementById('opponent-name');
+    if (opponentName) opponentName.textContent = t('opponent');
 
     // Opening-trainer mode must render AFTER the board cells exist
     if (mode === 'opening-trainer') {
