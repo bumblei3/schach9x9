@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Strategische Hinweise:** „Entwickelt eine Figur“ kommt auf 8×8 jetzt auch für Weiß, das Zentrum hat dort vier
+  Felder, und „Territoriumsgewinn“ gibt es auch für Schwarz. „Starker Springer-Vorposten“ erscheint nur noch,
+  wenn kein Bauer den Springer vertreiben kann.
+
 ## [2.9.2] – 2026-12-24
 
 Tag „Klare Worte“. Changes since `v2.9.1`: Was der Tutor in Tipps und Warnungen sagt, stimmt jetzt mit dem
