@@ -301,6 +301,11 @@ export function detectSkewers(
     const targetPiece = game.board[move.r][move.c];
     if (!targetPiece || targetPiece.color !== opponentColor) continue;
 
+    // Springersprünge (Erzbischof, Kanzler, Engel) ergeben keinen Spieß.
+    const rows = Math.abs(move.r - pos.r);
+    const cols = Math.abs(move.c - pos.c);
+    if (rows && cols && rows !== cols) continue;
+
     // Check line behind
     const dr = Math.sign(move.r - pos.r);
     const dc = Math.sign(move.c - pos.c);

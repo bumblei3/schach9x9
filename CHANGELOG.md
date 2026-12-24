@@ -5,6 +5,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Tutor:** Er meldet keinen Spieß mehr, wenn Erzbischof, Kanzler oder Engel per Springersprung angreifen.
+
 ## [2.9.1] – 2026-12-24
 
 Tag „Freie Bahn“. Changes since `v2.9.0`: In der Kampagne bleibt niemand mehr hängen, neue Partien
