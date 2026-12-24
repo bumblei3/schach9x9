@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Rochade am Brettrand:** Steht der König dicht neben einem unbewegten Turm, galt ein Zug auf den Turm oder
+  neben das Brett als erlaubt. Betroffen waren die Shop-Modi. In 8×8 konnte außerdem eine Tutor-Erklärung zu
+  Ke1–f1 den Turm h1 durch einen zweiten König ersetzen.
+
 ## [2.9.2] – 2026-12-24
 
 Tag „Klare Worte“. Changes since `v2.9.1`: Was der Tutor in Tipps und Warnungen sagt, stimmt jetzt mit dem
