@@ -1,3 +1,4 @@
+import { isMoveRunning, lockMove, unlockMove } from './moveLock.js';
 import { isAiTurn, playerColorOf } from '../playerSide.js';
 import { logAction, squareName } from '../utils/actionLog.js';
 import { PHASES, type Game } from '../gameEngine.js';
@@ -71,6 +72,25 @@ export async function executeMove(
   isUndoRedo: boolean = false,
   promotionType?: string
 ): Promise<void> {
+  if (isMoveRunning(game)) return;
+  const { moveHistory } = game;
+  lockMove(game);
+  try {
+    await runMove(game, moveController, from, to, isUndoRedo, promotionType);
+  } catch (error) {
+    if (game.moveHistory === moveHistory) unlockMove(game);
+    throw error;
+  }
+}
+
+async function runMove(
+  game: Game,
+  moveController: MoveController,
+  from: Square,
+  to: Square,
+  isUndoRedo: boolean = false,
+  promotionType?: string
+): Promise<void> {
   const moveStartTime = Date.now();
   moveController.undoRequested = false;
   // Clear redo stack if this is a new move
@@ -91,7 +111,10 @@ export async function executeMove(
   game.bestMoves = [];
 
   const piece = game.board[from.r][from.c] as PieceWithMoved;
-  if (!piece) return;
+  if (!piece) {
+    unlockMove(game);
+    return;
+  }
 
   logAction(
     'move',
@@ -183,7 +206,10 @@ export async function executeMove(
     const { board, moveHistory } = game;
     await UI.animateMove(game, from, to, piece);
     // Während der Animation wurde eine andere Partie geladen oder begonnen.
-    if (game.board !== board || game.moveHistory !== moveHistory) return;
+    if (game.board !== board || game.moveHistory !== moveHistory) {
+      if (game.moveHistory === moveHistory) unlockMove(game);
+      return;
+    }
   }
 
   // Move the piece
@@ -311,7 +337,7 @@ export async function executeMove(
               }
             }
             void completeMoveExecution(game, moveController, moveRecord).then(() =>
-              moveController.runRequestedUndo?.()
+              runRequested(game, moveController)
             );
           });
           return;
@@ -340,7 +366,13 @@ export async function executeMove(
   moveRecord.timeUsed = Date.now() - moveStartTime;
 
   await completeMoveExecution(game, moveController, moveRecord);
+  runRequested(game, moveController);
+}
+
+/** Holt nach, was der Spieler während des Zugs gedrückt hat. */
+function runRequested(game: Game, moveController: MoveController): void {
   moveController.runRequestedUndo?.();
+  game.gameController?.runRequestedSave?.();
 }
 
 /**
@@ -352,7 +384,10 @@ async function completeMoveExecution(
   moveRecord: MoveHistoryEntry
 ): Promise<void> {
   // Calculate evaluation score
+  const { moveHistory } = game;
   const evalScore = await evaluatePosition(game.board, 'white');
+  // Inzwischen geladen oder die Analyse verlassen: Der Zug gehört nicht mehr dazu.
+  if (game.moveHistory !== moveHistory) return;
   moveRecord.evalScore = evalScore;
 
   // Update evaluation bar if available
@@ -378,7 +413,6 @@ async function completeMoveExecution(
     // Der Tutor sucht kurz, und bis dahin ist noch derselbe Spieler am Zug.
     // Ohne Sperre könnte er in dieser Zeit noch einmal ziehen.
     game.isAnimating = true;
-    const { moveHistory } = game;
     try {
       await game.tutorController.checkBlunder(moveRecordForTutor);
     } finally {
@@ -386,6 +420,9 @@ async function completeMoveExecution(
     }
     if (game.moveHistory !== moveHistory) return;
   }
+
+  // Ab hier läuft alles ohne Unterbrechung bis zum Seitenwechsel.
+  unlockMove(game);
 
   // Puzzle Logic Check
   const solver = game.puzzleState?.solver;

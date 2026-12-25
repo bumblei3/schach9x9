@@ -1,3 +1,4 @@
+import { isMoveRunning } from './move/moveLock.js';
 import {
   PHASES,
   type Player,
@@ -21,6 +22,7 @@ interface AnalysisBasePosition {
   validMoves: Square[] | null;
   halfMoveClock: number;
   positionHistory: string[];
+  capturedPieces: GameExtended['capturedPieces'];
 }
 
 /**
@@ -48,7 +50,7 @@ export class AnalysisController {
    * @returns {boolean} True if successful
    */
   public enterAnalysisMode(): boolean {
-    if (this.game.phase !== PHASES.PLAY) {
+    if (this.game.phase !== PHASES.PLAY || isMoveRunning(this.game)) {
       return false;
     }
 
@@ -64,6 +66,10 @@ export class AnalysisController {
       validMoves: this.game.validMoves,
       halfMoveClock: this.game.halfMoveClock,
       positionHistory: [...this.game.positionHistory],
+      capturedPieces: {
+        white: [...this.game.capturedPieces.white],
+        black: [...this.game.capturedPieces.black],
+      },
     };
 
     // Enter analysis mode
@@ -117,6 +123,9 @@ export class AnalysisController {
       this.game.validMoves = saved.validMoves;
       this.game.halfMoveClock = saved.halfMoveClock;
       this.game.positionHistory = [...saved.positionHistory];
+      this.game.capturedPieces = saved.capturedPieces;
+      UI.updateCapturedUI(this.game);
+      UI.updateMoveHistoryUI(this.game);
     }
 
     // Exit analysis mode
@@ -144,6 +153,9 @@ export class AnalysisController {
 
     const message = t(restore ? 'log.analysisModeEndedRestored' : 'log.analysisModeEndedKept');
     this.game.log(message);
+
+    // War der Computer dran, hat die Analyse seinen Zug verhindert.
+    this.gameController.letAiMove?.();
 
     return true;
   }

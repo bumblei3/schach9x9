@@ -5,6 +5,7 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
+import { isMoveRunning } from './move/moveLock.js';
 import {
   aiColorOf,
   colorForNewGame,
@@ -128,6 +129,8 @@ export class GameController {
   openingTrainerManager: OpeningTrainerManager | null = null;
   openingTrainerMenu: OpeningTrainerMenu | null = null;
   currentTrainerPosition: TrainerPosition | null = null;
+
+  private saveAfterMove = false;
 
   constructor(game: GameExtended) {
     this.game = game;
@@ -331,7 +334,7 @@ export class GameController {
       return;
     }
 
-    if (this.game.isAnimating) {
+    if (this.game.isAnimating || isMoveRunning(this.game)) {
       logger.context('GameController').debug('[GameController] Blocked: animating');
       return; // Block input during animation
     }
@@ -702,6 +705,11 @@ export class GameController {
    * Speichern nicht überschreibt. „Fortsetzen“ nimmt immer den neuesten Stand.
    */
   saveGame(fromAutoSave = false): void {
+    // Mitten im Zug passen Brett, Zugliste und Seite nicht zusammen.
+    if (isMoveRunning(this.game)) {
+      this.saveAfterMove = true;
+      return;
+    }
     const game = this.game as unknown as import('./storage.js').GameLike;
     const saved = storageManager.saveGame(game);
     if (saved && (fromAutoSave || storageManager.saveGame(game, 'manual'))) {
@@ -825,6 +833,13 @@ export class GameController {
 
     this.game.log(t('log.loadedOk'));
     soundManager.playGameStart(); // Feedback sound
+  }
+
+  /** Holt das Speichern nach, sobald der laufende Zug fertig ist. */
+  runRequestedSave(): void {
+    if (!this.saveAfterMove) return;
+    this.saveAfterMove = false;
+    this.saveGame();
   }
 
   autoSave(): void {

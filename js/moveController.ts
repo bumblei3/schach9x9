@@ -1,3 +1,4 @@
+import { isMoveRunning } from './move/moveLock.js';
 import { aiColorOf, isAiTurn, onlyAiHasMoved, playerColorOf } from './playerSide.js';
 import {
   PHASES,
@@ -72,8 +73,9 @@ export class MoveController {
       if (move) {
         const from: Square = { r: this.game.selectedSquare!.r, c: this.game.selectedSquare!.c };
 
+        let stillValid = () => true;
         const finalizeMove = async () => {
-          await this.executeMove(from, move);
+          if (stillValid()) await this.executeMove(from, move);
         };
 
         // 🎯 KI-Mentor (Coach) - Proaktive Warnung vor Fehlern
@@ -81,6 +83,8 @@ export class MoveController {
           let analysis: Awaited<
             ReturnType<typeof this.game.tutorController.analyzePlayerMovePreExecution>
           >;
+          const { moveHistory } = this.game;
+          const ply = moveHistory.length;
           this.checkingMove = true;
           try {
             analysis = await this.game.tutorController.analyzePlayerMovePreExecution({
@@ -90,6 +94,9 @@ export class MoveController {
           } finally {
             this.checkingMove = false;
           }
+          // Inzwischen zurückgenommen, geladen oder schon gezogen: Dann gilt der Zug nicht mehr.
+          stillValid = () => this.game.moveHistory === moveHistory && moveHistory.length === ply;
+          if (!stillValid()) return;
           if (analysis && this.game.tutorController.showBlunderWarning) {
             this.game.tutorController.showBlunderWarning(analysis, finalizeMove);
             return;
@@ -143,6 +150,9 @@ export class MoveController {
     promotionType?: string
   ): Promise<void> {
     if (this.game.ownMistakePractice) return this.game.ownMistakePractice.tryMove(from, to);
+    // Ein Tipp aus dem offenen Fenster darf nicht ziehen, während der Computer dran ist.
+    const mover = this.game.board[from.r]?.[from.c];
+    if (mover && mover.color !== this.game.turn) return;
     return executeMoveFromExecutor(this.game, this, from, to, isUndoRedo, promotionType);
   }
 
@@ -157,7 +167,7 @@ export class MoveController {
    * Undoes the last move
    */
   public undoMove(): void {
-    if (this.game.isAnimating) {
+    if (this.game.isAnimating || isMoveRunning(this.game)) {
       this.undoRequested = true;
       return;
     }
@@ -177,7 +187,7 @@ export class MoveController {
    */
   public async redoMove(): Promise<void> {
     // Läuft schon eins (Doppelklick): Sonst käme die Antwort vor dem Zug.
-    if (this.game.replayingReply) return;
+    if (this.game.replayingReply || isMoveRunning(this.game)) return;
     const move = this.popRedo();
     if (!move) return;
 

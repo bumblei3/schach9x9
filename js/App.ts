@@ -96,6 +96,7 @@ export class App {
     if (this.game) {
       this.game.phase = 'GAME_OVER';
       this.game.moveHistory = [];
+      this.game.retired = true;
       this.aiController?.terminate?.();
       document.getElementById('spinner-overlay')?.classList.add('hidden');
     }

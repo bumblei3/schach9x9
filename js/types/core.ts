@@ -196,6 +196,7 @@ export interface GameLike {
   // AI & Animation
   isAI: boolean;
   isAnimating: boolean;
+  retired?: boolean;
   replayMode: boolean;
   // Selection & Moves
   selectedSquare: Square | null;
