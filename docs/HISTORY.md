@@ -13,6 +13,7 @@ nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
 Aus [`STATUS.md`](../STATUS.md) hierher verschoben, damit sie eine Bildschirmseite bleibt.
 
+- 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
 - 2026-12-24: Desktop-Hülle (Tauri) und zwei alte Messskripte entfernt.
 - 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
 - 2026-12-23: README neu geschrieben, alte Abschnitte im Archiv.

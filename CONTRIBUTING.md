@@ -37,23 +37,24 @@ npm ci
 
 ## Befehle
 
-| Zweck                          | Befehl                                                                                |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| Dev-Server                     | `npm run dev`                                                                         |
-| Produktions-Build              | `npm run build`                                                                       |
-| Unit-Tests (komplett)          | `npm test`                                                                            |
-| Eine Testdatei                 | `npx vitest run tests/<datei>.test.ts`                                                |
-| Fuzz-Tests                     | `npm test tests/fuzz/fuzz.test.ts`                                                    |
-| Typecheck                      | `npm run typecheck`                                                                   |
-| Lint                           | `npm run lint`                                                                        |
-| Formatierung                   | `npm run format`                                                                      |
-| Abdeckung                      | `npm run test:coverage`                                                               |
-| E2E (komplett, CI-nah)         | `CI=1 npx playwright test --project=chromium --reporter=line --workers=1 --retries=0` |
-| Ein E2E-Spec                   | `npx playwright test e2e/<spec>.ts --project=chromium --workers=1 --retries=0`        |
-| E2E-Baselines neu aufnehmen    | `npm run test:visual:update`                                                          |
-| Spielstufen oder alt gegen neu | `npm run match:levels -- medium:hard` (Optionen: `tools/level-match.ts`)              |
-| Engine gegen Stockfish         | `npm run match:stockfish`                                                             |
-| Changelog aus den Commits      | `npm run changelog`                                                                   |
+| Zweck                                           | Befehl                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Dev-Server                                      | `npm run dev`                                                                         |
+| Produktions-Build                               | `npm run build`                                                                       |
+| Unit-Tests (komplett)                           | `npm test`                                                                            |
+| Eine Testdatei                                  | `npx vitest run tests/<datei>.test.ts`                                                |
+| Fuzz-Tests                                      | `npm test tests/fuzz/fuzz.test.ts`                                                    |
+| Typecheck                                       | `npm run typecheck`                                                                   |
+| Lint                                            | `npm run lint`                                                                        |
+| Formatierung                                    | `npm run format`                                                                      |
+| Abdeckung                                       | `npm run test:coverage`                                                               |
+| E2E (komplett, CI-nah)                          | `CI=1 npx playwright test --project=chromium --reporter=line --workers=1 --retries=0` |
+| Ein E2E-Spec                                    | `npx playwright test e2e/<spec>.ts --project=chromium --workers=1 --retries=0`        |
+| E2E-Baselines neu aufnehmen                     | `npm run test:visual:update`                                                          |
+| Spielstufen oder alt gegen neu                  | `npm run match:levels -- medium:hard` (Optionen: `tools/level-match.ts`)              |
+| Zufallsbots, vor jedem Release (nach dem Build) | `npm run bot` (Optionen: `scripts/bot/run.mjs`)                                       |
+| Engine gegen Stockfish                          | `npm run match:stockfish`                                                             |
+| Changelog aus den Commits                       | `npm run changelog`                                                                   |
 
 Nur **Chromium** ist als Playwright-Projekt aktiv (Firefox/WebKit stehen in
 `playwright.config.ts` auskommentiert). E2E läuft gegen ein statisch

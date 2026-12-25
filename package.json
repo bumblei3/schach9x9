@@ -23,7 +23,7 @@
     "changelog": "node scripts/changelog.mjs",
     "match:levels": "npx tsx tools/level-match.ts",
     "match:stockfish": "npx tsx tools/stockfish-match.ts",
-    "playtest:games": "node scripts/playtest-games.mjs",
+    "bot": "node scripts/bot/run.mjs",
     "postinstall": "npm rebuild rolldown vite || true",
     "prepare": "husky"
   },

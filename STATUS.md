@@ -72,6 +72,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
+- 2026-12-25: Zufallsbots im Repo (`npm run bot`), laufen nur lokal und vor jedem Release. Der alte Bot
+  und seine Berichte sind weg.
 - 2026-12-25: v2.10.1 getaggt. Zufallsbots in allen Modi: Zurücknehmen stellt alles wieder her (#503),
   eine Sperre schützt laufende Züge (#504).
 - 2026-12-25: v2.10.0 getaggt. Warnfenster auch auf 8×8: 280 von 282 groben Fehlern gemeldet (#498).
@@ -80,7 +82,6 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   Rochade am Brettrand (#494) und strategische Hinweise (#495) korrigiert.
 - 2026-12-24: v2.9.2 getaggt. Jede Tutor-Meldung in Zufallspartien nachgerechnet: vorher viele falsch,
   danach keine in 364 Partien (#490).
-- 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
 
 Älteres und die Details: [`docs/HISTORY.md`](docs/HISTORY.md).
 
