@@ -5,6 +5,12 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Zurücknehmen:** Danach ist alles wieder wie vor dem Zug. Vorher konnten Rochade, Doppelschritt oder En passant
+  verloren gehen, und ein Remis durch Wiederholung wurde nicht mehr erkannt.
+- **Umwandlung:** Das Brett zeigt sofort die neue Figur. Vorher stand dort manchmal noch kurz der Bauer.
+
 ## [2.10.0] – 2026-12-25
 
 Tag „Doppelter Boden“. Changes since `v2.9.3`: Der Tutor warnt jetzt auch auf 8×8 vor groben Fehlern.
