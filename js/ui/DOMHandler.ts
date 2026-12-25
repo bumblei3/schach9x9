@@ -35,6 +35,8 @@ import { AI_DIFFICULTIES } from '../config.js';
 import { TIME_CONTROLS } from '../TimeManager.js';
 import { getLocale, isLocale, setLocale, t } from '../i18n.js';
 import { afterDom } from '../domTimer.js';
+import { startSavedGame } from '../resumeGame.js';
+import { storageManager } from '../storage.js';
 
 export class DOMHandler {
   private app: App;
@@ -552,10 +554,11 @@ export class DOMHandler {
       const mainMenu = document.getElementById('main-menu');
       if (mainMenu) mainMenu.classList.remove('active');
 
-      // If app is not initialized with a game controller, init it first
+      // Gleich im richtigen Modus starten, sonst steht kurz eine fremde Partie da.
       if (!this.app.gameController) {
-        // We don't know the mode yet, but loadGame will override it.
-        // Let's use 'classic' as a default bridge to get the controller.
+        const saved = storageManager.loadGame();
+        const started = saved && startSavedGame(this.app, saved);
+        if (started) return started;
         await this.app.init(0, 'classic');
       }
 
