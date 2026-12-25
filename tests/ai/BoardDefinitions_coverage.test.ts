@@ -8,24 +8,6 @@ describe('BoardDefinitions Types and Helpers', () => {
     expect(BoardDefinitions.isWhite(BoardDefinitions.BLACK_PAWN)).toBe(false);
   });
 
-  it('getPieceType extracts type correctly', () => {
-    expect(BoardDefinitions.getPieceType(BoardDefinitions.WHITE_ROOK)).toBe(
-      BoardDefinitions.PIECE_ROOK
-    );
-    expect(BoardDefinitions.getPieceType(BoardDefinitions.BLACK_KNIGHT)).toBe(
-      BoardDefinitions.PIECE_KNIGHT
-    );
-  });
-
-  it('getPieceColor extracts color correctly', () => {
-    expect(BoardDefinitions.getPieceColor(BoardDefinitions.WHITE_BISHOP)).toBe(
-      BoardDefinitions.COLOR_WHITE
-    );
-    expect(BoardDefinitions.getPieceColor(BoardDefinitions.BLACK_QUEEN)).toBe(
-      BoardDefinitions.COLOR_BLACK
-    );
-  });
-
   it('coordinate conversions', () => {
     // 9x9 board
     expect(BoardDefinitions.indexToRow(0)).toBe(0);

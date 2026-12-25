@@ -13,7 +13,7 @@ schreibt den ausführlichen Absatz oben in `docs/HISTORY.md`.
 
 | Gate             | Ergebnis                                                                                                                                                                    | Gemessen                      |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit-Tests       | `vitest`: 327 Dateien, **3804/3804**                                                                                                                                        | lokal, 2026-12-25             |
+| Unit-Tests       | `vitest`: 328 Dateien, **3801/3801**                                                                                                                                        | lokal, 2026-12-25             |
 | Typecheck + Lint | `tsc --noEmit --incremental false`, `eslint . --max-warnings=0` grün                                                                                                        | lokal, 2026-12-25             |
 | E2E              | Playwright **313/313**, inklusive Visual-Baselines und Axe (0 Verstöße)                                                                                                     | CI zu #484, 2026-12-24        |
 | Performance      | Lighthouse 12.6.1 (wie CI), gzip wie GitHub Pages: **1,00**, FCP 0,92 s, LCP 1,35 s, 201 KiB — alle Warnwerte eingehalten (`main` vorher: 1,00 / 1,07 s / 1,52 s / 203 KiB) | lokal, je 5 Läufe, 2026-12-11 |
@@ -27,30 +27,15 @@ meldete andere Zahlen.
 
 ## Release-Linie
 
-| Version    | Inhalt                                                                                       | Stand                             |
-| ---------- | -------------------------------------------------------------------------------------------- | --------------------------------- |
-| v1.7.0     | Eval-Patch, Replay, Share-Link, 8×8-Regeln                                                   | released                          |
-| v1.8.0     | M0: LMR4 + NMP R=1, dokumentierte Baseline                                                   | getaggt                           |
-| v1.9.0     | M1.1: inkrementeller Hash + Quiesce-Fix (+52 Elo gegen SF 1400)                              | getaggt                           |
-| v2.0.0     | Kampagne Akt II, Fairy-Tactics, Coach, Tagespuzzle                                           | getaggt (2026-08-23)              |
-| v2.1.0     | „Kreuz & Aufstellung“: quadratisches Brett, Kreuz-Korridore, KI-Aufstellung, Statuspille     | getaggt (2026-11-16)              |
-| v2.2.0     | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                     | getaggt (2026-12-07)              |
-| v2.2.1     | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                     | getaggt (2026-12-07)              |
-| v2.2.2     | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10)              |
-| v2.2.3     | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12)              |
-| v2.3.0     | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | getaggt (2026-12-16)              |
-| v2.3.1     | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18)              |
-| v2.4.0     | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22)              |
-| v2.5.0     | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | getaggt (2026-12-22)              |
-| v2.6.0     | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | getaggt (2026-12-22)              |
-| v2.6.1     | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23)              |
-| v2.7.0     | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | getaggt (2026-12-23)              |
-| v2.8.0     | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | getaggt (2026-12-23)              |
-| v2.8.1     | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | getaggt (2026-12-23)              |
-| v2.9.0     | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt             | getaggt (2026-12-23)              |
-| v2.9.1     | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy          | getaggt (2026-12-24)              |
-| v2.9.2     | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                                 | getaggt (2026-12-24)              |
-| **v2.9.3** | „Wacher Blick“: Tutor übersieht kaum noch grobe Fehler, Rochade am Brettrand                 | **getaggt (2026-12-25), aktuell** |
+Die letzten fünf Versionen. Ältere stehen in [`docs/HISTORY.md`](docs/HISTORY.md).
+
+| Version    | Inhalt                                                                              | Stand                             |
+| ---------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| v2.8.1     | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt        | getaggt (2026-12-23)              |
+| v2.9.0     | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt    | getaggt (2026-12-23)              |
+| v2.9.1     | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy | getaggt (2026-12-24)              |
+| v2.9.2     | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                        | getaggt (2026-12-24)              |
+| **v2.9.3** | „Wacher Blick“: Tutor übersieht kaum noch grobe Fehler, Rochade am Brettrand        | **getaggt (2026-12-25), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -93,15 +78,6 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
   danach keine in 364 Partien (#490).
 - 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
 - 2026-12-24: Desktop-Hülle (Tauri) und zwei alte Messskripte entfernt.
-- 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
-- 2026-12-23: README neu geschrieben, alte Abschnitte im Archiv.
-- 2026-12-23: v2.9.0 getaggt. Bewertung für beide Farben gleich: „Experte“ holt 96 % ± 7 gegen
-  die alte Fassung (28 Partien, 9×9).
-- 2026-12-23: v2.8.1 getaggt. „Weiterspielen“ in 15 Fällen nachgespielt, vorher klappten 2.
-- 2026-12-23: v2.8.0 getaggt. Tutor prüft vor jedem Zug auf Matt in einem Zug: 1 Fehlalarm bei
-  278 guten Zügen, 35 von 36 groben Fehlern gemeldet.
-- 2026-12-23: v2.7.0 getaggt. Tutor geprüft: keine Warnung mehr bei 245 besten Zügen.
-- 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
 
 Älteres und die Details: [`docs/HISTORY.md`](docs/HISTORY.md).
 

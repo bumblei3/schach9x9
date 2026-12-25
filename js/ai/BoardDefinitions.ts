@@ -43,14 +43,6 @@ export const BLACK_ARCHBISHOP = COLOR_BLACK | PIECE_ARCHBISHOP;
 export const BLACK_NIGHTRIDER = COLOR_BLACK | PIECE_NIGHTRIDER;
 
 // Helper Functions
-export function getPieceType(piece: number): number {
-  return piece & TYPE_MASK;
-}
-
-export function getPieceColor(piece: number): number {
-  return piece & COLOR_MASK;
-}
-
 export function isWhite(piece: number): boolean {
   return (piece & COLOR_WHITE) !== 0;
 }

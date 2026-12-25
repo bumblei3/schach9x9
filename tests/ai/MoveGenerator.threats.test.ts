@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getKingThreats, getXRayThreats, getAllThreats } from '../../js/ai/MoveGenerator.js';
+import { getAllThreats } from '../../js/ai/MoveGenerator.js';
 import {
   PIECE_PAWN,
   PIECE_KNIGHT,
@@ -15,7 +15,7 @@ import {
   SQUARE_COUNT,
 } from '../../js/ai/BoardDefinitions.js';
 
-describe('MoveGenerator - New Threat Detection Functions', () => {
+describe('MoveGenerator.getAllThreats', () => {
   let board: Int8Array;
 
   beforeEach(() => {
@@ -27,9 +27,12 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
     board[square] = type | color;
   };
 
+  /** Angriffe durch eine eigene Figur hindurch. */
+  const xrayThreatsFor = (color: number) => getAllThreats(board, color).filter(t => !t.isDirect);
+
   const rowCol = (r: number, c: number): number => r * 9 + c;
 
-  describe('getAllThreats (base function)', () => {
+  describe('Direkte Angriffe', () => {
     it('should detect direct pawn attacks', () => {
       // White pawn at e2 (row 6, col 4) attacks d3 (row 5, col 3) and f3 (row 5, col 5)
       place(rowCol(6, 4), PIECE_PAWN, COLOR_WHITE);
@@ -86,63 +89,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
     });
   });
 
-  describe('getKingThreats', () => {
-    it('should find checks on enemy king', () => {
-      // White rook at a1 checking black king at a8
-      place(rowCol(0, 0), PIECE_ROOK, COLOR_WHITE);
-      place(rowCol(7, 0), PIECE_KING, COLOR_BLACK);
-      // Place white king somewhere to avoid illegal position
-      place(rowCol(0, 8), PIECE_KING, COLOR_WHITE);
-
-      const threats = getKingThreats(board, COLOR_WHITE);
-
-      expect(threats.length).toBe(1);
-      expect(threats[0].targetSquare).toBe(rowCol(7, 0));
-      expect(threats[0].targetType).toBe(PIECE_KING);
-      expect(threats[0].isDirect).toBe(true);
-    });
-
-    it('should find discovered checks (X-ray through own piece to enemy king)', () => {
-      // White bishop at c1, white pawn at d2, black king at e3
-      // Pawn blocks bishop but is a discovered check if it moves
-      place(rowCol(7, 2), PIECE_BISHOP, COLOR_WHITE); // c1 = row 7, col 2
-      place(rowCol(6, 3), PIECE_PAWN, COLOR_WHITE); // d2 = row 6, col 3
-      place(rowCol(5, 4), PIECE_KING, COLOR_BLACK); // e3 = row 5, col 4
-      place(rowCol(7, 5), PIECE_KING, COLOR_WHITE); // White king
-
-      const threats = getKingThreats(board, COLOR_WHITE);
-
-      // Should detect both direct and X-ray threats to king
-      expect(threats.length).toBeGreaterThanOrEqual(1);
-      const xrayToKing = threats.find(t => t.xrayTargetSquare === rowCol(5, 4));
-      expect(xrayToKing).toBeDefined();
-      expect(xrayToKing!.isDirect).toBe(false);
-      expect(xrayToKing!.blockerSquare).toBe(rowCol(6, 3));
-    });
-
-    it('should return empty array if enemy king not found', () => {
-      place(rowCol(0, 0), PIECE_ROOK, COLOR_WHITE);
-      // No black king
-
-      const threats = getKingThreats(board, COLOR_WHITE);
-
-      expect(threats).toEqual([]);
-    });
-
-    it('should work for black checking white king', () => {
-      // Black rook at f8 checking white king at f1
-      place(rowCol(7, 5), PIECE_ROOK, COLOR_BLACK); // f8
-      place(rowCol(0, 5), PIECE_KING, COLOR_WHITE); // f1
-      place(rowCol(7, 0), PIECE_KING, COLOR_BLACK); // Black king
-
-      const threats = getKingThreats(board, COLOR_BLACK);
-
-      expect(threats.length).toBe(1);
-      expect(threats[0].targetSquare).toBe(rowCol(0, 5));
-    });
-  });
-
-  describe('getXRayThreats', () => {
+  describe('Röntgenangriffe', () => {
     it('should find X-ray attacks through own piece to enemy piece', () => {
       // White rook at a1, white pawn at a2, black bishop at a4
       place(rowCol(0, 0), PIECE_ROOK, COLOR_WHITE);
@@ -151,7 +98,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(7, 4), PIECE_KING, COLOR_BLACK); // Black king on e8, not a8
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].isDirect).toBe(false);
@@ -171,7 +118,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 4), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 4), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBeGreaterThanOrEqual(1);
       expect(threats.every(t => !t.isDirect)).toBe(true);
@@ -184,13 +131,13 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats).toEqual([]);
     });
   });
 
-  describe('getXRayThreats: Abzugsangriffe', () => {
+  describe('Abzugsangriffe', () => {
     it('should find discovered attack potential (blocker can move to reveal attack)', () => {
       // White bishop at c1, white pawn at d2, black queen at e3
       place(rowCol(7, 2), PIECE_BISHOP, COLOR_WHITE);
@@ -199,7 +146,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 5), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 4), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].isDirect).toBe(false);
@@ -215,7 +162,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(5, 4), PIECE_KING, COLOR_BLACK); // King behind blocker
       place(rowCol(7, 5), PIECE_KING, COLOR_WHITE);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].blockerSquare).toBe(rowCol(6, 3));
@@ -230,7 +177,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBe(1);
       expect(threats[0].attackerType).toBe(PIECE_ROOK);
@@ -238,41 +185,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
     });
   });
 
-  describe('Integration: all three functions together', () => {
-    it('should correctly categorize threats in a complex position', () => {
-      // Complex position with multiple threat types
-      // White pieces
-      place(rowCol(0, 0), PIECE_ROOK, COLOR_WHITE); // a1
-      place(rowCol(1, 0), PIECE_PAWN, COLOR_WHITE); // a2 (blocker)
-      place(rowCol(3, 0), PIECE_QUEEN, COLOR_BLACK); // a4 (X-ray target)
-      place(rowCol(7, 2), PIECE_BISHOP, COLOR_WHITE); // c1
-      place(rowCol(6, 3), PIECE_KNIGHT, COLOR_WHITE); // d2 (blocker)
-      place(rowCol(5, 4), PIECE_KING, COLOR_BLACK); // e3 (king - discovered check!)
-      place(rowCol(0, 8), PIECE_KING, COLOR_WHITE); // White king
-      place(rowCol(7, 7), PIECE_KING, COLOR_BLACK); // Black king (h8)
-
-      const allThreats = getAllThreats(board, COLOR_WHITE);
-      const kingThreats = getKingThreats(board, COLOR_WHITE);
-      const xrayThreats = getXRayThreats(board, COLOR_WHITE);
-      const discoveredThreats = getXRayThreats(board, COLOR_WHITE);
-
-      // King should be in check from discovered attack
-      expect(kingThreats.length).toBeGreaterThanOrEqual(1);
-      const discoveredCheck = kingThreats.find(t => t.xrayTargetSquare === rowCol(5, 4));
-      expect(discoveredCheck).toBeDefined();
-
-      // Should have X-ray threats (including the discovered check)
-      expect(xrayThreats.length).toBeGreaterThanOrEqual(1);
-
-      // Should have discovered attack potential
-      expect(discoveredThreats.length).toBeGreaterThanOrEqual(1);
-      const discCheck = discoveredThreats.find(t => t.xrayTargetType === PIECE_KING);
-      expect(discCheck).toBeDefined();
-
-      // All threats should be present in allThreats
-      expect(allThreats).toEqual(expect.arrayContaining([...kingThreats, ...xrayThreats]));
-    });
-
+  describe('Röntgenangriffe der Feenfiguren', () => {
     it('should detect nightrider X-ray attacks', () => {
       // Nightrider moves like knight but continues in same direction
       place(rowCol(4, 4), PIECE_NIGHTRIDER, COLOR_WHITE); // e4
@@ -281,7 +194,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 7), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 7), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.length).toBeGreaterThanOrEqual(1);
       expect(
@@ -299,7 +212,7 @@ describe('MoveGenerator - New Threat Detection Functions', () => {
       place(rowCol(7, 5), PIECE_KING, COLOR_WHITE);
       place(rowCol(0, 4), PIECE_KING, COLOR_BLACK);
 
-      const threats = getXRayThreats(board, COLOR_WHITE);
+      const threats = xrayThreatsFor(COLOR_WHITE);
 
       expect(threats.some(t => t.attackerType === PIECE_ARCHBISHOP)).toBe(true);
     });

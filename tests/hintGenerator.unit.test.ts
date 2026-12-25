@@ -17,8 +17,6 @@ vi.mock('../js/aiEngine.js', () => ({
   isSquareAttacked: vi.fn(() => false),
   see: vi.fn(() => 0),
   getAllThreats: vi.fn().mockReturnValue([]),
-  getKingThreats: vi.fn().mockReturnValue([]),
-  getXRayThreats: vi.fn().mockReturnValue([]),
   // Piece constants needed by TacticsDetector
   PIECE_PAWN: 1,
   PIECE_KNIGHT: 2,

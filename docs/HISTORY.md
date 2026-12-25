@@ -9,6 +9,40 @@ jetzt oben in diese Datei.
 Die Zeitangaben und Commit-Bezüge in den Absätzen gelten für ihren Tag,
 nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
+## 2026-12-25 — Kurzliste und Versionen aus STATUS.md
+
+Aus [`STATUS.md`](../STATUS.md) hierher verschoben, damit sie eine Bildschirmseite bleibt.
+
+- 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
+- 2026-12-23: README neu geschrieben, alte Abschnitte im Archiv.
+- 2026-12-23: v2.9.0 getaggt. Bewertung für beide Farben gleich: „Experte“ holt 96 % ± 7 gegen
+  die alte Fassung (28 Partien, 9×9).
+- 2026-12-23: v2.8.1 getaggt. „Weiterspielen“ in 15 Fällen nachgespielt, vorher klappten 2.
+- 2026-12-23: v2.8.0 getaggt. Tutor prüft vor jedem Zug auf Matt in einem Zug: 1 Fehlalarm bei
+  278 guten Zügen, 35 von 36 groben Fehlern gemeldet.
+- 2026-12-23: v2.7.0 getaggt. Tutor geprüft: keine Warnung mehr bei 245 besten Zügen.
+- 2026-12-23: v2.6.1 getaggt. Alle Modi, Missionen und Puzzles automatisch durchgespielt.
+
+| Version | Inhalt                                                                                       | Stand                |
+| ------- | -------------------------------------------------------------------------------------------- | -------------------- |
+| v1.7.0  | Eval-Patch, Replay, Share-Link, 8×8-Regeln                                                   | released             |
+| v1.8.0  | M0: LMR4 + NMP R=1, dokumentierte Baseline                                                   | getaggt              |
+| v1.9.0  | M1.1: inkrementeller Hash + Quiesce-Fix (+52 Elo gegen SF 1400)                              | getaggt              |
+| v2.0.0  | Kampagne Akt II, Fairy-Tactics, Coach, Tagespuzzle                                           | getaggt (2026-08-23) |
+| v2.1.0  | „Kreuz & Aufstellung“: quadratisches Brett, Kreuz-Korridore, KI-Aufstellung, Statuspille     | getaggt (2026-11-16) |
+| v2.2.0  | „Zweisprachig & regelkorrekt“: englische UI, KI mit Rochaden-/EP-Zustand                     | getaggt (2026-12-07) |
+| v2.2.1  | „Zugänglicher & schneller“: Dialog-Semantik, Sounds, CSS-Split, Coverage                     | getaggt (2026-12-07) |
+| v2.2.2  | „Schneller Start“: Lazy-Chunks nach dem ersten Paint, 3D-Fixes, letzte Übersetzungen         | getaggt (2026-12-10) |
+| v2.2.3  | „Bereit für den Playtest“: Rückmeldung nach jeder Partie, Wörterbücher nach dem ersten Paint | getaggt (2026-12-12) |
+| v2.3.0  | „Bereit für Besuch“: Handy-Bedienung, richtig bewertete Tipps, „Fehler melden“               | getaggt (2026-12-16) |
+| v2.3.1  | „Aufgeräumt“: „Mehr“-Menü neben dem Brett, Wiederholen, Preise für Engel/Nachtreiter         | getaggt (2026-12-18) |
+| v2.4.0  | „Aus Fehlern lernen“: Aufgaben aus eigenen Fehlern, echte Analyse, Spielstufen, Mattsetzen   | getaggt (2026-12-22) |
+| v2.5.0  | „Mit Schwarz“: Schwarz-Modus, erklärte Fehler, Zugliste neben dem Brett, genauere Suche      | getaggt (2026-12-22) |
+| v2.6.0  | „Klare Sicht“: übersichtlichere Oberfläche, fairere Kampagne, Trainer, eigener Spielstand    | getaggt (2026-12-22) |
+| v2.6.1  | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23) |
+| v2.7.0  | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | getaggt (2026-12-23) |
+| v2.8.0  | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | getaggt (2026-12-23) |
+
 ## 2026-12-23 — Kurzliste aus STATUS.md
 
 Bisherige Zeilen aus „Erledigt“, aus [`STATUS.md`](../STATUS.md) hierher verschoben.
@@ -54,13 +88,13 @@ Jetzt rechnet `evaluate` immer aus Sicht von Weiß und tauscht am Ende das Vorze
 
 Neu gegen alt, Punkte der neuen Fassung (Partien):
 
-| Stufe    | 9×9             | 8×8             |
-| -------- | --------------- | --------------- |
-| Anfänger | 54 % ± 6 (240)  | 70 % ± 5 (300)  |
-| Einfach  | 68 % ± 8 (120)  | 75 % ± 6 (200)  |
-| Mittel   | 92 % ± 12 (18)  | 95 % ± 4 (74)   |
-| Schwer   | 90 % ± 10 (24)  | 94 % ± 9 (24)   |
-| Experte  | 96 % ± 7 (28)   | nicht gemessen  |
+| Stufe    | 9×9            | 8×8            |
+| -------- | -------------- | -------------- |
+| Anfänger | 54 % ± 6 (240) | 70 % ± 5 (300) |
+| Einfach  | 68 % ± 8 (120) | 75 % ± 6 (200) |
+| Mittel   | 92 % ± 12 (18) | 95 % ± 4 (74)  |
+| Schwer   | 90 % ± 10 (24) | 94 % ± 9 (24)  |
+| Experte  | 96 % ± 7 (28)  | nicht gemessen |
 
 Die Stufen auf 9×9 liegen weiter auseinander: Anfänger → Einfach 95 % ± 6 (60), Einfach →
 Mittel 97 % ± 5 (59). Die Fehlerquoten in `AI_MISTAKES` sind unverändert.

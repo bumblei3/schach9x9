@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { AI_PIECE_VALUES, PIECE_VALUES, SHOP_PIECES } from '../js/config.js';
-import { EVAL_VALUES } from '../js/evaluate.js';
-import { PIECE_TYPE_CODE } from '../js/pieceCodes.js';
+import { PIECE_VALUES, SHOP_PIECES } from '../js/config.js';
 import { getSetupTemplates } from '../js/tutor/HintGenerator.js';
 import { Tutorial } from '../js/tutorial.js';
 import { t, type I18nKey } from '../js/i18n.js';
@@ -36,12 +34,6 @@ describe('Figurenpreise', () => {
     for (const template of getSetupTemplates({ initialPoints: points } as any)) {
       expect(template.cost, template.id).toBe(points);
       expect(template.pieces.length, template.id).toBeLessThanOrEqual(8);
-    }
-  });
-
-  test('die Engine kennt den Wert jeder Figur, auch des Nachtreiters', () => {
-    for (const [symbol, code] of Object.entries(PIECE_TYPE_CODE)) {
-      expect(EVAL_VALUES[code], symbol).toBe(AI_PIECE_VALUES[symbol]);
     }
   });
 

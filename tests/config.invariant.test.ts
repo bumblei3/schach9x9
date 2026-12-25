@@ -20,13 +20,14 @@ import {
   isBlockedCell,
   CROSS_BLOCKED_SQUARES,
   PIECE_VALUES,
-  AI_PIECE_VALUES,
   SHOP_PIECES,
   AI_DEPTH_CONFIG,
   MENTOR_LEVELS,
   PHASES,
   GAME_MODES,
 } from '../js/config.js';
+import { EVAL_VALUES } from '../js/evaluate.js';
+import { PIECE_TYPE_CODE } from '../js/pieceCodes.js';
 
 describe('board variant <-> size mapping', () => {
   test('9x9 and 8x8 variants resolve to their board sizes', () => {
@@ -99,27 +100,25 @@ describe('cross-board blocked squares', () => {
 });
 
 describe('piece values are internally consistent', () => {
+  const engineValue = (symbol: string) => EVAL_VALUES[PIECE_TYPE_CODE[symbol]];
+
   test('every piece type has both a display value and an AI value', () => {
     for (const type of Object.keys(PIECE_VALUES)) {
-      expect(AI_PIECE_VALUES[type]).toBeTypeOf('number');
-      expect(AI_PIECE_VALUES[type]).toBeGreaterThan(0);
+      expect(engineValue(type)).toBeTypeOf('number');
+      expect(engineValue(type)).toBeGreaterThan(0);
     }
   });
 
   test('AI values are strictly ordered by strength', () => {
-    // Actual consistent ordering in AI_PIECE_VALUES:
-    // p(100) < n(320) < b(330) < r(500) < j(600) < a(650) < q(900) < c(850)...
-    // NOTE: c (chancellor 850) is intentionally below q (queen 900) but above a;
-    // the verified invariant is strict monotonicity of the documented order.
     const order = ['p', 'n', 'b', 'r', 'j', 'a', 'c', 'q', 'e'] as const;
     for (let i = 1; i < order.length; i++) {
-      expect(AI_PIECE_VALUES[order[i]]).toBeGreaterThan(AI_PIECE_VALUES[order[i - 1]]);
+      expect(engineValue(order[i])).toBeGreaterThan(engineValue(order[i - 1]));
     }
   });
 
   test('king has no material value and angel is the strongest non-king piece', () => {
     expect(PIECE_VALUES.k).toBe(0);
-    expect(AI_PIECE_VALUES.e).toBeGreaterThan(AI_PIECE_VALUES.q);
+    expect(engineValue('e')).toBeGreaterThan(engineValue('q'));
   });
 
   test('shop prices increase with piece strength', () => {

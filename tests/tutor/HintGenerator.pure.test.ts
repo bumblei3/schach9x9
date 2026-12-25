@@ -17,8 +17,6 @@ vi.mock('../../js/aiEngine.js', () => ({
   isSquareAttacked: vi.fn(() => false),
   see: vi.fn(() => 0),
   getAllThreats: vi.fn(() => []),
-  getKingThreats: vi.fn(() => []),
-  getXRayThreats: vi.fn(() => []),
   PIECE_PAWN: 1,
   PIECE_KNIGHT: 2,
   PIECE_BISHOP: 3,

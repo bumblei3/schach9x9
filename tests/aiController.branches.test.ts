@@ -26,8 +26,12 @@ vi.mock('../js/ui.js', () => UI_MOCK);
 
 vi.mock('../js/sounds.js', () => ({
   soundManager: {
-    init: vi.fn(), playGameOver: vi.fn(), playMove: vi.fn(), playSetup: vi.fn(),
-    playGameStart: vi.fn(), playCapture: vi.fn(),
+    init: vi.fn(),
+    playGameOver: vi.fn(),
+    playMove: vi.fn(),
+    playSetup: vi.fn(),
+    playGameStart: vi.fn(),
+    playCapture: vi.fn(),
   },
 }));
 
@@ -45,12 +49,19 @@ const AI_ENGINE_MOCK = {
   getParamsForElo: vi.fn(() => ({ maxDepth: 4, elo: 2500 })),
   convertBoardToInt: vi.fn(() => new Int8Array(64)),
   getAllThreats: vi.fn().mockReturnValue([]),
-  getKingThreats: vi.fn().mockReturnValue([]),
-  getXRayThreats: vi.fn().mockReturnValue([]),
-  PIECE_PAWN: 1, PIECE_KNIGHT: 2, PIECE_BISHOP: 3, PIECE_ROOK: 4,
-  PIECE_QUEEN: 5, PIECE_KING: 6, PIECE_ARCHBISHOP: 7, PIECE_CHANCELLOR: 8,
-  PIECE_ANGEL: 9, PIECE_NIGHTRIDER: 10, PIECE_NONE: 0,
-  COLOR_WHITE: 16, COLOR_BLACK: 32,
+  PIECE_PAWN: 1,
+  PIECE_KNIGHT: 2,
+  PIECE_BISHOP: 3,
+  PIECE_ROOK: 4,
+  PIECE_QUEEN: 5,
+  PIECE_KING: 6,
+  PIECE_ARCHBISHOP: 7,
+  PIECE_CHANCELLOR: 8,
+  PIECE_ANGEL: 9,
+  PIECE_NIGHTRIDER: 10,
+  PIECE_NONE: 0,
+  COLOR_WHITE: 16,
+  COLOR_BLACK: 32,
 };
 
 vi.mock('../js/aiEngine.js', () => AI_ENGINE_MOCK);
