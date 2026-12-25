@@ -5,6 +5,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.10.0] – 2026-12-25
+
+Tag „Doppelter Boden“. Changes since `v2.9.3`: Der Tutor warnt jetzt auch auf 8×8 vor groben Fehlern.
+
 ### Neu
 
 - **Vor Fehlern warnen, auch auf 8×8:** Der Tutor fragt dort jetzt vor jedem groben Fehler nach, nicht mehr nur

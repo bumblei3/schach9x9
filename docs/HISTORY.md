@@ -42,6 +42,7 @@ Aus [`STATUS.md`](../STATUS.md) hierher verschoben, damit sie eine Bildschirmsei
 | v2.6.1  | „Regelfest“: keine verbotenen Computerzüge, En passant, doppelte Figuren, Puzzles            | getaggt (2026-12-23) |
 | v2.7.0  | „Guter Rat“: Tutor warnt nur bei echten Fehlern, Regelfenster, „Rate den Zug!“               | getaggt (2026-12-23) |
 | v2.8.0  | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | getaggt (2026-12-23) |
+| v2.8.1  | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | getaggt (2026-12-23) |
 
 ## 2026-12-23 — Kurzliste aus STATUS.md
 
