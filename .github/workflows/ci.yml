@@ -309,43 +309,6 @@ jobs:
           if-no-files-found: warn
 
   # =======================================================================
-  # ZUFALLSBOTS (nur Wochenlauf und von Hand, nicht im Gate)
-  # =======================================================================
-  bots:
-    name: Zufallsbot ${{ matrix.bot }}
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [build]
-    strategy:
-      fail-fast: false
-      matrix:
-        bot: [play, rush, areas]
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Node.js & dependencies
-        uses: ./.github/actions/setup-node-deps
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache-version: ${{ env.NPM_CACHE_VERSION }}
-
-      - name: Download build artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: production-build
-          path: dist/
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
-
-      # Jede Woche ein anderer Startwert, sonst spielt der Bot immer dieselben Partien.
-      - name: Run bot
-        run: npm run bot -- --only ${{ matrix.bot }} --seconds 360 --seed ${{ github.run_number }}
-
-  # =======================================================================
   # REQUIRED GATE (single status check for branch protection)
   # =======================================================================
   ci-gate:

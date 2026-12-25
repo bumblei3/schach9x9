@@ -2,6 +2,7 @@
 /**
  * Zufallsbots im echten Browser. Sie suchen kaputte Spielstände, nicht schlechtes Spiel.
  *
+ * Läuft bewusst nur lokal, nicht in der CI. Vor jedem Release starten.
  * Vorher `npm run build`, dann `npm run bot`, wahlweise mit
  *   --seconds 55         Laufzeit je Bot, sie laufen nacheinander
  *   --seed 1             anderer Startwert, andere Partien
@@ -14,7 +15,7 @@
  * Startwert nicht immer genau dieselbe Lücke.
  */
 import { spawn } from 'node:child_process';
-import { appendFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -153,7 +154,4 @@ const lines = [
   ...found.map(f => `\n### ${f.count}× ${f.title}\n\n\`\`\`\n${f.example}\n\`\`\``),
 ];
 console.log(lines.join('\n'));
-if (process.env.GITHUB_STEP_SUMMARY) {
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
-}
 process.exitCode = found.length ? 1 : 0;

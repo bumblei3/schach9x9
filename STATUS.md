@@ -72,8 +72,8 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 ## Erledigt (jüngste Runden)
 
-- 2026-12-25: Zufallsbots im Repo (`npm run bot`) und im Wochenlauf der CI. Der alte Bot und seine
-  Berichte sind weg.
+- 2026-12-25: Zufallsbots im Repo (`npm run bot`), laufen nur lokal und vor jedem Release. Der alte Bot
+  und seine Berichte sind weg.
 - 2026-12-25: v2.10.1 getaggt. Zufallsbots in allen Modi: Zurücknehmen stellt alles wieder her (#503),
   eine Sperre schützt laufende Züge (#504).
 - 2026-12-25: v2.10.0 getaggt. Warnfenster auch auf 8×8: 280 von 282 groben Fehlern gemeldet (#498).
