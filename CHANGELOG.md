@@ -5,6 +5,18 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.10.2] – 2026-12-25
+
+Tag „Ehrliche Karte“. Changes since `v2.10.1`: Fortgesetzte Partien gehen nicht mehr verloren, und die Kampagne zeigt
+passende Schwierigkeiten.
+
+### Geändert
+
+- **Kampagne, Schwierigkeit:** Die Angabe passt jetzt zu dem, was in Testpartien herauskam. Der „Nachtreiter-Sturm“ ist
+  zum Beispiel schwer statt leicht. Wie stark der Gegner spielt, bestimmt weiter die Stufe in den Einstellungen.
+- **Kampagne, Sterne:** In den Kapiteln 7, 8, 10, 13 und 16 sind für den zweiten Stern mehr Züge erlaubt. Vorher war er
+  kaum zu schaffen.
+
 ### Behoben
 
 - **Weiterspielen:** Eine 8×8-Partie ging verloren, wenn man sie fortsetzte und die Seite ohne Zug wieder schloss.

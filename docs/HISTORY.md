@@ -13,6 +13,12 @@ nicht für heute. Ist-Stand: [`STATUS.md`](../STATUS.md).
 
 Aus [`STATUS.md`](../STATUS.md) hierher verschoben, damit sie eine Bildschirmseite bleibt.
 
+- 2026-12-25: Kampagne gemessen, Anfänger gegen Anfänger, je rund 38 Partien ohne Rochade und En passant. Angabe nach
+  Siegquote: ab 90 % leicht, ab 70 % mittel, darunter schwer, unter 25 % Experte. Anheuer-Kapitel eine Stufe höher, weil
+  der Computer besser einkauft als die meisten. Kapitel 7 bleibt mittel, die Matt-Aufgaben 19 bis 25 sind unverändert.
+  Zwei Läufer: Matt aus der Startstellung in 19 Zügen erzwingbar (vollständig gerechnet), Ziele 40 und 28 bleiben.
+- 2026-12-24: v2.9.2 getaggt. Jede Tutor-Meldung in Zufallspartien nachgerechnet: vorher viele falsch,
+  danach keine in 364 Partien (#490).
 - 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
 - 2026-12-24: Desktop-Hülle (Tauri) und zwei alte Messskripte entfernt.
 - 2026-12-23: Kampagne: Akt II auch ohne die Endspiele offen, Anleitung für „Zwei Läufer“ (#476).
@@ -46,6 +52,7 @@ Aus [`STATUS.md`](../STATUS.md) hierher verschoben, damit sie eine Bildschirmsei
 | v2.8.0  | „Matt voraus“: Tutor warnt vor drohendem Matt, Puzzle „Matt im dritten Zug“                  | getaggt (2026-12-23) |
 | v2.8.1  | „Weiterspielen“: Spielstände in jedem Modus fortsetzen, Aufbauphase gesperrt                 | getaggt (2026-12-23) |
 | v2.9.0  | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt             | getaggt (2026-12-23) |
+| v2.9.1  | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy          | getaggt (2026-12-24) |
 
 ## 2026-12-23 — Kurzliste aus STATUS.md
 

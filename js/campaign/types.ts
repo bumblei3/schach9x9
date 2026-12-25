@@ -21,6 +21,10 @@ export interface Level {
   description: string;
   opponentName: string;
   opponentPersonality: 'balanced' | 'aggressive' | 'defensive' | 'positional' | 'expert';
+  /**
+   * Nur Anzeige: wie schwer die Mission gegen einen gleich starken Gegner ist. Der Gegner
+   * selbst spielt mit der Stufe aus den Einstellungen.
+   */
   difficulty: 'beginner' | 'easy' | 'medium' | 'hard' | 'expert';
   playerColor?: 'white' | 'black';
 
