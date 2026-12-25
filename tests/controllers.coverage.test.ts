@@ -49,8 +49,6 @@ vi.mock('../js/aiEngine.js', () => ({
   getParamsForElo: vi.fn(() => ({ maxDepth: 4, elo: 2500 })),
   convertBoardToInt: vi.fn(() => new Int8Array(64)),
   getAllThreats: vi.fn().mockReturnValue([]),
-  getKingThreats: vi.fn().mockReturnValue([]),
-  getXRayThreats: vi.fn().mockReturnValue([]),
   // Piece constants needed by TacticsDetector
   PIECE_PAWN: 1,
   PIECE_KNIGHT: 2,

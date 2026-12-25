@@ -297,14 +297,6 @@ export interface SearchResult {
   stoppedEarly: boolean;
 }
 
-export interface ThreatInfo {
-  square: Square;
-  piece: Piece;
-  attackers: Square[];
-  value: number;
-  type: 'direct' | 'xray' | 'discovered';
-}
-
 // ============================================================================
 // Campaign Types
 // ============================================================================

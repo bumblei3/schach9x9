@@ -1355,33 +1355,3 @@ export function getAllThreats(board: BoardStorage, color: number): ThreatInfo[] 
 
   return threats;
 }
-
-/**
- * Get threats specifically targeting the opponent's king (checks and discovered checks)
- */
-export function getKingThreats(board: BoardStorage, color: number): ThreatInfo[] {
-  // Find enemy king
-  let enemyKingSquare = -1;
-  const enemyColor = color === COLOR_WHITE ? COLOR_BLACK : COLOR_WHITE;
-  for (let i = 0; i < getCurrentBoardSize() * getCurrentBoardSize(); i++) {
-    const p = board[i];
-    if (p !== PIECE_NONE && (p & COLOR_MASK) === enemyColor && (p & TYPE_MASK) === PIECE_KING) {
-      enemyKingSquare = i;
-      break;
-    }
-  }
-  if (enemyKingSquare === -1) return [];
-
-  const allThreats = getAllThreats(board, color);
-  return allThreats.filter(
-    t => t.targetSquare === enemyKingSquare || t.xrayTargetSquare === enemyKingSquare
-  );
-}
-
-/**
- * Get X-ray threats (hidden attacks through own pieces)
- */
-export function getXRayThreats(board: BoardStorage, color: number): ThreatInfo[] {
-  const allThreats = getAllThreats(board, color);
-  return allThreats.filter(t => !t.isDirect);
-}

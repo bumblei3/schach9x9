@@ -175,22 +175,6 @@ export const PIECE_VALUES: Record<string, number> = {
 };
 
 /**
- * Materialwerte für die KI (skaliert für Integer-Arithmetik)
- */
-export const AI_PIECE_VALUES: Record<string, number> = {
-  p: 100,
-  n: 320,
-  b: 330,
-  r: 500,
-  j: 600, // Nightrider (Sliding Knight)
-  q: 900,
-  k: 20000,
-  a: 650, // Archbishop (Bishop + Knight)
-  c: 850, // Chancellor (Rook + Knight)
-  e: 1220, // Angel (Queen + Knight)
-};
-
-/**
  * Shop piece configuration
  */
 export interface ShopPieceConfig {
