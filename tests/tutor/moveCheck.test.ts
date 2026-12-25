@@ -112,6 +112,24 @@ describe('Zugprüfung per Suche', () => {
     });
   });
 
+  test('warnt auch auf 8×8, wenn die Suche einen groben Fehler sieht', async () => {
+    const game = new Game(0, 'standard8x8' as any) as any;
+    Object.assign(game, { phase: PHASES.PLAY, kiMentorEnabled: true, mentorLevel: 'STANDARD' });
+    const played = { from: { r: 6, c: 0 }, to: { r: 5, c: 0 } };
+    const best = { from: { r: 6, c: 4 }, to: { r: 4, c: 4 } };
+    const search = (loss: number) =>
+      vi.fn(async () => [
+        { move: best, score: 30 },
+        { move: played, score: 30 - loss },
+      ]);
+    game.aiController = { quickSearch: search(900) };
+    expect(await analyzePlayerMovePreExecution(game, played)).toMatchObject({
+      check: { loss: 900, best },
+    });
+    game.aiController = { quickSearch: search(20) };
+    expect(await analyzePlayerMovePreExecution(game, played)).toBeNull();
+  });
+
   test('sieht der kurze Blick keinen Verlust, bleibt es bei einer Suche', async () => {
     const game = hangingQueen(0);
     expect(await analyzePlayerMovePreExecution(game, queenMove)).toBeNull();

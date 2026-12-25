@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Neu
+
+- **Vor Fehlern warnen, auch auf 8×8:** Der Tutor fragt dort jetzt vor jedem groben Fehler nach, nicht mehr nur
+  vor einem drohenden Matt.
+
 ## [2.9.3] – 2026-12-25
 
 Tag „Wacher Blick“. Changes since `v2.9.2`: Der Tutor warnt zuverlässiger vor groben Fehlern, und eine Lücke
