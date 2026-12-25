@@ -1,6 +1,6 @@
 # schach9x9 — Roadmap
 
-Stand: 2026-12-25 · v2.10.0 · Live: https://bumblei3.github.io/schach9x9/
+Stand: 2026-12-25 · v2.10.1 · Live: https://bumblei3.github.io/schach9x9/
 
 Was als Nächstes kommt und was bewusst nicht. Ist-Stand und Zahlen stehen in
 [`STATUS.md`](../STATUS.md), die erledigten Meilensteine M0–M6 in
