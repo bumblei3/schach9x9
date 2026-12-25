@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+## [2.10.1] – 2026-12-25
+
+Tag „Sicherer Stand“. Changes since `v2.10.0`: Zurücknehmen, schnelles Klicken und Analyse bringen den Spielstand nicht mehr
+durcheinander.
+
 ### Behoben
 
 - **Zurücknehmen:** Danach ist alles wieder wie vor dem Zug. Vorher konnten Rochade, Doppelschritt oder En passant

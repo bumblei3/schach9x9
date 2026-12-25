@@ -29,13 +29,13 @@ meldete andere Zahlen.
 
 Die letzten fünf Versionen. Ältere stehen in [`docs/HISTORY.md`](docs/HISTORY.md).
 
-| Version     | Inhalt                                                                              | Stand                             |
-| ----------- | ----------------------------------------------------------------------------------- | --------------------------------- |
-| v2.9.0      | „Starker Gegner“: Computer spielt stärker, Warnung vor Remis, Tipps bis zum Matt    | getaggt (2026-12-23)              |
-| v2.9.1      | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy | getaggt (2026-12-24)              |
-| v2.9.2      | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                        | getaggt (2026-12-24)              |
-| v2.9.3      | „Wacher Blick“: Tutor übersieht kaum noch grobe Fehler, Rochade am Brettrand        | getaggt (2026-12-25)              |
-| **v2.10.0** | „Doppelter Boden“: Tutor warnt auch auf 8×8 vor groben Fehlern                      | **getaggt (2026-12-25), aktuell** |
+| Version     | Inhalt                                                                                 | Stand                             |
+| ----------- | -------------------------------------------------------------------------------------- | --------------------------------- |
+| v2.9.1      | „Freie Bahn“: Kampagne ohne Sackgassen, saubere neue Partien, freies Brett am Handy    | getaggt (2026-12-24)              |
+| v2.9.2      | „Klare Worte“: Begründungen des Tutors stimmen mit dem Brett                           | getaggt (2026-12-24)              |
+| v2.9.3      | „Wacher Blick“: Tutor übersieht kaum noch grobe Fehler, Rochade am Brettrand           | getaggt (2026-12-25)              |
+| v2.10.0     | „Doppelter Boden“: Tutor warnt auch auf 8×8 vor groben Fehlern                         | getaggt (2026-12-25)              |
+| **v2.10.1** | „Sicherer Stand“: Zurücknehmen und schnelles Klicken bringen nichts mehr durcheinander | **getaggt (2026-12-25), aktuell** |
 
 ## Engine — eingefroren, nur Fehler werden behoben
 
@@ -74,14 +74,14 @@ Replay, PGN-Export, Position teilen, PWA/offline, Deutsch/Englisch.
 
 - 2026-12-25: Zufallsbots im Repo (`npm run bot`) und im Wochenlauf der CI. Der alte Bot und seine
   Berichte sind weg.
+- 2026-12-25: v2.10.1 getaggt. Zufallsbots in allen Modi: Zurücknehmen stellt alles wieder her (#503),
+  eine Sperre schützt laufende Züge (#504).
 - 2026-12-25: v2.10.0 getaggt. Warnfenster auch auf 8×8: 280 von 282 groben Fehlern gemeldet (#498).
   Doppelte Tests und toter Code entfernt, Prettier als CI-Prüfung (#499–#501).
 - 2026-12-25: v2.9.3 getaggt. Warnfenster auf 9×9: 176 von 181 groben Fehlern gemeldet statt 126 (#493).
   Rochade am Brettrand (#494) und strategische Hinweise (#495) korrigiert.
 - 2026-12-24: v2.9.2 getaggt. Jede Tutor-Meldung in Zufallspartien nachgerechnet: vorher viele falsch,
   danach keine in 364 Partien (#490).
-- 2026-12-24: v2.9.1 getaggt. Kampagne, Moduswechsel und Handy-Ansicht korrigiert (#474–#483).
-- 2026-12-24: Desktop-Hülle (Tauri) und zwei alte Messskripte entfernt.
 
 Älteres und die Details: [`docs/HISTORY.md`](docs/HISTORY.md).
 
