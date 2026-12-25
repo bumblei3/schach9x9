@@ -1,13 +1,13 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
-import { PHASES } from '../js/config.js';
+import { PHASES } from '../../js/config.js';
 
 // Mock dependencies
-vi.mock('../js/utils.js', () => ({
+vi.mock('../../js/utils.js', () => ({
   debounce: vi.fn(fn => fn),
   formatTime: vi.fn(t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`),
 }));
 
-vi.mock('../js/effects.js', () => ({
+vi.mock('../../js/effects.js', () => ({
   particleSystem: {
     spawn: vi.fn(),
   },
@@ -20,9 +20,9 @@ vi.mock('../js/effects.js', () => ({
 }));
 
 // Import UI module
-const UI = await import('../js/ui.js');
+const UI = await import('../../js/ui.js');
 
-describe('UI Module - Advanced Features', () => {
+describe('Statistikanzeige', () => {
   let game: any;
 
   beforeEach(() => {

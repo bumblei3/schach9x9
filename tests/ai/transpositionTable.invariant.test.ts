@@ -2,9 +2,7 @@
 /**
  * Invariant tests for js/ai/transpositionTable.ts
  *
- * Supplements the existing transpositionTable.coverage.test.ts (which is
- * branch-coverage oriented). Here we assert the *algebraic* properties the
- * search actually relies on:
+ * These assert the *algebraic* properties the search actually relies on:
  *   - Zobrist hashing: determinism, symmetry, avalanche, index folding,
  *     collision resistance of the raw hash, and side-to-move orthogonality.
  *   - TranspositionTable: store/probe round-trip, depth-preferred replacement
@@ -189,6 +187,11 @@ describe('TranspositionTable — store/probe round-trip', () => {
     expect(tt.probe(h64(h).low, h64(h).high, 5)!.score).toBe(123);
     expect(tt.probe(h64(h).low, h64(h).high, 5)!.flag).toBe('exact');
     expect(tt.probe(h64(h).low, h64(h).high, 5)!.bestMove).toEqual({ from: 10, to: 20 });
+  });
+
+  test('the maximum depth 127 survives the Int8 depth storage', () => {
+    tt.store(100, 100, 127, 100, 'exact', null);
+    expect(tt.probe(100, 100, 127)?.depth).toBe(127);
   });
 
   test('probe never mutates the table (size stable across probes)', () => {
