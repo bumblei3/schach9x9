@@ -39,6 +39,45 @@ test('8×8-Partie: Brett hat 64 Felder und der Computer antwortet', async ({ pag
   });
 });
 
+for (const mode of ['standard8x8', 'campaign']) {
+  test(`${mode}: zweimal fortsetzen ohne Zug, die Partie bleibt`, async ({ page }) => {
+    await page.evaluate(async name => {
+      const { app } = window as any;
+      if (name === 'campaign') await app.startCampaignLevel('peasant_revolt');
+      else await app.init(0, name);
+      const { game } = window as any;
+      game.isAI = false;
+      const [move] = game.getAllLegalMoves('white');
+      await game.moveController.executeMove(move.from, move.to);
+    }, mode);
+    await saveAndContinue(page);
+    const loaded = () =>
+      page.waitForFunction(() => (window as any).game?.moveHistory.length === 1, null, {
+        timeout: 5000,
+      });
+    await loaded();
+
+    await open(page);
+    // Merkt sich jeden Modus, der unterwegs auf dem Brett steht.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.seen = [];
+      let current: unknown;
+      Object.defineProperty(w, 'game', {
+        configurable: true,
+        get: () => current,
+        set: game => {
+          current = game;
+          w.seen.push(game.mode);
+        },
+      });
+    });
+    await page.locator('#main-menu-continue-btn').click();
+    await loaded();
+    expect(await page.evaluate(() => (window as any).seen)).toEqual([mode]);
+  });
+}
+
 test('Aufbau: eigene Figuren lassen sich weiter setzen', async ({ page }) => {
   await page.evaluate(() => (window as any).app.init(15, 'setup'));
   await phase(page, 'SETUP_WHITE_KING');

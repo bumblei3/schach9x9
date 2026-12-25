@@ -17,6 +17,7 @@ import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
 import { storageManager } from './storage.js';
+import { startSavedGame } from './resumeGame.js';
 import * as UI from './ui.js';
 import { soundManager } from './sounds.js';
 import { logger } from './logger.js';
@@ -109,10 +110,6 @@ export interface GameExtended extends Game {
 let aiMoveTimer: ReturnType<typeof afterDom> | undefined;
 /** Ebenso für die nächste Trainer-Stellung nach einer richtigen Antwort. */
 let trainerTimer: ReturnType<typeof afterDom> | undefined;
-
-const SETUP_MODES = new Set(['setup', 'cross', 'upgrade', 'upgrade8x8']);
-/** Modi, deren Spielstand sich nach dem Neuladen fortsetzen lässt. */
-const RESUMABLE_MODES = new Set(['classic', 'standard8x8', ...SETUP_MODES]);
 
 export class GameController {
   game: GameExtended;
@@ -739,24 +736,13 @@ export class GameController {
     }
 
     // Brettgröße und Ablauf gehören zum Modus: Ein Stand aus einem anderen Modus
-    // startet erst diesen. `state` bleibt im Speicher, der Start überschreibt den Autosave.
-    const saved = state;
-    const level = saved.mode === 'campaign' ? saved.currentLevelId : null;
-    if (level && level !== this.game.currentLevelId && window.app?.init) {
-      void window.app.init(0, 'campaign').then(() => {
-        window.app?.gameController?.startCampaignLevel(level);
-        window.app?.gameController?.restoreSave(saved);
-      });
-      return;
+    // startet erst diesen.
+    const otherLevel =
+      state.mode === 'campaign' && state.currentLevelId !== this.game.currentLevelId;
+    if (window.app?.init && (otherLevel || state.mode !== this.game.mode)) {
+      if (startSavedGame(window.app, state)) return;
     }
-    if (saved.mode !== this.game.mode && RESUMABLE_MODES.has(saved.mode) && window.app?.init) {
-      const points = saved.initialPoints ?? (SETUP_MODES.has(saved.mode) ? 15 : 0);
-      void window.app
-        .init(points, saved.mode)
-        .then(() => window.app?.gameController?.restoreSave(saved));
-      return;
-    }
-    this.restoreSave(saved);
+    this.restoreSave(state);
   }
 
   /** Übernimmt einen Stand in die laufende Partie desselben Modus. */

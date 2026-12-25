@@ -5,6 +5,11 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 ## [Unreleased]
 
+### Behoben
+
+- **Weiterspielen:** Eine 8×8-Partie ging verloren, wenn man sie fortsetzte und die Seite ohne Zug wieder schloss.
+- **Weiterspielen:** Beim Laden steht nicht mehr kurz eine fremde Partie auf dem Brett.
+
 ## [2.10.1] – 2026-12-25
 
 Tag „Sicherer Stand“. Changes since `v2.10.0`: Zurücknehmen, schnelles Klicken und Analyse bringen den Spielstand nicht mehr
