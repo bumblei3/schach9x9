@@ -254,6 +254,7 @@ export class KeyboardManager {
     const previousTurn = g.turn;
     g.turn = playerColorOf(g);
     g.isAnimating = false;
+    g.activeMove = null;
 
     const spinner = document.getElementById('spinner-overlay');
     if (spinner) spinner.classList.add('hidden');

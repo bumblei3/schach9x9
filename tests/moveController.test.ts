@@ -298,6 +298,7 @@ describe('MoveController', () => {
   it('should handle en passant', async () => {
     // Setup: Black pawn does double move
     game.board[1][4] = { type: 'p', color: 'black' } as any;
+    game.turn = 'black';
     await moveController.executeMove({ r: 1, c: 4 }, { r: 3, c: 4 });
 
     // White pawn positioned to capture en passant
@@ -316,6 +317,7 @@ describe('MoveController', () => {
   it('should correctly undo en passant', async () => {
     // Setup: Black pawn does double move
     game.board[1][4] = { type: 'p', color: 'black' } as any;
+    game.turn = 'black';
     await moveController.executeMove({ r: 1, c: 4 }, { r: 3, c: 4 });
 
     // White pawn positioned to capture en passant

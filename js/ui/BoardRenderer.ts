@@ -485,6 +485,8 @@ export function initBoardUI(game: GameLike): void {
  * @param game - Die Game-Instanz
  */
 export function renderBoard(game: GameLike): void {
+  // Ein Klick aus der vorigen Partie kommt erst nach dem Wechsel zurück.
+  if (game.retired) return;
   const size = getBoardSize(game);
 
   // Apply skin class

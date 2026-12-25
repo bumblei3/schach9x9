@@ -151,6 +151,10 @@ export class Game {
   replayPosition: number;
   savedGameState: SavedGameState | null;
   isAnimating: boolean;
+  /** Siehe `move/moveLock.ts`. */
+  activeMove?: MoveHistoryEntry[] | null;
+  /** Durch eine neue Partie ersetzt, zeichnet nichts mehr. */
+  retired?: boolean;
   bestMoves: unknown[];
   drawOffered: boolean;
   drawOfferedBy: Player | null;

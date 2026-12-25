@@ -9,6 +9,10 @@ Generiert aus den Git-Commits via `npm run changelog`.
 
 - **Zurücknehmen:** Danach ist alles wieder wie vor dem Zug. Vorher konnten Rochade, Doppelschritt oder En passant
   verloren gehen, und ein Remis durch Wiederholung wurde nicht mehr erkannt.
+- **Schnelles Klicken:** Solange ein Zug läuft, beginnt kein zweiter. Vorher konnte eine Seite zweimal ziehen, und beim
+  Zurücknehmen, Speichern oder Laden mitten im Zug stimmte der Spielstand nicht mehr.
+- **Analyse:** Nach dem Verlassen stimmen die geschlagenen Figuren wieder, und der Computer zieht, wenn er dran ist.
+- **Neue Partie:** Ein Klick aus der vorigen Partie zeichnet nichts mehr auf das neue Brett.
 - **Umwandlung:** Das Brett zeigt sofort die neue Figur. Vorher stand dort manchmal noch kurz der Bauer.
 
 ## [2.10.0] – 2026-12-25

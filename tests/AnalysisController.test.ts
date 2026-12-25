@@ -7,6 +7,8 @@ import * as UI from '../js/ui.js';
 
 // Mock dependencies
 vi.mock('../js/ui.js', () => ({
+  updateCapturedUI: vi.fn(),
+  updateMoveHistoryUI: vi.fn(),
   renderBoard: vi.fn(),
   updateStatus: vi.fn(),
   renderEvalGraph: vi.fn(),
@@ -49,6 +51,7 @@ describe('AnalysisController', () => {
       moveHistory: [],
       redoStack: [],
       positionHistory: ['h1'],
+      capturedPieces: { white: [], black: [] },
       selectedSquare: null,
       validMoves: [],
       halfMoveClock: 0,
