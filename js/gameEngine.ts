@@ -67,6 +67,8 @@ export interface MoveHistoryEntry {
   isEnPassant?: boolean;
   halfMoveClock?: number;
   positionHistoryLength?: number;
+  /** Der Zug davor, für En passant nach dem Zurücknehmen. */
+  previousLastMove?: LastMoveInfo | null;
   evalScore?: number;
   classification?: string;
   timeUsed?: number;

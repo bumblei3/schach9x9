@@ -117,8 +117,12 @@ export async function executeMove(
     from: { r: from.r, c: from.c },
     to: { r: to.r, c: to.c },
     piece: { type: piece.type, color: piece.color, hasMoved: piece.hasMoved },
-    captured: targetPiece ? { type: targetPiece.type, color: targetPiece.color } : null,
+    captured: targetPiece
+      ? { type: targetPiece.type, color: targetPiece.color, hasMoved: targetPiece.hasMoved }
+      : null,
     halfMoveClock: game.halfMoveClock,
+    positionHistoryLength: game.positionHistory?.length ?? 0,
+    previousLastMove: game.lastMove && { ...game.lastMove, piece: { ...game.lastMove.piece } },
   };
 
   // Handle Castling
@@ -327,6 +331,9 @@ export async function executeMove(
       }
     }
   }
+
+  // Gezeichnet wurde oben noch der Bauer.
+  if (moveRecord.promotion) UI.renderBoard(game);
 
   // Record how long this move took to execute (AI thinking time / player
   // execution time). Stored on the history entry for the move-time chart.

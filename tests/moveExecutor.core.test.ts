@@ -117,7 +117,7 @@ describe('MoveExecutor.executeMove core invariants', () => {
     expect(game.stats.captures).toBe(1);
     // Capture resets the 50-move clock regardless of previous value.
     expect(game.halfMoveClock).toBe(0);
-    expect(game.moveHistory[0].captured).toEqual({ type: 'n', color: 'black' });
+    expect(game.moveHistory[0].captured).toEqual({ type: 'n', color: 'black', hasMoved: true });
   });
 
   test('en passant removes the pawn on the originating rank and records it', async () => {

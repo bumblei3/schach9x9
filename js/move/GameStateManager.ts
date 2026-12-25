@@ -33,7 +33,8 @@ export function undoMove(game: Game, moveController: MoveController): void {
     ? ({
         type: move.captured.type,
         color: move.captured.color,
-        hasMoved: true,
+        // Stände vor v2.10.1 kennen den Wert nicht.
+        hasMoved: move.captured.hasMoved ?? true,
       } as PieceWithMoved)
     : null;
 
@@ -79,11 +80,15 @@ export function undoMove(game: Game, moveController: MoveController): void {
   }
 
   game.halfMoveClock = move.halfMoveClock || 0;
-  while (game.positionHistory.length > (move.positionHistoryLength ?? 0)) {
-    game.positionHistory.pop();
-  }
+  // Ältere Stände haben keine Länge gespeichert: Jeder Zug fügt eine Stellung hinzu.
+  game.positionHistory.length = Math.min(
+    game.positionHistory.length,
+    move.positionHistoryLength ?? Math.max(0, game.positionHistory.length - 1)
+  );
+  game.lastMove = move.previousLastMove ?? null;
 
-  game.turn = game.turn === 'white' ? 'black' : 'white';
+  // Nicht einfach wechseln: Nach einem Remis durch zu wenig Material blieb die Seite stehen.
+  game.turn = move.piece?.color ?? (game.turn === 'white' ? 'black' : 'white');
   game.stats.totalMoves--;
   UI.updateStatus(game);
   UI.updateMoveHistoryUI(game);
