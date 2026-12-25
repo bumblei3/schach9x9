@@ -102,7 +102,6 @@ export class App {
     this.game = new Game(initialPoints, mode as GameMode);
     window.game = this.game;
 
-
     window.app = this;
 
     // Initialize controllers

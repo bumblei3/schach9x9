@@ -34,7 +34,7 @@ describe('matchRefs gate — start FEN is honored (not silently replaced)', () =
     const fen9 = '9/9/9/9/9/9/9/3q5/k1K5N w - - 0 1';
     const board = startingBoard(fen9);
     // Black queen (code -5) must be present on the board at d2.
-    const queenCount = board.flat().filter((c) => c === -5).length;
+    const queenCount = board.flat().filter(c => c === -5).length;
     expect(queenCount).toBe(1);
     // The FEN board must differ from the starting position
     // (starting position has no queen on d2 and 9 pawns per side).
@@ -48,18 +48,16 @@ describe('matchRefs gate — start FEN is honored (not silently replaced)', () =
     expect(board[8]).toEqual([4, 2, 3, 5, 6, 3, 2, 4, 7]);
     expect(board[0]).toEqual([-4, -2, -3, -5, -6, -3, -2, -4, -7]);
     // Two full pawn rows.
-    expect(board[1].every((c) => c === -1)).toBe(true);
-    expect(board[7].every((c) => c === 1)).toBe(true);
+    expect(board[1].every(c => c === -1)).toBe(true);
+    expect(board[7].every(c => c === 1)).toBe(true);
   });
 
   it('FEN is parsed into the same board that parseFEN produces', () => {
     const fen = '9/9/9/2N6/2r6/9/9/K5k1/9 b - - 0 1';
     const fromGate = startingBoard(fen);
     const { board } = parseFEN(fen);
-    const expected = board.map((row) =>
-      row.map((p) =>
-        p ? (p.color === 'white' ? 1 : -1) * pieceCode(p.type) : 0
-      )
+    const expected = board.map(row =>
+      row.map(p => (p ? (p.color === 'white' ? 1 : -1) * pieceCode(p.type) : 0))
     );
     expect(fromGate).toEqual(expected);
   });

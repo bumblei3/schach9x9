@@ -81,12 +81,16 @@ describe('ShopUI', () => {
   test('updateShopUI reflects selected piece', () => {
     game.selectedShopPiece = 'p';
     ShopUI.updateShopUI(game);
-    expect(document.getElementById('selected-piece-display')?.textContent).toContain('Ausgewählt: Bauer (100)');
+    expect(document.getElementById('selected-piece-display')?.textContent).toContain(
+      'Ausgewählt: Bauer (100)'
+    );
 
     // 9×9-Figur: Name und Zugweise, kein Kürzel, auch wenn der Shop neu zeichnet.
     game.selectedShopPiece = 'j';
     ShopUI.updateShopUI(game);
-    expect(document.getElementById('selected-piece-display')?.textContent).toContain('Nachtreiter:');
+    expect(document.getElementById('selected-piece-display')?.textContent).toContain(
+      'Nachtreiter:'
+    );
 
     game.selectedShopPiece = null;
     ShopUI.updateShopUI(game);

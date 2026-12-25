@@ -45,8 +45,7 @@ class Logger {
     // (Ctrl+D) schaltet es bei Öffnen selbst auf DEBUG, damit der
     // Abhör-Pfad dort voll Aussagekraft behält. Ohne den Schalter bekäme
     // jeder User pro KI-Worker mehrere console.log-Ausgaben.
-    this.level =
-      savedLevel !== null ? (parseInt(savedLevel, 10) as LogLevel) : LOG_LEVELS.WARN;
+    this.level = savedLevel !== null ? (parseInt(savedLevel, 10) as LogLevel) : LOG_LEVELS.WARN;
 
     const savedEnabled = this.hasLocalStorage ? localStorage.getItem('loggingEnabled') : null;
     this.enabled = savedEnabled !== null ? savedEnabled === 'true' : true;

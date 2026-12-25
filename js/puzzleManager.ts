@@ -24,22 +24,70 @@ export interface Puzzle {
 }
 
 const PUZZLE_I18N: Record<string, { title: I18nKey; description: I18nKey }> = {
-  'mate-in-1-001': { title: 'puzzle.mate-in-1-001.title', description: 'puzzle.mate-in-1-001.description' },
-  'mate-in-1-rook': { title: 'puzzle.mate-in-1-rook.title', description: 'puzzle.mate-in-1-rook.description' },
-  'mate-in-1-arch': { title: 'puzzle.mate-in-1-arch.title', description: 'puzzle.mate-in-1-arch.description' },
-  'mate-in-1-queen-001': { title: 'puzzle.mate-in-1-queen-001.title', description: 'puzzle.mate-in-1-queen-001.description' },
-  'double-rook-mate': { title: 'puzzle.double-rook-mate.title', description: 'puzzle.double-rook-mate.description' },
-  'fairy-archbishop-corner': { title: 'puzzle.fairy-archbishop-corner.title', description: 'puzzle.fairy-archbishop-corner.description' },
-  'fairy-archbishop-center': { title: 'puzzle.fairy-archbishop-center.title', description: 'puzzle.fairy-archbishop-center.description' },
-  'fairy-archbishop-end': { title: 'puzzle.fairy-archbishop-end.title', description: 'puzzle.fairy-archbishop-end.description' },
-  'fairy-angel-basic': { title: 'puzzle.fairy-angel-basic.title', description: 'puzzle.fairy-angel-basic.description' },
-  'fairy-angel-mirror': { title: 'puzzle.fairy-angel-mirror.title', description: 'puzzle.fairy-angel-mirror.description' },
-  'fairy-angel-shield': { title: 'puzzle.fairy-angel-shield.title', description: 'puzzle.fairy-angel-shield.description' },
-  'fairy-chancellor-rookline': { title: 'puzzle.fairy-chancellor-rookline.title', description: 'puzzle.fairy-chancellor-rookline.description' },
-  'fairy-chancellor-mirror': { title: 'puzzle.fairy-chancellor-mirror.title', description: 'puzzle.fairy-chancellor-mirror.description' },
-  'mate-in-1-backrank': { title: 'puzzle.mate-in-1-backrank.title', description: 'puzzle.mate-in-1-backrank.description' },
-  'mate-in-1-backrank2': { title: 'puzzle.mate-in-1-backrank2.title', description: 'puzzle.mate-in-1-backrank2.description' },
-  'fairy-archbishop-trap': { title: 'puzzle.fairy-archbishop-trap.title', description: 'puzzle.fairy-archbishop-trap.description' },
+  'mate-in-1-001': {
+    title: 'puzzle.mate-in-1-001.title',
+    description: 'puzzle.mate-in-1-001.description',
+  },
+  'mate-in-1-rook': {
+    title: 'puzzle.mate-in-1-rook.title',
+    description: 'puzzle.mate-in-1-rook.description',
+  },
+  'mate-in-1-arch': {
+    title: 'puzzle.mate-in-1-arch.title',
+    description: 'puzzle.mate-in-1-arch.description',
+  },
+  'mate-in-1-queen-001': {
+    title: 'puzzle.mate-in-1-queen-001.title',
+    description: 'puzzle.mate-in-1-queen-001.description',
+  },
+  'double-rook-mate': {
+    title: 'puzzle.double-rook-mate.title',
+    description: 'puzzle.double-rook-mate.description',
+  },
+  'fairy-archbishop-corner': {
+    title: 'puzzle.fairy-archbishop-corner.title',
+    description: 'puzzle.fairy-archbishop-corner.description',
+  },
+  'fairy-archbishop-center': {
+    title: 'puzzle.fairy-archbishop-center.title',
+    description: 'puzzle.fairy-archbishop-center.description',
+  },
+  'fairy-archbishop-end': {
+    title: 'puzzle.fairy-archbishop-end.title',
+    description: 'puzzle.fairy-archbishop-end.description',
+  },
+  'fairy-angel-basic': {
+    title: 'puzzle.fairy-angel-basic.title',
+    description: 'puzzle.fairy-angel-basic.description',
+  },
+  'fairy-angel-mirror': {
+    title: 'puzzle.fairy-angel-mirror.title',
+    description: 'puzzle.fairy-angel-mirror.description',
+  },
+  'fairy-angel-shield': {
+    title: 'puzzle.fairy-angel-shield.title',
+    description: 'puzzle.fairy-angel-shield.description',
+  },
+  'fairy-chancellor-rookline': {
+    title: 'puzzle.fairy-chancellor-rookline.title',
+    description: 'puzzle.fairy-chancellor-rookline.description',
+  },
+  'fairy-chancellor-mirror': {
+    title: 'puzzle.fairy-chancellor-mirror.title',
+    description: 'puzzle.fairy-chancellor-mirror.description',
+  },
+  'mate-in-1-backrank': {
+    title: 'puzzle.mate-in-1-backrank.title',
+    description: 'puzzle.mate-in-1-backrank.description',
+  },
+  'mate-in-1-backrank2': {
+    title: 'puzzle.mate-in-1-backrank2.title',
+    description: 'puzzle.mate-in-1-backrank2.description',
+  },
+  'fairy-archbishop-trap': {
+    title: 'puzzle.fairy-archbishop-trap.title',
+    description: 'puzzle.fairy-archbishop-trap.description',
+  },
 };
 
 const MATE_KEY: Record<number, I18nKey> = { 1: 'puzzle.mateIn1', 2: 'puzzle.mateIn2' };
@@ -55,7 +103,10 @@ export function puzzleTitle(p: Puzzle): string {
 export function puzzleDescription(p: Puzzle): string {
   if (p.generated) {
     const depth = p.mateIn ?? 1;
-    return t('puzzle.procDesc', { depth, unit: t(depth > 1 ? 'puzzle.movesMany' : 'puzzle.moveOne') });
+    return t('puzzle.procDesc', {
+      depth,
+      unit: t(depth > 1 ? 'puzzle.movesMany' : 'puzzle.moveOne'),
+    });
   }
   const entry = PUZZLE_I18N[p.id];
   return entry ? t(entry.description) : p.description;
@@ -64,9 +115,12 @@ export function puzzleDescription(p: Puzzle): string {
 /** Schwierigkeitslabel; der Datenwert bleibt die deutsche Quellsprache. */
 export function puzzleDifficultyText(difficulty: string): string {
   const key: I18nKey | null =
-    difficulty === 'Einfach' ? 'puzzle.diff.easy'
-      : difficulty === 'Mittel' ? 'puzzle.diff.medium'
-        : difficulty === 'Schwer' ? 'puzzle.diff.hard'
+    difficulty === 'Einfach'
+      ? 'puzzle.diff.easy'
+      : difficulty === 'Mittel'
+        ? 'puzzle.diff.medium'
+        : difficulty === 'Schwer'
+          ? 'puzzle.diff.hard'
           : null;
   return key ? t(key) : difficulty;
 }
@@ -184,8 +238,7 @@ export class PuzzleManager {
       {
         id: 'fairy-archbishop-corner',
         title: 'Feenpuzzle 1: Erzbischof am Rand',
-        description:
-          'Der Erzbischof greift diagonal und per Springersprung an. Setze matt!',
+        description: 'Der Erzbischof greift diagonal und per Springersprung an. Setze matt!',
         difficulty: 'Mittel',
         setupStr:
           'bk....wa..........' +
@@ -376,8 +429,7 @@ export class PuzzleManager {
         // Aus der Grundstellung: 1. Ed1–c3 Sb9–c7 2. Ec3–f6 a8–a7
         id: 'fairy-archbishop-trap',
         title: 'Feenpuzzle 9: Matt im dritten Zug',
-        description:
-          'Beide Seiten haben erst zweimal gezogen. Wo setzt der Erzbischof schon matt?',
+        description: 'Beide Seiten haben erst zweimal gezogen. Wo setzt der Erzbischof schon matt?',
         difficulty: 'Mittel',
         setupStr:
           'br..bbbabkbcbbbnbr' +
@@ -473,7 +525,8 @@ export class PuzzleManager {
     if (!state?.active) return false;
 
     const puzzle = this.puzzles[this.currentPuzzleIndex];
-    const expected = state.solution[state.currentMoveIndex] ?? puzzle.solution[state.currentMoveIndex];
+    const expected =
+      state.solution[state.currentMoveIndex] ?? puzzle.solution[state.currentMoveIndex];
     const movesLeft = puzzle.solution.length - state.currentMoveIndex - 1;
     const isExpected =
       !!expected &&
@@ -511,14 +564,19 @@ export class PuzzleManager {
     if (!state?.active || !state.solver || !game.board) return null;
     const reply = getAllLegalMoves(game.board, opponentOf(state.solver))[0];
     if (!reply) return null;
-    const movesLeft = this.puzzles[this.currentPuzzleIndex].solution.length - state.currentMoveIndex;
+    const movesLeft =
+      this.puzzles[this.currentPuzzleIndex].solution.length - state.currentMoveIndex;
     const next = PuzzleGenerator.findMateSequence(
       afterMove(game.board, reply),
       state.solver,
       movesLeft
     )?.[0];
     if (next) {
-      state.solution[state.currentMoveIndex] = { from: next.from, to: next.to, piece: next.piece ?? 'p' };
+      state.solution[state.currentMoveIndex] = {
+        from: next.from,
+        to: next.to,
+        piece: next.piece ?? 'p',
+      };
     }
     return reply;
   }
@@ -526,9 +584,7 @@ export class PuzzleManager {
   public randomPuzzle(game: GameLike): Puzzle | boolean {
     if (this.puzzles.length === 0) return false;
     // Prefer unsolved puzzles
-    const unsolved = this.puzzles
-      .map((p, i) => ({ p, i }))
-      .filter(({ p }) => !this.isSolved(p.id));
+    const unsolved = this.puzzles.map((p, i) => ({ p, i })).filter(({ p }) => !this.isSolved(p.id));
     const pool = unsolved.length > 0 ? unsolved : this.puzzles.map((p, i) => ({ p, i }));
     const pick = pool[Math.floor(Math.random() * pool.length)];
     return this.loadPuzzle(game, pick.i);
@@ -557,7 +613,7 @@ export class PuzzleManager {
     const result: Array<{ index: number; puzzle: Puzzle }> = [];
     this.puzzles.forEach((puzzle, index) => {
       if (difficulty !== undefined && puzzle.difficulty !== difficulty) return;
-      if (fairy !== undefined && (puzzle.id.startsWith('fairy-') !== fairy)) return;
+      if (fairy !== undefined && puzzle.id.startsWith('fairy-') !== fairy) return;
       result.push({ index, puzzle });
     });
     return result;

@@ -316,8 +316,7 @@ describe('startEngine / askMove — the engine line protocol', () => {
 
   it('ignores a reply for an unknown gameNumber', async () => {
     const h = startEngine('/tmp/w');
-    sw.respond.fn = () =>
-      ['{"gameNumber":999,"move":null,"score":0,"depth":5}\n'];
+    sw.respond.fn = () => ['{"gameNumber":999,"move":null,"score":0,"depth":5}\n'];
 
     const p = askMove(h, startingBoard(), 'white', 1600, 1);
     expect(await settled(p)).toBe('pending');
@@ -469,14 +468,7 @@ describe('playGame — verdict', () => {
 
     // Black starts a queen up here. With no material change the NET is zero, so
     // the verdict must be a draw rather than "old wins".
-    const result = await playGame(
-      newH,
-      oldH,
-      1600,
-      true,
-      4,
-      '9/9/9/9/9/9/9/3q5/7kK w - - 0 1'
-    );
+    const result = await playGame(newH, oldH, 1600, true, 4, '9/9/9/9/9/9/9/3q5/7kK w - - 0 1');
 
     expect(result).toBe('draw');
   });

@@ -49,7 +49,6 @@ describe('MoveController - Enhanced Coverage Tests', () => {
     vi.clearAllMocks();
   });
 
-
   describe('Clock Management Tests', () => {
     beforeEach(() => {
       game.clockEnabled = true;

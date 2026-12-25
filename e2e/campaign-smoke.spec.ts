@@ -39,10 +39,7 @@ test.describe('Kampagnen-Struktur', () => {
       return !(hatFen && hatPersoenlichkeit && hatZwei && hatDrei);
     }).map(l => l.id);
 
-    expect(
-      defekte,
-      `Kapitel ohne FEN/Persönlichkeit/2★/3★: ${defekte.join(', ')}`
-    ).toEqual([]);
+    expect(defekte, `Kapitel ohne FEN/Persönlichkeit/2★/3★: ${defekte.join(', ')}`).toEqual([]);
   });
 
   test('Kapitel-IDs sind eindeutig', () => {
@@ -103,10 +100,9 @@ test.describe('Kampagnen-Smoke über alle Kapitel', () => {
       // 30/32 rot). Acht Kapitel sind legitimerweise `'balanced'`, darum
       // vergleicht der Test gegen den Kapitel-Wert und nicht gegen "nicht
       // balanced".
-      expect(
-        stand.personality,
-        `${level.id}: Kapitel-Persönlichkeit wurde nicht übernommen`
-      ).toBe(level.opponentPersonality);
+      expect(stand.personality, `${level.id}: Kapitel-Persönlichkeit wurde nicht übernommen`).toBe(
+        level.opponentPersonality
+      );
       expect(errors, `${level.id}: Konsolenfehler\n${errors.join('\n')}`).toHaveLength(0);
     });
   }

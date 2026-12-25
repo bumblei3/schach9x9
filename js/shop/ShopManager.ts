@@ -1,4 +1,10 @@
-import { SHOP_PIECES, PIECE_VALUES, BOARD_SIZE, isBlockedCell, type ShopPieceConfig } from '../config.js';
+import {
+  SHOP_PIECES,
+  PIECE_VALUES,
+  BOARD_SIZE,
+  isBlockedCell,
+  type ShopPieceConfig,
+} from '../config.js';
 import { PIECE_SVGS } from '../chess-pieces.js';
 import { PHASES, type Game, type PieceWithMoved } from '../gameEngine.js';
 import { campaignManager } from '../campaign/CampaignManager.js';
@@ -67,8 +73,7 @@ export class ShopManager {
 
     // Can only remove own non-king pieces
     if (piece && piece.gifted) {
-      const kept =
-        piece.type === 'n' ? t('shop.springSpringerStays') : t('shop.plundererStays');
+      const kept = piece.type === 'n' ? t('shop.springSpringerStays') : t('shop.plundererStays');
       if (this.game.log) this.game.log(kept);
       return;
     }

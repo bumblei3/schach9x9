@@ -132,7 +132,8 @@ describe('resolvePlayerName', () => {
 
 describe('applyPlayerProfile (jsdom)', () => {
   beforeEach(() => {
-    document.body.innerHTML = '<div class="player-name" id="player-name" data-i18n="player.you">Du</div>';
+    document.body.innerHTML =
+      '<div class="player-name" id="player-name" data-i18n="player.you">Du</div>';
     localStorage.clear();
     window.history.replaceState(null, '', '/');
   });

@@ -79,7 +79,11 @@ for (let i = 1; i <= runs; i++) {
 
 await browser.close();
 
-const zahlen = f => rows.map(f).filter(v => typeof v === 'number').sort((a, b) => a - b);
+const zahlen = f =>
+  rows
+    .map(f)
+    .filter(v => typeof v === 'number')
+    .sort((a, b) => a - b);
 const median = a => (a.length ? a[Math.floor(a.length / 2)] : 0);
 const zeile = (name, a) =>
   a.length
@@ -89,8 +93,33 @@ const zeile = (name, a) =>
 console.log(
   `\n${url} — ${runs} Läufe, CPU 4x${netzwerk ? ', Netzwerk slow-4G' : ', keine Netzwerkdrosselung'}`
 );
-console.log(zeile('menue', zahlen(r => r.menueMs)));
-console.log(zeile('domContentLoaded', zahlen(r => r.domContentLoaded)));
-console.log(zeile('LCP', zahlen(r => r.lcp)));
-console.log(zeile('load', zahlen(r => r.load)));
-console.log(zeile('Bytes (KiB)', zahlen(r => Math.round(r.bytes / 1024))));
+console.log(
+  zeile(
+    'menue',
+    zahlen(r => r.menueMs)
+  )
+);
+console.log(
+  zeile(
+    'domContentLoaded',
+    zahlen(r => r.domContentLoaded)
+  )
+);
+console.log(
+  zeile(
+    'LCP',
+    zahlen(r => r.lcp)
+  )
+);
+console.log(
+  zeile(
+    'load',
+    zahlen(r => r.load)
+  )
+);
+console.log(
+  zeile(
+    'Bytes (KiB)',
+    zahlen(r => Math.round(r.bytes / 1024))
+  )
+);

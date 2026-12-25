@@ -21,7 +21,10 @@ const sq = (i: number) => ({ r: Math.floor(i / 9), c: i % 9 });
 /** Klassische Stellung nach einem Einzelschritt beider Seiten auf der e-Linie. */
 function afterSingleSteps(): any {
   const game = new Game(0, 'classic' as any) as any;
-  for (const [from, to] of [[7, 6], [1, 2]]) {
+  for (const [from, to] of [
+    [7, 6],
+    [1, 2],
+  ]) {
     game.board[to][4] = game.board[from][4];
     game.board[to][4].hasMoved = true;
     game.board[from][4] = null;
@@ -32,17 +35,20 @@ function afterSingleSteps(): any {
 describe('kein zweiter Doppelschritt', () => {
   beforeEach(() => resetRules());
 
-  test.each(['white', 'black'] as const)('%s: Engine kennt dieselben Bauernzüge wie das Spiel', color => {
-    const game = afterSingleSteps();
-    const legal = game.getAllLegalMoves(color).map(key).sort();
-    expect(getAllLegalMoves(game.board, color).map(key).sort()).toEqual(legal);
+  test.each(['white', 'black'] as const)(
+    '%s: Engine kennt dieselben Bauernzüge wie das Spiel',
+    color => {
+      const game = afterSingleSteps();
+      const legal = game.getAllLegalMoves(color).map(key).sort();
+      expect(getAllLegalMoves(game.board, color).map(key).sort()).toEqual(legal);
 
-    setRules(rulesFromPosition(game.board));
-    const engine = engineMoves(convertBoardToInt(game.board) as any, color)
-      .map((m: any) => key({ from: sq(m.from), to: sq(m.to) }))
-      .sort();
-    expect(engine).toEqual(legal);
-  });
+      setRules(rulesFromPosition(game.board));
+      const engine = engineMoves(convertBoardToInt(game.board) as any, color)
+        .map((m: any) => key({ from: sq(m.from), to: sq(m.to) }))
+        .sort();
+      expect(engine).toEqual(legal);
+    }
+  );
 
   test('ungezogene Bauern auf der dritten Reihe dürfen weiter doppelt ziehen (Aufstellung)', () => {
     const game = afterSingleSteps();
@@ -57,7 +63,12 @@ describe('kein zweiter Doppelschritt', () => {
     game.board[0][4] = { type: 'k', color: 'black', hasMoved: false };
     const white = (game.board[3][4] = { type: 'p', color: 'white', hasMoved: true });
     const pawn = (game.board[3][5] = { type: 'p', color: 'black', hasMoved: true });
-    game.lastMove = { from: { r: 1, c: 5 }, to: { r: 3, c: 5 }, piece: pawn, isDoublePawnPush: true };
+    game.lastMove = {
+      from: { r: 1, c: 5 },
+      to: { r: 3, c: 5 },
+      piece: pawn,
+      isDoublePawnPush: true,
+    };
 
     expect(game.getValidMoves(3, 4, white)).toContainEqual({ r: 2, c: 5 });
     expect(game.board[3][5]).toBe(pawn);

@@ -22,7 +22,12 @@ test.describe('Fenster und Rückmeldungen in der Partie', () => {
 
   for (const [open, overlay, panel, close] of [
     ['stats-btn', 'stats-overlay', '.stats-content', 'stats-close-btn'],
-    ['toggle-opening-book-btn', 'opening-book-panel', '#opening-book-panel', 'close-opening-book-btn'],
+    [
+      'toggle-opening-book-btn',
+      'opening-book-panel',
+      '#opening-book-panel',
+      'close-opening-book-btn',
+    ],
   ]) {
     test(`${open}: Kreuz sitzt am Fenster und schließt es`, async ({ page }) => {
       await chooseFromMore(page, open);

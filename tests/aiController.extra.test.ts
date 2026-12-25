@@ -510,7 +510,10 @@ describe('AIController Ultimate Precision V5 - Updated', () => {
       }
       await movePromise;
 
-      expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('Worker 0 error'), expect.anything());
+      expect(errSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Worker 0 error'),
+        expect.anything()
+      );
       expect(game.log).toHaveBeenCalledWith(expect.stringContaining('kann nicht ziehen'));
     } finally {
       errSpy.mockRestore();

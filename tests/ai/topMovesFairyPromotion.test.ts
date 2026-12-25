@@ -29,7 +29,14 @@ describe('getTopMoves bewertet die gespielte Umwandlung', () => {
       const from = { r: 1, c: 4 };
       const to = { r: 0, c: 4 };
       const moves = await getTopMoves(
-        promotionBoard(size), 'white', 99, 2, 400, undefined, undefined, { from, to, promotion }
+        promotionBoard(size),
+        'white',
+        99,
+        2,
+        400,
+        undefined,
+        undefined,
+        { from, to, promotion }
       );
       const own = moves.find(m => m.move?.promotion === promotion);
       expect(own?.move).toMatchObject({ from, to });
@@ -43,7 +50,9 @@ describe('getTopMoves bewertet die gespielte Umwandlung', () => {
     const score = async (promotion: string) =>
       (
         await getTopMoves(promotionBoard(9), 'white', 99, 2, 400, undefined, undefined, {
-          from, to, promotion,
+          from,
+          to,
+          promotion,
         })
       ).find(m => m.move?.promotion === promotion)!.score;
     expect(await score('e')).toBeGreaterThan(await score('n'));
@@ -52,7 +61,14 @@ describe('getTopMoves bewertet die gespielte Umwandlung', () => {
   test('ein unmöglicher Zug führt nicht zum Absturz', async () => {
     const include = { from: { r: 5, c: 5 }, to: { r: 4, c: 5 }, promotion: 'e' };
     const moves = await getTopMoves(
-      promotionBoard(9), 'white', 3, 2, 300, undefined, undefined, include
+      promotionBoard(9),
+      'white',
+      3,
+      2,
+      300,
+      undefined,
+      undefined,
+      include
     );
     expect(moves.length).toBeGreaterThan(0);
   });

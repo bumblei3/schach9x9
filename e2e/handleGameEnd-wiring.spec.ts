@@ -36,8 +36,8 @@ test.describe('handleGameEnd wiring: solo charts vs campaign victory', () => {
 
     await page.waitForFunction(
       () =>
-        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game
-          .moveHistory?.length ?? 0) >= 1,
+        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game.moveHistory
+          ?.length ?? 0) >= 1,
       { timeout: 15000 }
     );
 
@@ -62,9 +62,12 @@ test.describe('handleGameEnd wiring: solo charts vs campaign victory', () => {
     await page.locator('.campaign-level-card').first().click();
     await expect(page.locator('#board')).toBeVisible();
 
-    await page.waitForFunction(() => (window as unknown as { gameController?: unknown }).gameController != null, {
-      timeout: 10000,
-    });
+    await page.waitForFunction(
+      () => (window as unknown as { gameController?: unknown }).gameController != null,
+      {
+        timeout: 10000,
+      }
+    );
 
     // Drive the campaign victory path directly (same as campaign.spec.ts).
     await page.evaluate(() => {

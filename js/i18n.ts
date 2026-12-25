@@ -250,7 +250,7 @@ export const de = {
   'tutorial.upgradeDemo.tip': 'Tipp: Der Engel ist das ultimative Upgrade für die Dame!',
   'tutorial.upgradeDemo.modeLabel': 'Upgrade-Modus',
   'tutorial.upgradeDemo.costRule': 'Kosten = Differenz der Figurenwerte',
-  'tutorial.upgradeDemo.howItWorks': 'So funktioniert\'s:',
+  'tutorial.upgradeDemo.howItWorks': "So funktioniert's:",
   'tutorial.upgradeDemo.step1': 'Starte ein Spiel im <strong>Upgrade-Modus</strong>',
   'tutorial.upgradeDemo.step2': 'Klicke eine leuchtende Figur in der Setup-Phase an',
   'tutorial.corridorDemo.p1': 'Am Anfang des Spiels platzierst du deinen',
@@ -276,14 +276,16 @@ export const de = {
   'tutorial.corridorDemo.corridorShort': 'Kor',
   'tutorial.done': 'Fertig ✓',
   'tutorial.intro.title': 'Das ist neu',
-  'tutorial.intro.lead': 'Fast alles ist wie beim Schach. Neu sind das 9×9-Brett und diese Figuren:',
+  'tutorial.intro.lead':
+    'Fast alles ist wie beim Schach. Neu sind das 9×9-Brett und diese Figuren:',
   'tutorial.intro.a': 'zieht wie Läufer und Springer',
   'tutorial.intro.c': 'zieht wie Turm und Springer',
   'tutorial.intro.j': 'springt wie ein Springer, auch mehrmals in gerader Linie',
   'tutorial.intro.e': 'zieht wie Dame und Springer',
   'tutorial.intro.noQueen':
     'Eine Dame gibt es am Anfang nicht. Du bekommst sie, wenn ein Bauer die letzte Reihe erreicht.',
-  'tutorial.intro.howTo': 'Figur antippen, dann das Ziel. Unter „Tipps“ zeigt dir der Tutor gute Züge.',
+  'tutorial.intro.howTo':
+    'Figur antippen, dann das Ziel. Unter „Tipps“ zeigt dir der Tutor gute Züge.',
   'tutorial.intro.start': 'Los geht’s',
   'tutorial.setupDemo.intro': 'In vielen Modi wählst du zu Beginn,',
   'tutorial.setupDemo.intro2': '.',
@@ -734,27 +736,35 @@ export const de = {
   'puzzle.double-rook-mate.title': 'Puzzle 5: Das Treppenmatt',
   'puzzle.double-rook-mate.description': 'Klassisches Treppenmatt mit zwei Türmen.',
   'puzzle.fairy-archbishop-corner.title': 'Feenpuzzle 1: Erzbischof am Rand',
-  'puzzle.fairy-archbishop-corner.description': 'Der Erzbischof greift diagonal und per Springersprung an. Setze matt!',
+  'puzzle.fairy-archbishop-corner.description':
+    'Der Erzbischof greift diagonal und per Springersprung an. Setze matt!',
   'puzzle.fairy-archbishop-center.title': 'Feenpuzzle 2: Der lange Arm des Erzbischofs',
-  'puzzle.fairy-archbishop-center.description': 'Der Erzbischof braucht nur einen Zug — findest du ihn?',
+  'puzzle.fairy-archbishop-center.description':
+    'Der Erzbischof braucht nur einen Zug — findest du ihn?',
   'puzzle.fairy-archbishop-end.title': 'Feenpuzzle 3: Spieß von hinten',
-  'puzzle.fairy-archbishop-end.description': 'Nutze die doppelte Natur des Erzbischofs für das Matt.',
+  'puzzle.fairy-archbishop-end.description':
+    'Nutze die doppelte Natur des Erzbischofs für das Matt.',
   'puzzle.fairy-angel-basic.title': 'Feenpuzzle 4: Der Engel greift an',
   'puzzle.fairy-angel-basic.description': 'Königin plus Springer: Der Engel mattiert in einem Zug.',
   'puzzle.fairy-angel-mirror.title': 'Feenpuzzle 5: Engel von der anderen Seite',
   'puzzle.fairy-angel-mirror.description': 'Diesmal von rechts — wo landet der Mattzug?',
   'puzzle.fairy-angel-shield.title': 'Feenpuzzle 6: Bauernschild durchbrechen',
-  'puzzle.fairy-angel-shield.description': 'Ein Bauer schützt den König — der Engel kümmert sich drum.',
+  'puzzle.fairy-angel-shield.description':
+    'Ein Bauer schützt den König — der Engel kümmert sich drum.',
   'puzzle.fairy-chancellor-rookline.title': 'Feenpuzzle 7: Kanzlerin auf der Linie',
-  'puzzle.fairy-chancellor-rookline.description': 'Turm-Linie + Springer-Sprung: Die Kanzlerin setzt matt.',
+  'puzzle.fairy-chancellor-rookline.description':
+    'Turm-Linie + Springer-Sprung: Die Kanzlerin setzt matt.',
   'puzzle.fairy-chancellor-mirror.title': 'Feenpuzzle 8: Kanzlerin spiegelt',
-  'puzzle.fairy-chancellor-mirror.description': 'Gleiche Idee, gespiegeltes Brett — sitzt das Matt?',
+  'puzzle.fairy-chancellor-mirror.description':
+    'Gleiche Idee, gespiegeltes Brett — sitzt das Matt?',
   'puzzle.mate-in-1-backrank.title': 'Puzzle 12: Grundlinienmatt',
   'puzzle.mate-in-1-backrank.description': 'Weiß zieht und setzt in 1 Zug matt (Grundlinienmatt).',
   'puzzle.mate-in-1-backrank2.title': 'Puzzle 13: Grundlinienmatt (Turm + Läufer)',
-  'puzzle.mate-in-1-backrank2.description': 'Weiß zieht und setzt in 1 Zug matt (Grundlinienmatt mit Läufer-Deckung).',
+  'puzzle.mate-in-1-backrank2.description':
+    'Weiß zieht und setzt in 1 Zug matt (Grundlinienmatt mit Läufer-Deckung).',
   'puzzle.fairy-archbishop-trap.title': 'Feenpuzzle 9: Matt im dritten Zug',
-  'puzzle.fairy-archbishop-trap.description': 'Beide Seiten haben erst zweimal gezogen. Wo setzt der Erzbischof schon matt?',
+  'puzzle.fairy-archbishop-trap.description':
+    'Beide Seiten haben erst zweimal gezogen. Wo setzt der Erzbischof schon matt?',
   'campaign.intro.goals': 'Missionsziele',
   'campaign.intro.checkmate': 'Setze den Gegner matt',
   'campaign.intro.checkmateOrDraw': 'Matt oder Remis',
@@ -768,7 +778,8 @@ export const de = {
   'campaign.goal.missed': 'noch offen',
   'campaign.goal.needsSecond': 'Den 3. Stern gibt es erst zusammen mit dem 2.',
   'campaign.goal.needsMate': 'Für mehr Sterne musst du mattsetzen.',
-  'campaign.intro.taktikGenie': 'Taktik-Genie zeigt einmal den besten Zug, sobald die Mission läuft.',
+  'campaign.intro.taktikGenie':
+    'Taktik-Genie zeigt einmal den besten Zug, sobald die Mission läuft.',
   'campaign.intro.plunderer': 'Plünderer stellt einen Extra-Bauern aufs Feld.',
   'campaign.intro.sprungfeder': 'Sprungfeder stellt einen Extra-Springer aufs Feld.',
   'campaign.intro.festung': 'Festung: der Turm kostet 3 Punkte.',
@@ -848,7 +859,8 @@ export const de = {
   'error.unknown': 'Unbekannter Fehler',
   'error.criticalAlert': 'KRITISCHER FEHLER:\n{message}',
   'error.criticalTitle': 'Kritischer Fehler',
-  'error.criticalDescription': 'Ein unerwartetes Problem ist aufgetreten und das Spiel wurde gestoppt.',
+  'error.criticalDescription':
+    'Ein unerwartetes Problem ist aufgetreten und das Spiel wurde gestoppt.',
   'error.restart': 'Neustarten',
   'error.copy': 'Kopieren',
   'error.copied': 'Kopiert!',
@@ -888,11 +900,13 @@ export const de = {
   'opening.start.name': 'Grundstellung',
   'opening.start.description': 'Ausgangsposition. Weiß hat die Initiative.',
   'opening.italian.name': 'Italienische Partie',
-  'opening.italian.description': 'Klassisch und prinzipientreu. Weiß entwickelt schnell und zielt auf f7.',
+  'opening.italian.description':
+    'Klassisch und prinzipientreu. Weiß entwickelt schnell und zielt auf f7.',
   'opening.giuoco-piano.name': 'Giuoco Piano',
   'opening.giuoco-piano.description': 'Friedliche Entwicklung. Harmonie und Strategie über Taktik.',
   'opening.evans-gambit.name': 'Evans-Gambit',
-  'opening.evans-gambit.description': 'Aggressives Gambit. Weiß opfert einen Bauern für Entwicklung und Initiative.',
+  'opening.evans-gambit.description':
+    'Aggressives Gambit. Weiß opfert einen Bauern für Entwicklung und Initiative.',
   'opening.two-knights.name': 'Zweispringerspiel',
   'opening.two-knights.description': 'Schwarz greift sofort e4 an. Scharf und taktisch.',
   'opening.spanish.name': 'Spanische Partie (Ruy Lopez)',
@@ -904,7 +918,8 @@ export const de = {
   'opening.four-knights.name': 'Vierspringerspiel',
   'opening.four-knights.description': 'Symmetrisch und solide. Weniger Theorie, mehr Strategie.',
   'opening.kings-gambit.name': 'Königsgambit',
-  'opening.kings-gambit.description': 'Romantisches Gambit. Weiß opfert f4 für schnelle Entwicklung.',
+  'opening.kings-gambit.description':
+    'Romantisches Gambit. Weiß opfert f4 für schnelle Entwicklung.',
   'opening.vienna.name': 'Wiener Partie',
   'opening.vienna.description': 'Flexibel und unorthodox. Weiß reserviert f4/f3.',
   'opening.sicilian.name': 'Sizilianische Verteidigung',
@@ -986,7 +1001,8 @@ export const de = {
   'review.label.inaccuracy': 'Ungenau ?!',
   'review.label.mistake': 'Fehler ?',
   'review.label.blunder': 'Patzer ??',
-  'tutor.brilliantLabel': '!! Brillanter Zug! Du hast eine taktische Tiefe gefunden, die die KI beeindruckt.',
+  'tutor.brilliantLabel':
+    '!! Brillanter Zug! Du hast eine taktische Tiefe gefunden, die die KI beeindruckt.',
   'tutor.bestLabel': '⭐ Bester Zug! Exakt die Empfehlung der KI.',
   'tutor.excellentLabel': '✨ Exzellenter Zug! Beinahe perfekt.',
   'tutor.goodLabel': '✅ Guter Zug.',
@@ -1018,7 +1034,8 @@ export const de = {
   'tutor.scoreHard': '⚠️ Schwieriger',
   'tutor.scoreLost': '💀 Verloren',
   'tutor.moveNotation': 'Zug {from}→{to}',
-  'tutor.noTacticalMotif': 'Kein konkretes taktisches Motiv erkannt, aber die Stellung verschlechtert sich deutlich.',
+  'tutor.noTacticalMotif':
+    'Kein konkretes taktisches Motiv erkannt, aber die Stellung verschlechtert sich deutlich.',
   'tutor.lookAgain': 'Schau dir die Stellung noch einmal an.',
   'tutor.cancel': 'Abbrechen',
   'tutor.drawTitle': 'Das wird remis!',
@@ -1041,7 +1058,8 @@ export const de = {
   'tutor.hintBest': '⭐ Bester Zug!',
   'tutor.hintGood': '✅ Guter Zug',
   'tactic.fork': '🍴 Gabelangriff! Bedroht: {pieces}',
-  'tactic.forkQuestion': 'Siehst du eine Möglichkeit, zwei wertvolle Figuren gleichzeitig zu bedrohen?',
+  'tactic.forkQuestion':
+    'Siehst du eine Möglichkeit, zwei wertvolle Figuren gleichzeitig zu bedrohen?',
   'tactic.captureGood': '⚔️ Schlägt {piece} (Vorteilhaft)',
   'tactic.captureRisky': '⚔️ Schlägt {piece} (Riskant! Verlust möglich)',
   'tactic.captureQuestion': 'Gibt es eine gegnerische Figur, die du vorteilhaft schlagen kannst?',
@@ -1050,15 +1068,19 @@ export const de = {
   'tactic.pin': '📌 Fesselung! {piece} steht vor dem König',
   'tactic.pinQuestion': 'Kannst du eine gegnerische Figur an den König fesseln?',
   'tactic.discovered': '🌟 Abzugsangriff auf {piece}!',
-  'tactic.discoveredQuestion': 'Kannst du durch das Wegziehen einer Figur einen Angriff auf eine andere freilegen?',
+  'tactic.discoveredQuestion':
+    'Kannst du durch das Wegziehen einer Figur einen Angriff auf eine andere freilegen?',
   'tactic.defense': '🛡️ Verteidigt bedrohten {piece}',
   'tactic.defenseQuestion': 'Wie kannst du eine deiner bedrohten Figuren am besten schützen?',
   'tactic.skewer': '🍢 Spieß! {front} muss fliehen und entblößt {behind}',
-  'tactic.skewerQuestion': 'Kannst du eine wertvolle Figur zwingen wegzuziehen, um eine dahinterstehende anzugreifen?',
+  'tactic.skewerQuestion':
+    'Kannst du eine wertvolle Figur zwingen wegzuziehen, um eine dahinterstehende anzugreifen?',
   'tactic.battery': '🔋 Batterie gebildet! {front} und {behind} vereinen ihre Kraft.',
-  'tactic.batteryQuestion': 'Kannst du diese geballte Kraft nutzen, um in die gegnerische Stellung einzudringen?',
+  'tactic.batteryQuestion':
+    'Kannst du diese geballte Kraft nutzen, um in die gegnerische Stellung einzudringen?',
   'tactic.removingGuard': '🔓 Zerstörung der Verteidigung! {piece} ist nun angreifbar',
-  'tactic.removingGuardQuestion': 'Kannst du einen Verteidiger ausschalten, um eine andere Figur zu schwächen?',
+  'tactic.removingGuardQuestion':
+    'Kannst du einen Verteidiger ausschalten, um eine andere Figur zu schwächen?',
   'tactic.chancellorSkewer': '🍢 Kanzler-Spieß! {front} muss weichen und entblößt {behind}.',
   'tactic.angelBattery': '🔋 Engel-Batterie! {front} und {behind} verstärken sich gegenseitig.',
   'tactic.archbishopSkewer': '🍢 Erzbischof-Spieß! {front} muss weichen und entblößt {behind}.',
@@ -1068,10 +1090,12 @@ export const de = {
   'tactic.hanging': '⚠️ {piece} wird ungeschützt angegriffen!',
   'tactic.directPinned': ' (Direkt bedroht + Gefesselt)',
   'tactic.kingInCheck': '♔ SCHACH! Dein König wird direkt angegriffen!',
-  'tactic.discoveredCheck': '♔ Abzugsschach droht! Der Gegner kann eine Linie zu deinem König öffnen.',
+  'tactic.discoveredCheck':
+    '♔ Abzugsschach droht! Der Gegner kann eine Linie zu deinem König öffnen.',
   'shop.finish': 'Fertig',
   'shop.upgradeHeader': 'Truppen verbessern',
-  'shop.upgradeHint': 'Dame zum Engel {qe}, Läufer zum Erzbischof {ba}, Bauer zum Engel {pe}. Klicke eine Figur auf dem Brett.',
+  'shop.upgradeHint':
+    'Dame zum Engel {qe}, Läufer zum Erzbischof {ba}, Bauer zum Engel {pe}. Klicke eine Figur auf dem Brett.',
   'shop.selected': 'Ausgewählt:',
   'shop.upgradeFor': 'Upgrade für {piece}',
   'shop.upgradeCost': '{cost} Pkt',
@@ -1107,7 +1131,8 @@ export const de = {
   'log.gameStarts': 'Spiel beginnt! Weiß ist am Zug.',
   'log.whiteDone': 'Weiß fertig. Die Schlacht beginnt!',
   'log.whiteDoneBlackBuys': 'Weiß fertig. Schwarz kauft ein.',
-  'setup.enemyKingInCheck': 'Der gegnerische König steht schon im Schach. Stell die Figur um, die ihn angreift.',
+  'setup.enemyKingInCheck':
+    'Der gegnerische König steht schon im Schach. Stell die Figur um, die ihn angreift.',
   'setup.unusedPoints': 'Ungenutzte Punkte',
   'setup.unusedPointsMsg': 'Du hast noch {points} Punkte übrig! Möchtest du wirklich fortfahren?',
   'setup.continue': 'Fortfahren',
@@ -1257,8 +1282,10 @@ export const de = {
 
   // Nachspiel-Analyse und Aufgaben aus eigenen Fehlern
   'mistakes.title': 'Dein Fehler, deine Aufgabe',
-  'mistakes.desc': 'Hier hast du {move} gespielt. Das hat etwa {pawns} Bauern gekostet. Finde einen besseren Zug.',
-  'mistakes.descDecisive': 'Hier hast du {move} gespielt. Das hat die Partie entschieden. Finde einen besseren Zug.',
+  'mistakes.desc':
+    'Hier hast du {move} gespielt. Das hat etwa {pawns} Bauern gekostet. Finde einen besseren Zug.',
+  'mistakes.descDecisive':
+    'Hier hast du {move} gespielt. Das hat die Partie entschieden. Finde einen besseren Zug.',
   'mistakes.origin': 'Partie vom {date}, Zug {move}',
   'mistakes.checking': 'Ich prüfe deinen Zug …',
   'mistakes.checkFailed': 'Der Zug ließ sich nicht prüfen. Versuch es noch einmal.',
@@ -1277,7 +1304,8 @@ export const de = {
   'mistakes.learned': 'Richtig! Diesen Fehler hast du hinter dir.',
   'mistakes.roundDone': 'Fertig, das waren alle Aufgaben.',
   'mistakes.menuTitle': '🎯 Eigene Fehler',
-  'mistakes.menuEmpty': 'Wähle nach einer 9×9-Partie „Fehler ansehen“. Aus deinen Fehlern werden dann Aufgaben.',
+  'mistakes.menuEmpty':
+    'Wähle nach einer 9×9-Partie „Fehler ansehen“. Aus deinen Fehlern werden dann Aufgaben.',
   'mistakes.menuCount': '{due} heute fällig, {total} insgesamt',
   'mistakes.practise': 'Üben',
   'mistakes.practiseCount': 'Fehler üben ({count})',
@@ -1285,7 +1313,8 @@ export const de = {
   'review.checkingMistakes': 'Ich rechne deine Fehler genauer nach …',
   'review.noMoves': 'In dieser Partie gibt es keine Züge zum Analysieren.',
   'review.failed': 'Die Analyse hat nicht funktioniert. Versuch es noch einmal.',
-  'review.newMistakes': 'Neue Aufgaben aus deinen Fehlern: {count}. Du findest sie auch im Puzzle-Modus.',
+  'review.newMistakes':
+    'Neue Aufgaben aus deinen Fehlern: {count}. Du findest sie auch im Puzzle-Modus.',
   'review.accuracy': 'Deine Genauigkeit',
   'review.noMistakes': 'Kein Fehler dabei, aus dem sich eine Aufgabe lohnt.',
 } as const;
@@ -1543,7 +1572,8 @@ export const en: Record<keyof typeof de, string> = {
   'tutorial.shopDemo.goodLuck': 'Good luck! ♟️',
   'tutorial.done': 'Done ✓',
   'tutorial.intro.title': 'What’s new',
-  'tutorial.intro.lead': 'Almost everything works as in chess. New are the 9×9 board and these pieces:',
+  'tutorial.intro.lead':
+    'Almost everything works as in chess. New are the 9×9 board and these pieces:',
   'tutorial.intro.a': 'moves like a bishop and a knight',
   'tutorial.intro.c': 'moves like a rook and a knight',
   'tutorial.intro.j': 'jumps like a knight, also several times in a straight line',
@@ -2000,27 +2030,33 @@ export const en: Record<keyof typeof de, string> = {
   'puzzle.double-rook-mate.title': 'Puzzle 5: The Ladder Mate',
   'puzzle.double-rook-mate.description': 'Classic ladder mate with two rooks.',
   'puzzle.fairy-archbishop-corner.title': 'Fairy Puzzle 1: Archbishop on the Edge',
-  'puzzle.fairy-archbishop-corner.description': 'The archbishop attacks diagonally and with a knight hop. Deliver mate!',
+  'puzzle.fairy-archbishop-corner.description':
+    'The archbishop attacks diagonally and with a knight hop. Deliver mate!',
   'puzzle.fairy-archbishop-center.title': 'Fairy Puzzle 2: The Long Arm of the Archbishop',
-  'puzzle.fairy-archbishop-center.description': 'The archbishop needs only one move — can you find it?',
+  'puzzle.fairy-archbishop-center.description':
+    'The archbishop needs only one move — can you find it?',
   'puzzle.fairy-archbishop-end.title': 'Fairy Puzzle 3: Picket from Behind',
   'puzzle.fairy-archbishop-end.description': 'Use the dual nature of the archbishop for the mate.',
   'puzzle.fairy-angel-basic.title': 'Fairy Puzzle 4: The Angel Attacks',
   'puzzle.fairy-angel-basic.description': 'Queen plus knight: the angel mates in one move.',
   'puzzle.fairy-angel-mirror.title': 'Fairy Puzzle 5: Angel from the Other Side',
-  'puzzle.fairy-angel-mirror.description': 'This time from the right — where does the mating move land?',
+  'puzzle.fairy-angel-mirror.description':
+    'This time from the right — where does the mating move land?',
   'puzzle.fairy-angel-shield.title': 'Fairy Puzzle 6: Breaking the Pawn Shield',
   'puzzle.fairy-angel-shield.description': 'A pawn shields the king — the angel takes care of it.',
   'puzzle.fairy-chancellor-rookline.title': 'Fairy Puzzle 7: Chancellor on the Line',
-  'puzzle.fairy-chancellor-rookline.description': 'Rook line + knight hop: the chancellor delivers mate.',
+  'puzzle.fairy-chancellor-rookline.description':
+    'Rook line + knight hop: the chancellor delivers mate.',
   'puzzle.fairy-chancellor-mirror.title': 'Fairy Puzzle 8: Chancellor Mirrored',
   'puzzle.fairy-chancellor-mirror.description': 'Same idea, mirrored board — is the mate there?',
   'puzzle.mate-in-1-backrank.title': 'Puzzle 12: Back-Rank Mate',
   'puzzle.mate-in-1-backrank.description': 'White to move and mate in 1 (back-rank mate).',
   'puzzle.mate-in-1-backrank2.title': 'Puzzle 13: Back-Rank Mate (Rook + Bishop)',
-  'puzzle.mate-in-1-backrank2.description': 'White to move and mate in 1 (back-rank mate with bishop cover).',
+  'puzzle.mate-in-1-backrank2.description':
+    'White to move and mate in 1 (back-rank mate with bishop cover).',
   'puzzle.fairy-archbishop-trap.title': 'Fairy Puzzle 9: Mate on Move Three',
-  'puzzle.fairy-archbishop-trap.description': 'Both sides have made only two moves. Where does the archbishop already deliver mate?',
+  'puzzle.fairy-archbishop-trap.description':
+    'Both sides have made only two moves. Where does the archbishop already deliver mate?',
   'campaign.intro.goals': 'Mission objectives',
   'campaign.intro.checkmate': 'Checkmate the opponent',
   'campaign.intro.checkmateOrDraw': 'Checkmate or draw',
@@ -2158,7 +2194,8 @@ export const en: Record<keyof typeof de, string> = {
   'opening.giuoco-piano.name': 'Giuoco Piano',
   'opening.giuoco-piano.description': 'Peaceful development. Harmony and strategy over tactics.',
   'opening.evans-gambit.name': 'Evans Gambit',
-  'opening.evans-gambit.description': 'Aggressive gambit. White sacrifices a pawn for development and initiative.',
+  'opening.evans-gambit.description':
+    'Aggressive gambit. White sacrifices a pawn for development and initiative.',
   'opening.two-knights.name': 'Two Knights Game',
   'opening.two-knights.description': 'Black immediately attacks e4. Sharp and tactical.',
   'opening.spanish.name': 'Spanish Game (Ruy Lopez)',
@@ -2174,7 +2211,8 @@ export const en: Record<keyof typeof de, string> = {
   'opening.vienna.name': 'Vienna Game',
   'opening.vienna.description': 'Flexible and unorthodox. White keeps f4/f3 in reserve.',
   'opening.sicilian.name': 'Sicilian Defence',
-  'opening.sicilian.description': 'Best winning chances for Black. Asymmetrical and counterattacking.',
+  'opening.sicilian.description':
+    'Best winning chances for Black. Asymmetrical and counterattacking.',
   'opening.najdorf.name': 'Najdorf Variation',
   'opening.najdorf.description': 'Queen of openings. Flexible and counterattacking.',
   'opening.dragon.name': 'Dragon Variation',
@@ -2198,7 +2236,8 @@ export const en: Record<keyof typeof de, string> = {
   'opening.nimzo-indian.name': 'Nimzo-Indian',
   'opening.nimzo-indian.description': 'Masterful. Black pins c3 and controls e4.',
   'opening.kings-indian.name': 'King’s Indian',
-  'opening.kings-indian.description': 'Aggressively hypermodern. Black builds up a kingside attack.',
+  'opening.kings-indian.description':
+    'Aggressively hypermodern. Black builds up a kingside attack.',
   'opening.grunfeld.name': 'Grünfeld Defence',
   'opening.grunfeld.description': 'Black immediately captures on d5. Dynamic and counterattacking.',
   'opening.english.name': 'English Opening',
@@ -2284,7 +2323,8 @@ export const en: Record<keyof typeof de, string> = {
   'tutor.scoreHard': '⚠️ Difficult',
   'tutor.scoreLost': '💀 Lost',
   'tutor.moveNotation': 'Move {from}→{to}',
-  'tutor.noTacticalMotif': 'No concrete tactical motif found, but the position has deteriorated noticeably.',
+  'tutor.noTacticalMotif':
+    'No concrete tactical motif found, but the position has deteriorated noticeably.',
   'tutor.lookAgain': 'Take another look at the position.',
   'tutor.cancel': 'Cancel',
   'tutor.drawTitle': 'This will be a draw!',
@@ -2337,7 +2377,8 @@ export const en: Record<keyof typeof de, string> = {
   'tactic.discoveredCheck': '♔ Discovered check threatens! The enemy can open a line to your king.',
   'shop.finish': 'Done',
   'shop.upgradeHeader': 'Upgrade troops',
-  'shop.upgradeHint': 'Queen to angel {qe}, bishop to archbishop {ba}, pawn to angel {pe}. Click a piece on the board.',
+  'shop.upgradeHint':
+    'Queen to angel {qe}, bishop to archbishop {ba}, pawn to angel {pe}. Click a piece on the board.',
   'shop.selected': 'Selected:',
   'shop.upgradeFor': 'Upgrade for {piece}',
   'shop.upgradeCost': '{cost} pts',
@@ -2541,7 +2582,8 @@ export const en: Record<keyof typeof de, string> = {
   'mistakes.learned': 'Correct! You have put this mistake behind you.',
   'mistakes.roundDone': 'Done, those were all the puzzles.',
   'mistakes.menuTitle': '🎯 Your mistakes',
-  'mistakes.menuEmpty': 'Choose “See mistakes” after a 9×9 game. Your mistakes then become puzzles.',
+  'mistakes.menuEmpty':
+    'Choose “See mistakes” after a 9×9 game. Your mistakes then become puzzles.',
   'mistakes.menuCount': '{due} due today, {total} in total',
   'mistakes.practise': 'Practise',
   'mistakes.practiseCount': 'Practise mistakes ({count})',
@@ -2549,7 +2591,8 @@ export const en: Record<keyof typeof de, string> = {
   'review.checkingMistakes': 'Taking a closer look at your mistakes …',
   'review.noMoves': 'There are no moves to analyse in this game.',
   'review.failed': 'The analysis did not work. Please try again.',
-  'review.newMistakes': 'New puzzles from your mistakes: {count}. You can also find them in puzzle mode.',
+  'review.newMistakes':
+    'New puzzles from your mistakes: {count}. You can also find them in puzzle mode.',
   'review.accuracy': 'Your accuracy',
   'review.noMistakes': 'No mistake that would make a worthwhile puzzle.',
 };

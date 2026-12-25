@@ -11,12 +11,7 @@
  */
 import { describe, expect, test, beforeEach, afterEach } from 'vitest';
 import { setBoardVariant, BOARD_VARIANTS } from '../js/config.js';
-import {
-  getAllLegalMoves,
-  setRules,
-  resetRules,
-  CR_ALL,
-} from '../js/ai/MoveGenerator.js';
+import { getAllLegalMoves, setRules, resetRules, CR_ALL } from '../js/ai/MoveGenerator.js';
 import { createJsSearch } from '../js/search.js';
 import { clearTranspositionTable } from '../js/ai/transpositionTable.js';
 import {
@@ -67,9 +62,7 @@ describe('TT root hash', () => {
 
     // Und der zuruckgegebene Zug ist in der Rechte-0-Stellung legal.
     const legal = getAllLegalMoves(board, 'white');
-    expect(
-      legal.some(m => m.from === zweite.move?.from && m.to === zweite.move?.to)
-    ).toBe(true);
+    expect(legal.some(m => m.from === zweite.move?.from && m.to === zweite.move?.to)).toBe(true);
   });
 
   test('clearTranspositionTable() setzt die TT zurueck (kein Treffer nach dem Leeren)', async () => {

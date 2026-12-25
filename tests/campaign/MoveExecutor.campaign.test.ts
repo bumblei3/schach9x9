@@ -238,7 +238,11 @@ describe('MoveExecutor - Campaign Mechanics', () => {
 
     await executeMove(game, moveController, { r: 4, c: 4 }, { r: 3, c: 3 });
 
-    expect(notificationUI.show).toHaveBeenCalledWith('+10 XP für deine Dame', 'success', 'Erfahrung');
+    expect(notificationUI.show).toHaveBeenCalledWith(
+      '+10 XP für deine Dame',
+      'success',
+      'Erfahrung'
+    );
     expect(notificationUI.show).toHaveBeenCalledWith(
       'LEVEL UP! Deine Dame ist jetzt Stufe 2!',
       'success',

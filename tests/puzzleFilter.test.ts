@@ -97,7 +97,7 @@ describe('PuzzleMenu filter UI', () => {
     menu.show();
 
     const chips = [...document.querySelectorAll('.puzzle-filter-chip')] as HTMLButtonElement[];
-    const schwerChip = chips.find((c) => c.textContent === 'Schwer');
+    const schwerChip = chips.find(c => c.textContent === 'Schwer');
     expect(schwerChip).toBeTruthy();
     schwerChip!.click();
 
@@ -113,7 +113,7 @@ describe('PuzzleMenu filter UI', () => {
     menu.renderPuzzleList();
 
     const chips = [...document.querySelectorAll('.puzzle-filter-chip')] as HTMLButtonElement[];
-    chips.find((c) => c.textContent === 'Alle')!.click();
+    chips.find(c => c.textContent === 'Alle')!.click();
 
     expect(menu.filterDifficulty).toBeNull();
     expect(document.querySelectorAll('.puzzle-card').length).toBe(
@@ -134,9 +134,7 @@ describe('PuzzleMenu filter UI', () => {
     const menu = await makeMenu();
     menu.filterDifficulty = 'GibtEsNicht';
     menu.renderPuzzleList();
-    expect(document.querySelector('.puzzle-empty')?.textContent).toContain(
-      'Keine Puzzles'
-    );
+    expect(document.querySelector('.puzzle-empty')?.textContent).toContain('Keine Puzzles');
   });
 
   test('original index is preserved when loading from filtered list', async () => {

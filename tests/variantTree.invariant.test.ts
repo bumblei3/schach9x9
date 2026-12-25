@@ -31,13 +31,7 @@ function emptyBoard(): Board {
   return Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => null));
 }
 
-function put(
-  board: Board,
-  r: number,
-  c: number,
-  type: string,
-  color: 'white' | 'black'
-): void {
+function put(board: Board, r: number, c: number, type: string, color: 'white' | 'black'): void {
   board[r][c] = { type, color, hasMoved: false } as unknown as Piece;
 }
 
@@ -141,7 +135,12 @@ describe('buildVariantTree (mocked getTopMoves)', () => {
     const cont = tree[0].continuation;
     expect(cont).toHaveLength(2);
     // First reply: black rook promotes to chancellor.
-    expect(cont[0]).toMatchObject({ from: { r: 8, c: 0 }, to: { r: 0, c: 0 }, piece: 'r', promotion: 'c' });
+    expect(cont[0]).toMatchObject({
+      from: { r: 8, c: 0 },
+      to: { r: 0, c: 0 },
+      piece: 'r',
+      promotion: 'c',
+    });
     // Second reply: white chancellor moves to the center.
     expect(cont[1]).toMatchObject({ from: { r: 0, c: 0 }, to: { r: 4, c: 4 }, piece: 'c' });
   });
@@ -197,8 +196,8 @@ describe('buildVariantTree (mocked getTopMoves)', () => {
 
     const tree = await buildVariantTree(board, 'white', 2, 2);
     expect(tree).toHaveLength(2);
-    const knight = tree.find((n) => n.move.from.c === 8)!;
-    const rook = tree.find((n) => n.move.from.c === 0)!;
+    const knight = tree.find(n => n.move.from.c === 8)!;
+    const rook = tree.find(n => n.move.from.c === 0)!;
     expect(knight.continuation).toHaveLength(1); // black replies once
     expect(rook.continuation).toHaveLength(0); // black has no answer
     expect(knight.score).toBe(30);

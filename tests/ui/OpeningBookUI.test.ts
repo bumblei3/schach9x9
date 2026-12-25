@@ -170,7 +170,9 @@ describe('OpeningBookUI', () => {
     expect(document.getElementById('current-opening-name')!.textContent).toContain('onerror');
     expect(document.getElementById('current-opening-name')!.querySelector('img')).toBeNull();
     expect(document.getElementById('current-opening-moves')!.querySelector('img')).toBeNull();
-    expect(document.getElementById('current-opening-description')!.querySelector('script')).toBeNull();
+    expect(
+      document.getElementById('current-opening-description')!.querySelector('script')
+    ).toBeNull();
   });
 
   test('updateCurrentOpening hides the section (not the panel) when no opening matches', async () => {

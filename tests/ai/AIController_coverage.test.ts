@@ -311,7 +311,10 @@ describe('AIController Coverage Boost', () => {
 
     // Wait until aiMove assigns onerror (search dispatched)
     const deadline = Date.now() + 5000;
-    while ((!worker.onerror || worker.postMessage.mock.calls.length === 0) && Date.now() < deadline) {
+    while (
+      (!worker.onerror || worker.postMessage.mock.calls.length === 0) &&
+      Date.now() < deadline
+    ) {
       await new Promise(r => setTimeout(r, 10));
     }
 
@@ -389,10 +392,7 @@ describe('AIController Coverage Boost', () => {
       });
       mockGame.gameController.placeShopPiece = placeSpy;
       // Erster Aufruf: Figurenwahl (PAWN). Danach: Platzwahl -> Index 0.
-      const randomSpy = vi
-        .spyOn(Math, 'random')
-        .mockReturnValueOnce(0.99)
-        .mockReturnValue(0);
+      const randomSpy = vi.spyOn(Math, 'random').mockReturnValueOnce(0.99).mockReturnValue(0);
 
       controller.aiSetupPieces();
 

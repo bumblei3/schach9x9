@@ -95,8 +95,12 @@ describe('Zugprüfung per Suche', () => {
             { move: { ...step, promotion: 'n' }, score: 300 },
           ]
     );
-    expect((await checkMove(search as any, board, null, { ...step, promotion: 'n' }))!.loss).toBe(600);
-    expect((await checkMove(search as any, board, null, { ...step, promotion: 'q' }))!.loss).toBe(0);
+    expect((await checkMove(search as any, board, null, { ...step, promotion: 'n' }))!.loss).toBe(
+      600
+    );
+    expect((await checkMove(search as any, board, null, { ...step, promotion: 'q' }))!.loss).toBe(
+      0
+    );
   });
 
   test('ein kurzer Blick findet Fehler, die auf dem Brett harmlos aussehen', async () => {

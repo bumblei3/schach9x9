@@ -4,7 +4,8 @@ import { domClick } from './helpers/E2EHelper.js';
 
 // Nicht hardcodieren: die Version steht in package.json und ändert sich mit
 // jedem Release.
-const APP_VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
+const APP_VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string })
+  .version;
 
 test('settings issue reporter prefills a GitHub issue', async ({ page }) => {
   await page.goto('/?disable-sw');
@@ -90,7 +91,9 @@ test('GitHub öffnet sich ohne falsche Meldung „Popup blockiert“', async ({ 
   await page.locator('#issue-report-detail').fill('Der Knopf reagiert nicht.');
   const popup = context.waitForEvent('page');
   await page.locator('#issue-report-open').click();
-  await (await popup).waitForURL(
+  await (
+    await popup
+  ).waitForURL(
     url => url.origin === 'https://github.com' && url.pathname === '/bumblei3/schach9x9/issues/new'
   );
   await expect(page.locator('#issue-report-overlay')).toBeHidden();

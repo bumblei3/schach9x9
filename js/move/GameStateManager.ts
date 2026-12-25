@@ -105,9 +105,7 @@ export function undoMove(game: Game, moveController: MoveController): void {
   game.log(
     t('log.undoMove', {
       color:
-        move.piece && move.piece?.color === 'white'
-          ? t('piece.colorWhite')
-          : t('piece.colorBlack'),
+        move.piece && move.piece?.color === 'white' ? t('piece.colorWhite') : t('piece.colorBlack'),
     })
   );
 

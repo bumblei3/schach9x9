@@ -1,4 +1,9 @@
-import { puzzleManager, puzzleTitle, puzzleDescription, puzzleDifficultyText } from '../puzzleManager.js';
+import {
+  puzzleManager,
+  puzzleTitle,
+  puzzleDescription,
+  puzzleDifficultyText,
+} from '../puzzleManager.js';
 import { ownMistakes } from '../ownMistakes.js';
 import { t } from '../i18n.js';
 import type { GameControllerInterface } from '../types/core.js';
@@ -104,7 +109,7 @@ export class PuzzleMenu {
     // Difficulty chips
     const all = 'Alle';
     const difficulties = [all, ...puzzleManager.getDifficulties()];
-    difficulties.forEach((d) => {
+    difficulties.forEach(d => {
       const active = this.filterDifficulty === null ? d === all : d === this.filterDifficulty;
       const chip = document.createElement('button');
       chip.className = `puzzle-filter-chip ${active ? 'active' : ''}`;
@@ -149,8 +154,7 @@ export class PuzzleMenu {
       cat.appendChild(opt);
     });
     cat.onchange = () => {
-      this.filterFairy =
-        cat.value === 'classic' ? false : cat.value === 'fairy' ? true : null;
+      this.filterFairy = cat.value === 'classic' ? false : cat.value === 'fairy' ? true : null;
       this.renderPuzzleList();
     };
     return cat;
@@ -165,7 +169,10 @@ export class PuzzleMenu {
     const solvedCount = allPuzzles.filter(p => puzzleManager.isSolved(p.id)).length;
     const progressEl = document.getElementById('puzzle-progress');
     if (progressEl) {
-      progressEl.textContent = t('puzzle.progress', { solved: solvedCount, total: allPuzzles.length });
+      progressEl.textContent = t('puzzle.progress', {
+        solved: solvedCount,
+        total: allPuzzles.length,
+      });
     }
 
     container.innerHTML = '';

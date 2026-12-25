@@ -422,8 +422,11 @@ export class OpeningBookTrainer {
       currentTurn: 'white',
     };
     // Regelzustand der Integer-Engine: EP-Ziel aus dem letzten Zug.
-    let lastMove: { piece: Piece; to: { r: number; c: number }; isDoublePawnPush?: boolean } | null =
-      null;
+    let lastMove: {
+      piece: Piece;
+      to: { r: number; c: number };
+      isDoublePawnPush?: boolean;
+    } | null = null;
 
     try {
       while (state.moveNumber <= this.config.drawMoveLimit) {
@@ -461,8 +464,7 @@ export class OpeningBookTrainer {
           ? {
               piece: mover,
               to: { ...move.to },
-              isDoublePawnPush:
-                mover.type === 'p' && Math.abs(move.to.r - move.from.r) === 2,
+              isDoublePawnPush: mover.type === 'p' && Math.abs(move.to.r - move.from.r) === 2,
             }
           : null;
 

@@ -89,10 +89,12 @@ function parseArgs(argv: string[]): Args {
     if (a === '--quiet') args.quiet = true;
     else if (a.startsWith('--games=')) args.games = Math.max(1, parseInt(a.slice(8), 10) || 4);
     else if (a.startsWith('--depth=')) args.depth = Math.max(1, parseInt(a.slice(8), 10) || 3);
-    else if (a.startsWith('--sf-depth=')) args.sfDepth = Math.max(1, parseInt(a.slice(11), 10) || 4);
+    else if (a.startsWith('--sf-depth='))
+      args.sfDepth = Math.max(1, parseInt(a.slice(11), 10) || 4);
     else if (a.startsWith('--sf-elo=')) args.sfElo = parseInt(a.slice(9), 10) || null;
     else if (a.startsWith('--sf-engine=')) args.sfEngine = a.slice(12) || 'lite-single';
-    else if (a.startsWith('--max-plies=')) args.maxPlies = Math.max(20, parseInt(a.slice(12), 10) || 200);
+    else if (a.startsWith('--max-plies='))
+      args.maxPlies = Math.max(20, parseInt(a.slice(12), 10) || 200);
     else if (/^\d+$/.test(a) && args.games === 4) args.games = parseInt(a, 10);
   }
   return args;
@@ -115,7 +117,16 @@ const TYPE_TO_FEN: Record<number, string> = {
 
 function initialBoard8x8(): IntBoard {
   const b = new Int8Array(SIZE * SIZE);
-  const back = [PIECE_ROOK, PIECE_KNIGHT, PIECE_BISHOP, PIECE_QUEEN, PIECE_KING, PIECE_BISHOP, PIECE_KNIGHT, PIECE_ROOK];
+  const back = [
+    PIECE_ROOK,
+    PIECE_KNIGHT,
+    PIECE_BISHOP,
+    PIECE_QUEEN,
+    PIECE_KING,
+    PIECE_BISHOP,
+    PIECE_KNIGHT,
+    PIECE_ROOK,
+  ];
   for (let c = 0; c < SIZE; c++) {
     b[0 * SIZE + c] = COLOR_BLACK | back[c]!;
     b[1 * SIZE + c] = COLOR_BLACK | PIECE_PAWN;
@@ -208,7 +219,9 @@ export function epFen(ep: number, board: IntBoard, turn: 'white' | 'black'): str
   const links = c > 0 ? board[bauerReihe * SIZE + (c - 1)] : PIECE_NONE;
   const rechts = c < SIZE - 1 ? board[bauerReihe * SIZE + (c + 1)] : PIECE_NONE;
   const hatAngreifer =
-    (links !== PIECE_NONE && (links & TYPE_MASK) === PIECE_PAWN && (links & COLOR_MASK) === attackerColor) ||
+    (links !== PIECE_NONE &&
+      (links & TYPE_MASK) === PIECE_PAWN &&
+      (links & COLOR_MASK) === attackerColor) ||
     (rechts !== PIECE_NONE &&
       (rechts & TYPE_MASK) === PIECE_PAWN &&
       (rechts & COLOR_MASK) === attackerColor);
@@ -407,11 +420,7 @@ async function configureStockfish(
 
 const SF_MOVETIME_MS = 5000;
 
-async function stockfishBestMove(
-  sf: StockfishHandle,
-  fen: string,
-  depth: number
-): Promise<string> {
+async function stockfishBestMove(sf: StockfishHandle, fen: string, depth: number): Promise<string> {
   sf.send(`position fen ${fen}`);
   // Zeitobergrenze neben der Tiefe: reines `go depth` haengt in Stockfish 19
   // (WASM) — der Aufrufer bekommt kein `bestmove` und bricht nach 120 s ab.
@@ -520,12 +529,7 @@ async function ourBestMove(
 
 type Winner = 'ours' | 'sf' | 'draw';
 type Termination =
-  | 'checkmate'
-  | 'stalemate'
-  | 'max-plies'
-  | 'illegal-sf'
-  | 'illegal-ours'
-  | 'engine-error';
+  'checkmate' | 'stalemate' | 'max-plies' | 'illegal-sf' | 'illegal-ours' | 'engine-error';
 
 interface GameResult {
   game: number;
@@ -593,10 +597,11 @@ async function playGame(
           // `illegal-ours` heisst nicht automatisch "die Engine hat einen
           // illegalen Zug gemacht": kein Zug heisst auch Matt/Patt oder ein
           // leerer Such-Baum. Ohne diese Zeile bleibt der Fall unklarbar.
-          if (process.env.DBG_SEARCH) process.stderr.write(
-            `[dbg-illegal] partie=${game} kein zug fen=${boardToFen(board, turn, 0, fullmove)} ` +
-              `legal=${legal.length} schach=${isInCheck(board, turn === 'white' ? COLOR_WHITE : COLOR_BLACK)} regeln-ep=${getRules().ep}\n`
-          );
+          if (process.env.DBG_SEARCH)
+            process.stderr.write(
+              `[dbg-illegal] partie=${game} kein zug fen=${boardToFen(board, turn, 0, fullmove)} ` +
+                `legal=${legal.length} schach=${isInCheck(board, turn === 'white' ? COLOR_WHITE : COLOR_BLACK)} regeln-ep=${getRules().ep}\n`
+            );
           return {
             game,
             ourColor,
@@ -610,20 +615,19 @@ async function playGame(
         // Validate against legal list (coordinate match + promo)
         const ok = legal.some(
           m =>
-            m.from === best.from &&
-            m.to === best.to &&
-            (m.promotion ?? 0) === (best.promotion ?? 0)
+            m.from === best.from && m.to === best.to && (m.promotion ?? 0) === (best.promotion ?? 0)
         );
         if (!ok) {
           // Accept best without promo match if only from/to — search may omit promo on non-promo
           const loose = legal.find(m => m.from === best.from && m.to === best.to);
           if (!loose) {
-            if (process.env.DBG_SEARCH) process.stderr.write(
-              `[dbg-illegal] partie=${game} zug=${moveToUci(best)} turn=${turn} uns=${ourColor} ` +
-                `board=${JSON.stringify(Array.from(board))} ` +
-                `fen=${boardToFen(board, turn, 0, fullmove)} ` +
-                `legal=${legal.map(moveToUci).join(',')}\n`
-            );
+            if (process.env.DBG_SEARCH)
+              process.stderr.write(
+                `[dbg-illegal] partie=${game} zug=${moveToUci(best)} turn=${turn} uns=${ourColor} ` +
+                  `board=${JSON.stringify(Array.from(board))} ` +
+                  `fen=${boardToFen(board, turn, 0, fullmove)} ` +
+                  `legal=${legal.map(moveToUci).join(',')}\n`
+              );
             return {
               game,
               ourColor,
@@ -647,16 +651,12 @@ async function playGame(
           m =>
             m.from === move.from &&
             m.to === move.to &&
-            (move.promotion
-              ? m.promotion === move.promotion
-              : m.promotion === undefined)
+            (move.promotion ? m.promotion === move.promotion : m.promotion === undefined)
         );
         if (!loose) {
           // True rule mismatch (should be rare after underpromo support).
           // Void as draw — never count as a free win.
-          const sameSq = legal
-            .filter(m => m.from === move.from && m.to === move.to)
-            .map(moveToUci);
+          const sameSq = legal.filter(m => m.from === move.from && m.to === move.to).map(moveToUci);
           console.error(
             `  SF move illegal under our rules (void/draw): ${uci}` +
               ` fen=${boardToFen(board, turn, 0, fullmove)}` +
@@ -791,7 +791,15 @@ async function main(): Promise<void> {
     const sf = await startStockfish(args.sfEngine);
     await configureStockfish(sf, { elo: args.sfElo });
 
-    const r = await playGame(i + 1, ourColor, sf, args.depth, args.sfDepth, args.maxPlies, args.quiet);
+    const r = await playGame(
+      i + 1,
+      ourColor,
+      sf,
+      args.depth,
+      args.sfDepth,
+      args.maxPlies,
+      args.quiet
+    );
     results.push(r);
     console.log(
       `  → ${r.winner.toUpperCase()} (${r.termination}) plies=${r.plies} ${r.durationMs}ms` +
@@ -820,16 +828,23 @@ async function main(): Promise<void> {
   console.log('');
   console.log('=== SUMMARY ===');
   console.log(`W-D-L (ours): ${wins}-${draws}-${losses}  (n=${n})`);
-  console.log(`score: ${score.toFixed(3)}  Elo vs SF≈ ${elo.toFixed(0)}  [95% ~ ${eloLo.toFixed(0)} .. ${eloHi.toFixed(0)}]`);
+  console.log(
+    `score: ${score.toFixed(3)}  Elo vs SF≈ ${elo.toFixed(0)}  [95% ~ ${eloLo.toFixed(0)} .. ${eloHi.toFixed(0)}]`
+  );
   console.log(
     `params: depth=${args.depth} sfDepth=${args.sfDepth} sfElo=${args.sfElo ?? 'full'} engine=${args.sfEngine}`
   );
-  console.log('term breakdown:', Object.entries(
-    results.reduce<Record<string, number>>((acc, r) => {
-      acc[r.termination] = (acc[r.termination] ?? 0) + 1;
-      return acc;
-    }, {})
-  ).map(([k, v]) => `${k}=${v}`).join(' '));
+  console.log(
+    'term breakdown:',
+    Object.entries(
+      results.reduce<Record<string, number>>((acc, r) => {
+        acc[r.termination] = (acc[r.termination] ?? 0) + 1;
+        return acc;
+      }, {})
+    )
+      .map(([k, v]) => `${k}=${v}`)
+      .join(' ')
+  );
 
   // Machine-readable last line for scripts
   console.log(
@@ -840,8 +855,7 @@ async function main(): Promise<void> {
 // Main-Guard: ohne ihn wuerde ein Import (z. B. aus einem Test) den Match
 // starten. Das Skript bleibt so importierbar, ohne Seiteffekte.
 const istMain =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (istMain) {
   main().catch(err => {

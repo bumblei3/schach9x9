@@ -1,15 +1,9 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
-import {
-  parseFEN,
-  toFEN,
-  parseShareQuery,
-  buildShareUrl,
-} from '../js/utils.js';
+import { parseFEN, toFEN, parseShareQuery, buildShareUrl } from '../js/utils.js';
 
 /** Classic 9x9 start-ish empty-ish tactical FEN used elsewhere in the project. */
-const SAMPLE =
-  '9/9/9/9/9/9/9/2N6/2q2k1K1 w - - 0 1';
+const SAMPLE = '9/9/9/9/9/9/9/2N6/2q2k1K1 w - - 0 1';
 
 describe('toFEN / parseFEN roundtrip', () => {
   test('roundtrips a tactical 9x9 FEN (piece placement + turn)', () => {

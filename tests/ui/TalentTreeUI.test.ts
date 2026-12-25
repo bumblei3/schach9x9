@@ -252,10 +252,7 @@ describe('TalentTreeUI', () => {
 
     (talentTreeUI as any).selectTalent(tier2.id);
 
-    const expected = (de['talent.requiresTalent'] as string).replace(
-      '{name}',
-      talentName(prereq)
-    );
+    const expected = (de['talent.requiresTalent'] as string).replace('{name}', talentName(prereq));
     expect(document.getElementById('talent-info')!.innerHTML).toContain(expected);
   });
 

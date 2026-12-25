@@ -19,11 +19,7 @@ import {
   sideToMoveValue,
   type Hash64,
 } from '../js/ai/transpositionTable.js';
-import {
-  TYPE_MASK,
-  COLOR_MASK,
-  PIECE_TYPE_INDEX,
-} from '../js/ai/BoardDefinitions.js';
+import { TYPE_MASK, COLOR_MASK, PIECE_TYPE_INDEX } from '../js/ai/BoardDefinitions.js';
 
 setBoardVariant(BOARD_VARIANTS.STANDARD_8X8);
 
@@ -36,7 +32,11 @@ function zobVal(piece: number, sq: number): [number, number] {
 }
 
 // Incremental hash after a sequence of moves — mirrors search.ts makeMoveHash.
-function incrementalHash(startBoard: Int8Array, moves: any[], startSide: number): { hash: Hash64; board: Int8Array; side: number } {
+function incrementalHash(
+  startBoard: Int8Array,
+  moves: any[],
+  startSide: number
+): { hash: Hash64; board: Int8Array; side: number } {
   const bb = startBoard.slice();
   const initialHash = computeZobristHash(bb, startSide);
   let hashLow = initialHash.low;
@@ -129,7 +129,9 @@ function main() {
     if (inc.hash.low !== full.low || inc.hash.high !== full.high) {
       fails++;
       if (fails <= 3) {
-        console.log(`!!! trial ${t} MISMATCH inc=${inc.hash.low},${inc.hash.high} full=${full.low},${full.high} plies=${moves.length}`);
+        console.log(
+          `!!! trial ${t} MISMATCH inc=${inc.hash.low},${inc.hash.high} full=${full.low},${full.high} plies=${moves.length}`
+        );
       }
     }
   }

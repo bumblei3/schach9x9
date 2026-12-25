@@ -77,9 +77,7 @@ export async function getTutorHints(game: Game, _tutorController: unknown): Prom
   // Mit wenigen Figuren gibt es wenige Züge, aber das Matt liegt weiter weg.
   const pieces = game.board.flat().filter(Boolean).length;
   const minDepth = pieces <= ENDGAME_PIECES ? ENDGAME_DEPTH : 0;
-  const tutorDepth = isTestEnv
-    ? 2
-    : Math.max(getTutorDepth(game.difficulty as string), minDepth);
+  const tutorDepth = isTestEnv ? 2 : Math.max(getTutorDepth(game.difficulty as string), minDepth);
   // Give the tutor at least as much time as the toughest opponent (expert
   // uses 8000ms) so its deeper search can actually complete; short in tests.
   const maxTimeMs = isTestEnv ? 1000 : 8000;
@@ -230,9 +228,7 @@ export async function showTutorSuggestions(
   // )
   //   return;
   const hints =
-    providedHints && providedHints.length > 0
-      ? providedHints
-      : explained(game.bestMoves);
+    providedHints && providedHints.length > 0 ? providedHints : explained(game.bestMoves);
   await showTutorSuggestionsUI(game, hints);
 }
 

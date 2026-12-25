@@ -40,7 +40,9 @@ describe('Tutorial quick-start (Phase A)', () => {
     expect(t.steps[0].content).not.toMatch(/Nachtreiter|Engel/);
     expect(t.steps[0].content).toContain('Eine Dame gibt es am Anfang nicht');
     t.show();
-    expect(document.getElementById('tutorial-overlay')!.classList.contains('single-step')).toBe(true);
+    expect(document.getElementById('tutorial-overlay')!.classList.contains('single-step')).toBe(
+      true
+    );
     expect(document.getElementById('tutorial-next')!.textContent).toBe('Los geht’s');
   });
 

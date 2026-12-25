@@ -292,10 +292,7 @@ let loadedBookFile: string | null = null;
 
 export async function ensureOpeningBookLoaded(bookFile = 'opening-book.json'): Promise<void> {
   // Allow switching 9×9 ↔ 8×8 books (previous no-op after first load stuck the wrong book).
-  if (
-    loadedBookFile === bookFile &&
-    Object.keys(openingBook.data.positions).length > 0
-  ) {
+  if (loadedBookFile === bookFile && Object.keys(openingBook.data.positions).length > 0) {
     return;
   }
   try {

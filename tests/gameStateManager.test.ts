@@ -292,7 +292,6 @@ describe('GameStateManager', () => {
   });
 
   describe('Replay Mode', () => {
-
     test('should undo moves for replay', () => {
       const move = {
         from: { r: 1, c: 0 },

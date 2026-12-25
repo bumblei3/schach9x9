@@ -90,7 +90,11 @@ class ErrorManager {
 
     // Fallback if overlay doesn't exist
     if (!errorOverlay) {
-      alert(t('error.criticalAlert', { message: error instanceof Error ? error.message : String(error) }));
+      alert(
+        t('error.criticalAlert', {
+          message: error instanceof Error ? error.message : String(error),
+        })
+      );
       return;
     }
 

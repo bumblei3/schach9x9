@@ -21,7 +21,8 @@ test.describe('Material-balance chart (solo, post-game)', () => {
     await helper.startGame('classic');
 
     await page.waitForFunction(
-      () => (window as unknown as { app?: { gameController?: unknown } }).app?.gameController != null,
+      () =>
+        (window as unknown as { app?: { gameController?: unknown } }).app?.gameController != null,
       { timeout: 10000 }
     );
 
@@ -31,8 +32,8 @@ test.describe('Material-balance chart (solo, post-game)', () => {
 
     await page.waitForFunction(
       () =>
-        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game
-          .moveHistory?.length ?? 0) >= 1,
+        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game.moveHistory
+          ?.length ?? 0) >= 1,
       { timeout: 15000 }
     );
 

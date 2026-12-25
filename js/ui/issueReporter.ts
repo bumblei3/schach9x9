@@ -137,9 +137,7 @@ export function githubIssueUrl(title: string, body: string): string {
   let url = issueUrl(title, report);
   while (url.length > MAX_ISSUE_URL_LENGTH && report.length > 200) {
     report =
-      report.slice(0, Math.floor(report.length * 0.75)).trimEnd() +
-      '\n\n' +
-      t('report.truncated');
+      report.slice(0, Math.floor(report.length * 0.75)).trimEnd() + '\n\n' + t('report.truncated');
     url = issueUrl(title, report);
   }
   return url;
@@ -235,7 +233,10 @@ export function bindIssueReporter(getGame: () => IssueGame | null): void {
     if (!form) return;
     const { body } = compose(form);
     const copied = await copyText(body);
-    showToast(copied ? t('toast.reportCopied') : t('toast.copyFailed'), copied ? 'success' : 'error');
+    showToast(
+      copied ? t('toast.reportCopied') : t('toast.copyFailed'),
+      copied ? 'success' : 'error'
+    );
   });
 
   submitBtn.addEventListener('click', async () => {

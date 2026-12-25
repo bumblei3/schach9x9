@@ -55,7 +55,10 @@ test.describe('Opening-Trainer Mode (browser)', () => {
     await expect(page.locator('#best-move-btn')).toBeHidden();
 
     await page.evaluate(() =>
-      (window as unknown as { app: { init: (p: number, m: string) => void } }).app.init(0, 'classic')
+      (window as unknown as { app: { init: (p: number, m: string) => void } }).app.init(
+        0,
+        'classic'
+      )
     );
     await expect(panel).toBeEmpty();
     await expect(page.locator('#best-move-btn')).toBeVisible();

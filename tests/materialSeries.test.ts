@@ -30,11 +30,7 @@ describe('computeMaterialSeries', () => {
 
   it('subtracts a captured piece from the captured side', () => {
     // White captures a black rook (value 500) on move 1.
-    const s = computeMaterialSeries(
-      [move(8, 4, 4, 4, { captured: piece('r', 'black') })],
-      0,
-      0
-    );
+    const s = computeMaterialSeries([move(8, 4, 4, 4, { captured: piece('r', 'black') })], 0, 0);
     expect(s.points[1].blackMaterial).toBe(-500);
     expect(s.points[1].diff).toBe(500); // white is up 500
     expect(s.finalDiff).toBe(500);
@@ -42,11 +38,7 @@ describe('computeMaterialSeries', () => {
   });
 
   it('handles a queen capture (value 900)', () => {
-    const s = computeMaterialSeries(
-      [move(8, 4, 4, 4, { captured: piece('q', 'white') })],
-      0,
-      0
-    );
+    const s = computeMaterialSeries([move(8, 4, 4, 4, { captured: piece('q', 'white') })], 0, 0);
     expect(s.points[1].whiteMaterial).toBe(-900);
     expect(s.points[1].diff).toBe(-900);
     expect(s.bestBlackMove).toBe(1);
@@ -78,11 +70,7 @@ describe('computeMaterialSeries', () => {
   });
 
   it('ignores castling (no material change)', () => {
-    const s = computeMaterialSeries(
-      [move(8, 4, 8, 6, { isCastling: true })],
-      0,
-      0
-    );
+    const s = computeMaterialSeries([move(8, 4, 8, 6, { isCastling: true })], 0, 0);
     expect(s.points[1].diff).toBe(0);
   });
 });

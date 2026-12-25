@@ -37,8 +37,6 @@ describe('hiringBudget i18n', () => {
     expect(hiringBudget(30, false, false).label).toBe('Purse 30');
     expect(hiringBudget(30, false, true).label).toBe('Purse 35 (30 + 5 Tactician)');
     expect(hiringBudget(30, true, false).label).toBe('Purse 40 (30 + 10 Elite Guard)');
-    expect(hiringBudget(30, true, true).label).toBe(
-      'Purse 45 (30 + 10 Elite Guard + 5 Tactician)'
-    );
+    expect(hiringBudget(30, true, true).label).toBe('Purse 45 (30 + 10 Elite Guard + 5 Tactician)');
   });
 });

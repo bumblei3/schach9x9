@@ -179,7 +179,9 @@ describe('TutorController', () => {
 
   test('showHint nimmt Züge der Live-Analyse nicht als Tipps', async () => {
     const hints = [{ notation: 'a4', score: 12, analysis: {} }];
-    vi.mocked(HintGenerator.getTutorHints).mockClear().mockResolvedValueOnce(hints as never);
+    vi.mocked(HintGenerator.getTutorHints)
+      .mockClear()
+      .mockResolvedValueOnce(hints as never);
     game.bestMoves = [{ notation: 'b4', score: 3 }];
     await tutorController.showHint();
     expect(HintGenerator.getTutorHints).toHaveBeenCalledTimes(1);

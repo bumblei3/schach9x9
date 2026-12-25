@@ -5,7 +5,13 @@
  * and coordinating between game engine, shop, UI, and AI.
  */
 
-import { aiColorOf, colorForNewGame, isAiTurn, isBoardFlipped, playerColorOf } from './playerSide.js';
+import {
+  aiColorOf,
+  colorForNewGame,
+  isAiTurn,
+  isBoardFlipped,
+  playerColorOf,
+} from './playerSide.js';
 import { logGameStart } from './utils/actionLog.js';
 import { PHASES, AI_DELAY_MS, BOARD_SIZE, type Game, type PieceWithMoved } from './gameEngine.js';
 import type { PuzzleState } from './types/core.js';
@@ -1530,11 +1536,7 @@ export class GameController {
     if (!this.game.moveHistory?.length) return;
     document.getElementById('game-over-overlay')?.classList.add('hidden');
     hidePostGameStats();
-    this.heatmapUI?.render(
-      this.game.moveHistory,
-      isBoardFlipped(this.game),
-      this.game.boardSize
-    );
+    this.heatmapUI?.render(this.game.moveHistory, isBoardFlipped(this.game), this.game.boardSize);
     this.heatmapUI?.show();
     renderMaterialGraph(this.game);
     renderMoveTimeGraph(this.game);

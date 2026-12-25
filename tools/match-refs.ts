@@ -89,7 +89,7 @@ export function askMove(
   newGame?: boolean
 ): Promise<NodeResponse> {
   const gameNumber = ++h.seq;
-  return new Promise((resolveCb) => {
+  return new Promise(resolveCb => {
     h.pending.set(gameNumber, resolveCb);
     const payload: Record<string, unknown> = { gameNumber, board, turn, elo, moveNumber };
     if (fen) payload.fen = fen;
@@ -111,10 +111,28 @@ function boardFromFen(fen: string): number[][] {
 }
 
 function initialBoard(): number[][] {
-  const board: number[][] = Array(9).fill(null).map(() => Array(9).fill(0));
+  const board: number[][] = Array(9)
+    .fill(null)
+    .map(() => Array(9).fill(0));
   const back = [
-    -4, -2, -3, -5, -6, -3, -2, -4, -7, // black
-    4, 2, 3, 5, 6, 3, 2, 4, 7, // white
+    -4,
+    -2,
+    -3,
+    -5,
+    -6,
+    -3,
+    -2,
+    -4,
+    -7, // black
+    4,
+    2,
+    3,
+    5,
+    6,
+    3,
+    2,
+    4,
+    7, // white
   ];
   for (let c = 0; c < 9; c++) {
     board[0][c] = back[c];
@@ -251,8 +269,7 @@ export async function playGame(
       ? {
           piece: mover,
           to: { ...res.move.to },
-          isDoublePawnPush:
-            mover.type === 'p' && Math.abs(res.move.to.r - res.move.from.r) === 2,
+          isDoublePawnPush: mover.type === 'p' && Math.abs(res.move.to.r - res.move.from.r) === 2,
         }
       : null;
     if (moveNumber >= 100) break; // no mate -> decide by material
@@ -275,7 +292,16 @@ export function fenToBoardTurn(fen: string): 'white' | 'black' {
 
 /** Piece values (9x9: A=archbishop, C=chancellor, E=angel rank above queen). */
 const PIECE_VALUE: Record<number, number> = {
-  1: 100, 2: 320, 3: 330, 4: 500, 5: 900, 6: 20000, 7: 950, 8: 950, 9: 1100, 10: 1100,
+  1: 100,
+  2: 320,
+  3: 330,
+  4: 500,
+  5: 900,
+  6: 20000,
+  7: 950,
+  8: 950,
+  9: 1100,
+  10: 1100,
 };
 
 /**
@@ -325,13 +351,21 @@ async function main(): Promise<void> {
 
   console.log('[MatchRefs] NEW=' + newDir);
   console.log('[MatchRefs] OLD=' + oldDir);
-  console.log('[MatchRefs] ' + (useFens ? 'TACTICAL FENs' : 'symmetric opening') +
-    ', ' + numGames + 'x2 games, elo ' + elo + ', maxMoves ' + maxMoves);
+  console.log(
+    '[MatchRefs] ' +
+      (useFens ? 'TACTICAL FENs' : 'symmetric opening') +
+      ', ' +
+      numGames +
+      'x2 games, elo ' +
+      elo +
+      ', maxMoves ' +
+      maxMoves
+  );
 
   const newH = startEngine(newDir);
   const oldH = startEngine(oldDir);
   // give engines a moment to boot tsx
-  await new Promise((r) => setTimeout(r, 4000));
+  await new Promise(r => setTimeout(r, 4000));
 
   let newWins = 0;
   let oldWins = 0;
@@ -348,7 +382,9 @@ async function main(): Promise<void> {
     if (winner === 'new') newWins++;
     else if (winner === 'old') oldWins++;
     else draws++;
-    console.log('  game ' + (g + 1) + ': ' + (winner === 'new' ? 'NEW' : winner === 'old' ? 'OLD' : 'DRAW'));
+    console.log(
+      '  game ' + (g + 1) + ': ' + (winner === 'new' ? 'NEW' : winner === 'old' ? 'OLD' : 'DRAW')
+    );
   }
 
   newH.proc.kill();
@@ -356,13 +392,23 @@ async function main(): Promise<void> {
 
   console.log('');
   console.log('=== MATCH REFS RESULT (NEW vs OLD) ===');
-  console.log('NEW wins: ' + newWins + ' | OLD wins: ' + oldWins + ' | Draws: ' + draws + ' (of ' + total + ')');
+  console.log(
+    'NEW wins: ' +
+      newWins +
+      ' | OLD wins: ' +
+      oldWins +
+      ' | Draws: ' +
+      draws +
+      ' (of ' +
+      total +
+      ')'
+  );
   console.log(verdict(newWins, oldWins, total));
 }
 
 // Only auto-run when executed directly (not when imported by tests).
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((e) => {
+  main().catch(e => {
     console.error('[MatchRefs] FATAL:', e);
     process.exit(1);
   });

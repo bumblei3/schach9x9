@@ -53,7 +53,9 @@ if (!chromePath) {
 }
 
 function isUp(url) {
-  return fetch(url).then(r => r.ok).catch(() => false);
+  return fetch(url)
+    .then(r => r.ok)
+    .catch(() => false);
 }
 let server = null;
 if (!(await isUp(`http://localhost:${PORT}/`))) {
@@ -86,8 +88,16 @@ async function tryMove(page, prevMoves, move) {
       await page.waitForTimeout(150);
       continue;
     }
-    if (await page.locator('#promotion-modal').isVisible().catch(() => false)) {
-      await page.locator('#promotion-modal [data-promotion="q"]').click().catch(() => {});
+    if (
+      await page
+        .locator('#promotion-modal')
+        .isVisible()
+        .catch(() => false)
+    ) {
+      await page
+        .locator('#promotion-modal [data-promotion="q"]')
+        .click()
+        .catch(() => {});
     } else {
       await page.locator(toSel).click();
     }
@@ -113,7 +123,7 @@ async function playGame(browser, mode, vsAI) {
   });
   page.on('pageerror', e => errors.push(String(e)));
 
-  await page.addInitScript((difficulty) => {
+  await page.addInitScript(difficulty => {
     localStorage.setItem('schach9x9_tutorial_seen', '1');
     localStorage.setItem('disable_animations', 'true');
     localStorage.setItem('ki_mentor_level', 'OFF');
@@ -121,10 +131,18 @@ async function playGame(browser, mode, vsAI) {
   }, DIFFICULTY);
 
   await page.goto(`http://localhost:${PORT}/?disable-sw`, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.body.classList.contains('app-ready'), null, {
+    timeout: 30000,
+  });
 
-  await page.click(`.gamemode-card[data-mode="${MODE === 'standard' ? 'standard8x8' : 'classic'}"]`, { force: true });
-  await page.locator('#modal-actions').getByRole('button', { name: 'Sofort spielen', exact: true }).click();
+  await page.click(
+    `.gamemode-card[data-mode="${MODE === 'standard' ? 'standard8x8' : 'classic'}"]`,
+    { force: true }
+  );
+  await page
+    .locator('#modal-actions')
+    .getByRole('button', { name: 'Sofort spielen', exact: true })
+    .click();
   await page.waitForFunction(() => window.game?.phase === 'PLAY', null, { timeout: 20000 });
 
   const difficulty = await page.evaluate(() => window.game.difficulty);
@@ -174,32 +192,52 @@ async function playGame(browser, mode, vsAI) {
         result = 'KI-Zug nicht erkannt';
         break;
       }
-      if (await page.locator('#draw-offer-overlay').isVisible().catch(() => false)) {
-        await page.locator('#decline-draw-btn').click().catch(() => {});
+      if (
+        await page
+          .locator('#draw-offer-overlay')
+          .isVisible()
+          .catch(() => false)
+      ) {
+        await page
+          .locator('#decline-draw-btn')
+          .click()
+          .catch(() => {});
         await page.waitForTimeout(300);
       }
       continue;
     }
 
-    const move = await page.evaluate(({ color }) => {
-      const g = window.game;
-      const values = { p: 1, n: 3, b: 3, a: 5, c: 5, e: 7, r: 5, q: 9, k: 0 };
-      const center = { r: 4, c: 4 };
-      const all = g.getAllLegalMoves(color);
-      if (!all.length) return null;
-      const captures = all.filter(m => {
-        const t = g.board[m.to.r]?.[m.to.c];
-        return t && t.color !== color;
-      });
-      const pool = captures.length
-        ? captures.slice().sort((x, y) => (values[g.board[y.to.r][y.to.c]?.type] ?? 0) - (values[g.board[x.to.r][x.to.c]?.type] ?? 0))
-        : all
-            .slice()
-            .map(m => ({ m, d: Math.hypot(m.to.r - center.r, m.to.c - center.c) + Math.random() * 1.2 }))
-            .sort((a, b) => a.d - b.d)
-            .map(x => x.m);
-      return pool[0];
-    }, { color: state.turn });
+    const move = await page.evaluate(
+      ({ color }) => {
+        const g = window.game;
+        const values = { p: 1, n: 3, b: 3, a: 5, c: 5, e: 7, r: 5, q: 9, k: 0 };
+        const center = { r: 4, c: 4 };
+        const all = g.getAllLegalMoves(color);
+        if (!all.length) return null;
+        const captures = all.filter(m => {
+          const t = g.board[m.to.r]?.[m.to.c];
+          return t && t.color !== color;
+        });
+        const pool = captures.length
+          ? captures
+              .slice()
+              .sort(
+                (x, y) =>
+                  (values[g.board[y.to.r][y.to.c]?.type] ?? 0) -
+                  (values[g.board[x.to.r][x.to.c]?.type] ?? 0)
+              )
+          : all
+              .slice()
+              .map(m => ({
+                m,
+                d: Math.hypot(m.to.r - center.r, m.to.c - center.c) + Math.random() * 1.2,
+              }))
+              .sort((a, b) => a.d - b.d)
+              .map(x => x.m);
+        return pool[0];
+      },
+      { color: state.turn }
+    );
 
     if (!move) {
       result = 'keine legalen Züge';
@@ -227,8 +265,16 @@ async function playGame(browser, mode, vsAI) {
         break;
       }
       aiTimes.push(Date.now() - aiStart);
-      if (await page.locator('#draw-offer-overlay').isVisible().catch(() => false)) {
-        await page.locator('#decline-draw-btn').click().catch(() => {});
+      if (
+        await page
+          .locator('#draw-offer-overlay')
+          .isVisible()
+          .catch(() => false)
+      ) {
+        await page
+          .locator('#decline-draw-btn')
+          .click()
+          .catch(() => {});
       }
     }
   }
@@ -255,7 +301,13 @@ for (let i = 0; i < GAME_COUNT; i++) {
     results.push(r);
     console.log(`${r.plies} Züge, ${Math.round(r.durationMs / 1000)} s, ${r.result.slice(0, 60)}`);
   } catch (e) {
-    results.push({ mode: MODE, plies: 0, result: `FEHLER: ${e.message}`, durationMs: 0, errors: [String(e)] });
+    results.push({
+      mode: MODE,
+      plies: 0,
+      result: `FEHLER: ${e.message}`,
+      durationMs: 0,
+      errors: [String(e)],
+    });
     console.log('FEHLER', e.message);
   }
 }
@@ -269,7 +321,12 @@ if (server) {
 }
 
 const totalPly = results.reduce((s, r) => s + r.plies, 0);
-const finished = results.filter(r => !r.result.startsWith('kein Game-Over') && !r.result.startsWith('Zug') && !r.result.startsWith('FEHLER')).length;
+const finished = results.filter(
+  r =>
+    !r.result.startsWith('kein Game-Over') &&
+    !r.result.startsWith('Zug') &&
+    !r.result.startsWith('FEHLER')
+).length;
 const errors = results.flatMap(r => r.errors);
 const modeLabel = MODE === 'classic' ? 'Classic 9×9' : 'Standard 8×8';
 const sideLabel = VS_AI ? 'Weiß=Bot, Schwarz=KI' : 'Hotseat, beide Seiten Bot';
@@ -291,7 +348,10 @@ const rawMd = [
   '',
   '| # | Züge | Dauer | Ergebnis |',
   '| --- | ---: | ---: | --- |',
-  ...results.map((r, i) => `| ${i + 1} | ${r.plies} | ${(r.durationMs / 1000).toFixed(1)} s | ${r.result.replace(/\|/g, '/')} |`),
+  ...results.map(
+    (r, i) =>
+      `| ${i + 1} | ${r.plies} | ${(r.durationMs / 1000).toFixed(1)} s | ${r.result.replace(/\|/g, '/')} |`
+  ),
   '',
   `**Züge gesamt:** ${totalPly} · **zu Ende gespielt:** ${finished}/${results.length} · **Konsolenfehler:** ${errors.length}`,
   ...(aiStats ? ['', aiStats] : []),
@@ -317,4 +377,6 @@ const outFile = OUT;
 mkdirSync(join(rootDir, 'docs'), { recursive: true });
 writeFileSync(join(rootDir, 'docs', outFile), md);
 console.log(`\n→ docs/${outFile} (${results.length} Partien, ${errors.length} Fehler)`);
-process.exit(errors.length || results.some(r => /FEHLER|kein Game-Over|Zug wurde/.test(r.result)) ? 1 : 0);
+process.exit(
+  errors.length || results.some(r => /FEHLER|kein Game-Over|Zug wurde/.test(r.result)) ? 1 : 0
+);

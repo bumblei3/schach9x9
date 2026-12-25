@@ -107,5 +107,4 @@ describe('UI Module - Advanced Features', () => {
       expect(document.getElementById('stat-accuracy')!.textContent).toBe('--%');
     });
   });
-
 });

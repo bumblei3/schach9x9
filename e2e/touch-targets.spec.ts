@@ -27,13 +27,13 @@ test.use({
 });
 
 test.describe('Touch-Zielgroessen @touch', () => {
-
   const sammle = (page: import('@playwright/test').Page) =>
     page.evaluate(() => {
       if (!matchMedia('(pointer: coarse)').matches) {
         throw new Error('Emulation meldet nicht pointer: coarse — Regel greift sonst nicht');
       }
-      const sel = 'button, a[href], select, input, summary, [role="button"], .gamemode-card, .tab-btn, .menu-item';
+      const sel =
+        'button, a[href], select, input, summary, [role="button"], .gamemode-card, .tab-btn, .menu-item';
       return [...document.querySelectorAll(sel)]
         .filter(el => el.checkVisibility())
         .map(el => {

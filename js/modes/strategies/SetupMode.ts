@@ -71,11 +71,7 @@ export class SetupModeStrategy implements GameModeStrategy {
   onPhaseEnd(game: GameExtended, controller: GameController): void {
     // Kampagne: Das gegnerische Heer steht fest. Weiß zieht zuerst und hätte den
     // König sonst im ersten Zug geschlagen.
-    if (
-      game.campaignMode &&
-      game.phase === PHASES.SETUP_WHITE_PIECES &&
-      game.isInCheck('black')
-    ) {
+    if (game.campaignMode && game.phase === PHASES.SETUP_WHITE_PIECES && game.isInCheck('black')) {
       UI.showToast(t('setup.enemyKingInCheck'), 'warning');
       return;
     }
@@ -158,14 +154,10 @@ export class SetupModeStrategy implements GameModeStrategy {
         return;
       }
 
-      UI.showModal(
-        t('setup.unusedPoints'),
-        t('setup.unusedPointsMsg', { points: game.points }),
-        [
-          { text: t('tutor.cancel'), class: 'btn-secondary', callback: () => {} },
-          { text: t('setup.continue'), class: 'btn-primary', callback: handleTransition },
-        ]
-      );
+      UI.showModal(t('setup.unusedPoints'), t('setup.unusedPointsMsg', { points: game.points }), [
+        { text: t('tutor.cancel'), class: 'btn-secondary', callback: () => {} },
+        { text: t('setup.continue'), class: 'btn-primary', callback: handleTransition },
+      ]);
       return;
     }
 

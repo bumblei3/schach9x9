@@ -341,9 +341,7 @@ describe('OverlayManager', () => {
       expect(message).not.toContain('%');
 
       await vi.advanceTimersByTimeAsync(150);
-      const stars = [...document.querySelectorAll('.victory-star-anim')].map(
-        s => s.textContent
-      );
+      const stars = [...document.querySelectorAll('.victory-star-anim')].map(s => s.textContent);
       expect(stars).toEqual(['★', '★', '☆']);
     });
   });

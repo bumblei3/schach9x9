@@ -79,14 +79,10 @@ export class StandardModeStrategy implements GameModeStrategy {
         return;
       }
 
-      UI.showModal(
-        t('setup.unusedPoints'),
-        t('setup.unusedPointsMsg', { points: game.points }),
-        [
-          { text: t('tutor.cancel'), class: 'btn-secondary', callback: () => {} },
-          { text: t('setup.continue'), class: 'btn-primary', callback: handleTransition },
-        ]
-      );
+      UI.showModal(t('setup.unusedPoints'), t('setup.unusedPointsMsg', { points: game.points }), [
+        { text: t('tutor.cancel'), class: 'btn-secondary', callback: () => {} },
+        { text: t('setup.continue'), class: 'btn-primary', callback: handleTransition },
+      ]);
       return;
     }
 

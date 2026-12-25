@@ -64,7 +64,13 @@ test.describe('Tutor-Modus', () => {
   ];
   for (const [name, pieces, from, to, promotion] of [
     ['Rochade', [...kings, [7, 7, 'r', 'white', false]], [7, 4], [7, 6], ''],
-    ['En passant', [...kings, [3, 0, 'p', 'white', true], [3, 1, 'p', 'black', true]], [3, 0], [2, 1], ''],
+    [
+      'En passant',
+      [...kings, [3, 0, 'p', 'white', true], [3, 1, 'p', 'black', true]],
+      [3, 0],
+      [2, 1],
+      '',
+    ],
     ['Umwandlung', [...kings, [1, 0, 'p', 'white', true]], [1, 0], [0, 0], 'n'],
   ] as const) {
     test(`Rate den Zug! zählt auch: ${name}`, async ({ page }) => {
@@ -85,7 +91,12 @@ test.describe('Tutor-Modus', () => {
             isDoublePawnPush: game.board[3][1] !== null,
           };
           const square = ([r, c]: any) => ({ r, c });
-          await game.moveController.executeMove(square(from), square(to), false, promotion || undefined);
+          await game.moveController.executeMove(
+            square(from),
+            square(to),
+            false,
+            promotion || undefined
+          );
           const [r, c] = to as any;
           return { type: game.board[r][c]?.type, total: game.guesses?.total };
         },

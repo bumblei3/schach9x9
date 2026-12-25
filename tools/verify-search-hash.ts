@@ -12,7 +12,12 @@ import {
   COLOR_WHITE,
   COLOR_BLACK,
 } from '../js/ai/MoveGenerator.js';
-import { computeZobristHash, zobristTable, sideToMoveValue, type Hash64 } from '../js/ai/transpositionTable.js';
+import {
+  computeZobristHash,
+  zobristTable,
+  sideToMoveValue,
+  type Hash64,
+} from '../js/ai/transpositionTable.js';
 import { TYPE_MASK, COLOR_MASK, PIECE_TYPE_INDEX } from '../js/ai/BoardDefinitions.js';
 
 setBoardVariant(BOARD_VARIANTS.SCHACH9X9);
@@ -86,7 +91,8 @@ function makeMoveHash(b: Int8Array, move: any, hash: Hash64): Hash64 {
 
 // multi-move sequence test
 function seq(): void {
-  let fails = 0, total = 0;
+  let fails = 0,
+    total = 0;
   // seedable RNG
   let s = 12345;
   const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff), s / 0x7fffffff);
@@ -110,7 +116,9 @@ function seq(): void {
       const fullOk = computeZobristHash(b, opp);
       if (hLow !== fullOk.low || hHigh !== fullOk.high) {
         fails++;
-        console.log(`MISMATCH trial=${trial} ply=${i} flags=${mv.flags} inc=${hLow},${hHigh} full=${fullOk.low},${fullOk.high}`);
+        console.log(
+          `MISMATCH trial=${trial} ply=${i} flags=${mv.flags} inc=${hLow},${hHigh} full=${fullOk.low},${fullOk.high}`
+        );
         break;
       }
       side = opp;

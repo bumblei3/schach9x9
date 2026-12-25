@@ -106,8 +106,17 @@ self.onmessage = async function (e: MessageEvent) {
       }
 
       case 'getBestMove': {
-        const { board, color, depth, config, personality, moveNumber, rules, positionHistory, maxLoss } = (data ??
-          {}) as {
+        const {
+          board,
+          color,
+          depth,
+          config,
+          personality,
+          moveNumber,
+          rules,
+          positionHistory,
+          maxLoss,
+        } = (data ?? {}) as {
           board: Parameters<typeof getBestMoveDetailed>[0];
           color: Parameters<typeof getBestMoveDetailed>[1];
           depth: number;
@@ -144,7 +153,17 @@ self.onmessage = async function (e: MessageEvent) {
           };
           const mistake =
             maxLoss === undefined ? null : await getPlausibleMistake(board, color, maxLoss, rules);
-          const result = mistake ?? await getBestMoveDetailed(board, color, depth, timeParams, moveNumber, rules, positionHistory);
+          const result =
+            mistake ??
+            (await getBestMoveDetailed(
+              board,
+              color,
+              depth,
+              timeParams,
+              moveNumber,
+              rules,
+              positionHistory
+            ));
           workerSelf.postMessage({ type: 'bestMove', id, data: result });
         } catch (error) {
           logger.error('[AI Worker] getBestMove failed:', error);
@@ -205,10 +224,22 @@ self.onmessage = async function (e: MessageEvent) {
         // posts a result back (live analysis never populates).
         let topMoves: Awaited<ReturnType<typeof getTopMoves>>;
         try {
-          topMoves = await getTopMoves(board, color, topMovesCount, depth, 8000, 0, data.rules as RuleState | undefined);
+          topMoves = await getTopMoves(
+            board,
+            color,
+            topMovesCount,
+            depth,
+            8000,
+            0,
+            data.rules as RuleState | undefined
+          );
         } catch (e) {
           console.error('[AI Worker] analyze getTopMoves threw:', e);
-          workerSelf.postMessage({ type: 'analysis', id, data: { color, score: 0, depth, nodes: 0, topMoves: [] } });
+          workerSelf.postMessage({
+            type: 'analysis',
+            id,
+            data: { color, score: 0, depth, nodes: 0, topMoves: [] },
+          });
           break;
         }
         const best = topMoves[0];

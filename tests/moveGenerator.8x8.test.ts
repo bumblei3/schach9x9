@@ -35,7 +35,16 @@ function emptyBoard(): Int8Array {
 
 function startpos(): Int8Array {
   const b = emptyBoard();
-  const back = [PIECE_ROOK, PIECE_KNIGHT, PIECE_BISHOP, PIECE_QUEEN, PIECE_KING, PIECE_BISHOP, PIECE_KNIGHT, PIECE_ROOK];
+  const back = [
+    PIECE_ROOK,
+    PIECE_KNIGHT,
+    PIECE_BISHOP,
+    PIECE_QUEEN,
+    PIECE_KING,
+    PIECE_BISHOP,
+    PIECE_KNIGHT,
+    PIECE_ROOK,
+  ];
   for (let c = 0; c < SIZE; c++) {
     b[0 * SIZE + c] = COLOR_BLACK | back[c]!;
     b[1 * SIZE + c] = COLOR_BLACK | PIECE_PAWN;

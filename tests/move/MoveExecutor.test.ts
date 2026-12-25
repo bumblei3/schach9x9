@@ -30,15 +30,28 @@ vi.mock('../../js/ui.js', () => ({
   showToast: vi.fn(),
 }));
 
-const soundMock = { playCapture: vi.fn(), playMove: vi.fn(), playGameOver: vi.fn(), playError: vi.fn(), playSuccess: vi.fn() };
+const soundMock = {
+  playCapture: vi.fn(),
+  playMove: vi.fn(),
+  playGameOver: vi.fn(),
+  playError: vi.fn(),
+  playSuccess: vi.fn(),
+};
 vi.mock('../../js/sounds.js', () => ({ soundManager: soundMock }));
 
 vi.mock('../../js/effects.js', () => ({ confettiSystem: { spawn: vi.fn() } }));
 vi.mock('../../js/ui/NotificationUI.js', () => ({ notificationUI: { show: vi.fn() } }));
-vi.mock('../../js/puzzleManager.js', () => ({ puzzleManager: { checkMove: vi.fn(), getPuzzle: vi.fn() } }));
+vi.mock('../../js/puzzleManager.js', () => ({
+  puzzleManager: { checkMove: vi.fn(), getPuzzle: vi.fn() },
+}));
 vi.mock('../../js/dailyPuzzle.js', () => ({ dailyPuzzle: { markSolvedToday: vi.fn() } }));
 vi.mock('../../js/campaign/CampaignManager.js', () => ({
-  campaignManager: { isTalentUnlocked: vi.fn(() => false), addGold: vi.fn(), addUnitXp: vi.fn(), getUnitXp: vi.fn(() => ({ level: 1 })) },
+  campaignManager: {
+    isTalentUnlocked: vi.fn(() => false),
+    addGold: vi.fn(),
+    addUnitXp: vi.fn(),
+    getUnitXp: vi.fn(() => ({ level: 1 })),
+  },
 }));
 vi.mock('../../js/aiEngine.js', () => ({ evaluatePosition: vi.fn().mockResolvedValue(0) }));
 
@@ -193,7 +206,12 @@ describe('executeMove', () => {
     // White pawn on (5,4) pushes to (4,4); black pawn just moved (6,3)->(4,3)
     game.board[5][4] = { type: 'p', color: 'white', hasMoved: true };
     game.board[4][3] = { type: 'p', color: 'black', hasMoved: true };
-    game.lastMove = { from: { r: 6, c: 3 }, to: { r: 4, c: 3 }, piece: { type: 'p', color: 'black' }, isDoublePawnPush: true };
+    game.lastMove = {
+      from: { r: 6, c: 3 },
+      to: { r: 4, c: 3 },
+      piece: { type: 'p', color: 'black' },
+      isDoublePawnPush: true,
+    };
     await executeMove(game, controller, { r: 5, c: 4 }, { r: 4, c: 3 });
     // white pawn landed diagonally
     expect(game.board[4][3]?.type).toBe('p');

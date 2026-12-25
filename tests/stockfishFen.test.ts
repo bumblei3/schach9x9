@@ -14,12 +14,7 @@
  */
 import { describe, test, expect } from 'vitest';
 import { epFen } from '../tools/stockfish-match.js';
-import {
-  PIECE_PAWN,
-  PIECE_KING,
-  COLOR_WHITE,
-  COLOR_BLACK,
-} from '../js/ai/BoardDefinitions.js';
+import { PIECE_PAWN, PIECE_KING, COLOR_WHITE, COLOR_BLACK } from '../js/ai/BoardDefinitions.js';
 
 const SIZE = 8;
 /** Leeres 8x8-Brett (das Tool spielt Standard-Schach). */

@@ -8,7 +8,12 @@
  * unterscheiden. Genau das prüft dieser Test für die Puzzle-Gruppe.
  */
 import { describe, test, expect, afterEach } from 'vitest';
-import { puzzleManager, puzzleTitle, puzzleDescription, puzzleDifficultyText } from '../../js/puzzleManager.js';
+import {
+  puzzleManager,
+  puzzleTitle,
+  puzzleDescription,
+  puzzleDifficultyText,
+} from '../../js/puzzleManager.js';
 import { setLocale, getLocale } from '../../js/i18n.js';
 
 afterEach(() => {
@@ -16,7 +21,7 @@ afterEach(() => {
 });
 
 describe('Puzzletexte i18n', () => {
-  const statisch = puzzleManager.puzzles.find((p) => p.id === 'mate-in-1-001')!;
+  const statisch = puzzleManager.puzzles.find(p => p.id === 'mate-in-1-001')!;
   const prozedural = {
     id: 'proc-1-0',
     title: 'Generiert: Matt in 2',
@@ -61,7 +66,9 @@ describe('Puzzletexte i18n', () => {
       expect(puzzleTitle(p), `Titel ${p.id}`).not.toBe('');
       expect(puzzleDescription(p), `Beschreibung ${p.id}`).not.toBe('');
       expect(puzzleTitle(p), `Titel ${p.id} soll sich unterscheiden`).not.toBe(p.title);
-      expect(puzzleDescription(p), `Beschreibung ${p.id} soll sich unterscheiden`).not.toBe(p.description);
+      expect(puzzleDescription(p), `Beschreibung ${p.id} soll sich unterscheiden`).not.toBe(
+        p.description
+      );
     }
   });
 });

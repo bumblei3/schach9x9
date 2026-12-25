@@ -204,7 +204,14 @@ export async function getBestMove(
   timeParams: TimeParams = {},
   rules?: RuleState
 ): Promise<MoveResult | null> {
-  const result = await getBestMoveDetailed(uiBoard, turnColor, maxDepth, timeParams, undefined, rules);
+  const result = await getBestMoveDetailed(
+    uiBoard,
+    turnColor,
+    maxDepth,
+    timeParams,
+    undefined,
+    rules
+  );
   if (!result || !result.move) return null;
   const move = result.move;
   move.score = result.score;
@@ -308,7 +315,16 @@ export async function getBestMoveDetailed(
   const elo = config.elo || 2500;
 
   logger.debug('[AiEngine] Using JS Search');
-  const jsResult = await runJsSearch(board, turnColor, maxDepth, elo, personalityId, undefined, rules, positionHistory);
+  const jsResult = await runJsSearch(
+    board,
+    turnColor,
+    maxDepth,
+    elo,
+    personalityId,
+    undefined,
+    rules,
+    positionHistory
+  );
   if (jsResult) {
     let move = convertMoveToResult(jsResult.move);
     // Elo-based blunder: at low Elo, occasionally pick a suboptimal move
@@ -387,10 +403,7 @@ function isSameMove(
 }
 
 /** Legal moves by material and centre after the move, without any reply. */
-function rankByQuickEval(
-  board: IntBoard,
-  turnColor: Player
-): { move: Move; score: number }[] {
+function rankByQuickEval(board: IntBoard, turnColor: Player): { move: Move; score: number }[] {
   const color = turnColor === 'white' ? COLOR_WHITE : COLOR_BLACK;
   const size = getCurrentBoardSize();
   const mid = (size - 1) / 2;
@@ -458,7 +471,16 @@ export async function getTopMoves(
   // only sees captures and centre squares and would miss quiet best moves.
   let candidates = quickScores.slice(0, 8).map(q => q.move);
   try {
-    const root = await runJsSearch(board, turnColor, loopDepth, 0, 'NORMAL', maxTimeMs / 4, rules, positionHistory);
+    const root = await runJsSearch(
+      board,
+      turnColor,
+      loopDepth,
+      0,
+      'NORMAL',
+      maxTimeMs / 4,
+      rules,
+      positionHistory
+    );
     const best = root.move && legalMoves.find(m => isSameMove(m, root.move!));
     if (best) candidates = [best, ...candidates.filter(m => !isSameMove(m, best))].slice(0, 8);
   } catch {

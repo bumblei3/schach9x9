@@ -25,7 +25,7 @@ vi.mock('../../js/ui/BoardRenderer.js', () => ({
   getPieceText: () => '♘',
 }));
 vi.mock('../../js/ui/GameStatusUI.js', () => ({ updateStatus: vi.fn() }));
-vi.mock('../../js/tutor/PostGameAnalyzer.js', async (importOriginal) => {
+vi.mock('../../js/tutor/PostGameAnalyzer.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../js/tutor/PostGameAnalyzer.js')>();
   return {
     ...actual,
@@ -69,7 +69,7 @@ function makeUI() {
     'eval-bar',
     'eval-score',
     'analysis-engine-info',
-  ].forEach((id) => el(id));
+  ].forEach(id => el(id));
 
   const ui = new AnalysisUI(makeApp());
   // Panel starts visible (remove 'hidden' if any).
@@ -116,7 +116,11 @@ describe('AnalysisUI.updatePanel', () => {
 });
 
 describe('AnalysisUI top moves', () => {
-  const topMove = { move: { from: { r: 8, c: 1 }, to: { r: 6, c: 2 } }, score: 40, notation: '8,1->6,2' };
+  const topMove = {
+    move: { from: { r: 8, c: 1 }, to: { r: 6, c: 2 } },
+    score: 40,
+    notation: '8,1->6,2',
+  };
 
   test('shows piece and squares instead of the raw worker notation', () => {
     const ui = makeUI();
@@ -223,16 +227,19 @@ describe('AnalysisUI undoMoveOnBoard / collectBoardStates', () => {
     // White pawn just captured en passant on r2,c4; black pawn was on r3,c4.
     board[2][4] = { type: 'p', color: 'white', hasMoved: true };
 
-    ui.undoMoveOnBoard(board as never, {
-      from: { r: 3, c: 3 },
-      to: { r: 2, c: 4 },
-      piece: { type: 'p', color: 'white', hasMoved: true },
-      specialMove: {
-        type: 'enPassant',
-        capturedPawnPos: { r: 3, c: 4 },
-        capturedPawn: { type: 'p', color: 'black' },
-      },
-    } as never);
+    ui.undoMoveOnBoard(
+      board as never,
+      {
+        from: { r: 3, c: 3 },
+        to: { r: 2, c: 4 },
+        piece: { type: 'p', color: 'white', hasMoved: true },
+        specialMove: {
+          type: 'enPassant',
+          capturedPawnPos: { r: 3, c: 4 },
+          capturedPawn: { type: 'p', color: 'black' },
+        },
+      } as never
+    );
     expect(board[3][3]).toMatchObject({ type: 'p', color: 'white' });
     expect(board[2][4]).toBeNull(); // target cleared
     expect(board[3][4]).toMatchObject({ type: 'p', color: 'black', hasMoved: true });
@@ -240,8 +247,16 @@ describe('AnalysisUI undoMoveOnBoard / collectBoardStates', () => {
 
   test('collectBoardStates returns moveHistory.length + 1 states, first is the initial position', () => {
     const history: MoveHistoryEntry[] = [
-      { from: { r: 6, c: 4 }, to: { r: 5, c: 4 }, piece: { type: 'p', color: 'white' } } as unknown as MoveHistoryEntry,
-      { from: { r: 1, c: 4 }, to: { r: 2, c: 4 }, piece: { type: 'p', color: 'black' } } as unknown as MoveHistoryEntry,
+      {
+        from: { r: 6, c: 4 },
+        to: { r: 5, c: 4 },
+        piece: { type: 'p', color: 'white' },
+      } as unknown as MoveHistoryEntry,
+      {
+        from: { r: 1, c: 4 },
+        to: { r: 2, c: 4 },
+        piece: { type: 'p', color: 'black' },
+      } as unknown as MoveHistoryEntry,
     ];
     const board = emptyBoard();
     board[5][4] = { type: 'p', color: 'white', hasMoved: true };
@@ -252,8 +267,8 @@ describe('AnalysisUI undoMoveOnBoard / collectBoardStates', () => {
     expect(states).toHaveLength(3);
     // First state = initial position (both pawns still home).
     const flat0 = states[0].flat();
-    const pawns0 = flat0.filter((p) => p && (p as { type: string }).type === 'p');
-    expect(pawns0.some((p) => (p as { color: string }).color === 'white')).toBe(true);
+    const pawns0 = flat0.filter(p => p && (p as { type: string }).type === 'p');
+    expect(pawns0.some(p => (p as { color: string }).color === 'white')).toBe(true);
     // Last state equals the current board (deep-equal by JSON).
     expect(JSON.stringify(states[states.length - 1])).toBe(JSON.stringify(board));
   });
@@ -273,7 +288,7 @@ describe('AnalysisUI replay mode', () => {
       'replay-next-btn',
       'replay-close-btn',
       'replay-overlay',
-    ].forEach((id) => el(id));
+    ].forEach(id => el(id));
   }
 
   test('enterReplayMode no-ops without move history; activates with history', () => {
@@ -323,9 +338,9 @@ describe('AnalysisUI replay mode', () => {
     ui.enterReplayMode();
     expect(document.getElementById('replay-class-label')!.textContent).toBe('ohne Analyse');
     expect(document.getElementById('replay-eval-value')!.textContent).toBe('—');
-    expect(
-      document.getElementById('replay-better-content')!.classList.contains('empty')
-    ).toBe(true);
+    expect(document.getElementById('replay-better-content')!.classList.contains('empty')).toBe(
+      true
+    );
   });
 
   test('side panel fallback follows the locale (en)', () => {

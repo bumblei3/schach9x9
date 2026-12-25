@@ -22,7 +22,13 @@ interface AnalysisResult {
 }
 
 interface AppWithGame {
-  game: Game | { moveHistory: MoveHistoryEntry[]; playerColor?: 'white' | 'black'; gameController?: unknown };
+  game:
+    | Game
+    | {
+        moveHistory: MoveHistoryEntry[];
+        playerColor?: 'white' | 'black';
+        gameController?: unknown;
+      };
 }
 
 export class AnalysisUI {
@@ -279,7 +285,8 @@ export class AnalysisUI {
 
     for (let i = 0; i < history.length; i++) {
       const move = history[i];
-      const classification = (move as { classification?: PostGameAnalyzer.MoveQuality }).classification;
+      const classification = (move as { classification?: PostGameAnalyzer.MoveQuality })
+        .classification;
       const evalScore = (move as { evalScore?: number }).evalScore;
 
       if (classification !== undefined) {
@@ -298,7 +305,6 @@ export class AnalysisUI {
     const meta = PostGameAnalyzer.QUALITY_METADATA[classification];
     return meta?.color ?? '#6b7280';
   }
-
 
   enterReplayMode(): void {
     if (this.replayActive) return;
@@ -424,7 +430,10 @@ export class AnalysisUI {
       this.replayPrevBtnEl.classList.toggle('opacity-40', this.replayPosition <= 0);
     }
     if (this.replayNextBtnEl) {
-      this.replayNextBtnEl.classList.toggle('opacity-40', this.replayPosition >= this.replayTotal - 1);
+      this.replayNextBtnEl.classList.toggle(
+        'opacity-40',
+        this.replayPosition >= this.replayTotal - 1
+      );
     }
   }
 
@@ -438,15 +447,15 @@ export class AnalysisUI {
       this.replayMoveNumberEl.textContent = t('analysis.moveNumber', { n: moveNumber });
     }
 
-    const classification = (move as { classification?: PostGameAnalyzer.MoveQuality }).classification;
+    const classification = (move as { classification?: PostGameAnalyzer.MoveQuality })
+      .classification;
     const evalScore = (move as { evalScore?: number }).evalScore;
 
     if (this.replayClassBadgeEl && this.replayClassLabelEl && classification !== undefined) {
       const meta = PostGameAnalyzer.QUALITY_METADATA[classification];
       this.replayClassBadgeEl.style.backgroundColor = this.classifyBadgeColor(classification);
       this.replayClassBadgeEl.textContent = meta?.symbol ?? '—';
-      this.replayClassLabelEl.textContent =
-        PostGameAnalyzer.qualityLabel(classification) ?? '—';
+      this.replayClassLabelEl.textContent = PostGameAnalyzer.qualityLabel(classification) ?? '—';
     } else {
       if (this.replayClassBadgeEl) {
         this.replayClassBadgeEl.style.backgroundColor = '#374151';
@@ -460,7 +469,8 @@ export class AnalysisUI {
     if (this.replayEvalValueEl && evalScore !== undefined) {
       const display = evalScore > 0 ? '+' : '';
       this.replayEvalValueEl.textContent = `${display}${(evalScore / 100).toFixed(2)}`;
-      this.replayEvalValueEl.style.color = evalScore > 0 ? '#4ade80' : evalScore < 0 ? '#f87171' : '#94a3b8';
+      this.replayEvalValueEl.style.color =
+        evalScore > 0 ? '#4ade80' : evalScore < 0 ? '#f87171' : '#94a3b8';
     } else {
       if (this.replayEvalValueEl) {
         this.replayEvalValueEl.textContent = '—';
