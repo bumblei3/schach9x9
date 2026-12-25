@@ -3,7 +3,7 @@ import { describe, test, expect, beforeEach } from 'vitest';
 import { evaluatePosition } from '../js/aiEngine.js';
 import { createEmptyBoard } from '../js/gameEngine.js';
 
-describe('AI Engine - Evaluation Boost', () => {
+describe('Bewertung: Königssicherheit und Freibauern', () => {
   let board: any;
 
   beforeEach(() => {

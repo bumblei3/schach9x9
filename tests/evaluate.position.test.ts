@@ -6,7 +6,7 @@ import { describe, test, expect, beforeEach } from 'vitest';
 // Dynamic import
 const { evaluatePosition } = await import('../js/aiEngine.js');
 
-describe('AI Advanced Evaluation Tests', () => {
+describe('Bewertung ganzer Stellungen', () => {
   let board: any;
 
   function createPiece(type: string, color: string) {
