@@ -58,7 +58,10 @@ export function rulesFromPosition(board: UiBoard, lastMove?: LastMoveInput | nul
 /** Ungezogene Bauern auf der dritten Reihe, siehe `RuleState.thirdRank`. */
 export function thirdRankPawns(board: UiBoard): number {
   let mask = 0;
-  for (const [row, color] of [[6, 'white'], [2, 'black']] as const) {
+  for (const [row, color] of [
+    [6, 'white'],
+    [2, 'black'],
+  ] as const) {
     board[row]?.forEach((piece, col) => {
       if (piece?.type === 'p' && piece.color === color && !piece.hasMoved) {
         mask |= thirdRankBit(color === 'white', col);

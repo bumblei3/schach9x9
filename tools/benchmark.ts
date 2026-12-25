@@ -17,23 +17,42 @@ function eloDiffFromWinRate(wins: number, losses: number, draws: number): number
   return -400 * Math.log10(1 / score - 1);
 }
 
-function summarize(label: string, results: GameResult[], wPers: string, bPers: string, wDepth: number, bDepth: number) {
+function summarize(
+  label: string,
+  results: GameResult[],
+  wPers: string,
+  bPers: string,
+  wDepth: number,
+  bDepth: number
+) {
   const wWins = results.filter(r => r.winner === 'white').length;
   const bWins = results.filter(r => r.winner === 'black').length;
   const draws = results.filter(r => r.winner === 'draw').length;
   const avgMoves = results.reduce((s, r) => s + r.moves, 0) / results.length;
-  const avgMaxDepth = results.reduce((s, r) => s + ((r.whiteStats.maxDepth || 0) + (r.blackStats.maxDepth || 0)) / 2, 0) / results.length;
-  const avgNps = results.reduce((s, r) => s + ((r.whiteStats.nps || 0) + (r.blackStats.nps || 0)) / 2, 0) / results.length;
-  const totalBlunders = results.reduce((s, r) => s + r.whiteStats.blunders + r.blackStats.blunders, 0);
-  const totalMistakes = results.reduce((s, r) => s + r.whiteStats.mistakes + r.blackStats.mistakes, 0);
+  const avgMaxDepth =
+    results.reduce(
+      (s, r) => s + ((r.whiteStats.maxDepth || 0) + (r.blackStats.maxDepth || 0)) / 2,
+      0
+    ) / results.length;
+  const avgNps =
+    results.reduce((s, r) => s + ((r.whiteStats.nps || 0) + (r.blackStats.nps || 0)) / 2, 0) /
+    results.length;
+  const totalBlunders = results.reduce(
+    (s, r) => s + r.whiteStats.blunders + r.blackStats.blunders,
+    0
+  );
+  const totalMistakes = results.reduce(
+    (s, r) => s + r.whiteStats.mistakes + r.blackStats.mistakes,
+    0
+  );
   // white = wPers; compute eloDiff assuming white is "reference 0"
   const elo = eloDiffFromWinRate(wWins, bWins, draws);
   console.log(
     `MATCH ${label} | ${wPers}@d${wDepth} vs ${bPers}@d${bDepth} | ` +
-    `GAMES=${results.length} W=${wWins} B=${bWins} D=${draws} | ` +
-    `avgMoves=${avgMoves.toFixed(1)} avgMaxDepth=${avgMaxDepth.toFixed(1)} avgNps=${Math.round(avgNps)} | ` +
-    `blunders=${totalBlunders} mistakes=${totalMistakes} | ` +
-    `eloDiff(W over B)=${elo.toFixed(0)}`
+      `GAMES=${results.length} W=${wWins} B=${bWins} D=${draws} | ` +
+      `avgMoves=${avgMoves.toFixed(1)} avgMaxDepth=${avgMaxDepth.toFixed(1)} avgNps=${Math.round(avgNps)} | ` +
+      `blunders=${totalBlunders} mistakes=${totalMistakes} | ` +
+      `eloDiff(W over B)=${elo.toFixed(0)}`
   );
   return { wWins, bWins, draws, elo };
 }
@@ -54,8 +73,20 @@ async function main() {
   const openingBook = bookArg !== 'no';
 
   const config: EngineMatchConfig = {
-    engineWhite: { name: `W-${wPers}`, personality: wPers, elo: wElo, color: 'white', depth: wDepth } as EngineMatchConfig['engineWhite'],
-    engineBlack: { name: `B-${bPers}`, personality: bPers, elo: bElo, color: 'black', depth: bDepth } as EngineMatchConfig['engineBlack'],
+    engineWhite: {
+      name: `W-${wPers}`,
+      personality: wPers,
+      elo: wElo,
+      color: 'white',
+      depth: wDepth,
+    } as EngineMatchConfig['engineWhite'],
+    engineBlack: {
+      name: `B-${bPers}`,
+      personality: bPers,
+      elo: bElo,
+      color: 'black',
+      depth: bDepth,
+    } as EngineMatchConfig['engineBlack'],
     numGames: games,
     alternateColors: true,
     openingBook,
@@ -69,4 +100,7 @@ async function main() {
   summarize(`${wPers}@e${wElo}${depthTag}-vs-${bPers}@e${bElo}`, results, wPers, bPers, wElo, bElo);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+main().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

@@ -19,11 +19,9 @@ import { domClick } from './helpers/E2EHelper.js';
  * PR for the full list.
  */
 test.describe('Live engine analysis mode', () => {
-  test('entering analysis mode shows engine top moves + arrows on the board', async ({
-    page,
-  }) => {
+  test('entering analysis mode shows engine top moves + arrows on the board', async ({ page }) => {
     const logs: string[] = [];
-    page.on('console', (m) => logs.push(`${m.type()}: ${m.text()}`));
+    page.on('console', m => logs.push(`${m.type()}: ${m.text()}`));
 
     await page.addInitScript(() => {
       localStorage.setItem('disable_animations', 'true');
@@ -76,8 +74,8 @@ test.describe('Live engine analysis mode', () => {
     }).toPass({ timeout: 30000 });
 
     logs
-      .filter((l) => /error/i.test(l) && !/404|Failed to load resource/.test(l))
+      .filter(l => /error/i.test(l) && !/404|Failed to load resource/.test(l))
       .slice(-10)
-      .forEach((l) => console.log('PAGE_ERR> ' + l));
+      .forEach(l => console.log('PAGE_ERR> ' + l));
   });
 });

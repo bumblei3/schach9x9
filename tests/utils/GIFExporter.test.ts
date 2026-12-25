@@ -133,7 +133,9 @@ describe('GIFExporter', () => {
   });
 
   it('throws when there are no moves', async () => {
-    await expect(renderReplayGifBytes({ moveHistory: [] } as unknown as GameLike)).rejects.toThrow('Keine Züge zum Exportieren');
+    await expect(renderReplayGifBytes({ moveHistory: [] } as unknown as GameLike)).rejects.toThrow(
+      'Keine Züge zum Exportieren'
+    );
   });
 
   it('warns instead of alerting when there are no moves', async () => {
@@ -151,8 +153,12 @@ describe('GIFExporter', () => {
   it('exports a GIF via download when there are moves', async () => {
     const show = vi.spyOn(notificationUI, 'show').mockImplementation(() => {});
     const click = vi.fn();
-    const appendChild = vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
-    const removeChild = vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
+    const appendChild = vi
+      .spyOn(document.body, 'appendChild')
+      .mockImplementation(() => null as any);
+    const removeChild = vi
+      .spyOn(document.body, 'removeChild')
+      .mockImplementation(() => null as any);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 

@@ -168,13 +168,21 @@ export class OpeningBookUI {
       clearChildren(this.elements.currentStats);
       const stats: Array<{ className: string; text: string }> = [
         { className: 'stat-pill', text: t('book.popularity', { value: entry.popularity }) },
-        { className: 'stat-pill white', text: t('book.whiteWinRate', { value: entry.whiteWinRate }) },
-        { className: 'stat-pill black', text: t('book.blackWinRate', { value: entry.blackWinRate }) },
+        {
+          className: 'stat-pill white',
+          text: t('book.whiteWinRate', { value: entry.whiteWinRate }),
+        },
+        {
+          className: 'stat-pill black',
+          text: t('book.blackWinRate', { value: entry.blackWinRate }),
+        },
         { className: 'stat-pill draw', text: t('book.drawRate', { value: entry.drawRate }) },
         { className: 'stat-pill', text: t('book.avgElo', { value: entry.avgElo }) },
       ];
       for (const s of stats) {
-        this.elements.currentStats.appendChild(el('span', { className: s.className, text: s.text }));
+        this.elements.currentStats.appendChild(
+          el('span', { className: s.className, text: s.text })
+        );
       }
     }
     if (this.elements.currentMoves) {
@@ -183,9 +191,7 @@ export class OpeningBookUI {
         if (i > 0) {
           this.elements.currentMoves!.appendChild(document.createTextNode(' → '));
         }
-        this.elements.currentMoves!.appendChild(
-          el('span', { className: 'opening-move', text: m })
-        );
+        this.elements.currentMoves!.appendChild(el('span', { className: 'opening-move', text: m }));
       });
     }
     if (this.elements.currentDescription) {
@@ -388,9 +394,7 @@ export class OpeningBookUI {
       el('option', { text: 'Alle Kategorien', attrs: { value: 'all' } })
     );
     for (const cat of sortedCategories) {
-      this.elements.categoryFilter.appendChild(
-        el('option', { text: cat, attrs: { value: cat } })
-      );
+      this.elements.categoryFilter.appendChild(el('option', { text: cat, attrs: { value: cat } }));
     }
   }
 }

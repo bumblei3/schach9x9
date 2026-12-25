@@ -36,8 +36,7 @@ export class Tutorial {
   constructor(options: { mode?: TutorialMode; gameMode?: string } = {}) {
     this.currentStep = 0;
     this.quick = options.mode === 'quick';
-    this.steps =
-      this.quick ? this.createQuickStartSteps(options.gameMode) : this.createSteps();
+    this.steps = this.quick ? this.createQuickStartSteps(options.gameMode) : this.createSteps();
     this.initUI();
   }
 

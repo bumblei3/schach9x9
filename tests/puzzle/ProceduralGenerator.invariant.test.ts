@@ -32,7 +32,7 @@ type Board = ({ type: string; color: string; hasMoved: boolean } | null)[][];
 
 function countPieces(board: Board): Record<string, number> {
   const counts: Record<string, number> = {};
-  board.flat().forEach((p) => {
+  board.flat().forEach(p => {
     if (p) {
       const key = `${p.color}:${p.type}`;
       counts[key] = (counts[key] ?? 0) + 1;
@@ -47,7 +47,7 @@ describe('ProceduralGenerator.createRandomPosition — structural invariants', (
       const difficulty = i % 2 === 0 ? 'easy' : 'hard';
       const board = ProceduralGenerator.createRandomPosition(difficulty) as Board;
       expect(board).toHaveLength(9);
-      board.forEach((row) => expect(row).toHaveLength(9));
+      board.forEach(row => expect(row).toHaveLength(9));
 
       const counts = countPieces(board);
       expect(counts['white:k']).toBe(1);
@@ -104,14 +104,12 @@ describe('ProceduralGenerator.createRandomPosition — structural invariants', (
     let spawned = 0;
     for (let i = 0; i < 200; i++) {
       const board = ProceduralGenerator.createRandomPosition('easy') as Board;
-      const pawnCount = board
-        .flat()
-        .filter((p) => p && p.color === 'black' && p.type === 'p').length;
+      const pawnCount = board.flat().filter(p => p && p.color === 'black' && p.type === 'p').length;
       expect([0, 1]).toContain(pawnCount);
       if (pawnCount === 1) {
         spawned++;
-        board[0].forEach((p) => expect(p?.type === 'p').toBeFalsy());
-        board[8].forEach((p) => expect(p?.type === 'p').toBeFalsy());
+        board[0].forEach(p => expect(p?.type === 'p').toBeFalsy());
+        board[8].forEach(p => expect(p?.type === 'p').toBeFalsy());
       }
     }
     // Sanity: across 200 runs both branches must have occurred at least once.

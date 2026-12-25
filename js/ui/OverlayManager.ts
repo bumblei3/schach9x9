@@ -188,7 +188,9 @@ export function showPuzzleOverlay(puzzle: Puzzle): void {
 
   const diffEl = document.getElementById('puzzle-difficulty');
   if (diffEl) {
-    diffEl.textContent = t('puzzle.difficultyLabel', { difficulty: puzzleDifficultyText(puzzle.difficulty) });
+    diffEl.textContent = t('puzzle.difficultyLabel', {
+      difficulty: puzzleDifficultyText(puzzle.difficulty),
+    });
   }
 
   const statusEl = document.getElementById('puzzle-status');

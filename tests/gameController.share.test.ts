@@ -9,20 +9,71 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { notificationUI } from '../js/ui/NotificationUI.js';
 
 // --- Mocks (mirror gameController.test.ts) ---------------------------------
-vi.mock('../js/statisticsManager.js', () => ({ StatisticsManager: class { constructor() {} } }));
-vi.mock('../js/TimeManager.js', () => ({ TimeManager: class { constructor() {} stopClock() {} startClock() {} tickClock() {} } }));
-vi.mock('../js/shop/ShopManager.js', () => ({ ShopManager: class { constructor() {} } }));
-vi.mock('../js/AnalysisController.js', () => ({ AnalysisController: class { constructor() {} enterAnalysisMode() { return true; } requestPositionAnalysis() {} exitAnalysisMode() { return true; } } }));
-vi.mock('../js/ui/AnalysisUI.js', () => ({ AnalysisUI: class { constructor() {} } }));
-vi.mock('../js/ui/PuzzleMenu.js', () => ({ PuzzleMenu: class { constructor() {} } }));
-vi.mock('../js/ui.js', () => ({
-  renderBoard: vi.fn(), updateStatus: vi.fn(), updateShopUI: vi.fn(), updateStatistics: vi.fn(),
-  updateClockUI: vi.fn(), updateClockDisplay: vi.fn(), updateCapturedUI: vi.fn(),
-  updateMoveHistoryUI: vi.fn(), showShop: vi.fn(), showModal: vi.fn(),
+vi.mock('../js/statisticsManager.js', () => ({
+  StatisticsManager: class {
+    constructor() {}
+  },
 }));
-vi.mock('../js/sounds.js', () => ({ soundManager: { playGameOver: vi.fn(), playGameStart: vi.fn(), playMove: vi.fn() } }));
+vi.mock('../js/TimeManager.js', () => ({
+  TimeManager: class {
+    constructor() {}
+    stopClock() {}
+    startClock() {}
+    tickClock() {}
+  },
+}));
+vi.mock('../js/shop/ShopManager.js', () => ({
+  ShopManager: class {
+    constructor() {}
+  },
+}));
+vi.mock('../js/AnalysisController.js', () => ({
+  AnalysisController: class {
+    constructor() {}
+    enterAnalysisMode() {
+      return true;
+    }
+    requestPositionAnalysis() {}
+    exitAnalysisMode() {
+      return true;
+    }
+  },
+}));
+vi.mock('../js/ui/AnalysisUI.js', () => ({
+  AnalysisUI: class {
+    constructor() {}
+  },
+}));
+vi.mock('../js/ui/PuzzleMenu.js', () => ({
+  PuzzleMenu: class {
+    constructor() {}
+  },
+}));
+vi.mock('../js/ui.js', () => ({
+  renderBoard: vi.fn(),
+  updateStatus: vi.fn(),
+  updateShopUI: vi.fn(),
+  updateStatistics: vi.fn(),
+  updateClockUI: vi.fn(),
+  updateClockDisplay: vi.fn(),
+  updateCapturedUI: vi.fn(),
+  updateMoveHistoryUI: vi.fn(),
+  showShop: vi.fn(),
+  showModal: vi.fn(),
+}));
+vi.mock('../js/sounds.js', () => ({
+  soundManager: { playGameOver: vi.fn(), playGameStart: vi.fn(), playMove: vi.fn() },
+}));
 vi.mock('../js/effects.js', () => ({ confettiSystem: { spawn: vi.fn() } }));
-vi.mock('../js/logger.js', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn(), context: () => ({ debug: vi.fn(), warn: vi.fn(), info: vi.fn(), error: vi.fn() }) } }));
+vi.mock('../js/logger.js', () => ({
+  logger: {
+    error: vi.fn(),
+    warn: vi.fn(),
+    info: vi.fn(),
+    debug: vi.fn(),
+    context: () => ({ debug: vi.fn(), warn: vi.fn(), info: vi.fn(), error: vi.fn() }),
+  },
+}));
 vi.mock('../js/ui/NotificationUI.js', () => ({ notificationUI: { show: vi.fn() } }));
 
 vi.stubGlobal('document', {

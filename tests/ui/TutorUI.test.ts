@@ -263,6 +263,5 @@ describe('TutorUI Component', () => {
       const overlay = document.getElementById('tutor-overlay');
       expect(overlay?.classList.contains('hidden')).toBe(true);
     });
-
   });
 });

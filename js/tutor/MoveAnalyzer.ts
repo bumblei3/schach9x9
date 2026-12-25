@@ -386,13 +386,16 @@ function renderTutorFeedbackPanel(analysis: MoveExplanation, summary?: string): 
   window.clearTimeout(
     (panel as HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout> })._hideTimer
   );
-  (panel as HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout> })._hideTimer = afterDom(() => {
-    panel?.classList.add('tutor-feedback--fade');
-    afterDom(() => {
-      if (panel) panel.hidden = true;
-      clearBetterMoveHighlights();
-    }, 400);
-  }, keepMs);
+  (panel as HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout> })._hideTimer = afterDom(
+    () => {
+      panel?.classList.add('tutor-feedback--fade');
+      afterDom(() => {
+        if (panel) panel.hidden = true;
+        clearBetterMoveHighlights();
+      }, 400);
+    },
+    keepMs
+  );
 }
 
 function escapeHtml(s: string): string {
@@ -433,8 +436,7 @@ export function analyzeMoveWithExplanation(
     // If it's as good or better than engine's top move
     if (diffP > 0.5 && isTactical(game, move)) {
       category = 'brilliant';
-      qualityLabel =
-        t('tutor.brilliantLabel');
+      qualityLabel = t('tutor.brilliantLabel');
     } else {
       category = 'best';
       qualityLabel = t('tutor.bestLabel');
@@ -582,11 +584,7 @@ export function analyzeStrategicValue(game: GameLike, move: MoveInfo): Strategic
 
   // 2. Development (Minor Pieces)
   const homeRow = isWhite ? size - 1 : 0;
-  if (
-    ['n', 'b', 'a', 'c', 'j'].includes(piece.type) &&
-    from.r === homeRow &&
-    to.r !== homeRow
-  ) {
+  if (['n', 'b', 'a', 'c', 'j'].includes(piece.type) && from.r === homeRow && to.r !== homeRow) {
     patterns.push({
       type: 'development',
       explanation: t('tutor.developPiece'),
@@ -1044,9 +1042,7 @@ export function showBlunderWarning(
   const detail = [warnings, tactical.join('\n')].filter(part => part.trim().length > 0).join('\n');
   // Only claim "no motif" when nothing at all was found — the warnings list can
   // itself carry tactical motifs (hanging piece, discovered attack).
-  const explanation =
-    detail ||
-    t('tutor.noTacticalMotif');
+  const explanation = detail || t('tutor.noTacticalMotif');
 
   const isPreMove = !!proceedCallback;
   const title = isPreMove ? t('tutor.warnBlunderTitle') : t('tutor.blunderTitle');
@@ -1055,11 +1051,7 @@ export function showBlunderWarning(
   const message = (
     isPreMove
       ? [t('tutor.worsenByPawns', { pawns: diff }), explanation, t('tutor.confirmMove')]
-      : [
-          t('tutor.worsenByPawns', { pawns: diff }),
-          explanation,
-          t('tutor.confirmUndo'),
-        ]
+      : [t('tutor.worsenByPawns', { pawns: diff }), explanation, t('tutor.confirmUndo')]
   )
     .filter(part => part && part.trim().length > 0)
     .join('\n\n');

@@ -11,9 +11,8 @@ vi.mock('../../js/logger.js', () => ({
   logger: { context: () => ({ debug: vi.fn(), warn: vi.fn(), info: vi.fn() }) },
 }));
 
-const { isTactical, detectTacticalPatterns, canPieceMove } = await import(
-  '../../js/tutor/TacticsDetector.js'
-);
+const { isTactical, detectTacticalPatterns, canPieceMove } =
+  await import('../../js/tutor/TacticsDetector.js');
 const { BOARD_SIZE } = await import('../../js/config.js');
 
 const analyzer = { getPieceName: (t: string) => t } as any;

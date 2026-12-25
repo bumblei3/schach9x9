@@ -48,7 +48,17 @@ function place(b: Int8Array, r: number, c: number, color: number, type: number):
 // non-pawn/king material) is actually exercised during the search.
 function symmetricStart(): Int8Array {
   const b = emptyBoard();
-  const back = [PIECE_ROOK, PIECE_KNIGHT, PIECE_BISHOP, PIECE_QUEEN, PIECE_KING, PIECE_BISHOP, PIECE_KNIGHT, PIECE_ROOK, PIECE_QUEEN];
+  const back = [
+    PIECE_ROOK,
+    PIECE_KNIGHT,
+    PIECE_BISHOP,
+    PIECE_QUEEN,
+    PIECE_KING,
+    PIECE_BISHOP,
+    PIECE_KNIGHT,
+    PIECE_ROOK,
+    PIECE_QUEEN,
+  ];
   for (let c = 0; c < 9; c++) {
     place(b, 0, c, COLOR_BLACK, back[c]);
     place(b, 1, c, COLOR_BLACK, PIECE_PAWN);
@@ -81,26 +91,22 @@ describe('createJsSearch / run — mirror symmetry (null-move regression)', () =
     resetRules();
   });
 
-  test(
-    'position and its mirror score as opposites (no systematic asymmetry)',
-    async () => {
-      const search = searchMod.createJsSearch();
-      const pos = symmetricStart();
-      const mirrored = mirror(pos);
+  test('position and its mirror score as opposites (no systematic asymmetry)', async () => {
+    const search = searchMod.createJsSearch();
+    const pos = symmetricStart();
+    const mirrored = mirror(pos);
 
-      // The two root searches are mirror images: white-to-move on S and
-      // black-to-move on mirror(S). Their scores must be opposites.
-      //
-      // Depth 4 (not 6): deeper searches often hit MAX_SEARCH_TIME (8s) under
-      // full-suite load, producing wall-clock-dependent incomplete IDs and
-      // false asymmetry. Depth 4 stays well under the budget while still
-      // exercising null-move / LMR enough to catch the perspective bug.
-      const white = await search.run(pos, 'white', 4);
-      const black = await search.run(mirrored, 'black', 4);
-      const diff = white.score + black.score;
-      console.log(`DEBUG d=4 white=${white.score} black=${black.score} diff=${diff}`);
-      expect(Math.abs(diff)).toBeLessThan(100);
-    },
-    30000
-  );
+    // The two root searches are mirror images: white-to-move on S and
+    // black-to-move on mirror(S). Their scores must be opposites.
+    //
+    // Depth 4 (not 6): deeper searches often hit MAX_SEARCH_TIME (8s) under
+    // full-suite load, producing wall-clock-dependent incomplete IDs and
+    // false asymmetry. Depth 4 stays well under the budget while still
+    // exercising null-move / LMR enough to catch the perspective bug.
+    const white = await search.run(pos, 'white', 4);
+    const black = await search.run(mirrored, 'black', 4);
+    const diff = white.score + black.score;
+    console.log(`DEBUG d=4 white=${white.score} black=${black.score} diff=${diff}`);
+    expect(Math.abs(diff)).toBeLessThan(100);
+  }, 30000);
 });

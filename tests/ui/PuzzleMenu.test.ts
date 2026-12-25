@@ -6,7 +6,7 @@ import type { GameController } from '../../js/gameController.js';
 // Mock puzzleManager — teilweise, mit importOriginal: das Modul exportiert
 // neben `puzzleManager` auch die i18n-Helfer (`puzzleTitle`, …), und ein Mock
 // ohne sie wirft "No export defined", sobald PuzzleMenu sie importiert.
-vi.mock('../../js/puzzleManager.js', async (importOriginal) => {
+vi.mock('../../js/puzzleManager.js', async importOriginal => {
   const actual = await importOriginal<typeof import('../../js/puzzleManager.js')>();
   return {
     ...actual,

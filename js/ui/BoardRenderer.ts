@@ -506,7 +506,10 @@ export function renderBoard(game: GameLike): void {
   }
 
   // Ein geladener Spielstand oder eine Aufgabe kann die Farbe wechseln.
-  if (boardEl?.childElementCount && boardEl.classList.contains('flipped') !== isBoardFlipped(game)) {
+  if (
+    boardEl?.childElementCount &&
+    boardEl.classList.contains('flipped') !== isBoardFlipped(game)
+  ) {
     initBoardUI(game);
     game._forceFullRender = true;
   }
@@ -557,10 +560,7 @@ export function renderBoard(game: GameLike): void {
     if (piece) {
       cell.dataset.piece = piece.type;
       cell.dataset.color = piece.color;
-      cell.setAttribute(
-        'aria-label',
-        pieceAriaLabel(c, r, size, piece.type, piece.color)
-      );
+      cell.setAttribute('aria-label', pieceAriaLabel(c, r, size, piece.type, piece.color));
     } else {
       delete cell.dataset.piece;
       delete cell.dataset.color;

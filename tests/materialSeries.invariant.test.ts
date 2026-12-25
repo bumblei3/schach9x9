@@ -110,9 +110,9 @@ describe('computeMaterialSeries — structural invariants', () => {
       move(0, 8, 4, 8, { captured: piece('e', 'white') }), // e=1200 for black: +2100
     ];
     const s = computeMaterialSeries(h);
-    const maxDiff = Math.max(...s.points.map((p) => p.diff));
+    const maxDiff = Math.max(...s.points.map(p => p.diff));
     expect(s.points[s.bestWhiteMove].diff).toBe(maxDiff);
-    const minDiff = Math.min(...s.points.map((p) => p.diff));
+    const minDiff = Math.min(...s.points.map(p => p.diff));
     expect(s.points[s.bestBlackMove].diff).toBe(minDiff);
     // Move 3 captures a WHITE angel (1200): white's material drops below its
     // start -> diff -300 there, which IS the black-best point.
@@ -147,9 +147,7 @@ describe('computeMaterialSeries — structural invariants', () => {
         expect(Number.isFinite(p.whiteMaterial)).toBe(true);
         expect(Number.isFinite(p.blackMaterial)).toBe(true);
       }
-      expect(s.points[s.bestWhiteMove].diff).toBeGreaterThanOrEqual(
-        s.points[s.bestBlackMove].diff
-      );
+      expect(s.points[s.bestWhiteMove].diff).toBeGreaterThanOrEqual(s.points[s.bestBlackMove].diff);
     }
   });
 });

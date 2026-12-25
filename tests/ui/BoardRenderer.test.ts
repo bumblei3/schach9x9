@@ -195,8 +195,7 @@ describe('BoardRenderer Component', () => {
       const toCell = document.querySelector('.cell[data-r="4"][data-c="4"]') as HTMLElement;
       fromCell.getBoundingClientRect = () =>
         ({ left: 0, top: 100, width: 50, height: 50 }) as DOMRect;
-      toCell.getBoundingClientRect = () =>
-        ({ left: 0, top: 0, width: 50, height: 50 }) as DOMRect;
+      toCell.getBoundingClientRect = () => ({ left: 0, top: 0, width: 50, height: 50 }) as DOMRect;
 
       BoardRenderer.drawEngineArrow({ r: 6, c: 4 }, { r: 4, c: 4 });
 

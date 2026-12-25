@@ -142,11 +142,12 @@ export class AnalysisManager {
 
   public getBestMoveArrows(): Arrow[] {
     const arrows: Arrow[] = [];
-    const hints = (this.game.bestMoves as unknown as Array<{
-      move: { from: { r: number; c: number }; to: { r: number; c: number } };
-      score: number;
-      notation?: string;
-    }>) || [];
+    const hints =
+      (this.game.bestMoves as unknown as Array<{
+        move: { from: { r: number; c: number }; to: { r: number; c: number } };
+        score: number;
+        notation?: string;
+      }>) || [];
 
     if (hints.length > 0) {
       const best = hints[0];

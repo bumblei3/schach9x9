@@ -291,7 +291,9 @@ body:has(#game-over-overlay:not(.hidden)) .tutor-feedback {
 .tutor-feedback--excellent,
 .tutor-feedback--good {
   border-color: rgba(34, 197, 94, 0.45);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(34, 197, 94, 0.15);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(34, 197, 94, 0.15);
 }
 
 .tutor-feedback--brilliant .tutor-feedback-badge,
@@ -310,7 +312,9 @@ body:has(#game-over-overlay:not(.hidden)) .tutor-feedback {
 .tutor-feedback--mistake,
 .tutor-feedback--blunder {
   border-color: rgba(239, 68, 68, 0.5);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(239, 68, 68, 0.2);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(239, 68, 68, 0.2);
 }
 
 .tutor-feedback--mistake .tutor-feedback-badge,

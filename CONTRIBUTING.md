@@ -37,23 +37,23 @@ npm ci
 
 ## Befehle
 
-| Zweck                             | Befehl                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| Dev-Server                        | `npm run dev`                                                                         |
-| Produktions-Build                 | `npm run build`                                                                       |
-| Unit-Tests (komplett)             | `npm test`                                                                            |
-| Eine Testdatei                    | `npx vitest run tests/<datei>.test.ts`                                                |
-| Fuzz-Tests                        | `npm test tests/fuzz/fuzz.test.ts`                                                    |
-| Typecheck                         | `npm run typecheck`                                                                   |
-| Lint                              | `npm run lint`                                                                        |
-| Formatierung (nur eigene Dateien) | `npx prettier --write <datei>`                                                        |
-| Abdeckung                         | `npm run test:coverage`                                                               |
-| E2E (komplett, CI-nah)            | `CI=1 npx playwright test --project=chromium --reporter=line --workers=1 --retries=0` |
-| Ein E2E-Spec                      | `npx playwright test e2e/<spec>.ts --project=chromium --workers=1 --retries=0`        |
-| E2E-Baselines neu aufnehmen       | `npm run test:visual:update`                                                          |
-| Spielstufen oder alt gegen neu    | `npm run match:levels -- medium:hard` (Optionen: `tools/level-match.ts`)              |
-| Engine gegen Stockfish            | `npm run match:stockfish`                                                             |
-| Changelog aus den Commits         | `npm run changelog`                                                                   |
+| Zweck                          | Befehl                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| Dev-Server                     | `npm run dev`                                                                         |
+| Produktions-Build              | `npm run build`                                                                       |
+| Unit-Tests (komplett)          | `npm test`                                                                            |
+| Eine Testdatei                 | `npx vitest run tests/<datei>.test.ts`                                                |
+| Fuzz-Tests                     | `npm test tests/fuzz/fuzz.test.ts`                                                    |
+| Typecheck                      | `npm run typecheck`                                                                   |
+| Lint                           | `npm run lint`                                                                        |
+| Formatierung                   | `npm run format`                                                                      |
+| Abdeckung                      | `npm run test:coverage`                                                               |
+| E2E (komplett, CI-nah)         | `CI=1 npx playwright test --project=chromium --reporter=line --workers=1 --retries=0` |
+| Ein E2E-Spec                   | `npx playwright test e2e/<spec>.ts --project=chromium --workers=1 --retries=0`        |
+| E2E-Baselines neu aufnehmen    | `npm run test:visual:update`                                                          |
+| Spielstufen oder alt gegen neu | `npm run match:levels -- medium:hard` (Optionen: `tools/level-match.ts`)              |
+| Engine gegen Stockfish         | `npm run match:stockfish`                                                             |
+| Changelog aus den Commits      | `npm run changelog`                                                                   |
 
 Nur **Chromium** ist als Playwright-Projekt aktiv (Firefox/WebKit stehen in
 `playwright.config.ts` auskommentiert). E2E läuft gegen ein statisch
@@ -68,12 +68,11 @@ rm -rf dist && npm run build
 npx vitest run
 npx tsc --noEmit --incremental false
 npx eslint . --ext .ts
+npm run format:check
 ```
 
 Dazu:
 
-- `npx prettier --check <datei>` für alles unter `e2e/` (das ist
-  Prettier-geprüft, aber nicht gelintet).
 - `npx vitest run tests/snapshots.test.ts -u`, wenn du `title`, `aria-label`
   oder `data-*` in `index.html` angefasst hast — der Snapshot prüft
   `document.body.innerHTML` der Setup-Phase. Danach den Diff lesen: es dürfen
@@ -82,16 +81,11 @@ Dazu:
   Schwellwerten gespielt hast (Tutor-Warnungen sind Schwellwerte, keine
   Einheiten — sie können einen Zug an der UI blockieren).
 
-**`npm run format:check` ist kein Gate.** Auf `main` sind rund 140 Dateien nicht
-prettier-sauber, ausschließlich Formatierung (`[warn]`).
-`index.html` parst wieder: Zwei verwaiste `</div>` am Dateiende (a.F. Zeile
-1662/1669) sind entfernt und `tests/platform/htmlTagBalance.test.ts` sperrt
-die Tag-Balance an der Quelle. Ein `[error]` des Parsers ist dagegen immer
-ein echter Strukturfehler — der Browser repariert ihn still und das
-gerenderte DOM sieht korrekt aus, weshalb nur die Quelle zählt. Formatiere
-daher gezielt die Dateien, die du anfasst, und lasse `npm run format` nicht
-über den ganzen Baum laufen: der Diff würde hundert fremde Dateien mitnehmen
-und jedes offene PR breitmachen.
+**`npm run format:check` ist ein Gate.** Die CI prüft es im Job „Lint & Type Check“.
+Ausgenommen sind die Einträge in `.prettierignore`, darunter `index.html`: Dort zählt
+Leerraum, und DOM-Snapshots hängen daran. Die Tag-Balance von `index.html` sperrt
+`tests/platform/htmlTagBalance.test.ts` an der Quelle, denn der Browser repariert
+Strukturfehler still.
 
 Zwei Haken laufen automatisch beim Commit:
 

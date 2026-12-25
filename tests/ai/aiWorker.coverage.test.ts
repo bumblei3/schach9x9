@@ -228,9 +228,7 @@ describe('AI Worker - Branch Coverage for Untested Paths', () => {
 
   describe('analyze - success path', () => {
     test('should call setProgressCallback and run the analysis search', async () => {
-      const { getTopMoves, setProgressCallback } = await import(
-        '../../js/aiEngine.js'
-      );
+      const { getTopMoves, setProgressCallback } = await import('../../js/aiEngine.js');
 
       const mockBoard = Array(9)
         .fill(null)

@@ -221,7 +221,9 @@ describe('CampaignModeStrategy', () => {
 
       strategy.startLevel(mockGame, mockController, 'level_budget');
 
-      const pawns = mockGame.board.flat().filter((piece: { type?: string; gifted?: boolean } | null) => piece?.gifted);
+      const pawns = mockGame.board
+        .flat()
+        .filter((piece: { type?: string; gifted?: boolean } | null) => piece?.gifted);
       expect(pawns).toHaveLength(1);
       expect(pawns[0]).toMatchObject({ type: 'p', color: 'white', gifted: true });
       expect(showModal).toHaveBeenCalledWith(
@@ -231,7 +233,9 @@ describe('CampaignModeStrategy', () => {
       );
 
       strategy.startLevel(mockGame, mockController, 'level_1');
-      expect(mockGame.board.flat().some((piece: { gifted?: boolean } | null) => piece?.gifted)).toBe(false);
+      expect(
+        mockGame.board.flat().some((piece: { gifted?: boolean } | null) => piece?.gifted)
+      ).toBe(false);
     });
 
     test('Sprungfeder places one free knight on a hiring chapter', async () => {
@@ -254,9 +258,9 @@ describe('CampaignModeStrategy', () => {
       );
 
       strategy.startLevel(mockGame, mockController, 'level_1');
-      expect(mockGame.board.flat().some((piece: { gifted?: boolean } | null) => piece?.gifted)).toBe(
-        false
-      );
+      expect(
+        mockGame.board.flat().some((piece: { gifted?: boolean } | null) => piece?.gifted)
+      ).toBe(false);
     });
 
     test('Taktiker adds 5 points and names them before the shop', async () => {

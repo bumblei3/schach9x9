@@ -1,10 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
-import {
-  canPieceMove,
-  detectFairyPatterns,
-  type Analyzer,
-} from '../js/tutor/TacticsDetector.js';
+import { canPieceMove, detectFairyPatterns, type Analyzer } from '../js/tutor/TacticsDetector.js';
 import { BOARD_SIZE } from '../js/gameEngine.js';
 import { RulesEngine } from '../js/RulesEngine.js';
 import type { GameLike, Piece } from '../js/types/core.js';
@@ -32,8 +28,7 @@ function makeGame(pieces: PC[]): GameLike {
   return {
     board,
     boardShape: 'full',
-    getValidMoves: (r: number, c: number, piece: Piece) =>
-      rules.getValidMoves(r, c, piece),
+    getValidMoves: (r: number, c: number, piece: Piece) => rules.getValidMoves(r, c, piece),
     isInCheck: () => false,
     isSquareUnderAttack: () => false,
   } as unknown as GameLike;
@@ -90,7 +85,7 @@ describe('M3.1 — detectFairyPatterns', () => {
       from: { r: 6, c: 4 },
       to: { r: 4, c: 4 },
     });
-    const fork = patterns.find((p) => p.type === 'archbishop_fork');
+    const fork = patterns.find(p => p.type === 'archbishop_fork');
     expect(fork).toBeDefined();
     expect(fork!.pieceName).toBe('Erzbischof');
     expect(fork!.explanation).toContain('Erzbischof-Gabel');
@@ -109,7 +104,7 @@ describe('M3.1 — detectFairyPatterns', () => {
       from: { r: 5, c: 5 },
       to: { r: 0, c: 0 },
     });
-    const skewer = patterns.find((p) => p.type === 'chancellor_skewer');
+    const skewer = patterns.find(p => p.type === 'chancellor_skewer');
     expect(skewer).toBeDefined();
     expect(skewer!.pieceName).toBe('Kanzler');
     expect(skewer!.explanation).toContain('Kanzler-Spieß');
@@ -128,7 +123,7 @@ describe('M3.1 — detectFairyPatterns', () => {
       from: { r: 2, c: 2 },
       to: { r: 4, c: 4 },
     });
-    const battery = patterns.find((p) => p.type === 'angel_battery');
+    const battery = patterns.find(p => p.type === 'angel_battery');
     expect(battery).toBeDefined();
     expect(battery!.pieceName).toBe('Engel');
     expect(battery!.explanation).toContain('Engel-Batterie');
@@ -144,12 +139,11 @@ describe('M3.1 — detectFairyPatterns', () => {
       { r: 8, c: 8, p: 'wk' },
       { r: 0, c: 0, p: 'bk' },
     ]);
-    const patterns = detectFairyPatterns(
-      game,
-      analyzer,
-      { from: { r: 6, c: 5 }, to: { r: 4, c: 4 } }
-    );
-    const fork = patterns.find((p) => p.type === 'nightrider_fork');
+    const patterns = detectFairyPatterns(game, analyzer, {
+      from: { r: 6, c: 5 },
+      to: { r: 4, c: 4 },
+    });
+    const fork = patterns.find(p => p.type === 'nightrider_fork');
     if (fork) {
       expect(fork.pieceName).toBe('Nachtreiter');
       expect(fork.explanation).toContain('Nachtreiter-Gabel');
@@ -207,7 +201,7 @@ describe('M3.1 — detectFairyPatterns', () => {
       from: { r: 6, c: 4 },
       to: { r: 4, c: 4 },
     });
-    expect(patterns.find((p) => p.type === 'archbishop_fork')).toBeUndefined();
+    expect(patterns.find(p => p.type === 'archbishop_fork')).toBeUndefined();
   });
 
   test('all four fairy tactics use proper German piece names in explanations', () => {

@@ -5,3 +5,9 @@ coverage/
 *.min.js
 package-lock.json
 .gemini/
+public/opening-book.json
+docs/archiv/
+playwright-report/
+test-results/
+# Leerraum zählt hier: DOM-Snapshots und Tests lesen die Datei direkt.
+index.html

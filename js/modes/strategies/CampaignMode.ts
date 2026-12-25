@@ -86,23 +86,19 @@ export class CampaignModeStrategy implements GameModeStrategy {
     let plundererNote = '';
     if (level.setupType === 'budget' && campaignManager.isTalentUnlocked('p_scavenger')) {
       if (placePlundererPawn(game.board)) {
-        plundererNote +=
-          `<p class="plunderer-note" style="font-size: 0.95rem; color: #4ecdc4; margin-bottom: 1rem;">${t('campaign.intro.plunderer')}</p>`;
+        plundererNote += `<p class="plunderer-note" style="font-size: 0.95rem; color: #4ecdc4; margin-bottom: 1rem;">${t('campaign.intro.plunderer')}</p>`;
       }
     }
     if (level.setupType === 'budget' && campaignManager.isTalentUnlocked('n_sprungfeder')) {
       if (placeSprungfederKnight(game.board)) {
-        plundererNote +=
-          `<p class="sprungfeder-note" style="font-size: 0.95rem; color: #93c5fd; margin-bottom: 1rem;">${t('campaign.intro.sprungfeder')}</p>`;
+        plundererNote += `<p class="sprungfeder-note" style="font-size: 0.95rem; color: #93c5fd; margin-bottom: 1rem;">${t('campaign.intro.sprungfeder')}</p>`;
       }
     }
     if (level.setupType === 'budget' && campaignManager.isTalentUnlocked('r_festung')) {
-      plundererNote +=
-        `<p class="festung-note" style="font-size: 0.95rem; color: #fbbf24; margin-bottom: 1rem;">${t('campaign.intro.festung')}</p>`;
+      plundererNote += `<p class="festung-note" style="font-size: 0.95rem; color: #fbbf24; margin-bottom: 1rem;">${t('campaign.intro.festung')}</p>`;
     }
     if (level.setupType === 'budget' && campaignManager.isTalentUnlocked('q_majestaet')) {
-      plundererNote +=
-        `<p class="majestaet-note" style="font-size: 0.95rem; color: #f0abfc; margin-bottom: 1rem;">${t('campaign.intro.majestaet')}</p>`;
+      plundererNote += `<p class="majestaet-note" style="font-size: 0.95rem; color: #f0abfc; margin-bottom: 1rem;">${t('campaign.intro.majestaet')}</p>`;
     }
 
     if (level.setupType === 'fixed') {

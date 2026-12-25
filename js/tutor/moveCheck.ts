@@ -87,10 +87,7 @@ export async function checkMove(
   const best = own[0]?.move;
   // Bei der Umwandlung zählt auch die gewählte Figur.
   const played = own.find(
-    r =>
-      r.move &&
-      same(r.move, move) &&
-      (!move.promotion || r.move.promotion === move.promotion)
+    r => r.move && same(r.move, move) && (!move.promotion || r.move.promotion === move.promotion)
   );
   if (!best || !played) return null;
 

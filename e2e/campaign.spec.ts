@@ -89,7 +89,11 @@ test.describe('Campaign Mode', () => {
   test('pawn talent tiers ask for level 5 and 7', async ({ page }) => {
     await page.click('#campaign-start-btn');
     await page.click('#campaign-army-toggle');
-    await page.locator('.army-unit-card').filter({ hasText: 'Infanterie' }).locator('.talents-btn').click();
+    await page
+      .locator('.army-unit-card')
+      .filter({ hasText: 'Infanterie' })
+      .locator('.talents-btn')
+      .click();
     await expect(page.getByRole('button', { name: 'Marsch (Tier 2, Level 5)' })).toBeVisible();
     const veteran = page.locator('.talent-node[data-id="p_veteran"]');
     await expect(veteran).toBeVisible();
@@ -252,7 +256,10 @@ test.describe('Plünderer', () => {
     await page.locator('.cell[data-r="7"][data-c="4"]').click();
     await expect(page.locator('.cell[data-r="7"][data-c="4"]')).toHaveAttribute('data-piece', 'k');
     await expect(page.locator('.cell[data-r="7"][data-c="3"]')).toHaveAttribute('data-piece', 'p');
-    await expect(page.locator('.cell[data-r="7"][data-c="3"]')).toHaveAttribute('data-color', 'white');
+    await expect(page.locator('.cell[data-r="7"][data-c="3"]')).toHaveAttribute(
+      'data-color',
+      'white'
+    );
   });
 });
 
@@ -281,7 +288,10 @@ test.describe('Sprungfeder', () => {
     await page.locator('.campaign-level-card', { hasText: 'Kapitel 4' }).click();
     await expect(page.locator('.sprungfeder-note')).toContainText('Extra-Springer');
     await expect(page.locator('.cell[data-r="8"][data-c="4"]')).toHaveAttribute('data-piece', 'n');
-    await expect(page.locator('.cell[data-r="8"][data-c="4"]')).toHaveAttribute('data-color', 'white');
+    await expect(page.locator('.cell[data-r="8"][data-c="4"]')).toHaveAttribute(
+      'data-color',
+      'white'
+    );
   });
 });
 

@@ -11,9 +11,7 @@ import type { MoveResult } from './aiEngine.js';
 
 /** Die Figur auf dem Zielfeld: Ein Bauer am letzten Rand steht dort umgewandelt. */
 function landed(piece: Board[number][number], move: MoveResult): Board[number][number] {
-  return piece && move.promotion
-    ? { ...piece, type: move.promotion as typeof piece.type }
-    : piece;
+  return piece && move.promotion ? { ...piece, type: move.promotion as typeof piece.type } : piece;
 }
 
 export class PuzzleGenerator {

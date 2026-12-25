@@ -68,10 +68,7 @@ describe('SoundManager — settings persistence', () => {
   });
 
   test('loadSettings reads explicitly seeded storage', () => {
-    localStorage.setItem(
-      'chess9x9-sound-settings',
-      JSON.stringify({ enabled: true, volume: 0.4 })
-    );
+    localStorage.setItem('chess9x9-sound-settings', JSON.stringify({ enabled: true, volume: 0.4 }));
     const sm = new SoundManager();
     expect(sm.enabled).toBe(true);
     expect(sm.volume).toBeCloseTo(0.4);

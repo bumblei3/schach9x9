@@ -411,9 +411,7 @@ describe('PieceManager3D', () => {
 
     const particles = addSpy.mock.calls
       .map(c => c[0])
-      .filter(
-        (o: any) => o instanceof THREE.Mesh && o.geometry instanceof THREE.SphereGeometry
-      );
+      .filter((o: any) => o instanceof THREE.Mesh && o.geometry instanceof THREE.SphereGeometry);
     expect(particles).toHaveLength(12);
     // Nach Ablauf der 600-ms-Animation sind die Partikel wieder aus der Szene.
     for (const p of particles) {

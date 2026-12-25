@@ -81,12 +81,15 @@ for (const delay of [300, 1100]) {
     await page.evaluate(() => (window as any).app.init(0, 'classic'));
     await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
     const play = (from: number[], to: number[]) =>
-      page.evaluate(squares => {
-        for (const [r, c] of squares)
-          document
-            .querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!
-            .click();
-      }, [from, to]);
+      page.evaluate(
+        squares => {
+          for (const [r, c] of squares)
+            document
+              .querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!
+              .click();
+        },
+        [from, to]
+      );
 
     await play([7, 4], [5, 4]);
     await page.waitForFunction(() => (window as any).game.turn === 'black');
@@ -115,10 +118,11 @@ for (const action of ['neue Partie', 'Aufgeben'] as const) {
     await page.evaluate(() => (window as any).app.init(0, 'classic'));
     await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
     await page.evaluate(() => {
-      for (const [r, c] of [[7, 4], [5, 4]])
-        document
-          .querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!
-          .click();
+      for (const [r, c] of [
+        [7, 4],
+        [5, 4],
+      ])
+        document.querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!.click();
     });
     await page.waitForFunction(() => (window as any).game.turn === 'black');
     await page.evaluate(name => {
@@ -145,7 +149,10 @@ test('neue Partie während der Computer gerade zieht: sein Zug bleibt in der alt
   await page.waitForFunction(() => (window as any).game?.phase === 'PLAY');
   await page.evaluate(async () => {
     const { app, game } = window as any;
-    for (const [r, c] of [[7, 4], [5, 4]])
+    for (const [r, c] of [
+      [7, 4],
+      [5, 4],
+    ])
       document.querySelector<HTMLElement>(`#board .cell[data-r="${r}"][data-c="${c}"]`)!.click();
     while (game.turn !== 'black' || !game.isAnimating)
       await new Promise(resolve => setTimeout(resolve, 5));

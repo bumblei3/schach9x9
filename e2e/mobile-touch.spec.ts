@@ -121,7 +121,10 @@ for (const size of [
     await feedback.evaluate(el => {
       el.querySelector('.tutor-feedback-body')!.textContent =
         'Der Kanzler auf e4 kann geschlagen werden und ist ungedeckt';
-      el.insertAdjacentHTML('beforeend', '<div class="tutor-feedback-better">Besser war: b1→c3</div>');
+      el.insertAdjacentHTML(
+        'beforeend',
+        '<div class="tutor-feedback-better">Besser war: b1→c3</div>'
+      );
     });
     await expect
       .poll(async () => {

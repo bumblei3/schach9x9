@@ -171,7 +171,9 @@ export class KeyboardManager {
       const game = this.app.game;
       if (game) renderBoard(game);
       // Move DOM focus to the selected cell for keyboard/screen-reader users.
-      const cell = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`) as HTMLElement | null;
+      const cell = document.querySelector(
+        `.cell[data-r="${r}"][data-c="${c}"]`
+      ) as HTMLElement | null;
       if (cell) cell.focus();
       return;
     }
@@ -180,7 +182,9 @@ export class KeyboardManager {
     if (key === 'enter' || key === ' ') {
       event.preventDefault();
       if (g.selectedSquare) {
-        const gc = this.app.gameController as { handleCellClick?: (_r: number, _c: number) => void } | null;
+        const gc = this.app.gameController as {
+          handleCellClick?: (_r: number, _c: number) => void;
+        } | null;
         if (gc?.handleCellClick) {
           gc.handleCellClick(g.selectedSquare.r, g.selectedSquare.c);
         }

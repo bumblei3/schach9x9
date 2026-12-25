@@ -119,11 +119,7 @@ export const PSQT_CENTER = { r: 4, c: 4 } as const;
  * Build an 81-entry PSQT peaking at (4,4). Experimental helper — NOT wired
  * into production tables after the 2026-07-31 matchRefs regression gate.
  */
-export function buildCenteredPST(
-  maxBonus: number,
-  edgeBonus: number,
-  exponent = 1
-): number[] {
+export function buildCenteredPST(maxBonus: number, edgeBonus: number, exponent = 1): number[] {
   const t: number[] = [];
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
@@ -137,15 +133,87 @@ export function buildCenteredPST(
 
 // Hand-tuned tables (restored after H-P1 match-gate failure)
 const PAWN_TABLE = [
-  60, 60, 60, 60, 60, 60, 60, 60, 60, // row 0 (promotion)
-  45, 45, 45, 50, 50, 50, 45, 45, 45, // row 1
-  30, 30, 30, 35, 35, 35, 30, 30, 30, // row 2
-  20, 20, 20, 25, 25, 25, 20, 20, 20, // row 3
-  15, 15, 15, 18, 18, 18, 15, 15, 15, // row 4
-  10, 10, 10, 12, 12, 12, 10, 10, 10, // row 5
-  5, 5, 5, 5, 5, 5, 5, 5, 5, // row 6
-  5, 5, 5, 5, 5, 5, 5, 5, 5, // row 7 (starting rank)
-  0, 0, 0, 0, 0, 0, 0, 0, 0, // row 8
+  60,
+  60,
+  60,
+  60,
+  60,
+  60,
+  60,
+  60,
+  60, // row 0 (promotion)
+  45,
+  45,
+  45,
+  50,
+  50,
+  50,
+  45,
+  45,
+  45, // row 1
+  30,
+  30,
+  30,
+  35,
+  35,
+  35,
+  30,
+  30,
+  30, // row 2
+  20,
+  20,
+  20,
+  25,
+  25,
+  25,
+  20,
+  20,
+  20, // row 3
+  15,
+  15,
+  15,
+  18,
+  18,
+  18,
+  15,
+  15,
+  15, // row 4
+  10,
+  10,
+  10,
+  12,
+  12,
+  12,
+  10,
+  10,
+  10, // row 5
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5, // row 6
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5,
+  5, // row 7 (starting rank)
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0, // row 8
 ];
 
 const KNIGHT_TABLE = [
@@ -599,7 +667,16 @@ function countMobility(board: IntBoard, square: number, offsets: number[], color
 function countKnightMobility(board: IntBoard, square: number, color: number): number {
   let count = 0;
   const n = getCurrentBoardSize();
-  const KNIGHT_OFFSETS = [-2 * n - 1, -2 * n + 1, -n - 2, -n + 2, n - 2, n + 2, 2 * n - 1, 2 * n + 1];
+  const KNIGHT_OFFSETS = [
+    -2 * n - 1,
+    -2 * n + 1,
+    -n - 2,
+    -n + 2,
+    n - 2,
+    n + 2,
+    2 * n - 1,
+    2 * n + 1,
+  ];
   const r = indexToRow(square);
   const c = indexToCol(square);
 

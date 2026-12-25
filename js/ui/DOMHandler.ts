@@ -690,7 +690,6 @@ export class DOMHandler {
         this.gameController?.exitAnalysisMode();
       });
     }
-
   }
 
   private setSheetBackdrop(open: boolean): void {

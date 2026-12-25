@@ -112,7 +112,13 @@ describe('aiWorker protocol', () => {
 
   test('getBestMove forwards the position rules (castling/EP) and game history to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
-    await send('getBestMove', { board: [], color: 'white', depth: 3, rules, positionHistory: ['a'] });
+    await send('getBestMove', {
+      board: [],
+      color: 'white',
+      depth: 3,
+      rules,
+      positionHistory: ['a'],
+    });
     expect(aiEngine.getBestMoveDetailed).toHaveBeenCalledWith(
       [],
       'white',
@@ -144,8 +150,25 @@ describe('aiWorker protocol', () => {
 
   test('getTopMoves forwards the position rules (castling/EP) and game history to the engine', async () => {
     const rules = { castling: 0, ep: 30 };
-    await send('getTopMoves', { board: [], color: 'white', count: 1, depth: 2, rules, positionHistory: ['a'] });
-    expect(aiEngine.getTopMoves).toHaveBeenCalledWith([], 'white', 1, 2, undefined, undefined, rules, undefined, ['a']);
+    await send('getTopMoves', {
+      board: [],
+      color: 'white',
+      count: 1,
+      depth: 2,
+      rules,
+      positionHistory: ['a'],
+    });
+    expect(aiEngine.getTopMoves).toHaveBeenCalledWith(
+      [],
+      'white',
+      1,
+      2,
+      undefined,
+      undefined,
+      rules,
+      undefined,
+      ['a']
+    );
   });
 
   test('getTopMoves reicht den mitzubewertenden Zug weiter', async () => {
@@ -183,7 +206,7 @@ describe('aiWorker protocol', () => {
     // here (an empty timeParams would mean an unbounded search that hangs on
     // a 9x9 board at analysis depth).
     expect(aiEngine.getTopMoves).toHaveBeenCalled();
-    const analysis = posted.find((m) => m.type === 'analysis');
+    const analysis = posted.find(m => m.type === 'analysis');
     expect(analysis).toBeDefined();
     expect(analysis.data).toEqual(
       expect.objectContaining({

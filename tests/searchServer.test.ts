@@ -97,7 +97,8 @@ describe('search-server', () => {
         resolve(line);
       };
       proc.stdin.write(
-        JSON.stringify({ id: 4242, board: Array.from(startBoard()), turn: 'white', depth: 2 }) + '\n'
+        JSON.stringify({ id: 4242, board: Array.from(startBoard()), turn: 'white', depth: 2 }) +
+          '\n'
       );
     });
     const data = JSON.parse(reply) as { ok: boolean; id?: number };

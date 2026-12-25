@@ -364,44 +364,68 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
           // Castling: update castling rights hash
           if (move.flags === 'castle-k' || move.flags === 'castle-q') {
             // Remove old castling rights
-            low ^= castlingWKValue[0]; high ^= castlingWKValue[1];
-            low ^= castlingWQValue[0]; high ^= castlingWQValue[1];
+            low ^= castlingWKValue[0];
+            high ^= castlingWKValue[1];
+            low ^= castlingWQValue[0];
+            high ^= castlingWQValue[1];
             // Rook move (part of castling)
             const rookFrom = move.flags === 'castle-k' ? move.from + 3 : move.from - 4;
             const rookTo = move.flags === 'castle-k' ? move.from + 1 : move.from - 1;
             const [rl1, rh1] = zobVal(b[rookFrom], rookFrom);
-            low ^= rl1; high ^= rh1;
+            low ^= rl1;
+            high ^= rh1;
             const [rl2, rh2] = zobVal(b[rookTo], rookTo);
-            low ^= rl2; high ^= rh2;
+            low ^= rl2;
+            high ^= rh2;
           } else {
             // King move removes both castling rights
             if (piece === (PIECE_KING | COLOR_WHITE)) {
-              low ^= castlingWKValue[0]; high ^= castlingWKValue[1];
-              low ^= castlingWQValue[0]; high ^= castlingWQValue[1];
+              low ^= castlingWKValue[0];
+              high ^= castlingWKValue[1];
+              low ^= castlingWQValue[0];
+              high ^= castlingWQValue[1];
             }
             if (piece === (PIECE_KING | COLOR_BLACK)) {
-              low ^= castlingBKValue[0]; high ^= castlingBKValue[1];
-              low ^= castlingBQValue[0]; high ^= castlingBQValue[1];
+              low ^= castlingBKValue[0];
+              high ^= castlingBKValue[1];
+              low ^= castlingBQValue[0];
+              high ^= castlingBQValue[1];
             }
             // Rook move from starting square removes that castling right
             if (piece === (PIECE_ROOK | COLOR_WHITE)) {
-              if (move.from === 64) { low ^= castlingWKValue[0]; high ^= castlingWKValue[1]; } // h1
-              if (move.from === 56) { low ^= castlingWQValue[0]; high ^= castlingWQValue[1]; } // a1
+              if (move.from === 64) {
+                low ^= castlingWKValue[0];
+                high ^= castlingWKValue[1];
+              } // h1
+              if (move.from === 56) {
+                low ^= castlingWQValue[0];
+                high ^= castlingWQValue[1];
+              } // a1
             }
             if (piece === (PIECE_ROOK | COLOR_BLACK)) {
-              if (move.from === 0) { low ^= castlingBKValue[0]; high ^= castlingBKValue[1]; } // h8
-              if (move.from === 7) { low ^= castlingBQValue[0]; high ^= castlingBQValue[1]; } // a8
+              if (move.from === 0) {
+                low ^= castlingBKValue[0];
+                high ^= castlingBKValue[1];
+              } // h8
+              if (move.from === 7) {
+                low ^= castlingBQValue[0];
+                high ^= castlingBQValue[1];
+              } // a8
             }
           }
 
-          const newPiece = move.promotion ? (piece & COLOR_MASK) | (move.promotion & TYPE_MASK) : piece;
+          const newPiece = move.promotion
+            ? (piece & COLOR_MASK) | (move.promotion & TYPE_MASK)
+            : piece;
           const captured = b[move.to];
           if (captured !== 0) {
             const [cl, ch] = zobVal(captured, move.to);
-            low ^= cl; high ^= ch;
+            low ^= cl;
+            high ^= ch;
           }
           const [nl, nh] = zobVal(newPiece, move.to);
-          low ^= nl; high ^= nh;
+          low ^= nl;
+          high ^= nh;
         }
         low ^= sideToMoveValue[0];
         high ^= sideToMoveValue[1];
@@ -421,7 +445,8 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
         nodes++;
         if (isTimeUp(clock)) return { score: 0, bestMove: null };
         // Vor der TT: Die Bewertung gilt nur für diese Partie, nicht für die Stellung.
-        if (ply > 0 && ply <= REPETITION_PLIES && isRepeated?.(b)) return { score: 0, bestMove: null };
+        if (ply > 0 && ply <= REPETITION_PLIES && isRepeated?.(b))
+          return { score: 0, bestMove: null };
 
         const ttEntry = tt.probe(hash.low, hash.high, d);
         let ttBest: Move | null = null;
@@ -464,12 +489,31 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
             }
           }
           if (hasMaterial) {
-            const nullHash: Hash64 = { low: hash.low ^ sideToMoveValue[0], high: hash.high ^ sideToMoveValue[1] };
+            const nullHash: Hash64 = {
+              low: hash.low ^ sideToMoveValue[0],
+              high: hash.high ^ sideToMoveValue[1],
+            };
             if (maximizing) {
-              const nullScore = search(b, d - 1 - NULL_MOVE_R, beta - 1, beta, !maximizing, OFF_LINE, nullHash);
+              const nullScore = search(
+                b,
+                d - 1 - NULL_MOVE_R,
+                beta - 1,
+                beta,
+                !maximizing,
+                OFF_LINE,
+                nullHash
+              );
               if (nullScore.score >= beta) return { score: beta, bestMove: null };
             } else {
-              const nullScore = search(b, d - 1 - NULL_MOVE_R, alpha, alpha + 1, !maximizing, OFF_LINE, nullHash);
+              const nullScore = search(
+                b,
+                d - 1 - NULL_MOVE_R,
+                alpha,
+                alpha + 1,
+                !maximizing,
+                OFF_LINE,
+                nullHash
+              );
               if (nullScore.score <= alpha) return { score: alpha, bestMove: null };
             }
           }
@@ -593,7 +637,9 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
 
           // --- Singular Extension (after finding best move) ---
           if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
-            if (isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)) {
+            if (
+              isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)
+            ) {
               // Re-search best move with depth + 1
               const childHash = makeMoveHash(board, bestMove, hash);
               const undo = makeMoveInt(board, bestMove);
@@ -674,7 +720,9 @@ export function createJsSearch(evalConfig: EvalConfig = { personality: 'NORMAL' 
 
           // --- Singular Extension (after finding best move) ---
           if (d >= SINGULAR_DEPTH && bestMove && !inCheck && alpha < beta) {
-            if (isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)) {
+            if (
+              isSingularMove(board, d, bestMove, bestScore, maximizing, color, clock, scoreMove)
+            ) {
               // Re-search best move with depth + 1
               const childHash = makeMoveHash(board, bestMove, hash);
               const undo = makeMoveInt(board, bestMove);

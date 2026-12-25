@@ -1,11 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import {
-  startingBoard,
-  materialDiff,
-  fenToBoardTurn,
-  TACTICAL_FENS,
-} from '../tools/match-refs.js';
+import { startingBoard, materialDiff, fenToBoardTurn, TACTICAL_FENS } from '../tools/match-refs.js';
 
 // ============================================================================
 // Invariant suite for the DOM-free exports of tools/match-refs.ts — the A/B
@@ -18,14 +13,14 @@ describe('startingBoard', () => {
     const b = startingBoard();
     expect(b).toHaveLength(9);
     for (const row of b) expect(row).toHaveLength(9);
-    expect(b.flat().every((c) => Number.isInteger(c))).toBe(true);
+    expect(b.flat().every(c => Number.isInteger(c))).toBe(true);
   });
 
   it('places exactly the standard 36 pieces on the initial board', () => {
     const flat = startingBoard().flat();
-    expect(flat.filter((c) => c !== 0)).toHaveLength(36);
-    expect(flat.filter((c) => c > 0)).toHaveLength(18); // white
-    expect(flat.filter((c) => c < 0)).toHaveLength(18); // black
+    expect(flat.filter(c => c !== 0)).toHaveLength(36);
+    expect(flat.filter(c => c > 0)).toHaveLength(18); // white
+    expect(flat.filter(c => c < 0)).toHaveLength(18); // black
   });
 
   it('mirrors piece codes between white (rank 8) and black (rank 0)', () => {
@@ -39,7 +34,7 @@ describe('startingBoard', () => {
   it('honours a FEN instead of the symmetric opening', () => {
     // Single-king FEN must NOT look like the start position.
     const b = startingBoard('9/9/9/9/9/9/9/9/k1K5N w - - 0 1');
-    const pieces = b.flat().filter((c) => c !== 0);
+    const pieces = b.flat().filter(c => c !== 0);
     expect(pieces.length).toBe(3); // k, K, N
     expect(pieces).toContain(6); // white king code
   });
@@ -48,9 +43,9 @@ describe('startingBoard', () => {
     expect(TACTICAL_FENS.length).toBeGreaterThanOrEqual(4);
     for (const fen of TACTICAL_FENS) {
       const b = startingBoard(fen);
-      const kings = b.flat().filter((c) => Math.abs(c) === 6);
-      expect(kings.filter((c) => c === 6).length).toBe(1);
-      expect(kings.filter((c) => c === -6).length).toBe(1);
+      const kings = b.flat().filter(c => Math.abs(c) === 6);
+      expect(kings.filter(c => c === 6).length).toBe(1);
+      expect(kings.filter(c => c === -6).length).toBe(1);
     }
   });
 });
@@ -91,7 +86,11 @@ describe('materialDiff', () => {
   });
 
   it('ignores unknown piece codes via ?? 0 without crashing', () => {
-    const b = [[99, 0, 0], [0, -6, 0], [0, 0, 6]];
+    const b = [
+      [99, 0, 0],
+      [0, -6, 0],
+      [0, 0, 6],
+    ];
     expect(Number.isFinite(materialDiff(b as unknown as number[][], true))).toBe(true);
   });
 
@@ -100,7 +99,10 @@ describe('materialDiff', () => {
     // remove a white knight (code 2, value 320): find and clear one
     outer: for (const row of before) {
       for (let c = 0; c < row.length; c++) {
-        if (row[c] === 2) { row[c] = 0; break outer; }
+        if (row[c] === 2) {
+          row[c] = 0;
+          break outer;
+        }
       }
     }
     expect(materialDiff(before, true)).toBe(-320);

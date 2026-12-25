@@ -26,12 +26,16 @@ describe('Skin-Listen-Parität', () => {
     const zwoDimensional = Object.keys(PIECE_SETS).sort();
     const dreiD = Object.keys(SKIN_PRESETS).sort();
 
-    expect(dreiD, `3D-Presets ohne 2D-Gegenstück oder umgekehrt: 2D=${zwoDimensional}, 3D=${dreiD}`)
-      .toEqual(zwoDimensional);
+    expect(
+      dreiD,
+      `3D-Presets ohne 2D-Gegenstück oder umgekehrt: 2D=${zwoDimensional}, 3D=${dreiD}`
+    ).toEqual(zwoDimensional);
   });
 
   test('getAvailableSkins() nennt genau die 2D-Skins', () => {
-    const liste = getAvailableSkins().map(s => s.id).sort();
+    const liste = getAvailableSkins()
+      .map(s => s.id)
+      .sort();
     expect(liste).toEqual(Object.keys(PIECE_SETS).sort());
   });
 

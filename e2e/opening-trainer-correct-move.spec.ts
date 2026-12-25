@@ -134,7 +134,9 @@ test.describe('Opening-Trainer correct-move path (browser)', () => {
       .isVisible()
       .catch(() => false);
     if (!rightVisible) {
-      console.log('NOTE: "Richtig!" notification already faded — streak assertion is the hard signal');
+      console.log(
+        'NOTE: "Richtig!" notification already faded — streak assertion is the hard signal'
+      );
     }
   });
 });

@@ -48,6 +48,9 @@ jobs:
       - name: Run ESLint (with cache)
         run: npm run lint -- --cache --max-warnings=0
 
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
       # Ohne Cache: Ein alter Zwischenstand kann Fehler verdecken (CONTRIBUTING.md).
       - name: Run TypeScript type check
         id: tsc-check

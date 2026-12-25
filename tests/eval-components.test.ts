@@ -71,15 +71,13 @@ describe('Evaluation - Rook on 7th', () => {
     expect(evaluate(seventh, COLOR_WHITE)).toBeGreaterThan(evaluate(third, COLOR_WHITE));
   });
 
-  test('black rook on white\'s 2nd rank penalized for black (bonus for white)', () => {
+  test("black rook on white's 2nd rank penalized for black (bonus for white)", () => {
     const withRook = minimalPosition();
     place(withRook, 7, 4, BLACK_ROOK);
     const without = minimalPosition();
 
     // White's eval should be lower when black has a rook on row 7
-    expect(evaluate(without, COLOR_WHITE)).toBeGreaterThan(
-      evaluate(withRook, COLOR_WHITE)
-    );
+    expect(evaluate(without, COLOR_WHITE)).toBeGreaterThan(evaluate(withRook, COLOR_WHITE));
   });
 });
 

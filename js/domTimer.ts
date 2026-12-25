@@ -21,10 +21,14 @@ export function afterDom(
   ms?: number,
   ..._args: unknown[]
 ): ReturnType<typeof setTimeout> {
-  return setTimeout((...a: unknown[]) => {
-    if (!hasDom()) return;
-    fn(...(a as never[]));
-  }, ms, ..._args);
+  return setTimeout(
+    (...a: unknown[]) => {
+      if (!hasDom()) return;
+      fn(...(a as never[]));
+    },
+    ms,
+    ..._args
+  );
 }
 
 /** Wie `setInterval`, aber ohne Wirkung ohne DOM. */
@@ -33,14 +37,20 @@ export function everyDom(
   ms?: number,
   ..._args: unknown[]
 ): ReturnType<typeof setInterval> {
-  return setInterval((...a: unknown[]) => {
-    if (!hasDom()) return;
-    fn(...(a as never[]));
-  }, ms, ..._args);
+  return setInterval(
+    (...a: unknown[]) => {
+      if (!hasDom()) return;
+      fn(...(a as never[]));
+    },
+    ms,
+    ..._args
+  );
 }
 
 /** Wie `requestAnimationFrame`, aber ohne Wirkung ohne DOM. */
-export function frameDom(fn: (..._args: never[]) => void): ReturnType<typeof requestAnimationFrame> {
+export function frameDom(
+  fn: (..._args: never[]) => void
+): ReturnType<typeof requestAnimationFrame> {
   return requestAnimationFrame(() => {
     if (!hasDom()) return;
     fn();

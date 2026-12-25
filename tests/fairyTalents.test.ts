@@ -4,9 +4,7 @@ import { UNIT_TALENT_TREES, type TalentNode } from '../js/campaign/talents.js';
 
 const FAIRY_TALENTS: Array<{ unit: string; talent: TalentNode }> = (
   ['a', 'c', 'e', 'j'] as const
-).flatMap((unit) =>
-  UNIT_TALENT_TREES[unit].talents.map((talent) => ({ unit, talent }))
-);
+).flatMap(unit => UNIT_TALENT_TREES[unit].talents.map(talent => ({ unit, talent })));
 
 describe('Fairy talents (M2.5) — real effects, no flavor text', () => {
   test('every fairy piece has exactly one talent', () => {
@@ -26,9 +24,7 @@ describe('Fairy talents (M2.5) — real effects, no flavor text', () => {
   });
 
   test('fairy talent ids are unique across all trees', () => {
-    const ids = Object.values(UNIT_TALENT_TREES).flatMap((t) =>
-      t.talents.map((x) => x.id)
-    );
+    const ids = Object.values(UNIT_TALENT_TREES).flatMap(t => t.talents.map(x => x.id));
     expect(new Set(ids).size).toBe(ids.length);
   });
 

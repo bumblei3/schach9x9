@@ -197,7 +197,6 @@ describe('GameStatusUI Component', () => {
     expect(document.getElementById('clock-black')!.classList.contains('active')).toBe(false);
   });
 
-
   test('should render eval graph and handle clicks', () => {
     game.moveHistory = [{ evalScore: 100 }, { evalScore: 200 }, { evalScore: -50 }];
 

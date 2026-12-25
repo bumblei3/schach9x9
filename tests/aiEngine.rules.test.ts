@@ -28,7 +28,9 @@ function empty(size: number): (Piece | null)[][] {
   return Array.from({ length: size }, () => Array<Piece | null>(size).fill(null));
 }
 
-function uci(move: { from: { r: number; c: number }; to: { r: number; c: number } } | null): string {
+function uci(
+  move: { from: { r: number; c: number }; to: { r: number; c: number } } | null
+): string {
   if (!move) return 'null';
   return `${move.from.r},${move.from.c}->${move.to.r},${move.to.c}`;
 }
@@ -64,9 +66,9 @@ describe('rulesFromPosition', () => {
     board[4][4] = piece('p', 'white');
     board[4][3] = piece('p', 'black');
     expect(rulesFromPosition(board, null).ep).toBe(-1);
-    expect(
-      rulesFromPosition(board, { piece: piece('p', 'black'), to: { r: 4, c: 3 } }).ep
-    ).toBe(-1);
+    expect(rulesFromPosition(board, { piece: piece('p', 'black'), to: { r: 4, c: 3 } }).ep).toBe(
+      -1
+    );
   });
 
   test('8x8: Rochadenrechte folgen hasMoved', () => {

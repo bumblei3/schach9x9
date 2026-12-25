@@ -265,7 +265,12 @@ describe('TacticsDetector.detectTacticalPatterns guards', () => {
 });
 
 describe('TacticsDetector.canPieceAttackSquare via detectRemovingGuard', () => {
-  function guardGame(board: any, moves: Record<string, { r: number; c: number }[]>, underAttack: (r: number, c: number) => boolean, extra: any = {}) {
+  function guardGame(
+    board: any,
+    moves: Record<string, { r: number; c: number }[]>,
+    underAttack: (r: number, c: number) => boolean,
+    extra: any = {}
+  ) {
     return gameWith(board, {
       isSquareUnderAttack: vi.fn(underAttack),
       getValidMoves: vi.fn((r: number, c: number) => moves[`${r},${c}`] ?? []),
@@ -526,7 +531,12 @@ describe('TacticsDetector blocked scans and pattern pushes', () => {
     board[7][4] = { type: 'r', color: 'black', hasMoved: false };
     const g = gameWith(board, {
       getValidMoves: vi.fn((r: number, c: number) =>
-        r === 4 && c === 4 ? [{ r: 4, c: 7 }, { r: 7, c: 4 }] : []
+        r === 4 && c === 4
+          ? [
+              { r: 4, c: 7 },
+              { r: 7, c: 4 },
+            ]
+          : []
       ),
     });
     const patterns = detectFairyPatterns(g, analyzer, {

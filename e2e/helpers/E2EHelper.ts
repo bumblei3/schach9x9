@@ -21,7 +21,7 @@ export async function chooseMenuAction(page: Page, name: string): Promise<void> 
 }
 
 export async function domClick(page: Page, selector: string): Promise<void> {
-  await page.evaluate((sel) => {
+  await page.evaluate(sel => {
     const el = document.querySelector<HTMLElement>(sel);
     if (!el) throw new Error(`domClick: no element matches "${sel}"`);
     el.click();

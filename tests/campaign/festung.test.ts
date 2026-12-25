@@ -38,7 +38,9 @@ describe('Festung shop price', () => {
   it('leaves the rook at 5 without the talent or off a hiring chapter', () => {
     vi.mocked(campaignManager.isTalentUnlocked).mockReturnValue(false);
     expect(shopPieceCost('r', hiring)).toBe(5);
-    vi.mocked(campaignManager.isTalentUnlocked).mockImplementation((id: string) => id === 'r_festung');
+    vi.mocked(campaignManager.isTalentUnlocked).mockImplementation(
+      (id: string) => id === 'r_festung'
+    );
     vi.mocked(campaignManager.getLevel).mockReturnValue({ setupType: 'fixed' } as never);
     expect(shopPieceCost('r', hiring)).toBe(5);
   });

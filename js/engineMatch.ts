@@ -211,9 +211,17 @@ export class EngineMatchRunner {
 
       let gameResult: GameResult;
       if (this.config.alternateColors && i % 2 === 1) {
-        gameResult = await this.runSingleGame(this.config.engineBlack, this.config.engineWhite, gameNum);
+        gameResult = await this.runSingleGame(
+          this.config.engineBlack,
+          this.config.engineWhite,
+          gameNum
+        );
       } else {
-        gameResult = await this.runSingleGame(this.config.engineWhite, this.config.engineBlack, gameNum);
+        gameResult = await this.runSingleGame(
+          this.config.engineWhite,
+          this.config.engineBlack,
+          gameNum
+        );
       }
       this.results.push(gameResult);
     }
@@ -251,8 +259,11 @@ export class EngineMatchRunner {
     let currentTurn: 'white' | 'black' = 'white';
     // Regelzustand der Integer-Engine: EP-Ziel aus dem letzten Zug. Ohne ihn
     // sucht die Engine in 9x9 ohne en passant (die App macht es mit).
-    let lastMove: { piece: Piece; to: { r: number; c: number }; isDoublePawnPush?: boolean } | null =
-      null;
+    let lastMove: {
+      piece: Piece;
+      to: { r: number; c: number };
+      isDoublePawnPush?: boolean;
+    } | null = null;
 
     try {
       while (moveNumber <= (this.config.maxMoves || 300)) {
@@ -304,7 +315,12 @@ export class EngineMatchRunner {
             uiBoard,
             color as 'white' | 'black',
             engineConfig.depth || 6,
-            { elo, personality, maxTimeMs: timeAlloc.allocatedTimeMs, maxDepth: engineConfig.depth },
+            {
+              elo,
+              personality,
+              maxTimeMs: timeAlloc.allocatedTimeMs,
+              maxDepth: engineConfig.depth,
+            },
             moveNumber,
             rules
           );
@@ -371,8 +387,7 @@ export class EngineMatchRunner {
           ? {
               piece: mover,
               to: { ...move.to },
-              isDoublePawnPush:
-                mover.type === 'p' && Math.abs(move.to.r - move.from.r) === 2,
+              isDoublePawnPush: mover.type === 'p' && Math.abs(move.to.r - move.from.r) === 2,
             }
           : null;
 

@@ -158,10 +158,22 @@ export function computeZobristHash(
   }
   // XOR castling rights if provided
   if (castlingRights) {
-    if (castlingRights.wk) { low ^= castlingWKValue[0]; high ^= castlingWKValue[1]; }
-    if (castlingRights.wq) { low ^= castlingWQValue[0]; high ^= castlingWQValue[1]; }
-    if (castlingRights.bk) { low ^= castlingBKValue[0]; high ^= castlingBKValue[1]; }
-    if (castlingRights.bq) { low ^= castlingBQValue[0]; high ^= castlingBQValue[1]; }
+    if (castlingRights.wk) {
+      low ^= castlingWKValue[0];
+      high ^= castlingWKValue[1];
+    }
+    if (castlingRights.wq) {
+      low ^= castlingWQValue[0];
+      high ^= castlingWQValue[1];
+    }
+    if (castlingRights.bk) {
+      low ^= castlingBKValue[0];
+      high ^= castlingBKValue[1];
+    }
+    if (castlingRights.bq) {
+      low ^= castlingBQValue[0];
+      high ^= castlingBQValue[1];
+    }
   }
   // XOR en passant file if provided
   if (epFile !== null && epFile !== undefined) {

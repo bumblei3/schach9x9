@@ -297,7 +297,8 @@ describe('TranspositionTable — flags & score integrity', () => {
   });
 
   test('clear() empties every slot and resets size to 0', () => {
-    for (let i = 0; i < 100; i++) tt.store((i * 12345) >>> 0, (i * 12345) >>> 0, 1, i, 'exact', null);
+    for (let i = 0; i < 100; i++)
+      tt.store((i * 12345) >>> 0, (i * 12345) >>> 0, 1, i, 'exact', null);
     expect(tt.size()).toBe(100);
     tt.clear();
     expect(tt.size()).toBe(0);

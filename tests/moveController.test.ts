@@ -550,10 +550,7 @@ describe('MoveController', () => {
         from: { r: 6, c: 4 },
         to: { r: 5, c: 4 },
       });
-      expect(tutorMock.showBlunderWarning).toHaveBeenCalledWith(
-        analysis,
-        expect.any(Function)
-      );
+      expect(tutorMock.showBlunderWarning).toHaveBeenCalledWith(analysis, expect.any(Function));
       expect(game.moveHistory.length).toBe(0);
 
       finalizeCb!();
@@ -687,7 +684,6 @@ describe('MoveController', () => {
       expect(secondSelection).toEqual({ r: 6, c: 1 });
     });
   });
-
 
   describe('executeMove Edge Cases', () => {
     it('should detect checkmate', async () => {
@@ -936,11 +932,10 @@ describe('MoveController delegations', () => {
   it('animateMove resolves immediately when animations are disabled', async () => {
     (Storage.prototype.getItem as any).mockImplementationOnce(() => 'true');
     await expect(
-      moveController.animateMove(
-        { r: 6, c: 4 },
-        { r: 5, c: 4 },
-        { type: 'p', color: 'white' } as any
-      )
+      moveController.animateMove({ r: 6, c: 4 }, { r: 5, c: 4 }, {
+        type: 'p',
+        color: 'white',
+      } as any)
     ).resolves.toBeUndefined();
   });
 

@@ -38,7 +38,11 @@ function goldNotice(talents: TalentNode[]): string {
 function xpNotice(type: string, xpAmount: number, talents: TalentNode[]): string {
   const parts: string[] = [];
   for (const t of talents) {
-    if (t.effectType === 'stat_boost' && !PERCENT_XP_TALENTS.has(t.id) && (t.effectValue ?? 0) > 0) {
+    if (
+      t.effectType === 'stat_boost' &&
+      !PERCENT_XP_TALENTS.has(t.id) &&
+      (t.effectValue ?? 0) > 0
+    ) {
       parts.push(`${t.name} +${t.effectValue}`);
     }
   }
@@ -204,7 +208,6 @@ export async function executeMove(
     const capturerColor = piece.color;
     game.capturedPieces[capturerColor].push(targetPiece);
     UI.updateCapturedUI(game);
-
   } else if (moveRecord.specialMove && moveRecord.specialMove.type === 'enPassant') {
     const capturerColor = piece.color;
     game.capturedPieces[capturerColor].push(moveRecord.specialMove!.capturedPawn as Piece);
@@ -404,9 +407,7 @@ async function completeMoveExecution(
         const streakLabel = dailyPuzzle.formatStreakLabel();
         UI.updatePuzzleStatus(
           'success',
-          streakLabel
-            ? t('puzzle.solvedStreak', { streak: streakLabel })
-            : t('puzzle.solved'),
+          streakLabel ? t('puzzle.solvedStreak', { streak: streakLabel }) : t('puzzle.solved'),
           false
         );
       } else {
@@ -656,15 +657,12 @@ export function finishMove(game: Game, lastTo?: Square): void {
   );
 
   // Beim Wiederholen folgt die alte Antwort der KI, sie rechnet dann nicht neu.
-  if (
-    isAiTurn(game) &&
-    game.phase === PHASES.PLAY &&
-    !game.replayingReply
-  ) {
+  if (isAiTurn(game) && game.phase === PHASES.PLAY && !game.replayingReply) {
     const lastPly = game.moveHistory.at(-1);
     afterDom(() => {
       // Inzwischen zurückgenommen oder aufgegeben: Dann zieht der Computer nicht mehr.
-      if (game.phase !== PHASES.PLAY || !isAiTurn(game) || game.moveHistory.at(-1) !== lastPly) return;
+      if (game.phase !== PHASES.PLAY || !isAiTurn(game) || game.moveHistory.at(-1) !== lastPly)
+        return;
       // Use prototype method directly to bypass any own property override
       const proto = Object.getPrototypeOf(game);
       if (typeof proto.aiMove === 'function') {

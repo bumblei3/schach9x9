@@ -72,9 +72,7 @@ export function updateTutorRecommendations(game: Game): void {
     toggleBtn.addEventListener('click', () => {
       const isHidden = container.classList.contains('hidden');
       container.classList.toggle('hidden');
-      toggleBtn.textContent = isHidden
-        ? t('analysis.hideAiHints')
-        : t('analysis.showAiHints');
+      toggleBtn.textContent = isHidden ? t('analysis.hideAiHints') : t('analysis.showAiHints');
     });
     toggleBtn.dataset.initialized = 'true';
   }
@@ -118,9 +116,11 @@ export function updateTutorRecommendations(game: Game): void {
         .join('');
 
       card.innerHTML = `
-        ${template.isRecommended
-          ? `<div class="recommended-badge">${t('tutor.recommendedBadge')}</div>`
-          : ''}
+        ${
+          template.isRecommended
+            ? `<div class="recommended-badge">${t('tutor.recommendedBadge')}</div>`
+            : ''
+        }
         <div class="template-name">${template.name}</div>
         <div class="template-description">${template.description}</div>
         <div class="template-pieces">
@@ -322,7 +322,9 @@ export async function showTutorSuggestions(
     if (body) {
       body.className = 'tutor-hints';
       body.replaceChildren(
-        ...(hints as TutorHint[]).filter(hint => hint.move).map((hint, i) => hintButton(hint, i + 1, play)),
+        ...(hints as TutorHint[])
+          .filter(hint => hint.move)
+          .map((hint, i) => hintButton(hint, i + 1, play)),
         hintNote()
       );
     }

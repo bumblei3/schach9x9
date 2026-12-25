@@ -237,7 +237,6 @@ body.mode-3d #board-wrapper {
   z-index: 2;
 }
 
-
 /* Last-move highlight (UI-A): strong but readable on every board theme */
 .cell.last-move {
   position: relative;

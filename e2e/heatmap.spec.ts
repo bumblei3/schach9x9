@@ -37,8 +37,8 @@ test.describe('Move-activity heatmap (solo, post-game)', () => {
     // Wait until the white move is recorded in the history (>= 1 entry).
     await page.waitForFunction(
       () =>
-        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game
-          .moveHistory?.length ?? 0) >= 1,
+        ((window as unknown as { app: { game: { moveHistory: unknown[] } } }).app.game.moveHistory
+          ?.length ?? 0) >= 1,
       { timeout: 15000 }
     );
 
@@ -70,7 +70,7 @@ test.describe('Move-activity heatmap (solo, post-game)', () => {
       const cells = Array.from(
         document.querySelectorAll<HTMLElement>('#heatmap-grid .heatmap-cell')
       );
-      return cells.filter((c) => {
+      return cells.filter(c => {
         const i = parseFloat(c.style.getPropertyValue('--intensity') || '0');
         return i > 0.01;
       }).length;

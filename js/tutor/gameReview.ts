@@ -187,8 +187,7 @@ export function positionAfter(
     after[from.r][corner] = null;
     after[from.r][(from.c + to.c) / 2] = rook && { ...rook, hasMoved: true };
   }
-  const promotes =
-    piece.type === 'p' && to.r === (piece.color === 'white' ? 0 : board.length - 1);
+  const promotes = piece.type === 'p' && to.r === (piece.color === 'white' ? 0 : board.length - 1);
   const type = promotes ? ((promotion ?? 'q') as typeof piece.type) : piece.type;
   after[to.r][to.c] = { ...piece, type, hasMoved: true };
   after[from.r][from.c] = null;

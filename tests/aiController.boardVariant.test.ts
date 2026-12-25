@@ -38,7 +38,10 @@ describe('AIController board variant for 8x8', () => {
     const controller = new AIController(mockGame);
     controller.initWorkerPool();
     expect(controller.aiWorkers.length).toBeGreaterThan(0);
-    const posts = (controller.aiWorkers[0] as any).posts as Array<{ type: string; data?: { variant?: string } }>;
+    const posts = (controller.aiWorkers[0] as any).posts as Array<{
+      type: string;
+      data?: { variant?: string };
+    }>;
     const variantMsg = posts.find(p => p.type === 'setBoardVariant');
     expect(variantMsg).toBeDefined();
     expect(variantMsg!.data?.variant).toBe('8x8');
@@ -52,7 +55,10 @@ describe('AIController board variant for 8x8', () => {
     } as any;
     const controller = new AIController(mockGame);
     controller.initWorkerPool();
-    const posts = (controller.aiWorkers[0] as any).posts as Array<{ type: string; data?: { variant?: string } }>;
+    const posts = (controller.aiWorkers[0] as any).posts as Array<{
+      type: string;
+      data?: { variant?: string };
+    }>;
     const variantMsg = posts.find(p => p.type === 'setBoardVariant');
     expect(variantMsg).toBeDefined();
     expect(variantMsg!.data?.variant).toBe('9x9');

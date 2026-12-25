@@ -168,7 +168,6 @@ export const SKIN_PRESETS: Record<string, SkinPreset> = {
   },
 };
 
-
 /**
  * Create a 3D chess piece
  * @param {string} type - Piece type (p, n, b, r, q, k, a, c, e)

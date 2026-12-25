@@ -21,7 +21,8 @@ test.describe('Move-time chart (solo, post-game)', () => {
     await helper.startGame('classic');
 
     await page.waitForFunction(
-      () => (window as unknown as { app?: { gameController?: unknown } }).app?.gameController != null,
+      () =>
+        (window as unknown as { app?: { gameController?: unknown } }).app?.gameController != null,
       { timeout: 10000 }
     );
 
@@ -32,8 +33,9 @@ test.describe('Move-time chart (solo, post-game)', () => {
     // The move must record a non-zero timeUsed (move execution measured).
     await page.waitForFunction(
       () => {
-        const h = (window as unknown as { app: { game: { moveHistory: Array<{ timeUsed?: number }> } } }).app.game
-          .moveHistory;
+        const h = (
+          window as unknown as { app: { game: { moveHistory: Array<{ timeUsed?: number }> } } }
+        ).app.game.moveHistory;
         return h.length >= 1 && (h[0].timeUsed ?? 0) >= 0;
       },
       { timeout: 15000 }
@@ -41,7 +43,9 @@ test.describe('Move-time chart (solo, post-game)', () => {
 
     // End the game (resign) -> handleGameEnd -> move-time chart render + show.
     await page.evaluate(() => {
-      (window as unknown as { app: { gameController: { resign: (c: string) => void } } }).app.gameController.resign('white');
+      (
+        window as unknown as { app: { gameController: { resign: (c: string) => void } } }
+      ).app.gameController.resign('white');
     });
 
     await page.locator('#postgame-charts-btn').click();

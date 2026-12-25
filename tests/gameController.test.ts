@@ -313,9 +313,7 @@ describe('placeKing', () => {
     expect(game.board[7][4]).toEqual({ type: 'k', color: 'white', hasMoved: false });
     expect(game.board[7][3]).toMatchObject({ type: 'p', color: 'white', gifted: true });
     expect(game.board[8][4]).toMatchObject({ type: 'n', color: 'white', gifted: true });
-    expect(game.log).toHaveBeenCalledWith(
-      'Der Plünderer-Bauer rückt auf das nächste freie Feld.'
-    );
+    expect(game.log).toHaveBeenCalledWith('Der Plünderer-Bauer rückt auf das nächste freie Feld.');
   });
 
   test('leaves the Plünderer pawn when the king uses another corridor', () => {
@@ -476,10 +474,7 @@ describe('saveGame / loadGame', () => {
     game = makeGame();
     controller = new GameController(game);
     (controller as any).loadGame();
-    expect(storageManager.loadStateIntoGame).toHaveBeenCalledWith(
-      game,
-      fakeState
-    );
+    expect(storageManager.loadStateIntoGame).toHaveBeenCalledWith(game, fakeState);
     expect(game.log).toHaveBeenCalledWith('📂 Spielstand geladen.');
   });
 });
@@ -509,11 +504,9 @@ describe('mode starters & trainer moves', () => {
   test('startDailyPuzzleMode restores daily-puzzle mode after loadPuzzle', async () => {
     const { dailyPuzzle } = await import('../js/dailyPuzzle.js');
     vi.spyOn(dailyPuzzle, 'getDailyPuzzleIndex').mockReturnValue(3);
-    const loadSpy = vi
-      .spyOn(controller, 'loadPuzzle')
-      .mockImplementation(() => {
-        game.mode = 'puzzle';
-      });
+    const loadSpy = vi.spyOn(controller, 'loadPuzzle').mockImplementation(() => {
+      game.mode = 'puzzle';
+    });
 
     controller.startDailyPuzzleMode();
 
@@ -720,9 +713,7 @@ describe('coverage rest: initGame, placeKing, puzzle/trainer paths', () => {
 
   test('initGame delegates daily-puzzle and opening-trainer to their starters', () => {
     const dailySpy = vi.spyOn(controller, 'startDailyPuzzleMode').mockImplementation(() => {});
-    const trainerSpy = vi
-      .spyOn(controller, 'startOpeningTrainerMode')
-      .mockImplementation(() => {});
+    const trainerSpy = vi.spyOn(controller, 'startOpeningTrainerMode').mockImplementation(() => {});
     try {
       withStore(SEEN, () => {
         controller.initGame(0, 'daily-puzzle');

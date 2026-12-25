@@ -60,10 +60,7 @@ test.describe('Einstellungen im Hauptmenü', () => {
     await expect(page.locator('#puzzle-overlay')).toBeVisible();
     await expect(page.locator('#best-move-btn')).toBeHidden();
     // Beenden lädt die Seite neu.
-    await Promise.all([
-      page.waitForEvent('load'),
-      page.locator('#puzzle-exit-btn').click(),
-    ]);
+    await Promise.all([page.waitForEvent('load'), page.locator('#puzzle-exit-btn').click()]);
     await open(page);
     await page.evaluate(() =>
       (window as unknown as { app: { init: (p: number, m: string) => void } }).app.init(

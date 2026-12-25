@@ -45,7 +45,7 @@ describe('opening-trainer book solvability', () => {
     expect(trainable.length).toBeGreaterThan(100);
   });
 
-  test('every trainable position\'s best book move is legal on a RulesEngine board', () => {
+  test("every trainable position's best book move is legal on a RulesEngine board", () => {
     const trainable = Object.entries(positions).filter(
       ([h, p]) => h.length >= 160 && h.endsWith('w') && p.moves.length > 0
     );
@@ -57,7 +57,10 @@ describe('opening-trainer book solvability', () => {
       const engine = new RulesEngine({ board });
       const best = pos.moves.reduce((a, b) => (b.weight > a.weight ? b : a));
       const piece = board[best.from.r][best.from.c];
-      expect(piece, `position ${hash.slice(0, 24)}… has no piece on the from-square`).not.toBeNull();
+      expect(
+        piece,
+        `position ${hash.slice(0, 24)}… has no piece on the from-square`
+      ).not.toBeNull();
       const valid = engine.getValidMoves(best.from.r, best.from.c, piece as Piece);
       const ok = valid.some(v => v.r === best.to.r && v.c === best.to.c);
       if (!ok) {

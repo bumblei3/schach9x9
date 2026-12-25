@@ -41,7 +41,7 @@ describe('Fairy puzzles (M2.2) — engine-verified mate in 1', () => {
     }
   });
 
-  test.each(FAIRY_IDS)('%s: solution move is a verified mate-in-1', (id) => {
+  test.each(FAIRY_IDS)('%s: solution move is a verified mate-in-1', id => {
     const puzzle = pm.getPuzzle(id)!;
     expect(puzzle.setupStr).toBeTruthy();
     const { board, turn } = PuzzleGenerator.stringToBoard(puzzle.setupStr!);
@@ -50,14 +50,18 @@ describe('Fairy puzzles (M2.2) — engine-verified mate in 1', () => {
     const sol = puzzle.solution[0];
     // The authored solution must be among the engine's mating moves.
     const matches = seq!.some(
-      (m) => m.from.r === sol.from.r && m.from.c === sol.from.c && m.to.r === sol.to.r && m.to.c === sol.to.c
+      m =>
+        m.from.r === sol.from.r &&
+        m.from.c === sol.from.c &&
+        m.to.r === sol.to.r &&
+        m.to.c === sol.to.c
     );
     expect(matches, `authored move ${JSON.stringify(sol)} is not a mating move`).toBe(true);
   });
 
-  test.each(FAIRY_IDS)('%s: loadPuzzle + checkMove accepts the solution', (id) => {
+  test.each(FAIRY_IDS)('%s: loadPuzzle + checkMove accepts the solution', id => {
     const pm2 = new PuzzleManager();
-    const index = pm2.puzzles.findIndex((p) => p.id === id);
+    const index = pm2.puzzles.findIndex(p => p.id === id);
     const game = makeGameLike(pm2.puzzles[index].setupStr!);
     const loaded = pm2.loadPuzzle(game, index);
     expect(typeof loaded).not.toBe(false);
